@@ -9,7 +9,7 @@ export const walkthroughs: Walkthrough[] = [
     title: "Fall Fest map",
     subtitle: "A design system an AI agent builds against",
     duration: "4 min",
-    loomId: "",
+    loomId: "28e3253049d94652957f23616053415e",
     details:
       "Design co-chair · About two weeks · Digital map (QR) + print companion · About 1,100 people used it, over 90% on phones",
     link: { label: "View the live map", href: "https://fall-fest-map.vercel.app/" },
@@ -19,6 +19,6 @@ export const walkthroughs: Walkthrough[] = [
     title: "Niagara",
     subtitle: "Simplifying a twenty-year-old expert tool",
     duration: "4 min",
-    loomId: "",
+    loomId: "3a8bd892a20f43f2af727054bd33d175",
   },
 ];
