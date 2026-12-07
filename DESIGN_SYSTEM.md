@@ -60,11 +60,11 @@ The page is a sheet of white paper. Every gray surface is a hole cut in it.
 | Token             | Default | What it does                          |
 | ----------------- | ------- | ------------------------------------- |
 | `--shadow-cutout` | built from the tokens below | The shadow inside every hole |
-| `--cutout-x`, `--cutout-y` | 3px, 9px | Direction and depth             |
-| `--cutout-blur`   | 16px    | Softness                              |
+| `--cutout-x`, `--cutout-y` | -2px, 10px | Direction and depth             |
+| `--cutout-blur`   | 24px    | Softness                              |
 | `--cutout-spread` | -4px    | Spread                                |
-| `--cutout-opacity` | 0.33   | Darkness                              |
-| `--cutout-edge`   | 0.16    | The thin cut edge of the paper        |
+| `--cutout-opacity` | 0.35   | Darkness                              |
+| `--cutout-edge`   | 0.08    | The thin cut edge of the paper        |
 
 Use `<Window>` (`window.tsx`), or the `cutout` class when the element has to be a button or grid cell. Never write a shadow by hand.
 
@@ -75,29 +75,29 @@ The logo, tiled in a slightly darker gray on every cutout (`public/logo-tile.svg
 | Token                | Default | What it does     |
 | -------------------- | ------- | ---------------- |
 | `--pattern-on`       | 1       | 1 is on, 0 is off |
-| `--pattern-size`     | 420px   | Size of one logo |
-| `--pattern-strength` | 0.03    | Darkness         |
+| `--pattern-size`     | 600px   | Size of one logo |
+| `--pattern-strength` | 0.015   | Darkness         |
 
 ### Waves
 
-Orange rings that run under the paper. Add `waves` to a `<Window>`, wrap the group in `<WaveField>`, and mark where the sound comes from with `data-wave-origin="x,y"` (fractions of that element). Rings move only on scroll.
+Orange rings that run under the paper. Add `waves` to a `<Window>`, wrap the group in `<WaveField>`, and mark where the sound comes from with `data-wave-origin="x,y"` (fractions of that element). Rings move only on scroll. Use `waves="source"` on the window the sound comes from: its rings never fade, and the others fade from there.
 
 | Token             | Default | What it does                       |
 | ----------------- | ------- | ---------------------------------- |
 | `--wave-count`    | 11      | How many (up to 16)                |
 | `--wave-weight`   | 1.4px   | Thickness                          |
-| `--wave-strength` | 0.85    | Overall opacity                    |
-| `--wave-fade`     | 1.6     | How fast they fade with distance   |
-| `--wave-speed`    | 0.62    | How far they move per scroll       |
+| `--wave-strength` | 0.9     | Overall opacity                    |
+| `--wave-fade`     | 2       | How fast they fade with distance   |
+| `--wave-speed`    | 1.68    | How far they move per scroll       |
 
 ### Hero (`hero.tsx`, words in `src/data/hero.ts`)
 
 | State          | Behavior                                                                          |
 | -------------- | --------------------------------------------------------------------------------- |
 | Load           | Text rises, guitar photo climbs in.                                                |
-| Scroll 0–60%   | Small window grows until Wheelhouse fits. Guitar photo pans to the feet.           |
-| Scroll 68–94%  | Wheelhouse slides left and pushes the sunglasses photo out.                        |
-| Scroll 80–97%  | Doghouse slides in.                                                                |
+| Scroll 0–100%  | Ernest moves up, locked to the scroll with no easing.                              |
+| Scroll 0–50%   | Small window grows from 23.6% to 38.2% of the height, or until Wheelhouse fits.    |
+| Scroll 50–90%  | The moment Wheelhouse is in, Doghouse pushes over and shoves the photo out.        |
 | Reduced motion | No pinning. Everything is shown in its final place.                                |
 
 ### Fix-it slider (`fix-it.tsx`, words in each case study's `fix`)

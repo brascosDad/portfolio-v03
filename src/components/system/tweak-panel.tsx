@@ -5,7 +5,9 @@ import { CUTOUT_CONTROLS, setToken, TokenSlider, type TokenControl } from "./tok
 
 // Preview-only. Changes real tokens on the real pages, remembers them in this
 // browser, and copies them as CSS to paste into globals.css.
-const KEY = "tweaks";
+// The number goes up when saved tweaks become the defaults, so old ones
+// don't cover new work.
+const KEY = "tweaks-2";
 
 const GROUPS: { title: string; controls: TokenControl[] }[] = [
   { title: "Cutout shadow", controls: CUTOUT_CONTROLS },
@@ -29,13 +31,14 @@ const GROUPS: { title: string; controls: TokenControl[] }[] = [
   {
     title: "Hero",
     controls: [
+      { token: "--hero-height", label: "Height", min: 620, max: 1200, step: 10, unit: "px" },
       { token: "--hero-left", label: "Left column width", min: 0.4, max: 0.65, step: 0.01 },
       { token: "--hero-small", label: "Small box starting height", min: 0.16, max: 0.45, step: 0.01 },
       { token: "--hero-picture", label: "Sunglasses size", min: 0.3, max: 1.3, step: 0.01 },
       { token: "--hero-guitar", label: "Guitar size", min: 0.6, max: 1.5, step: 0.01 },
       { token: "--hero-pan", label: "Guitar pan speed", min: 0.3, max: 1.6, step: 0.01 },
       { token: "--hero-drift", label: "Text drift", min: 0, max: 160, step: 1 },
-      { token: "--hero-scroll", label: "Scroll length", min: 0.5, max: 2.2, step: 0.05 },
+      { token: "--hero-scroll", label: "Scroll length", min: 0.3, max: 2, step: 0.05 },
     ],
   },
 ];

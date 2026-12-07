@@ -15,9 +15,9 @@ function ring(k: number): string {
 
 const RINGS = Array.from({ length: MAX_RINGS }, (_, k) => ring(k));
 
-export function Waves() {
+export function Waves({ source = false }: { source?: boolean }) {
   return (
-    <svg data-waves aria-hidden="true" className="waves">
+    <svg data-waves={source ? "source" : ""} aria-hidden="true" className="waves">
       {RINGS.map((d, k) => (
         <path key={k} d={d} />
       ))}
