@@ -6,9 +6,9 @@ import type { Walkthrough } from "@/lib/types";
 export const walkthroughs: Walkthrough[] = [
   {
     id: "fall-fest",
-    title: "Fall Fest map",
-    subtitle: "A design system an AI agent builds against",
-    duration: "6 min",
+    title: "Building a design system AI can follow",
+    subtitle: "Fall Fest map, used by about 1,100 people",
+    duration: "5 min",
     loomId: "28e3253049d94652957f23616053415e",
     details:
       "Design co-chair · About two weeks · Digital map (QR) + print companion · About 1,100 people used it, over 90% on phones",
@@ -16,9 +16,10 @@ export const walkthroughs: Walkthrough[] = [
   },
   {
     id: "niagara",
-    title: "Niagara",
-    subtitle: "Simplifying a twenty-year-old expert tool",
-    duration: "11 min",
+    title: "Simplifying a complex tool",
+    subtitle: "Niagara, software that runs whole buildings",
+    duration: "9 min",
+    poster: "/walkthroughs/niagara.webp",
     loomId: "3a8bd892a20f43f2af727054bd33d175",
   },
 ];

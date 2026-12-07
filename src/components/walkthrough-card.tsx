@@ -52,7 +52,7 @@ export function WalkthroughCard({ item }: { item: Walkthrough }) {
                 src={item.poster ?? `/walkthrough-poster/${item.id}`}
                 alt=""
                 onError={() => setNoPoster(true)}
-                className="absolute inset-0 h-full w-full object-cover"
+                className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105 motion-reduce:transition-none"
               />
             )}
             <span
