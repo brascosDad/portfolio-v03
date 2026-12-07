@@ -1,94 +1,33 @@
-"use client";
-
-import { useState } from "react";
-import { clsx } from "clsx";
 import { walkthroughs } from "@/data/walkthroughs";
-import { trackWalkthroughPlay } from "@/lib/analytics";
 import type { Walkthrough } from "@/lib/types";
+import { WalkthroughCard } from "./walkthrough-card";
 
 // Hidden on the production site until every video is recorded; preview
 // deploys and local dev always show it so the layout can be reviewed.
 const isProduction = process.env.NEXT_PUBLIC_VERCEL_ENV === "production";
 const allRecorded = walkthroughs.every((w) => Boolean(w.loomId));
 
-function PlayIcon() {
-  return (
-    <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" className="ml-[3px]">
-      <path d="M8 5v14l11-7z" fill="currentColor" />
-    </svg>
-  );
+// Asks Loom for each video's thumbnail. If Loom doesn't answer, the card
+// falls back to its plain surface. A poster set in the data file wins.
+async function withLoom(item: Walkthrough): Promise<Walkthrough> {
+  if (!item.loomId || item.poster) return item;
+  try {
+    const res = await fetch(
+      `https://www.loom.com/v1/oembed?url=https://www.loom.com/share/${item.loomId}`,
+      { next: { revalidate: 86400 }, signal: AbortSignal.timeout(5000) },
+    );
+    if (!res.ok) return item;
+    const video = (await res.json()) as { thumbnail_url?: string };
+    return { ...item, poster: video.thumbnail_url ?? item.poster };
+  } catch {
+    return item;
+  }
 }
 
-function WalkthroughCard({ item }: { item: Walkthrough }) {
-  const [playing, setPlaying] = useState(false);
-  const recorded = Boolean(item.loomId);
-
-  const play = () => {
-    if (!recorded) return;
-    trackWalkthroughPlay(item.id);
-    setPlaying(true);
-  };
-
-  return (
-    <article className="flex flex-col gap-20">
-      <div className="cutout aspect-video">
-        {playing ? (
-          <iframe
-            src={`https://www.loom.com/embed/${item.loomId}?autoplay=1&hide_owner=true&hide_share=true&hideEmbedTopBar=true`}
-            title={`${item.title} walkthrough`}
-            allow="autoplay; fullscreen"
-            allowFullScreen
-            className="absolute inset-0 h-full w-full"
-          />
-        ) : (
-          <button
-            type="button"
-            onClick={play}
-            disabled={!recorded}
-            aria-label={recorded ? `Play ${item.title} walkthrough, ${item.duration}` : `${item.title} walkthrough, coming soon`}
-            className="group absolute inset-0 flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent disabled:cursor-default"
-          >
-            {item.poster && (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={item.poster} alt="" className="absolute inset-0 h-full w-full object-cover" />
-            )}
-            <span
-              className={clsx(
-                "relative flex h-[56px] w-[56px] md:h-[72px] md:w-[72px] items-center justify-center rounded-full text-bg-primary transition-transform",
-                recorded ? "bg-accent group-hover:bg-accent-hover group-hover:scale-105" : "bg-text-secondary",
-              )}
-            >
-              <PlayIcon />
-            </span>
-            <span className="absolute bottom-10 right-10 md:bottom-20 md:right-20 rounded-sm bg-text-primary px-10 py-5 text-small font-bold text-bg-primary">
-              {recorded ? item.duration : "Coming soon"}
-            </span>
-          </button>
-        )}
-      </div>
-      <div className="flex flex-col gap-5">
-        <h3 className="text-h2 text-text-primary">{item.title}</h3>
-        <p className="text-body text-text-muted">{item.subtitle}</p>
-        {playing && item.details && (
-          <p className="mt-5 text-small text-text-secondary">{item.details}</p>
-        )}
-        {playing && item.link?.href && (
-          <a
-            href={item.link.href}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="mt-5 self-start rounded-sm border border-border px-20 py-10 text-small font-bold text-accent hover:border-accent"
-          >
-            {item.link.label}
-          </a>
-        )}
-      </div>
-    </article>
-  );
-}
-
-export function WalkthroughsSection() {
+export async function WalkthroughsSection() {
   if (isProduction && !allRecorded) return null;
+
+  const items = await Promise.all(walkthroughs.map(withLoom));
 
   return (
     <section id="walkthroughs" className="w-full bg-bg-primary max-w-[1440px] mx-auto px-10 md:px-30 lg:px-60">
@@ -99,7 +38,7 @@ export function WalkthroughsSection() {
         <p className="text-small text-text-secondary">Two short videos · about 4 min each</p>
       </div>
       <div className="mt-[20px] grid grid-cols-1 gap-40 md:grid-cols-2 md:gap-30">
-        {walkthroughs.map((item) => (
+        {items.map((item) => (
           <WalkthroughCard key={item.id} item={item} />
         ))}
       </div>

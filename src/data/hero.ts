@@ -9,17 +9,17 @@ export const hero = {
   wheelhouse: {
     heading: "Wheelhouse",
     items: [
+      "Discovery and strategy",
       "User research",
       "Complex workflows",
       "Design systems",
       "Visual design",
       "Prototyping in code",
       "Building with AI",
-      "Design sprints",
     ],
   },
   doghouse: {
     heading: "Doghouse",
-    items: ["Branding", "Marketing sites", "Front-end-only roles"],
+    items: ["Branding", "Marketing sites"],
   },
 };
