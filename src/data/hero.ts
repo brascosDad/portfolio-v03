@@ -18,8 +18,4 @@ export const hero = {
       "Building with AI",
     ],
   },
-  doghouse: {
-    heading: "Doghouse",
-    items: ["Branding", "Marketing sites"],
-  },
 };

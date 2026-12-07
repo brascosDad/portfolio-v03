@@ -11,7 +11,7 @@ export default function HomePage() {
     <div data-hero-track>
       <div className="hero-pin flex flex-col">
         <Hero />
-        <div className="mt-[40px] md:mt-[60px]"><WalkthroughsSection /></div>
+        <WalkthroughsSection />
         <div className="mt-[60px]"><WorkSection /></div>
         <div className="mt-[60px]"><Marquee /></div>
         <div className="mt-[60px]"><HardwareSection /></div>

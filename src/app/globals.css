@@ -97,14 +97,14 @@
   --wave-speed: 1.68;
 
   /* Hero */
-  --hero-left: 0.618; /* golden ratio: my box gets the other 38.2% */
-  --hero-small: 0.236; /* golden ratio again: grows from 23.6% to 38.2% */
-  --hero-picture: 0.85;
-  --hero-guitar: 1.18;
-  --hero-pan: 1;
-  --hero-drift: 32;
-  --hero-height: 800px; /* tallest it gets */
-  --hero-scroll: 0.7;
+  --hero-height: 820px; /* tallest it gets, header included */
+  --hero-top: 48px; /* space under the header */
+  --hero-below: 120px; /* space before the next section */
+  --hero-row: 0.25; /* starting height of the bottom row */
+  --hero-scroll: 0.9; /* how much scrolling it takes */
+  --jam-guitar: 1;
+  --jam-sound: 1; /* how loud the sound waves are */
+  --jam-water: 0.77; /* where the water settles */
   --footer-gap: 60px; /* above "Let's work together" */
   --wheelhouse-color: var(--color-text-primary);
 
@@ -191,46 +191,38 @@ body {
 /* ── Hero ─────────────────────────────────────────────────────────── */
 /* The pin is the whole page, held at the top until the runway scrolls by. That
    lets the hero be shorter than the screen with the next section in view. */
-.hero-pin { position: sticky; top: 0; --hero-h: clamp(620px, 86svh, var(--hero-height)); }
-.hero-runway { height: calc(clamp(620px, 86svh, var(--hero-height)) * var(--hero-scroll)); }
-.hero-view { height: var(--hero-h); }
-.hero-bento {
-  --pad: 10px; --gap: 10px; --top: 56px; --bot: 10px; --inset: 16px;
-  --room: calc(var(--hero-h) - var(--top) - var(--bot));
-  --hb: calc(var(--room) * var(--hero-small));
-  --lw: calc((100% - 2 * var(--pad) - var(--gap)) * var(--hero-left));
-  --pic: calc(var(--room) * var(--hero-small) * var(--hero-picture));
-  position: relative; height: 100%; max-width: 1440px; margin-inline: auto;
-}
-.hero-w { position: absolute; }
-.hero-w > .cutout { height: 100%; }
-.hero-w1 { left: var(--pad); top: var(--top); width: var(--lw); bottom: calc(var(--bot) + var(--hb) + var(--gap)); }
-.hero-w2 { --pattern-anchor: 0 100%; left: var(--pad); right: var(--pad); bottom: var(--bot); height: var(--hb); }
-.hero-w3 { left: calc(var(--pad) + var(--lw) + var(--gap)); right: var(--pad); top: var(--top); bottom: calc(var(--bot) + var(--hb) + var(--gap)); }
-.hero-text { position: absolute; left: 0; right: 0; top: 0; padding-inline: var(--inset); transform: translateY(40px); }
-.hero-fig { position: absolute; top: 0; left: 50%; width: calc(132% * var(--hero-guitar)); max-width: none; height: auto; transform: translate(-42%, 24px); filter: drop-shadow(1px 4px 5px rgb(0 0 0 / 0.25)); }
-.hero-pic { position: absolute; left: calc(var(--pic) * -0.06); bottom: calc(var(--pic) * -0.09); height: var(--pic); width: auto; max-width: none; filter: drop-shadow(1px 3px 4px rgb(0 0 0 / 0.25)); }
-.hero-list { position: absolute; left: max(112px, calc(var(--pic) * 0.95 + 18px)); top: 16px; }
-.hero-list li { opacity: 0.15; }
-.hero-dog { position: absolute; left: 57%; right: 8px; top: 16px; opacity: 0; }
+.hero-pin { position: sticky; top: 0; }
+.hero-runway { height: 0; }
+.hero { width: 100%; max-width: 1440px; margin: 0 auto min(var(--hero-below), 80px); padding: calc(46px + min(var(--hero-top), 24px)) 10px 0; }
+.hero-bento { display: flex; flex-direction: column; gap: 10px; }
+.hero-text { padding: 30px 20px 0; }
+.hero-cafe { position: absolute; left: 50%; bottom: 0; height: 250px; width: auto; max-width: none; translate: -50% 0; filter: drop-shadow(1px 4px 5px rgb(0 0 0 / 0.25)); animation: hero-climb 0.9s 0.1s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+.hero-text { animation: hero-rise 0.7s 0.25s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
+.hero-desk { padding-bottom: 270px; }
+.hero-list { padding: 20px; }
+.hero-jam { height: 250px; }
+.jam-guitar { position: absolute; left: 0; top: 0; height: auto; max-width: none; filter: drop-shadow(-1px 4px 5px rgb(0 0 0 / 0.25)); }
+.jam-line { fill: none; stroke: var(--color-accent); stroke-width: calc(var(--wave-weight) * 1.5); stroke-linejoin: round; }
 @media (min-width: 768px) {
-  .hero-bento { --pad: 30px; --gap: 20px; --top: 84px; --bot: 24px; --inset: 30px; }
-  .hero-w2 { right: auto; width: var(--lw); }
-  .hero-w3 { bottom: var(--bot); }
-  .hero-fig { width: calc(102% * var(--hero-guitar)); transform: translate(-50%, 34px); }
-  .hero-list { left: max(140px, calc(var(--pic) * 0.95 + 30px)); top: 26px; }
-  .hero-dog { left: 56%; top: 26px; }
+  .hero, .hero-runway { --hero-h: clamp(680px, 90svh, var(--hero-height)); }
+  .hero-runway { height: calc(var(--hero-h) * var(--hero-scroll)); }
+  .hero { height: var(--hero-h); margin-bottom: var(--hero-below); padding: calc(72px + var(--hero-top)) 30px 0; }
+  .hero-bento { --row: 25%; display: grid; height: 100%; gap: 20px; grid-template: minmax(0, 1fr) var(--row) / repeat(2, minmax(0, 1fr)); }
+  .hero-desk { grid-column: 1 / -1; padding-bottom: 0; }
+  .hero-cafe { left: clamp(10px, 3%, 40px); height: calc(100% - 20px); translate: none; }
+  .hero-text { position: absolute; left: 50%; right: 30px; top: 0; bottom: 0; padding: 0; display: flex; flex-direction: column; justify-content: center; }
+  .hero-list { position: absolute; padding: 26px 30px; }
+  .hero-jam { height: auto; }
 }
 @media (min-width: 1024px) {
-  .hero-bento { --pad: 60px; --inset: 40px; }
+  .hero { padding-inline: 60px; }
+  .hero-list { padding-inline: 40px; }
 }
-@keyframes hero-rise { from { opacity: 0; translate: 0 28px; } }
-@keyframes hero-climb { from { translate: 0 60vh; } }
-.hero-rise { animation: hero-rise 0.7s 0.25s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
-.hero-climb { animation: hero-climb 0.9s 0.1s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+@keyframes hero-rise { from { opacity: 0; transform: translateY(28px); } }
+@keyframes hero-climb { from { transform: translateY(60vh); } }
 @media (prefers-reduced-motion: reduce) {
   .hero-runway { height: 0; }
-  .hero-rise, .hero-climb { animation: none; }
+  .hero-cafe, .hero-text { animation: none; }
 }
 
 ::selection {

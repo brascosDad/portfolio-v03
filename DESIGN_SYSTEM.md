@@ -49,7 +49,7 @@ One family: Hanken Grotesk. Five styles, two weights (regular and bold). Each st
 | Small   | `text-small`             | 13 to 16px       | Captions, badges, fine print             |
 | Eyebrow | `text-eyebrow uppercase` | 13 to 16px       | All-caps section labels                  |
 
-Minor headings are `text-body font-bold`. The hero line is the one place H2 size is set regular.
+Minor headings are `text-body font-bold`.
 
 ---
 
@@ -94,11 +94,14 @@ Orange rings that run under the paper. Add `waves` to a `<Window>`, wrap the gro
 
 | State          | Behavior                                                                          |
 | -------------- | --------------------------------------------------------------------------------- |
-| Load           | Text rises, guitar photo climbs in.                                                |
-| Scroll 0–100%  | Ernest moves up, locked to the scroll with no easing.                              |
-| Scroll 0–50%   | Small window grows from 23.6% to 38.2% of the height, or until Wheelhouse fits.    |
-| Scroll 50–90%  | The moment Wheelhouse is in, Doghouse pushes over and shoves the photo out.        |
-| Reduced motion | No pinning. Everything is shown in its final place.                                |
+| Load           | Text fades up, café photo climbs in.                                              |
+| Scroll 0–45%   | Bottom row grows until Wheelhouse fits. Ernest moves up; sound leaves the guitar. |
+| Scroll 42–70%  | He slides off to the right. The sound calms into water.                           |
+| Scroll 50–100% | The water drops and he rows in from the left.                                     |
+| Phone          | No pin. Wheelhouse is open, and the guitar box plays as it scrolls through view.  |
+| Reduced motion | No pin. Everything open, boat on the water.                                       |
+
+`sketch-shapes.tsx` draws the notebook lines: scribbles that tidy into screens. `guitar-to-boat.tsx` draws the sound and water.
 
 ### Fix-it slider (`fix-it.tsx`, words in each case study's `fix`)
 

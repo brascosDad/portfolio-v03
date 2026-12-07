@@ -13,7 +13,7 @@ export const typeStyles = [
   { name: "Heading 1", className: "text-h1", sample: "Hi, I’m Ernest." },
   { name: "Heading 2", className: "text-h2", sample: "Wheelhouse" },
   { name: "Body", className: "text-body", sample: "I love making complex tools feel easy." },
-  { name: "Small", className: "text-small", sample: "Two short videos, about 4 min each" },
+  { name: "Small", className: "text-small", sample: "Built from scratch" },
   { name: "Eyebrow", className: "text-eyebrow uppercase", sample: "Case studies" },
 ];
 
