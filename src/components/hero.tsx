@@ -3,20 +3,20 @@
 import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { hero } from "@/data/hero";
-import { clamp, ease, mix, type Scrubbed } from "@/lib/motion";
+import { clamp, mix, type Scrubbed } from "@/lib/motion";
 import { readToken, TOKENS_CHANGED } from "@/lib/tokens";
 import { GuitarToBoat } from "./guitar-to-boat";
-import { SketchShapes } from "./sketch-shapes";
+import { NotebookRings } from "./notebook-rings";
 import { Window } from "./window";
 
 // Work on top, play underneath. On wide screens the page holds still while the
-// bottom row grows to show all of Wheelhouse (0–45% of the scroll) and the
-// guitar turns into the boat. On phones everything is already open, and the
+// bottom row grows and Wheelhouse scrolls up into it. Its last item lands as the
+// boat does. On phones everything is already open, and the
 // guitar box plays as it scrolls through view.
 export function Hero() {
   const section = useRef<HTMLElement>(null);
   const cafe = useRef<HTMLImageElement>(null);
-  const shapes = useRef<Scrubbed>(null);
+  const rings = useRef<Scrubbed>(null);
   const jam = useRef<Scrubbed>(null);
 
   useEffect(() => {
@@ -25,7 +25,7 @@ export function Hero() {
     const bento = root.querySelector<HTMLElement>(".hero-bento")!;
     const list = root.querySelector<HTMLElement>(".hero-list")!;
     const jamBox = root.querySelector<HTMLElement>(".hero-jam")!;
-    const rows = [...list.querySelectorAll("li")];
+    const heading = list.querySelector<HTMLElement>("h2")!;
     const still = matchMedia("(prefers-reduced-motion: reduce)");
     const wide = matchMedia("(min-width: 768px)");
 
@@ -42,22 +42,22 @@ export function Hero() {
 
     let start = 0;
     let end = 0;
+    let hidden = 0;
     const measure = () => {
       const room = bento.clientHeight;
       start = room * readToken("--hero-row");
-      end = Math.max(start, Math.min(room * 0.6, list.offsetHeight));
+      end = Math.max(start, Math.min(room * 0.6, Math.max(room * 0.45, list.offsetHeight)));
+      // Just the heading shows at first, sitting on the bottom edge.
+      hidden = 20 + list.querySelector("ul")!.getBoundingClientRect().bottom - heading.getBoundingClientRect().bottom;
     };
 
     let last = -1;
     const draw = (p: number) => {
       last = p;
-      const grow = wide.matches ? clamp(p / 0.45) : 1;
+      const grow = wide.matches ? clamp(p / 0.92) : 1;
       bento.style.setProperty("--row", `${mix(start, end, grow)}px`);
-      rows.forEach((row, i) => {
-        const u = ease((grow * 1.3 - i * 0.1) / 0.35);
-        row.style.opacity = String(0.15 + 0.85 * u);
-      });
-      shapes.current?.draw(p);
+      list.style.transform = `translateY(${(1 - grow) * hidden}px)`;
+      rings.current?.draw(p);
       jam.current?.draw(p);
     };
     // No easing between the scroll and the page: they move as one.
@@ -87,7 +87,7 @@ export function Hero() {
     <section ref={section} className="hero">
       <div className="hero-bento">
         <Window className="hero-desk">
-          <SketchShapes ref={shapes} from={cafe} at={[0.64, 0.71]} />
+          <NotebookRings ref={rings} from={cafe} at={[0.64, 0.71]} />
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             ref={cafe}

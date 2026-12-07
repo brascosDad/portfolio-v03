@@ -95,19 +95,19 @@
   /* Waves: the orange sound rings under the paper */
   --wave-count: 11;
   --wave-weight: 1.4px;
+  --wave-gap: 38px; /* space between lines in the hero: rings, sound and water */
   --wave-strength: 0.9;
   --wave-fade: 2; /* higher = disappears sooner as it travels */
   --wave-speed: 1.68;
 
   /* Hero */
-  --hero-height: 820px; /* tallest it gets, header included */
-  --hero-top: 48px; /* space under the header */
-  --hero-below: 120px; /* space before the next section */
+  --hero-height: 1020px; /* tallest it gets, header included */
+  --hero-top: 120px; /* space under the header */
+  --hero-below: 240px; /* space before the next section */
   --hero-row: 0.25; /* starting height of the bottom row */
-  --hero-scroll: 0.9; /* how much scrolling it takes */
+  --hero-scroll: 0.8; /* how much scrolling it takes */
   --jam-guitar: 1;
-  --jam-sound: 1; /* how loud the sound waves are */
-  --jam-water: 0.77; /* where the water settles */
+  --jam-water: 0.68; /* where the water settles */
   --footer-gap: 60px; /* above "Let's work together" */
   --wheelhouse-color: var(--color-text-primary);
 
@@ -198,16 +198,16 @@ body {
 .hero-list { padding: 20px; }
 .hero-jam { height: 250px; }
 .jam-guitar { position: absolute; left: 0; top: 0; height: auto; max-width: none; filter: drop-shadow(-1px 4px 5px rgb(0 0 0 / 0.25)); }
-.jam-line { fill: none; stroke: var(--color-accent); stroke-width: calc(var(--wave-weight) * 1.5); stroke-linejoin: round; }
+.waves .jam-line { opacity: var(--wave-strength); }
 @media (min-width: 768px) {
   .hero, .hero-runway { --hero-h: clamp(680px, 90svh, var(--hero-height)); }
   .hero-runway { height: calc(var(--hero-h) * var(--hero-scroll)); }
-  .hero { height: var(--hero-h); margin-bottom: var(--hero-below); padding: calc(72px + var(--hero-top)) 30px 0; }
+  .hero { height: var(--hero-h); margin-bottom: var(--hero-below); padding: calc(72px + min(var(--hero-top), 11svh)) 30px 0; }
   .hero-bento { --row: 25%; display: grid; height: 100%; gap: 20px; grid-template: minmax(0, 1fr) var(--row) / repeat(2, minmax(0, 1fr)); }
   .hero-desk { grid-column: 1 / -1; padding-bottom: 0; }
   .hero-cafe { left: clamp(10px, 3%, 40px); height: calc(100% - 20px); translate: none; }
   .hero-text { position: absolute; left: 50%; right: 30px; top: 0; bottom: 0; padding: 0; display: flex; flex-direction: column; justify-content: center; }
-  .hero-list { position: absolute; padding: 26px 30px; }
+  .hero-list { position: absolute; bottom: 0; padding: 36px 30px; }
   .hero-jam { height: auto; }
 }
 @media (min-width: 1024px) {

@@ -86,6 +86,7 @@ Orange rings that run under the paper. Add `waves` to a `<Window>`, wrap the gro
 | Token             | Default | What it does                       |
 | ----------------- | ------- | ---------------------------------- |
 | `--wave-count`    | 11      | How many (up to 16)                |
+| `--wave-gap`      | 38px    | Space between lines in the hero    |
 | `--wave-weight`   | 1.4px   | Thickness                          |
 | `--wave-strength` | 0.9     | Overall opacity                    |
 | `--wave-fade`     | 2       | How fast they fade with distance   |
@@ -96,13 +97,14 @@ Orange rings that run under the paper. Add `waves` to a `<Window>`, wrap the gro
 | State          | Behavior                                                                          |
 | -------------- | --------------------------------------------------------------------------------- |
 | Load           | Text fades up, café photo climbs in.                                              |
-| Scroll 0–45%   | Bottom row grows until Wheelhouse fits. Ernest moves up; sound leaves the guitar. |
-| Scroll 42–70%  | He slides off to the right. The sound calms into water.                           |
-| Scroll 50–100% | The water drops and he rows in from the left.                                     |
+| Scroll 0–92%   | Bottom row grows; Wheelhouse scrolls up into it. Its last item lands with the boat. |
+| Scroll 0–40%   | Ernest moves up; rings spread from the guitar.                                    |
+| Scroll 36–70%  | He slides off to the right. The rings flatten into water.                         |
+| Scroll 50–92%  | The water drops and he rows in from the left.                                     |
 | Phone          | No pin. Wheelhouse is open, and the guitar box plays as it scrolls through view.  |
 | Reduced motion | No pin. Everything open, boat on the water.                                       |
 
-`sketch-shapes.tsx` draws the notebook lines: scribbles that tidy into screens. `guitar-to-boat.tsx` draws the sound and water.
+Every line in the hero uses `--wave-gap` and `--wave-weight`. Rings that share a center never cross.
 
 ### Outcomes (`outcomes.tsx`, numbers in each case study's `outcomes`)
 
