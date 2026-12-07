@@ -205,7 +205,6 @@ export function WorkCard({ study }: WorkCardProps) {
     { type: "placeholder" as const, alt: "Detail" },
   ];
 
-
   return (
     <div className="group pt-[10px]">
       {/* Year */}
@@ -213,8 +212,14 @@ export function WorkCard({ study }: WorkCardProps) {
         {study.meta.year}
       </p>
 
+      {/* Where, and as what */}
+      <p className="mt-5 text-body text-text-primary">
+        <span className="font-bold">{study.meta.company}</span>
+        <span className="text-text-muted">, {study.meta.role}</span>
+      </p>
+
       {/* Title */}
-      <h3 className="mt-[5px] text-h2 text-text-primary">
+      <h3 className="mt-10 text-h2 text-text-primary">
         {study.title.split(/\s[—\u2014]\s/)[1] || study.title}
       </h3>
 
@@ -347,22 +352,16 @@ export function WorkCard({ study }: WorkCardProps) {
         </div>
       )}
 
-      <div className="mt-20 flex flex-col gap-10 md:flex-row md:items-baseline md:justify-between md:gap-40">
-        <p className="text-body text-text-primary">
-          <span className="font-bold">{study.meta.company}</span>
-          <span className="text-text-muted">, {study.meta.role}</span>
-        </p>
-            <Link
-              href={`/${study.slug}`}
-              className="inline-flex items-center gap-2 shrink-0 text-body font-bold text-accent hover:underline"
-            >
-              More details
-              <svg width="16" height="16" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <path d="M4 10H16M16 10L11 5M16 10L11 15" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
-            </Link>
-      </div>
-
+      <Link
+        href={`/${study.slug}`}
+        aria-label={`More details about ${study.meta.company}`}
+        className="mt-20 inline-flex items-center gap-2 text-body font-bold text-accent hover:underline"
+      >
+        More details
+        <svg width="16" height="16" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M4 10H16M16 10L11 5M16 10L11 15" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      </Link>
     </div>
   );
 }
