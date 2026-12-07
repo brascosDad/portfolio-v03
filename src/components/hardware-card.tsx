@@ -15,7 +15,7 @@ export function HardwareCard({ item }: HardwareCardProps) {
   return (
     <div
       ref={ref}
-      className="relative overflow-hidden rounded-md aspect-[3/4] bg-bg-secondary"
+      className="cutout aspect-[3/4]"
     >
       {/* Product image */}
       <div className="absolute inset-0 bg-bg-secondary" />
@@ -48,17 +48,17 @@ export function HardwareCard({ item }: HardwareCardProps) {
           transition: "opacity 0.42s ease 0.16s, transform 0.42s ease 0.16s",
         }}
       >
-        <p className="ml-[10px] text-[16px] md:text-[18px] lg:text-[20px] font-medium text-text-primary">
+        <p className="ml-[10px] text-body font-bold text-text-primary">
           {item.name}
         </p>
-        <p className="ml-[10px] mt-0 text-[16px] md:text-[18px] lg:text-[20px] text-text-secondary">
+        <p className="ml-[10px] mt-0 text-body text-text-secondary">
           {item.company}
         </p>
         <div className="mt-[10px] flex flex-wrap gap-[5px]">
           {item.roles.map((role) => (
             <span
               key={role}
-              className="text-[12px] md:text-[14px] lg:text-[16px] uppercase tracking-wider px-[10px] py-[5px] text-text-muted border border-border"
+              className="text-eyebrow uppercase px-[10px] py-[5px] text-text-muted border border-border"
               style={{ borderRadius: "20px" }}
             >
               {role}

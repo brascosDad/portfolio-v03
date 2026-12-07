@@ -9,7 +9,7 @@ export default function HomePage() {
   return (
     <div className="flex flex-col">
       <Hero />
-      <div className="mt-[120px]"><WalkthroughsSection /></div>
+      <div className="mt-[40px] md:mt-[60px]"><WalkthroughsSection /></div>
       <div className="mt-[60px]"><WorkSection /></div>
       <div className="mt-[60px]"><Marquee /></div>
       <div className="mt-[60px]"><HardwareSection /></div>

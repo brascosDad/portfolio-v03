@@ -48,7 +48,7 @@ interface WorkCardProps {
 
 function PhoneFrame({ children }: { children: React.ReactNode }) {
   return (
-    <div className="relative rounded-[44px] bg-[#1a1a1a] p-[8px] shadow-xl">
+    <div className="relative rounded-[44px] bg-text-primary p-[8px]">
       <div
         className="relative rounded-[36px] overflow-hidden bg-white"
         style={{ width: 390, height: 780 }}
@@ -210,12 +210,12 @@ export function WorkCard({ study }: WorkCardProps) {
   return (
     <div className="group pt-[10px]">
       {/* Year */}
-      <p className="text-[12px] md:text-[14px] lg:text-[16px] font-medium tracking-wider text-text-secondary">
+      <p className="text-small font-bold tracking-wider text-text-secondary">
         {study.meta.year}
       </p>
 
       {/* Title */}
-      <h3 className="mt-[5px] text-[20px] md:text-[22px] lg:text-[24px] font-semibold tracking-tight text-text-primary">
+      <h3 className="mt-[5px] text-h2 text-text-primary">
         {study.title.split(/\s[—\u2014]\s/)[1] || study.title}
       </h3>
 
@@ -225,10 +225,10 @@ export function WorkCard({ study }: WorkCardProps) {
           {study.aiTools.map((tool) => (
             <span
               key={tool}
-              className="px-[12px] py-[4px] text-[12px] md:text-[14px] lg:text-[16px] text-text-primary rounded-full"
+              className="px-[12px] py-[4px] text-small text-text-primary rounded-full"
               style={{
                 background:
-                  "linear-gradient(#FFFFFF, #FFFFFF) padding-box, linear-gradient(120deg, #F23505 0%, #EC4899 35%, #8B5CF6 65%, #3B82F6 100%) border-box",
+                  "linear-gradient(white, white) padding-box, var(--gradient-ai) border-box",
                 border: "1.5px solid transparent",
               }}
             >
@@ -249,7 +249,7 @@ export function WorkCard({ study }: WorkCardProps) {
             <div
               key={i}
               className={clsx(
-                "bg-bg-secondary rounded-md overflow-hidden flex items-center justify-center",
+                "cutout flex items-center justify-center",
                 isPhoneFrame
                   ? "py-[40px] px-[20px]"
                   : "px-[20px] py-[30px] h-[350px] md:h-[700px]",
@@ -261,21 +261,21 @@ export function WorkCard({ study }: WorkCardProps) {
         })}
 
         {layout !== "side-by-side" && (
-          <div className="md:col-span-2 bg-bg-secondary rounded-md px-[20px] pt-[10px] md:px-[30px] md:pt-[20px] pb-0">
+          <div className="md:col-span-2 cutout px-[20px] pt-[10px] md:px-[30px] md:pt-[20px] pb-0">
             <BentoCell media={media[0]} />
           </div>
         )}
 
         {layout === "hero-split" && media[1] && media[2] && (
           <>
-            <div className="bg-bg-secondary rounded-md px-[20px] py-[20px] md:px-[40px] md:py-[30px] h-[350px] md:h-[700px] overflow-hidden">
+            <div className="cutout px-[20px] py-[20px] md:px-[40px] md:py-[30px] h-[350px] md:h-[700px] overflow-hidden">
               <img
                 src={media[1].src || ""}
                 alt={media[1].alt || ""}
                 className="mx-auto object-contain rounded-lg h-full"
               />
             </div>
-            <div className="bg-bg-secondary rounded-md px-[20px] py-[20px] md:px-[40px] md:py-[30px] h-[350px] md:h-[700px] overflow-hidden">
+            <div className="cutout px-[20px] py-[20px] md:px-[40px] md:py-[30px] h-[350px] md:h-[700px] overflow-hidden">
               <video
                 autoPlay
                 loop
@@ -290,7 +290,7 @@ export function WorkCard({ study }: WorkCardProps) {
         )}
 
         {layout === "hero-hero" && media[1] && (
-          <div className="md:col-span-2 bg-bg-secondary rounded-md px-[20px] py-[20px] md:px-[30px] md:py-[30px] aspect-[3/1] overflow-hidden flex items-center justify-center">
+          <div className="md:col-span-2 cutout px-[20px] py-[20px] md:px-[30px] md:py-[30px] aspect-[3/1] flex items-center justify-center">
             <video
               autoPlay
               loop
@@ -315,7 +315,7 @@ export function WorkCard({ study }: WorkCardProps) {
               {media.slice(1).map((item, i) => (
                 <div
                   key={i}
-                  className="bg-bg-secondary rounded-md py-[30px] px-[20px] overflow-hidden flex items-center justify-center h-[350px]"
+                  className="cutout py-[30px] px-[20px] flex items-center justify-center h-[350px]"
                 >
                   <img
                     src={item.src || ""}
@@ -326,7 +326,7 @@ export function WorkCard({ study }: WorkCardProps) {
               ))}
             </div>
             {/* Tablet/desktop: grouped in one cell, three-up */}
-            <div className="hidden md:block md:col-span-2 bg-bg-secondary rounded-md py-[40px] px-[30px] overflow-hidden">
+            <div className="hidden md:block md:col-span-2 cutout py-[40px] px-[30px] overflow-hidden">
               <div className="flex items-center justify-center gap-[20px] h-[500px]">
                 {media.slice(1).map((item, i) => (
                   <img
@@ -345,71 +345,71 @@ export function WorkCard({ study }: WorkCardProps) {
       {/* Meta row: Company, Role, Problem, Outcome */}
       <div className="mt-[30px] grid grid-cols-1 gap-[30px] md:grid-cols-[auto_auto_1fr_1fr] md:gap-[40px] lg:gap-[80px]">
         <div>
-          <h4 className="text-[16px] md:text-[18px] lg:text-[20px] font-medium uppercase tracking-wider text-text-muted">
+          <h4 className="text-eyebrow uppercase text-text-muted">
             Company
           </h4>
-          <p className="mt-[5px] md:mt-[20px] text-[16px] md:text-[18px] lg:text-[20px] text-text-primary">
+          <p className="mt-[5px] md:mt-[20px] text-body text-text-primary">
             {study.meta.company}
           </p>
         </div>
         <div>
-          <h4 className="text-[16px] md:text-[18px] lg:text-[20px] font-medium uppercase tracking-wider text-text-muted">
+          <h4 className="text-eyebrow uppercase text-text-muted">
             Role
           </h4>
-          <p className="mt-[5px] md:mt-[20px] text-[16px] md:text-[18px] lg:text-[20px] text-text-primary">
+          <p className="mt-[5px] md:mt-[20px] text-body text-text-primary">
             {study.meta.role}
           </p>
         </div>
         <div>
-          <h4 className="text-[16px] md:text-[18px] lg:text-[20px] font-medium uppercase tracking-wider text-text-muted">
+          <h4 className="text-eyebrow uppercase text-text-muted">
             Problem
           </h4>
           <div className="mt-[5px] md:mt-[20px] space-y-2">
             {problemPoints.map((point, i) => (
-              <p key={i} className={clsx("text-[16px] md:text-[18px] lg:text-[20px] text-text-primary leading-snug", i === 0 && point.endsWith(":") && "font-medium")}>
+              <p key={i} className={clsx("text-body text-text-primary", i === 0 && point.endsWith(":") && "font-bold")}>
                 {point}
               </p>
             ))}
           </div>
         </div>
         <div>
-          <h4 className="text-[16px] md:text-[18px] lg:text-[20px] font-medium uppercase tracking-wider text-text-muted">
+          <h4 className="text-eyebrow uppercase text-text-muted">
             Outcome
           </h4>
           <div className="mt-[5px] md:mt-[20px] space-y-2">
             {outcomePoints.map((point, i) => (
               <div key={i} className="flex items-start gap-[10px]">
-                <span className="flex-shrink-0 mt-[2px]">
+                <span className="flex-shrink-0 mt-[4px] text-accent">
                   {/eliminat/i.test(point) ? (
                     <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-                      <circle cx="10" cy="10" r="9" stroke="#F23505" strokeWidth="2" />
-                      <path d="M7 7L13 13M13 7L7 13" stroke="#F23505" strokeWidth="2" strokeLinecap="round" />
+                      <circle cx="10" cy="10" r="9" stroke="currentColor" strokeWidth="2" />
+                      <path d="M7 7L13 13M13 7L7 13" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
                     </svg>
                   ) : /decreas|reduc/i.test(point) ? (
                     <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-                      <circle cx="10" cy="10" r="9" stroke="#F23505" strokeWidth="2" />
-                      <path d="M10 5.5V14.5M10 14.5L6.5 11M10 14.5L13.5 11" stroke="#F23505" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                      <circle cx="10" cy="10" r="9" stroke="currentColor" strokeWidth="2" />
+                      <path d="M10 5.5V14.5M10 14.5L6.5 11M10 14.5L13.5 11" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
                     </svg>
                   ) : /adopt|daily active|prototype|roadmap|tested/i.test(point) ? (
                     <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-                      <circle cx="10" cy="10" r="9" stroke="#F23505" strokeWidth="2" />
-                      <path d="M6.5 10.5L9 13L13.5 7.5" stroke="#F23505" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                      <circle cx="10" cy="10" r="9" stroke="currentColor" strokeWidth="2" />
+                      <path d="M6.5 10.5L9 13L13.5 7.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
                     </svg>
                   ) : (
                     <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-                      <circle cx="10" cy="10" r="9" stroke="#F23505" strokeWidth="2" />
-                      <path d="M10 14.5V5.5M10 5.5L6.5 9M10 5.5L13.5 9" stroke="#F23505" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                      <circle cx="10" cy="10" r="9" stroke="currentColor" strokeWidth="2" />
+                      <path d="M10 14.5V5.5M10 5.5L6.5 9M10 5.5L13.5 9" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
                     </svg>
                   )}
                 </span>
-                <p className="text-[16px] md:text-[18px] lg:text-[20px] text-text-primary leading-snug">
+                <p className="text-body text-text-primary">
                   {point}
                 </p>
               </div>
             ))}
             <Link
               href={`/${study.slug}`}
-              className="inline-flex items-center gap-2 mt-2 text-[16px] md:text-[18px] lg:text-[20px] font-medium text-accent hover:underline"
+              className="inline-flex items-center gap-2 mt-2 text-body font-bold text-accent hover:underline"
             >
               More details
               <svg width="16" height="16" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">

@@ -3,6 +3,7 @@ import { Hanken_Grotesk, Roboto, Alfa_Slab_One, Space_Grotesk, Inter } from "nex
 import Script from "next/script";
 import "./globals.css";
 import { Nav } from "@/components/nav";
+import { TweakPanel } from "@/components/system/tweak-panel";
 import { GA4_MEASUREMENT_ID } from "@/lib/analytics";
 
 const hankenGrotesk = Hanken_Grotesk({
@@ -66,6 +67,7 @@ export default function RootLayout({
         </Script>
         <Nav />
         <main>{children}</main>
+        {process.env.NEXT_PUBLIC_VERCEL_ENV !== "production" && <TweakPanel />}
       </body>
     </html>
   );

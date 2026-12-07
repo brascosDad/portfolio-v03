@@ -4,9 +4,11 @@
   "description": "",
   "scripts": {
     "dev": "next dev",
+    "prebuild": "node scripts/check-design-system.mjs && node scripts/export-tokens.mjs",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "eslint src",
+    "check:design": "node scripts/check-design-system.mjs"
   },
   "keywords": [],
   "author": "",

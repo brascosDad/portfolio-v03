@@ -12,7 +12,10 @@
 
   /* ── Colors: Background ────────────────────── */
   --color-bg-primary: #FFFFFF;
-  --color-bg-secondary: #F7F7F7;
+  --color-bg-secondary: #EFEFEF; /* the gray layer under the paper */
+
+  /* ── Colors: Device frames (product mockups) ─ */
+  --color-device: #8A8A8C;
 
   /* ── Colors: Border ────────────────────────── */
   --color-border: #E5E5E5;
@@ -21,6 +24,29 @@
   --font-display: var(--font-hanken), ui-sans-serif, system-ui, sans-serif;
   --font-sans: var(--font-hanken), ui-sans-serif, system-ui, sans-serif;
   --font-heading: var(--font-hanken), ui-sans-serif, system-ui, sans-serif;
+
+  /* Five type styles. Size, line height, tracking and weight travel together,
+     so a heading is one class. Two weights: 400 and 700. */
+  --text-h1: clamp(1.75rem, 1.1rem + 2.6vw, 2.875rem);
+  --text-h1--line-height: 1.08;
+  --text-h1--letter-spacing: -0.025em;
+  --text-h1--font-weight: 700;
+
+  --text-h2: clamp(1.25rem, 1.05rem + 0.8vw, 1.625rem);
+  --text-h2--line-height: 1.2;
+  --text-h2--letter-spacing: -0.015em;
+  --text-h2--font-weight: 700;
+
+  --text-body: clamp(1rem, 0.9rem + 0.4vw, 1.25rem);
+  --text-body--line-height: 1.45;
+
+  --text-small: clamp(0.8125rem, 0.77rem + 0.2vw, 1rem);
+  --text-small--line-height: 1.45;
+
+  --text-eyebrow: clamp(0.8125rem, 0.77rem + 0.2vw, 1rem);
+  --text-eyebrow--line-height: 1.3;
+  --text-eyebrow--letter-spacing: 0.06em;
+  --text-eyebrow--font-weight: 700;
 
   /* ── Spacing ───────────────────────────────── */
   --spacing-0: 0px;
@@ -43,10 +69,70 @@
   --radius-lg: 30px;
 }
 
+/* ── Tokens the Tweak panel can change live ──────────────────────────
+   These are the only copy of each value. CSS uses them directly and the
+   hero reads them from here, so changing one line changes the whole site. */
+:root {
+  /* Cutout: the shadow a sheet of white paper casts into a hole */
+  --cutout-x: 3px;
+  --cutout-y: 9px;
+  --cutout-blur: 16px;
+  --cutout-spread: -4px;
+  --cutout-opacity: 0.33;
+  --cutout-edge: 0.16; /* the thin cut edge of the paper */
+  --shadow-cutout:
+    inset var(--cutout-x) var(--cutout-y) var(--cutout-blur) var(--cutout-spread) rgb(0 0 0 / var(--cutout-opacity)),
+    inset 1px 2px 0 rgb(0 0 0 / var(--cutout-edge));
+
+  /* Waves: the orange sound rings under the paper */
+  --wave-count: 11;
+  --wave-weight: 1.4px;
+  --wave-strength: 0.85;
+  --wave-fade: 1.6; /* higher = disappears sooner as it travels */
+  --wave-speed: 0.62;
+
+  /* Hero */
+  --hero-left: 0.54;
+  --hero-small: 0.24;
+  --hero-picture: 0.75;
+  --hero-guitar: 0.95;
+  --hero-pan: 1.28;
+  --hero-drift: 32;
+  --hero-scroll: 1.6;
+  --wheelhouse-color: var(--color-accent);
+
+  --gradient-ai: linear-gradient(120deg, #F23505 0%, #EC4899 35%, #8B5CF6 65%, #3B82F6 100%);
+}
+
+/* A hole in the paper. Every gray surface on the site is one of these. */
+@utility cutout {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  background-color: var(--color-bg-secondary);
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 20;
+    border-radius: inherit;
+    box-shadow: var(--shadow-cutout);
+    pointer-events: none;
+  }
+}
+
+/* The case study videos were exported on #F7F7F7. This lands that gray on the
+   cutout color so their edges don't show. (239 / 247) */
+.cutout video {
+  filter: brightness(0.9676);
+}
+
+/* clip, not hidden: hidden would break the hero's sticky position */
 html,
 body {
   max-width: 100vw;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 body {
@@ -57,13 +143,61 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-a {
-  text-decoration: none;
-  transition: font-weight 0.15s ease;
+.waves {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.waves path {
+  fill: none;
+  stroke: var(--color-accent);
+  stroke-width: var(--wave-weight);
+  vector-effect: non-scaling-stroke;
+  opacity: 0;
 }
 
-a:hover {
-  font-weight: 600;
+/* ── Hero ─────────────────────────────────────────────────────────── */
+.hero { height: calc(100svh * (1 + var(--hero-scroll))); min-height: calc(620px * (1 + var(--hero-scroll))); }
+.hero-view { position: sticky; top: 0; height: 100svh; min-height: 620px; }
+.hero-bento {
+  --pad: 10px; --gap: 10px; --top: 56px; --bot: 10px; --inset: 16px;
+  --room: calc(max(100svh, 620px) - var(--top) - var(--bot));
+  --hb: calc(var(--room) * var(--hero-small));
+  --lw: calc((100% - 2 * var(--pad) - var(--gap)) * var(--hero-left));
+  --pic: calc(var(--room) * var(--hero-small) * var(--hero-picture));
+  position: relative; height: 100%; max-width: 1440px; margin-inline: auto;
+}
+.hero-w { position: absolute; }
+.hero-w > .cutout { height: 100%; }
+.hero-w1 { left: var(--pad); top: var(--top); width: var(--lw); bottom: calc(var(--bot) + var(--hb) + var(--gap)); }
+.hero-w2 { left: var(--pad); right: var(--pad); bottom: var(--bot); height: var(--hb); }
+.hero-w3 { left: calc(var(--pad) + var(--lw) + var(--gap)); right: var(--pad); top: var(--top); bottom: calc(var(--bot) + var(--hb) + var(--gap)); }
+.hero-text { position: absolute; left: 0; right: 0; top: 0; padding-inline: var(--inset); transform: translateY(40px); }
+.hero-fig { position: absolute; top: 0; left: 50%; width: calc(132% * var(--hero-guitar)); max-width: none; height: auto; transform: translate(-42%, 24px); filter: drop-shadow(1px 4px 5px rgb(0 0 0 / 0.25)); }
+.hero-pic { position: absolute; left: calc(var(--pic) * -0.06); bottom: calc(var(--pic) * -0.09); height: var(--pic); width: auto; max-width: none; filter: drop-shadow(1px 3px 4px rgb(0 0 0 / 0.25)); }
+.hero-list { position: absolute; left: max(112px, calc(var(--pic) * 0.95 + 18px)); top: 16px; }
+.hero-list li { opacity: 0.15; }
+.hero-dog { position: absolute; left: 57%; right: 8px; top: 16px; opacity: 0; }
+@media (min-width: 768px) {
+  .hero-bento { --pad: 30px; --gap: 20px; --top: 84px; --bot: 24px; --inset: 30px; }
+  .hero-w2 { right: auto; width: var(--lw); }
+  .hero-w3 { bottom: var(--bot); }
+  .hero-fig { width: calc(102% * var(--hero-guitar)); transform: translate(-50%, 34px); }
+  .hero-list { left: max(140px, calc(var(--pic) * 0.95 + 30px)); top: 26px; }
+  .hero-dog { left: 56%; top: 26px; }
+}
+@media (min-width: 1024px) {
+  .hero-bento { --pad: 60px; --inset: 40px; }
+}
+@keyframes hero-rise { from { opacity: 0; translate: 0 28px; } }
+@keyframes hero-climb { from { translate: 0 60vh; } }
+.hero-rise { animation: hero-rise 0.7s 0.25s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
+.hero-climb { animation: hero-climb 0.9s 0.1s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+@media (prefers-reduced-motion: reduce) {
+  .hero { height: auto; min-height: 0; }
+  .hero-rise, .hero-climb { animation: none; }
 }
 
 ::selection {

@@ -27,7 +27,7 @@
 | Token                  | Value     | Utility              | Usage                              |
 | ---------------------- | --------- | -------------------- | ---------------------------------- |
 | `--color-bg-primary`     | `#FFFFFF` | `bg-bg-primary`      | Page background, card surfaces     |
-| `--color-bg-secondary`   | `#F7F7F7` | `bg-bg-secondary`    | Alternate section backgrounds      |
+| `--color-bg-secondary`   | `#EFEFEF` | `bg-bg-secondary`    | Alternate section backgrounds      |
 
 ### Border
 
@@ -39,24 +39,68 @@
 
 ## Typography
 
-### Font Families
+One family: Hanken Grotesk. Five styles, two weights (regular and bold). Each style is one class that sets size, line height, tracking and weight. Sizes are fluid, so there are no `md:` or `lg:` variants.
 
-| Token            | Font            | Utility        | Usage                                    |
-| ---------------- | --------------- | -------------- | ---------------------------------------- |
-| `--font-display` | Hanken Grotesk  | `font-display` | Display — name/logo treatment            |
-| `--font-sans`    | Hanken Grotesk  | `font-sans`    | Everything — headings, body, UI          |
-| `--font-heading` | Hanken Grotesk  | `font-heading` | Hero text, large display headings        |
+| Style   | Class                    | Phone to desktop | Use for                                  |
+| ------- | ------------------------ | ---------------- | ---------------------------------------- |
+| H1      | `text-h1`                | 28 to 46px       | One per page                             |
+| H2      | `text-h2`                | 20 to 26px       | Section headings, card titles, Wheelhouse |
+| Body    | `text-body`              | 16 to 20px       | Everything you read, nav, buttons        |
+| Small   | `text-small`             | 13 to 16px       | Captions, badges, fine print             |
+| Eyebrow | `text-eyebrow uppercase` | 13 to 16px       | All-caps section labels                  |
 
-### Type Scale
+Minor headings are `text-body font-bold`. The hero line is the one place H2 size is set regular.
 
-| Level     | Example                                              | Desktop (lg) | Tablet (md) | Mobile (default) |
-| --------- | ---------------------------------------------------- | ------------ | ----------- | ---------------- |
-| Display   | Role Descriptors (hero words)                        | 120px        | 100px       | 80px             |
-| Heading   | "Let's work together", Case Study titles             | 24px         | 22px        | 20px             |
-| Body      | Section headers, subtitles, nav links, button text, body copy, metadata | 20px | 18px | 16px |
-| Caption   | Copyright, badges, fine print                        | 16px         | 14px        | 12px             |
+---
 
-> Breakpoint mapping: Mobile = default, Tablet = `md:` (768px), Desktop = `lg:` (1024px)
+## Paper
+
+The page is a sheet of white paper. Every gray surface is a hole cut in it.
+
+| Token             | Default | What it does                          |
+| ----------------- | ------- | ------------------------------------- |
+| `--shadow-cutout` | built from the tokens below | The shadow inside every hole |
+| `--cutout-x`, `--cutout-y` | 3px, 9px | Direction and depth             |
+| `--cutout-blur`   | 16px    | Softness                              |
+| `--cutout-spread` | -4px    | Spread                                |
+| `--cutout-opacity` | 0.33   | Darkness                              |
+| `--cutout-edge`   | 0.16    | The thin cut edge of the paper        |
+
+Use `<Window>` (`window.tsx`), or the `cutout` class when the element has to be a button or grid cell. Never write a shadow by hand.
+
+### Waves
+
+Orange rings that run under the paper. Add `waves` to a `<Window>`, wrap the group in `<WaveField>`, and mark where the sound comes from with `data-wave-origin="x,y"` (fractions of that element). Rings move only on scroll.
+
+| Token             | Default | What it does                       |
+| ----------------- | ------- | ---------------------------------- |
+| `--wave-count`    | 11      | How many (up to 16)                |
+| `--wave-weight`   | 1.4px   | Thickness                          |
+| `--wave-strength` | 0.85    | Overall opacity                    |
+| `--wave-fade`     | 1.6     | How fast they fade with distance   |
+| `--wave-speed`    | 0.62    | How far they move per scroll       |
+
+### Hero (`hero.tsx`, words in `src/data/hero.ts`)
+
+| State          | Behavior                                                                          |
+| -------------- | --------------------------------------------------------------------------------- |
+| Load           | Text rises, guitar photo climbs in.                                                |
+| Scroll 0–60%   | Small window grows until Wheelhouse fits. Guitar photo pans to the feet.           |
+| Scroll 68–94%  | Wheelhouse slides left and pushes the sunglasses photo out.                        |
+| Scroll 80–97%  | Doghouse slides in.                                                                |
+| Reduced motion | No pinning. Everything is shown in its final place.                                |
+
+### Tweak panel
+
+On preview deploys and local dev, the Tweak button changes these tokens live. Copy settings gives CSS to paste into the `:root` block of `globals.css`. It never appears in production.
+
+---
+
+## Enforcement
+
+`npm run check:design` fails on hex colors, off-scale type, extra weights and hand-written cutouts. It runs before every build, so a violation blocks the deploy. `src/components/homedepot/` and `src/components/yonas-media/` are exempt because they recreate other products.
+
+Decisions and the before/after baseline are in `docs/design-system/`.
 
 ---
 
@@ -114,12 +158,12 @@ Home page video card: 16:9 thumbnail, title, subtitle. Data in `src/data/walkthr
 
 | Part           | Tokens                                                                 |
 | -------------- | ---------------------------------------------------------------------- |
-| Thumbnail      | `aspect-video rounded-md border border-border bg-bg-secondary`          |
+| Thumbnail      | `cutout aspect-video`          |
 | Play button    | 56px mobile / 72px md+, `rounded-full bg-accent text-bg-primary`         |
-| Duration chip  | `rounded-sm bg-text-primary text-bg-primary px-10 py-5`, Caption size    |
-| Title          | Heading scale, `font-bold text-text-primary`                            |
-| Subtitle       | Body scale, `text-text-muted`                                           |
-| Details line   | Caption scale, `text-text-secondary`                                    |
+| Duration chip  | `rounded-sm bg-text-primary text-bg-primary px-10 py-5`, `text-small`    |
+| Title          | `text-h2 text-text-primary`                            |
+| Subtitle       | `text-body` `text-text-muted`                                           |
+| Details line   | `text-small` `text-text-secondary`                                    |
 | Card gap       | `gap-20` thumbnail to text, `gap-5` title to subtitle                   |
 | Grid           | 1 column, `gap-40`; 2 columns at `md:`, `gap-30`                         |
 
@@ -132,33 +176,3 @@ States:
 | Hover        | Play button `bg-accent-hover`, scales to 105%.                          |
 | Focus        | Inset `ring-2 ring-accent` on the thumbnail button.                     |
 | Playing      | Thumbnail swaps for the Loom embed (autoplay). Details line and optional link pill appear under the subtitle. Fires GA4 `walkthrough_play` once per video. |
-
----
-
-## Quick Reference
-
-```html
-<!-- Display heading (name only) -->
-<h1 class="font-display text-4xl font-semibold">Ernest Son</h1>
-
-<!-- Subtitle / role -->
-<p class="text-text-secondary">Lead Product Designer</p>
-
-<!-- Body copy -->
-<p class="text-text-muted">Description text here...</p>
-
-<!-- Accent CTA button -->
-<a class="bg-accent hover:bg-accent-hover text-white rounded-sm px-20 py-10">
-  Get in touch
-</a>
-
-<!-- Card -->
-<div class="bg-bg-primary border border-border rounded-md p-20">
-  Card content
-</div>
-
-<!-- Alternate section -->
-<section class="bg-bg-secondary py-80">
-  Section content
-</section>
-```

@@ -101,12 +101,6 @@ export interface CaseStudy {
   ctaButtonHref?: string;
 }
 
-export interface ExperienceEntry {
-  title: string;
-  company: string;
-  period: string;
-}
-
 export interface HardwareEntry {
   name: string;
   company: string;

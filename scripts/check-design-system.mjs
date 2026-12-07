@@ -1,0 +1,76 @@
+// The design system's rules, as code. Runs before every build (see "prebuild"),
+// so a page that breaks a rule can't ship.
+//
+//   npm run check:design            fail on any violation
+//   npm run check:design -- --json  print counts (used for the baseline)
+import { readdirSync, readFileSync, statSync } from "node:fs";
+import { join, relative } from "node:path";
+
+const ROOT = process.env.DS_ROOT ?? process.cwd();
+
+// Recreations of other companies' products. They carry that product's own
+// look on purpose, so the site's rules don't apply.
+const EXEMPT = ["src/components/homedepot/", "src/components/yonas-media/"];
+
+export const RULES = [
+  {
+    id: "color",
+    why: "Use a color token (text-accent, bg-bg-secondary…), not a hex value.",
+    find: /#[0-9a-fA-F]{8}\b|#[0-9a-fA-F]{6}\b|#[0-9a-fA-F]{3}\b/g,
+  },
+  {
+    id: "type-size",
+    why: "Use one of the five type styles: text-h1, text-h2, text-body, text-small, text-eyebrow.",
+    find: /\btext-\[[\d.]+(?:px|rem)\]|\btext-(?:xs|sm|base|lg|xl|[2-9]xl)\b|fontSize:/g,
+  },
+  {
+    id: "type-weight",
+    why: "Two weights only: regular, and font-bold.",
+    find: /\bfont-(?:thin|light|medium|semibold|extrabold|black)\b|fontWeight:/g,
+  },
+  {
+    id: "cutout",
+    why: "Gray surfaces are paper cutouts. Use <Window> or the cutout class so the shadow comes from the token.",
+    find: /\bshadow-\[|\bshadow-(?:sm|md|lg|xl|2xl)\b|boxShadow:|rounded-md[^"`]*bg-bg-secondary|bg-bg-secondary[^"`]*rounded-md/g,
+  },
+];
+
+function files(dir) {
+  return readdirSync(dir).flatMap((name) => {
+    const path = join(dir, name);
+    if (statSync(path).isDirectory()) return files(path);
+    return /\.tsx$/.test(name) ? [path] : [];
+  });
+}
+
+const found = [];
+for (const path of files(join(ROOT, "src"))) {
+  const file = relative(ROOT, path).replaceAll("\\", "/");
+  if (EXEMPT.some((dir) => file.startsWith(dir))) continue;
+  readFileSync(path, "utf8").split("\n").forEach((line, i) => {
+    if (/^\s*(\/\/|\*|\{\/\*)/.test(line)) return;
+    for (const rule of RULES) {
+      for (const match of line.matchAll(rule.find)) {
+        found.push({ rule: rule.id, file, line: i + 1, text: match[0].slice(0, 60) });
+      }
+    }
+  });
+}
+
+const counts = Object.fromEntries(RULES.map((r) => [r.id, found.filter((f) => f.rule === r.id).length]));
+counts.total = found.length;
+
+if (process.argv.includes("--json")) {
+  console.log(JSON.stringify(counts, null, 2));
+} else if (found.length) {
+  for (const rule of RULES) {
+    const hits = found.filter((f) => f.rule === rule.id);
+    if (!hits.length) continue;
+    console.error(`\n${rule.id}: ${rule.why}`);
+    hits.forEach((h) => console.error(`  ${h.file}:${h.line}  ${h.text}`));
+  }
+  console.error(`\n${found.length} design system violations.`);
+  process.exit(1);
+} else {
+  console.log("Design system: no violations.");
+}

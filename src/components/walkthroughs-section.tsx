@@ -31,7 +31,7 @@ function WalkthroughCard({ item }: { item: Walkthrough }) {
 
   return (
     <article className="flex flex-col gap-20">
-      <div className="relative aspect-video overflow-hidden rounded-md border border-border bg-bg-secondary">
+      <div className="cutout aspect-video">
         {playing ? (
           <iframe
             src={`https://www.loom.com/embed/${item.loomId}?autoplay=1&hide_owner=true&hide_share=true&hideEmbedTopBar=true`}
@@ -60,24 +60,24 @@ function WalkthroughCard({ item }: { item: Walkthrough }) {
             >
               <PlayIcon />
             </span>
-            <span className="absolute bottom-10 right-10 md:bottom-20 md:right-20 rounded-sm bg-text-primary px-10 py-5 text-[12px] md:text-[14px] font-semibold text-bg-primary">
+            <span className="absolute bottom-10 right-10 md:bottom-20 md:right-20 rounded-sm bg-text-primary px-10 py-5 text-small font-bold text-bg-primary">
               {recorded ? item.duration : "Coming soon"}
             </span>
           </button>
         )}
       </div>
       <div className="flex flex-col gap-5">
-        <h3 className="text-[20px] md:text-[22px] lg:text-[24px] font-bold text-text-primary">{item.title}</h3>
-        <p className="text-[16px] md:text-[18px] lg:text-[20px] text-text-muted">{item.subtitle}</p>
+        <h3 className="text-h2 text-text-primary">{item.title}</h3>
+        <p className="text-body text-text-muted">{item.subtitle}</p>
         {playing && item.details && (
-          <p className="mt-5 text-[14px] md:text-[16px] text-text-secondary">{item.details}</p>
+          <p className="mt-5 text-small text-text-secondary">{item.details}</p>
         )}
         {playing && item.link?.href && (
           <a
             href={item.link.href}
             target="_blank"
             rel="noopener noreferrer"
-            className="mt-5 self-start rounded-sm border border-border px-20 py-10 text-[14px] md:text-[16px] font-semibold text-accent hover:border-accent"
+            className="mt-5 self-start rounded-sm border border-border px-20 py-10 text-small font-bold text-accent hover:border-accent"
           >
             {item.link.label}
           </a>
@@ -93,10 +93,10 @@ export function WalkthroughsSection() {
   return (
     <section id="walkthroughs" className="w-full bg-bg-primary max-w-[1440px] mx-auto px-10 md:px-30 lg:px-60">
       <div className="flex flex-col gap-5 md:flex-row md:items-baseline md:justify-between">
-        <h2 className="text-[16px] md:text-[18px] lg:text-[20px] font-semibold uppercase tracking-wider text-text-secondary">
+        <h2 className="text-eyebrow uppercase text-text-secondary">
           Walkthroughs
         </h2>
-        <p className="text-[14px] md:text-[16px] text-text-secondary">Two short videos · about 4 min each</p>
+        <p className="text-small text-text-secondary">Two short videos · about 4 min each</p>
       </div>
       <div className="mt-[20px] grid grid-cols-1 gap-40 md:grid-cols-2 md:gap-30">
         {walkthroughs.map((item) => (

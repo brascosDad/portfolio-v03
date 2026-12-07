@@ -15,8 +15,8 @@ export function Caption({ label, children, className }: CaptionProps) {
         className,
       )}
     >
-      <p className="font-sans text-[12px] md:text-[14px] lg:text-[16px] text-text-primary leading-[1.5]">
-        {label && <strong className="font-semibold">{label}</strong>}
+      <p className="font-sans text-small text-text-primary leading-[1.5]">
+        {label && <strong className="font-bold">{label}</strong>}
         {label ? " " : null}
         {children}
       </p>

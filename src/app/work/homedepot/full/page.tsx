@@ -19,10 +19,10 @@ export default async function HomeDepotFullPage() {
   if (hasAccess) {
     return (
       <div className="w-full max-w-[1440px] mx-auto px-10 md:px-30 lg:px-60 py-[80px]">
-        <h1 className="text-[20px] md:text-[22px] lg:text-[24px] font-semibold tracking-tight text-text-primary">
+        <h1 className="text-h1 text-text-primary">
           Home Depot — Full Case Study
         </h1>
-        <p className="mt-[16px] text-[16px] md:text-[18px] lg:text-[20px] text-text-muted leading-snug">
+        <p className="mt-[16px] text-body text-text-muted">
           Full case study content is coming soon. Check back later for the complete walkthrough including sprint findings, prototype approaches, and usability results.
         </p>
       </div>

@@ -14,7 +14,7 @@ export function PlaceholderImage({
   return (
     <div
       className={clsx(
-        "flex items-center justify-center rounded-lg bg-border text-text-muted text-sm",
+        "flex items-center justify-center rounded-lg bg-border text-text-muted text-small",
         aspect === "video" && "aspect-video",
         aspect === "square" && "aspect-square",
         aspect === "wide" && "aspect-[2/1]",
