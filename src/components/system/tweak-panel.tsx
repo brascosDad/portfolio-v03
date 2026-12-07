@@ -29,6 +29,10 @@ const GROUPS: { title: string; controls: TokenControl[] }[] = [
     ],
   },
   {
+    title: "Spacing",
+    controls: [{ token: "--footer-gap", label: "Above Let's work together", min: 0, max: 240, step: 10, unit: "px" }],
+  },
+  {
     title: "Hero",
     controls: [
       { token: "--hero-height", label: "Height", min: 620, max: 1200, step: 10, unit: "px" },

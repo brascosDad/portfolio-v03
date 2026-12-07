@@ -78,8 +78,8 @@
   --cutout-y: 10px;
   --cutout-blur: 24px;
   --cutout-spread: -4px;
-  --cutout-opacity: 0.35;
-  --cutout-edge: 0.08; /* the thin cut edge of the paper */
+  --cutout-opacity: 0.22;
+  --cutout-edge: 0.05; /* the thin cut edge of the paper */
   --shadow-cutout:
     inset var(--cutout-x) var(--cutout-y) var(--cutout-blur) var(--cutout-spread) rgb(0 0 0 / var(--cutout-opacity)),
     inset 1px 2px 0 rgb(0 0 0 / var(--cutout-edge));
@@ -105,6 +105,7 @@
   --hero-drift: 32;
   --hero-height: 800px; /* tallest it gets */
   --hero-scroll: 0.7;
+  --footer-gap: 60px; /* above "Let's work together" */
   --wheelhouse-color: var(--color-text-primary);
 
   --gradient-ai: linear-gradient(120deg, #F23505 0%, #EC4899 35%, #8B5CF6 65%, #3B82F6 100%);

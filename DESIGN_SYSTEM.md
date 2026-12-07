@@ -63,8 +63,8 @@ The page is a sheet of white paper. Every gray surface is a hole cut in it.
 | `--cutout-x`, `--cutout-y` | -2px, 10px | Direction and depth             |
 | `--cutout-blur`   | 24px    | Softness                              |
 | `--cutout-spread` | -4px    | Spread                                |
-| `--cutout-opacity` | 0.35   | Darkness                              |
-| `--cutout-edge`   | 0.08    | The thin cut edge of the paper        |
+| `--cutout-opacity` | 0.22   | Darkness                              |
+| `--cutout-edge`   | 0.05    | The thin cut edge of the paper        |
 
 Use `<Window>` (`window.tsx`), or the `cutout` class when the element has to be a button or grid cell. Never write a shadow by hand.
 

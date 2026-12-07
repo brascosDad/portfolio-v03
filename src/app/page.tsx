@@ -15,7 +15,7 @@ export default function HomePage() {
         <div className="mt-[60px]"><WorkSection /></div>
         <div className="mt-[60px]"><Marquee /></div>
         <div className="mt-[60px]"><HardwareSection /></div>
-        <div className="mt-[30px] md:mt-[-10px] lg:mt-[-50px]"><Footer /></div>
+        <div className="mt-(--footer-gap)"><Footer /></div>
       </div>
       <div className="hero-runway" />
     </div>
