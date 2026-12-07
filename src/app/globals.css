@@ -84,6 +84,11 @@
     inset var(--cutout-x) var(--cutout-y) var(--cutout-blur) var(--cutout-spread) rgb(0 0 0 / var(--cutout-opacity)),
     inset 1px 2px 0 rgb(0 0 0 / var(--cutout-edge));
 
+  /* Pattern: the logo, tiled on the gray layer. 1 = on, 0 = off */
+  --pattern-on: 1;
+  --pattern-size: 420px;
+  --pattern-strength: 0.03;
+
   /* Waves: the orange sound rings under the paper */
   --wave-count: 11;
   --wave-weight: 1.4px;
@@ -111,6 +116,16 @@
   overflow: hidden;
   border-radius: var(--radius-md);
   background-color: var(--color-bg-secondary);
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background-color: black;
+    mask: url("/logo-tile.svg") var(--pattern-anchor, 0 0) / var(--pattern-size) repeat;
+    opacity: calc(var(--pattern-on) * var(--pattern-strength));
+    pointer-events: none;
+  }
   &::after {
     content: "";
     position: absolute;
@@ -120,6 +135,12 @@
     box-shadow: var(--shadow-cutout);
     pointer-events: none;
   }
+}
+
+/* Those videos have a plain gray background of their own, so a pattern around
+   them would stop short at the video's edge. */
+.cutout:has(video)::before {
+  display: none;
 }
 
 /* The case study videos were exported on #F7F7F7. This lands that gray on the
@@ -172,7 +193,7 @@ body {
 .hero-w { position: absolute; }
 .hero-w > .cutout { height: 100%; }
 .hero-w1 { left: var(--pad); top: var(--top); width: var(--lw); bottom: calc(var(--bot) + var(--hb) + var(--gap)); }
-.hero-w2 { left: var(--pad); right: var(--pad); bottom: var(--bot); height: var(--hb); }
+.hero-w2 { --pattern-anchor: 0 100%; left: var(--pad); right: var(--pad); bottom: var(--bot); height: var(--hb); }
 .hero-w3 { left: calc(var(--pad) + var(--lw) + var(--gap)); right: var(--pad); top: var(--top); bottom: calc(var(--bot) + var(--hb) + var(--gap)); }
 .hero-text { position: absolute; left: 0; right: 0; top: 0; padding-inline: var(--inset); transform: translateY(40px); }
 .hero-fig { position: absolute; top: 0; left: 50%; width: calc(132% * var(--hero-guitar)); max-width: none; height: auto; transform: translate(-42%, 24px); filter: drop-shadow(1px 4px 5px rgb(0 0 0 / 0.25)); }

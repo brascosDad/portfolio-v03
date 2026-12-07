@@ -68,6 +68,16 @@ The page is a sheet of white paper. Every gray surface is a hole cut in it.
 
 Use `<Window>` (`window.tsx`), or the `cutout` class when the element has to be a button or grid cell. Never write a shadow by hand.
 
+### Logo pattern
+
+The logo, tiled in a slightly darker gray on every cutout (`public/logo-tile.svg`). Never on white. Skipped where a cutout holds a video, because the video's own background would interrupt it.
+
+| Token                | Default | What it does     |
+| -------------------- | ------- | ---------------- |
+| `--pattern-on`       | 1       | 1 is on, 0 is off |
+| `--pattern-size`     | 420px   | Size of one logo |
+| `--pattern-strength` | 0.03    | Darkness         |
+
 ### Waves
 
 Orange rings that run under the paper. Add `waves` to a `<Window>`, wrap the group in `<WaveField>`, and mark where the sound comes from with `data-wave-origin="x,y"` (fractions of that element). Rings move only on scroll.

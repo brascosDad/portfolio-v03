@@ -10,6 +10,13 @@ const KEY = "tweaks";
 const GROUPS: { title: string; controls: TokenControl[] }[] = [
   { title: "Cutout shadow", controls: CUTOUT_CONTROLS },
   {
+    title: "Pattern size and darkness",
+    controls: [
+      { token: "--pattern-size", label: "Size", min: 12, max: 600, step: 2, unit: "px" },
+      { token: "--pattern-strength", label: "Darkness", min: 0, max: 0.2, step: 0.005 },
+    ],
+  },
+  {
     title: "Orange waves",
     controls: [
       { token: "--wave-count", label: "How many", min: 0, max: 16, step: 1 },
@@ -33,8 +40,11 @@ const GROUPS: { title: string; controls: TokenControl[] }[] = [
   },
 ];
 
-const TOKENS = [...GROUPS.flatMap((g) => g.controls.map((c) => c.token)), "--wheelhouse-color"];
-const COLORS = { Orange: "var(--color-accent)", "Text color": "var(--color-text-primary)" };
+const TOKENS = [...GROUPS.flatMap((g) => g.controls.map((c) => c.token)), "--wheelhouse-color", "--pattern-on"];
+const CHOICES = [
+  { title: "Wheelhouse color", token: "--wheelhouse-color", options: { Orange: "var(--color-accent)", "Text color": "var(--color-text-primary)" } },
+  { title: "Logo pattern", token: "--pattern-on", options: { On: "1", Off: "0" } },
+];
 
 const changed = () =>
   Object.fromEntries(
@@ -81,6 +91,18 @@ export function TweakPanel() {
     <div className="fixed right-10 bottom-10 z-[60] flex flex-col items-end">
       {open && (
         <div className="mb-10 max-h-[60vh] w-[280px] overflow-y-auto overscroll-contain rounded-sm border border-border bg-bg-primary p-20">
+          {CHOICES.map((choice) => (
+            <fieldset key={choice.token} className="mb-20">
+              <legend className="mb-5 text-eyebrow uppercase text-text-muted">{choice.title}</legend>
+              <div className="flex gap-10">
+                {Object.entries(choice.options).map(([name, value]) => (
+                  <button key={name} type="button" className={button} onClick={() => { setToken(choice.token, value); save(); }}>
+                    {name}
+                  </button>
+                ))}
+              </div>
+            </fieldset>
+          ))}
           {GROUPS.map((group) => (
             <fieldset key={group.title} className="mb-20">
               <legend className="mb-5 text-eyebrow uppercase text-text-muted">{group.title}</legend>
@@ -89,14 +111,6 @@ export function TweakPanel() {
               ))}
             </fieldset>
           ))}
-          <p className="mb-5 text-eyebrow uppercase text-text-muted">Wheelhouse color</p>
-          <div className="mb-20 flex gap-10">
-            {Object.entries(COLORS).map(([name, value]) => (
-              <button key={name} type="button" className={button} onClick={() => { setToken("--wheelhouse-color", value); save(); }}>
-                {name}
-              </button>
-            ))}
-          </div>
           <div className="flex gap-10">
             <button type="button" className={button} onClick={copy}>{note}</button>
             <button type="button" className={button} onClick={reset}>Reset</button>
