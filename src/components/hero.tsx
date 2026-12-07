@@ -163,7 +163,7 @@ export function Hero() {
 
           <div className="hero-w hero-w2">
             <Window waves>
-              <div className="hero-rise">
+              <div className="hero-rise absolute inset-0 pointer-events-none">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src="/hero/ernest-sunglasses.webp" alt="" width={620} height={651} className="hero-pic" />
               </div>
