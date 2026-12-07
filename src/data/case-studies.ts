@@ -3,6 +3,15 @@ import type { CaseStudy } from "@/lib/types";
 export const caseStudies: CaseStudy[] = [
   {
     slug: "work/homedepot",
+    fix: {
+      problem: "Job seekers didn\u2019t feel confident applying.",
+      result: "Now they\u2019re confident.",
+      label: "Confidence, out of 5",
+      also: "And onboarding takes 65% less time.",
+      before: 1,
+      after: 4,
+      format: "outOf5",
+    },
     title: "The Home Depot \u2014 Rethinking Job Search for Skilled Tradespeople",
     subtitle: "Identifying and validating opportunity areas for the Path to Pro Network candidate experience.",
     meta: {
@@ -64,6 +73,15 @@ export const caseStudies: CaseStudy[] = [
   },
   {
     slug: "work/yonas-media",
+    fix: {
+      problem: "Every booking inquiry ate 13 minutes.",
+      result: "Now an inquiry takes about a minute.",
+      label: "Time per inquiry",
+      also: "Contracts went from 1:15 to about 5 seconds. 90% of the team uses it every day.",
+      before: 780,
+      after: 70,
+      format: "clock",
+    },
     title: "Yonas Media \u2014 Collapsing a 13-Minute Workflow for a Music Booking Team",
     subtitle: "A custom booking system replacing 15 spreadsheets and two disconnected venue databases for a music management company\u2019s full team.",
     meta: {
@@ -183,6 +201,15 @@ export const caseStudies: CaseStudy[] = [
   },
   {
     slug: "work/akqaqt",
+    fix: {
+      problem: "Agents dug through five steps to find a customer\u2019s miles.",
+      result: "Now their miles are one step away.",
+      label: "To find miles",
+      also: "And no more checking the same flight details over and over.",
+      before: 5,
+      after: 1,
+      format: "steps",
+    },
     title: "AKQA — Unifying the Airline Agent Workflow",
     subtitle: "A streamlined experience for managing creative projects at scale.",
     meta: {
@@ -241,6 +268,15 @@ export const caseStudies: CaseStudy[] = [
   },
   {
     slug: "work/cdlxqt",
+    fix: {
+      problem: "Data scientists waited up to three weeks to have their work checked.",
+      result: "Now the work moves a lot faster.",
+      label: "Task efficiency",
+      also: "And the backlog shrank 45%.",
+      before: 0,
+      after: 75,
+      format: "percent",
+    },
     title: "Cardlytics \u2014 Streamlining Validation for Data Scientists",
     subtitle: "Transforming raw transaction data into actionable marketing insights.",
     meta: {
@@ -307,6 +343,15 @@ export const caseStudies: CaseStudy[] = [
   },
   {
     slug: "work/atqt",
+    fix: {
+      problem: "Most car shoppers ignored the search filters.",
+      result: "Now more people use filters.",
+      label: "Conversions",
+      also: "Filter use went up 8%. Bounces dropped 3%.",
+      before: 0,
+      after: 10,
+      format: "percent",
+    },
     title: "Autotrader — Improving Filter Discoverability for Car Buyers",
     subtitle: "Helping users find the right car faster through smarter filter design.",
     meta: {

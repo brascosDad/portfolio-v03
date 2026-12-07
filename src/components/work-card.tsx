@@ -5,6 +5,7 @@ import Link from "next/link";
 import dynamic from "next/dynamic";
 import { clsx } from "clsx";
 import type { CaseStudy, BentoMediaItem } from "@/lib/types";
+import { FixIt } from "./fix-it";
 import { PlaceholderImage } from "./placeholder-image";
 import { ReelPoster } from "./yonas-media/reel/ReelPoster";
 import { useIsLg } from "@/lib/use-is-lg";
@@ -204,8 +205,6 @@ export function WorkCard({ study }: WorkCardProps) {
     { type: "placeholder" as const, alt: "Detail" },
   ];
 
-  const problemPoints = study.problemPoints || [study.problem];
-  const outcomePoints = study.outcomePoints || [study.outcome];
 
   return (
     <div className="group pt-[10px]">
@@ -342,82 +341,26 @@ export function WorkCard({ study }: WorkCardProps) {
         )}
       </div>
 
-      {/* Meta row: Company, Role, Problem, Outcome */}
-      <div className="mt-[30px] grid grid-cols-1 gap-[30px] md:grid-cols-[auto_auto_1fr_1fr] md:gap-[40px] lg:gap-[80px]">
-        <div>
-          <h4 className="text-eyebrow uppercase text-text-muted">
-            Company
-          </h4>
-          <p className="mt-[5px] md:mt-[20px] text-body text-text-primary">
-            {study.meta.company}
-          </p>
+      {study.fix && (
+        <div className="mt-[30px]">
+          <FixIt fix={study.fix} />
         </div>
-        <div>
-          <h4 className="text-eyebrow uppercase text-text-muted">
-            Role
-          </h4>
-          <p className="mt-[5px] md:mt-[20px] text-body text-text-primary">
-            {study.meta.role}
-          </p>
-        </div>
-        <div>
-          <h4 className="text-eyebrow uppercase text-text-muted">
-            Problem
-          </h4>
-          <div className="mt-[5px] md:mt-[20px] space-y-2">
-            {problemPoints.map((point, i) => (
-              <p key={i} className={clsx("text-body text-text-primary", i === 0 && point.endsWith(":") && "font-bold")}>
-                {point}
-              </p>
-            ))}
-          </div>
-        </div>
-        <div>
-          <h4 className="text-eyebrow uppercase text-text-muted">
-            Outcome
-          </h4>
-          <div className="mt-[5px] md:mt-[20px] space-y-2">
-            {outcomePoints.map((point, i) => (
-              <div key={i} className="flex items-start gap-[10px]">
-                <span className="flex-shrink-0 mt-[4px] text-accent">
-                  {/eliminat/i.test(point) ? (
-                    <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-                      <circle cx="10" cy="10" r="9" stroke="currentColor" strokeWidth="2" />
-                      <path d="M7 7L13 13M13 7L7 13" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-                    </svg>
-                  ) : /decreas|reduc/i.test(point) ? (
-                    <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-                      <circle cx="10" cy="10" r="9" stroke="currentColor" strokeWidth="2" />
-                      <path d="M10 5.5V14.5M10 14.5L6.5 11M10 14.5L13.5 11" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-                    </svg>
-                  ) : /adopt|daily active|prototype|roadmap|tested/i.test(point) ? (
-                    <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-                      <circle cx="10" cy="10" r="9" stroke="currentColor" strokeWidth="2" />
-                      <path d="M6.5 10.5L9 13L13.5 7.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-                    </svg>
-                  ) : (
-                    <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-                      <circle cx="10" cy="10" r="9" stroke="currentColor" strokeWidth="2" />
-                      <path d="M10 14.5V5.5M10 5.5L6.5 9M10 5.5L13.5 9" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-                    </svg>
-                  )}
-                </span>
-                <p className="text-body text-text-primary">
-                  {point}
-                </p>
-              </div>
-            ))}
+      )}
+
+      <div className="mt-20 flex flex-col gap-10 md:flex-row md:items-baseline md:justify-between md:gap-40">
+        <p className="text-body text-text-primary">
+          <span className="font-bold">{study.meta.company}</span>
+          <span className="text-text-muted">, {study.meta.role}</span>
+        </p>
             <Link
               href={`/${study.slug}`}
-              className="inline-flex items-center gap-2 mt-2 text-body font-bold text-accent hover:underline"
+              className="inline-flex items-center gap-2 shrink-0 text-body font-bold text-accent hover:underline"
             >
               More details
               <svg width="16" height="16" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
                 <path d="M4 10H16M16 10L11 5M16 10L11 15" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
             </Link>
-          </div>
-        </div>
       </div>
 
     </div>

@@ -15,6 +15,7 @@ function PlayIcon() {
 
 export function WalkthroughCard({ item }: { item: Walkthrough }) {
   const [playing, setPlaying] = useState(false);
+  const [noPoster, setNoPoster] = useState(false);
   const recorded = Boolean(item.loomId);
 
   const play = () => {
@@ -42,9 +43,17 @@ export function WalkthroughCard({ item }: { item: Walkthrough }) {
             aria-label={recorded ? `Play ${item.title} walkthrough, ${item.duration}` : `${item.title} walkthrough, coming soon`}
             className="group absolute inset-0 flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent disabled:cursor-default"
           >
-            {item.poster && (
+            {recorded && !noPoster && (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={item.poster} alt="" className="absolute inset-0 h-full w-full object-cover" />
+              <img
+                ref={(el) => {
+                  if (el?.complete && el.naturalWidth === 0) setNoPoster(true);
+                }}
+                src={item.poster ?? `/walkthrough-poster/${item.id}`}
+                alt=""
+                onError={() => setNoPoster(true)}
+                className="absolute inset-0 h-full w-full object-cover"
+              />
             )}
             <span
               className={clsx(

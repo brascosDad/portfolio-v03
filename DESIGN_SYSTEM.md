@@ -100,6 +100,17 @@ Orange rings that run under the paper. Add `waves` to a `<Window>`, wrap the gro
 | Scroll 80–97%  | Doghouse slides in.                                                                |
 | Reduced motion | No pinning. Everything is shown in its final place.                                |
 
+### Fix-it slider (`fix-it.tsx`, words in each case study's `fix`)
+
+On each home page card. Dragging the knob smooths a tangled orange line and runs the number from before to after.
+
+| State   | Behavior                                                        |
+| ------- | --------------------------------------------------------------- |
+| Rest    | Problem, starting number, fully tangled line                    |
+| Nudge   | First time on screen, the knob moves a little and comes back. Skipped with reduced motion. |
+| Drag    | Line smooths behind the knob; number follows. Arrow keys work.  |
+| Done    | Result replaces the problem, knob shows a check                 |
+
 ### Tweak panel
 
 On preview deploys and local dev, the Tweak button changes these tokens live. Copy settings gives CSS to paste into the `:root` block of `globals.css`. It never appears in production.

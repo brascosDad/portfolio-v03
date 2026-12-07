@@ -66,7 +66,19 @@ export interface Metric {
   label: string;
 }
 
+// The draggable before/after on each home page card.
+export interface Fix {
+  problem: string;
+  result: string;
+  label: string;
+  also: string;
+  before: number;
+  after: number;
+  format: "clock" | "outOf5" | "steps" | "percent";
+}
+
 export interface CaseStudy {
+  fix?: Fix;
   slug: string;
   title: string;
   subtitle: string;

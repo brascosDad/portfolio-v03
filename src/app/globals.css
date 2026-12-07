@@ -179,6 +179,13 @@ body {
   opacity: 0;
 }
 
+/* Fix-it slider: the real range input is invisible; its thumb matches the
+   drawn knob so dragging and tapping line up. */
+.fix-it { appearance: none; background: transparent; opacity: 0; touch-action: pan-y; }
+.fix-it::-webkit-slider-thumb { appearance: none; width: 44px; height: 120px; }
+.fix-it::-webkit-slider-runnable-track { height: 120px; }
+.fix-it::-moz-range-thumb { width: 44px; height: 120px; border: 0; }
+
 /* ── Hero ─────────────────────────────────────────────────────────── */
 .hero { height: calc(100svh * (1 + var(--hero-scroll))); min-height: calc(620px * (1 + var(--hero-scroll))); }
 .hero-view { position: sticky; top: 0; height: 100svh; min-height: 620px; }
