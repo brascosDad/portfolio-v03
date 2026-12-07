@@ -66,19 +66,18 @@ export interface Metric {
   label: string;
 }
 
-// The draggable before/after on each home page card.
-export interface Fix {
-  problem: string;
-  result: string;
+// One result on a home page card. "fewer" is for things you can count going away.
+export interface Outcome {
+  trend: "up" | "down" | "fewer";
+  from: number;
+  to: number;
+  unit?: "percent" | "clock";
   label: string;
-  also: string;
-  before: number;
-  after: number;
-  format: "clock" | "outOf5" | "steps" | "percent";
+  note?: string;
 }
 
 export interface CaseStudy {
-  fix?: Fix;
+  outcomes?: Outcome[];
   slug: string;
   title: string;
   subtitle: string;

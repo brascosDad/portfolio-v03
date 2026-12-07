@@ -5,7 +5,7 @@ import Link from "next/link";
 import dynamic from "next/dynamic";
 import { clsx } from "clsx";
 import type { CaseStudy, BentoMediaItem } from "@/lib/types";
-import { FixIt } from "./fix-it";
+import { Outcomes } from "./outcomes";
 import { PlaceholderImage } from "./placeholder-image";
 import { ReelPoster } from "./yonas-media/reel/ReelPoster";
 import { useIsLg } from "@/lib/use-is-lg";
@@ -346,9 +346,9 @@ export function WorkCard({ study }: WorkCardProps) {
         )}
       </div>
 
-      {study.fix && (
+      {study.outcomes && (
         <div className="mt-[30px]">
-          <FixIt fix={study.fix} />
+          <Outcomes items={study.outcomes} />
         </div>
       )}
 

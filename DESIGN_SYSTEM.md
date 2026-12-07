@@ -14,6 +14,7 @@
 | `--color-text-primary`   | `#222222` | `text-text-primary`    | Headings, primary content          |
 | `--color-text-secondary` | `#696969` | `text-text-secondary`  | Subtitles, labels                  |
 | `--color-text-muted`     | `#676767` | `text-text-muted`      | Body copy, descriptions, metadata  |
+| `--color-good`           | `#15803D` | `text-good`            | Result symbols only                |
 
 ### Accent
 
@@ -103,16 +104,16 @@ Orange rings that run under the paper. Add `waves` to a `<Window>`, wrap the gro
 
 `sketch-shapes.tsx` draws the notebook lines: scribbles that tidy into screens. `guitar-to-boat.tsx` draws the sound and water.
 
-### Fix-it slider (`fix-it.tsx`, words in each case study's `fix`)
+### Outcomes (`outcomes.tsx`, numbers in each case study's `outcomes`)
 
-On each home page card. Dragging the knob smooths a tangled orange line and runs the number from before to after.
+The results on each home page card. They play once, the first time they're on screen. Every result is a win, so every symbol is `text-good`; the slope shows direction.
 
-| State   | Behavior                                                        |
-| ------- | --------------------------------------------------------------- |
-| Rest    | Problem, starting number, fully tangled line                    |
-| Nudge   | First time on screen, the knob moves a little and comes back. Skipped with reduced motion. |
-| Drag    | Line smooths behind the knob; number follows. Arrow keys work.  |
-| Done    | Result replaces the problem, knob shows a check                 |
+| Trend   | Symbol and motion                                         |
+| ------- | --------------------------------------------------------- |
+| `up`    | Slope tilts up to 45°, number counts                      |
+| `down`  | Slope tips down to 45°, number counts                     |
+| `fewer` | Five dots, four go poof, number counts down               |
+| Reduced motion | Finished state, no animation                       |
 
 ### Tweak panel
 

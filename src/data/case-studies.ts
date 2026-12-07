@@ -3,15 +3,10 @@ import type { CaseStudy } from "@/lib/types";
 export const caseStudies: CaseStudy[] = [
   {
     slug: "work/homedepot",
-    fix: {
-      problem: "Job seekers didn\u2019t feel confident applying.",
-      result: "Now they\u2019re confident.",
-      label: "Confidence, out of 5",
-      also: "And onboarding takes 65% less time.",
-      before: 1,
-      after: 4,
-      format: "outOf5",
-    },
+    outcomes: [
+      { trend: "down", from: 0, to: 65, unit: "percent", label: "less time on task" },
+      { trend: "up", from: 1, to: 4, label: "out of 5 for confidence", note: "Up from 1" },
+    ],
     title: "The Home Depot \u2014 Rethinking Job Search for Skilled Tradespeople",
     subtitle: "Identifying and validating opportunity areas for the Path to Pro Network candidate experience.",
     meta: {
@@ -73,15 +68,11 @@ export const caseStudies: CaseStudy[] = [
   },
   {
     slug: "work/yonas-media",
-    fix: {
-      problem: "Every booking inquiry ate 13 minutes.",
-      result: "Now an inquiry takes about a minute.",
-      label: "Time per inquiry",
-      also: "Contracts went from 1:15 to about 5 seconds. 90% of the team uses it every day.",
-      before: 780,
-      after: 70,
-      format: "clock",
-    },
+    outcomes: [
+      { trend: "down", from: 780, to: 70, unit: "clock", label: "to book", note: "Down from 13 minutes" },
+      { trend: "down", from: 75, to: 5, unit: "clock", label: "to enter a contract", note: "Down from 1:15" },
+      { trend: "up", from: 0, to: 90, unit: "percent", label: "use it every day" },
+    ],
     title: "Yonas Media \u2014 Collapsing a 13-Minute Workflow for a Music Booking Team",
     subtitle: "A custom booking system replacing 15 spreadsheets and two disconnected venue databases for a music management company\u2019s full team.",
     meta: {
@@ -99,9 +90,9 @@ export const caseStudies: CaseStudy[] = [
       "Contracts built by hand from the booking calendar",
     ],
     outcomePoints: [
-      "Reduced booking inquiry time from 13 min to 1 min 10 sec",
-      "Reduced contract entry time from 1 min 15 sec to ~5 sec",
-      "90% daily active usage across a 15-person team",
+      "Booking time: 13 minutes to 1:10",
+      "Contract entry: 1:15 to about 5 seconds",
+      "90% of the team uses it every day",
     ],
     aiTools: ["Claude Code", "Claude"],
     bentoLayout: "hero-hero" as const,
@@ -201,15 +192,9 @@ export const caseStudies: CaseStudy[] = [
   },
   {
     slug: "work/akqaqt",
-    fix: {
-      problem: "Agents dug through five steps to find a customer\u2019s miles.",
-      result: "Now their miles are one step away.",
-      label: "To find miles",
-      also: "And no more checking the same flight details over and over.",
-      before: 5,
-      after: 1,
-      format: "steps",
-    },
+    outcomes: [
+      { trend: "fewer", from: 5, to: 1, label: "step to find a customer\u2019s miles", note: "Down from 5" },
+    ],
     title: "AKQA — Unifying the Airline Agent Workflow",
     subtitle: "A streamlined experience for managing creative projects at scale.",
     meta: {
@@ -229,8 +214,7 @@ export const caseStudies: CaseStudy[] = [
       "Users were repeating tasks while trying to resolve customer problems",
     ],
     outcomePoints: [
-      "Reduced steps to access Miles data from five to one",
-      "Eliminated the most common repeated task: checking flight details",
+      "Steps to access miles: 5 to 1",
     ],
     bentoMedia: [
       { type: "video", src: "/videos/AKQA-cancel-flow.mov", alt: "Cancel flow walkthrough", scale: 1.08, translateY: 30 },
@@ -268,15 +252,10 @@ export const caseStudies: CaseStudy[] = [
   },
   {
     slug: "work/cdlxqt",
-    fix: {
-      problem: "Data scientists waited up to three weeks to have their work checked.",
-      result: "Now the work moves a lot faster.",
-      label: "Task efficiency",
-      also: "And the backlog shrank 45%.",
-      before: 0,
-      after: 75,
-      format: "percent",
-    },
+    outcomes: [
+      { trend: "up", from: 0, to: 75, unit: "percent", label: "more efficient" },
+      { trend: "down", from: 0, to: 45, unit: "percent", label: "smaller backlog" },
+    ],
     title: "Cardlytics \u2014 Streamlining Validation for Data Scientists",
     subtitle: "Transforming raw transaction data into actionable marketing insights.",
     meta: {
@@ -343,15 +322,11 @@ export const caseStudies: CaseStudy[] = [
   },
   {
     slug: "work/atqt",
-    fix: {
-      problem: "Most car shoppers ignored the search filters.",
-      result: "Now more people use filters.",
-      label: "Conversions",
-      also: "Filter use went up 8%. Bounces dropped 3%.",
-      before: 0,
-      after: 10,
-      format: "percent",
-    },
+    outcomes: [
+      { trend: "up", from: 0, to: 10, unit: "percent", label: "more conversions" },
+      { trend: "up", from: 0, to: 8, unit: "percent", label: "more filter use" },
+      { trend: "down", from: 0, to: 3, unit: "percent", label: "lower bounce rate" },
+    ],
     title: "Autotrader — Improving Filter Discoverability for Car Buyers",
     subtitle: "Helping users find the right car faster through smarter filter design.",
     meta: {

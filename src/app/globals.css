@@ -10,6 +10,9 @@
   --color-accent: #F23505;
   --color-accent-hover: #F23205;
 
+  /* ── Colors: Results ───────────────────────── */
+  --color-good: #15803D;
+
   /* ── Colors: Background ────────────────────── */
   --color-bg-primary: #FFFFFF;
   --color-bg-secondary: #EFEFEF; /* the gray layer under the paper */
@@ -180,13 +183,6 @@ body {
   vector-effect: non-scaling-stroke;
   opacity: 0;
 }
-
-/* Fix-it slider: the real range input is invisible; its thumb matches the
-   drawn knob so dragging and tapping line up. */
-.fix-it { appearance: none; background: transparent; opacity: 0; touch-action: pan-y; }
-.fix-it::-webkit-slider-thumb { appearance: none; width: 44px; height: 120px; }
-.fix-it::-webkit-slider-runnable-track { height: 120px; }
-.fix-it::-moz-range-thumb { width: 44px; height: 120px; border: 0; }
 
 /* ── Hero ─────────────────────────────────────────────────────────── */
 /* The pin is the whole page, held at the top until the runway scrolls by. That
