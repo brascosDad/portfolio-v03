@@ -98,9 +98,8 @@ Orange rings that run under the paper. Add `waves` to a `<Window>`, wrap the gro
 | -------------- | --------------------------------------------------------------------------------- |
 | Load           | The design window opens like a cut in the paper, alone and centered on the screen. |
 | Always         | Rings drift slowly out of the notebook and the guitar at the same speed (`--wave-drift`). |
-| Scroll 0–36%   | The music window comes up under it. The two end up the same size, mirrored.       |
-| Scroll 18–94%  | Wheelhouse rides out of the guitar, one line per ring, at the speed of the rings. |
-| Phone, or a window under 720px tall | No pin. Wheelhouse is already out.                           |
+| Scroll         | Music comes up under it at scroll speed with Wheelhouse inside. Then the page scrolls on. |
+| Phone, or a window under 720px tall | No pin.                           |
 | Reduced motion | No pin. Rings still, Wheelhouse out.                                       |
 
 Every line in the hero uses `--wave-gap` and `--wave-weight`. Rings that share a center never cross.

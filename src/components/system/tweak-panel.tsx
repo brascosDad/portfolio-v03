@@ -40,7 +40,6 @@ const GROUPS: { title: string; controls: TokenControl[] }[] = [
       { token: "--hero-height", label: "Height", min: 720, max: 1400, step: 10, unit: "px" },
       { token: "--hero-top", label: "Space under the header", min: 0, max: 120, step: 4, unit: "px" },
       { token: "--hero-below", label: "Space below", min: 20, max: 240, step: 10, unit: "px" },
-      { token: "--hero-scroll", label: "Scroll length", min: 0.3, max: 2, step: 0.05 },
     ],
   },
 ];

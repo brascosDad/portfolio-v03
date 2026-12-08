@@ -8,15 +8,12 @@ import { Rings, type RingsHandle } from "./rings";
 import { Window } from "./window";
 
 const HEADER = 72;
-const IN = 0.36; // of the scroll: the second window has arrived
-const LEAVE = 0.18; // the first Wheelhouse line leaves the guitar
-const LAND = 0.94; // the last one lands
 
-// Two mirrored windows. Design opens alone, centered on the screen. Scrolling
-// brings music up under it, and the music carries Wheelhouse out of the guitar.
-// Both sets of rings, and the words, travel at exactly the same speed: one set by
-// the scroll, plus a slow drift that never stops.
-// On phones and short windows nothing is pinned and Wheelhouse is already out.
+// Two mirrored windows with the same rings: same person, different source. Design
+// opens alone, centered on the screen at any size. Scrolling brings music up
+// under it, one pixel per pixel, with Wheelhouse already inside. The moment it
+// arrives the page scrolls on, so there's never anything to wait for.
+// On phones and short windows nothing is pinned.
 export function Hero() {
   const section = useRef<HTMLElement>(null);
   const cafe = useRef<HTMLImageElement>(null);
@@ -31,62 +28,52 @@ export function Hero() {
     const bento = $(".hero-bento");
     const designBox = $(".hero-design");
     const musicBox = $(".hero-music");
-    const lines = [...root.querySelectorAll<HTMLElement>(".hero-list h2, .hero-list li")];
     const still = matchMedia("(prefers-reduced-motion: reduce)");
     const pinned = matchMedia("(min-width: 768px) and (min-height: 720px)");
     const track = root.closest<HTMLElement>("[data-hero-track]");
+    const runway = track?.querySelector<HTMLElement>(".hero-runway");
 
-    let g = { room: 0, gap: 0, second: 0, runway: 1, rate: 1, ring: 38, drift: 0, starts: [] as number[] };
+    let g = { room: 0, gap: 0, first: 0, second: 0, top: 0, offscreen: 0, travel: 0, ring: 38, drift: 0 };
     const measure = () => {
       const room = bento.clientHeight;
       const gap = parseFloat(getComputedStyle(bento).rowGap) || 0;
       const second = Math.max((room - gap) / 2, 320);
+      const space = innerHeight - HEADER;
+      const margin = Math.max(32, Math.min(80, space * 0.06));
+      const first = Math.min(space - margin * 2, bento.clientWidth * 0.62, 800);
       if (pinned.matches) bento.style.setProperty("--second", `${second}px`);
-      else bento.style.removeProperty("--second");
-      lines.forEach((line) => (line.style.transform = line.style.opacity = ""));
-
-      // How far each line travels: from the guitar, straight across to its place.
-      const box = musicBox.getBoundingClientRect();
-      const photo = guitar.current!;
-      const sx = photo.offsetLeft + photo.offsetWidth * 0.62;
-      const starts = lines.map((line) => Math.max(1, sx - (line.getBoundingClientRect().left - box.left)));
-      const ring = Math.max(12, readToken("--wave-gap"));
-      const runway = track?.querySelector<HTMLElement>(".hero-runway")?.offsetHeight ?? 0;
-      const farthest = Math.max(...starts.map((far, i) => far + i * ring));
-      const rate = runway ? farthest / (runway * (LAND - LEAVE)) : 1;
-      g = { room, gap, second, runway, rate, ring, drift: readToken("--wave-drift"), starts };
+      else ["--first", "--second"].forEach((name) => bento.style.removeProperty(name));
+      const rest = bento.offsetTop;
+      // Music starts just below the bottom of the screen, however tall that is.
+      const offscreen = Math.max(40, innerHeight - (rest + first + gap) + 20);
+      const travel = first + offscreen - (room - second - gap);
+      if (runway) runway.style.height = pinned.matches && !still.matches ? `${travel}px` : "0px";
+      g = {
+        room, gap, first, second, offscreen, travel,
+        top: HEADER + (space - first) / 2 - rest,
+        ring: Math.max(12, readToken("--wave-gap")),
+        drift: readToken("--wave-drift"),
+      };
       design.current?.measure();
       music.current?.measure();
     };
 
     const layout = () => {
-      if (!pinned.matches || still.matches || !g.runway) {
-        bento.style.removeProperty("--first");
-        if (pinned.matches) bento.style.setProperty("--first", `${g.room - g.second - g.gap}px`);
+      if (!pinned.matches) {
         designBox.style.transform = musicBox.style.transform = "";
-        design.current?.measure();
         return;
       }
-      const scrolled = clamp(-(track?.getBoundingClientRect().top ?? 0) / g.runway) * g.runway;
-      const k = clamp(scrolled / (g.runway * IN));
-      bento.style.setProperty("--first", `${mix(g.room, g.room - g.second - g.gap, k)}px`);
-      // Centered between the header and the bottom of the screen, then up to its place.
-      const center = (innerHeight + HEADER) / 2 - (bento.offsetTop + g.room / 2);
-      designBox.style.transform = `translateY(${(1 - k) * Math.max(0, center)}px)`;
-      const offscreen = Math.max(40, innerHeight - root.offsetHeight + 40);
-      musicBox.style.transform = `translateY(${(1 - k) * offscreen}px)`;
-      lines.forEach((line, i) => {
-        const far = g.starts[i];
-        const out = (scrolled - g.runway * LEAVE) * g.rate - i * g.ring;
-        line.style.transform = `translateX(${far * (1 - clamp(out / far))}px)`;
-        line.style.opacity = String(clamp((out - 110) / 140));
-      });
+      const scrolled = -(track?.getBoundingClientRect().top ?? 0);
+      const k = still.matches ? 1 : clamp(scrolled / g.travel);
+      bento.style.setProperty("--first", `${mix(g.first, g.room - g.second - g.gap, k)}px`);
+      designBox.style.transform = `translateY(${(1 - k) * g.top}px)`;
+      musicBox.style.transform = `translateY(${(1 - k) * g.offscreen}px)`;
       design.current?.measure();
     };
 
     const drawRings = () => {
       const drifted = still.matches ? 0 : (performance.now() / 1000) * g.drift;
-      const traveled = still.matches ? g.ring / 2 : scrollY * g.rate + drifted;
+      const traveled = still.matches ? g.ring / 2 : scrollY + drifted;
       design.current?.draw(traveled);
       music.current?.draw(traveled);
     };
