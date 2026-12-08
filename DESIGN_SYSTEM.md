@@ -85,7 +85,6 @@ Orange rings that run under the paper. Add `waves` to a `<Window>`, wrap the gro
 | Token             | Default | What it does                       |
 | ----------------- | ------- | ---------------------------------- |
 | `--wave-count`    | 10      | How many (up to 16)                |
-| `--wave-gap`      | 56px    | Space between lines in the hero    |
 | `--wave-weight`   | 1.4px   | Thickness                          |
 | `--wave-strength` | 0.9     | Overall opacity                    |
 | `--wave-fade`     | 2       | How fast they fade with distance   |
@@ -96,12 +95,14 @@ Orange rings that run under the paper. Add `waves` to a `<Window>`, wrap the gro
 | State          | Behavior                                                                          |
 | -------------- | --------------------------------------------------------------------------------- |
 | Load           | The design window opens like a cut in the paper, alone and centered on the screen. |
+| Work from the notebook | Real sketches and screens float out of the notebook with the rings (`--hero-work`). Wide screens only. |
+| Guitar box off | The default. One window, nothing pinned (`--hero-music`).                 |
 | Always         | Rings drift slowly out of the notebook and the guitar at the same speed (`--wave-drift`). |
 | Scroll         | Music comes up under it at scroll speed with Wheelhouse inside. Then the page scrolls on. |
 | Phone, or a window under 720px tall | No pin.                           |
 | Reduced motion | No pin. Rings still, Wheelhouse out.                                       |
 
-Every line in the hero uses `--wave-gap` and `--wave-weight`. Rings that share a center never cross.
+Every line in the hero uses `--wave-count` and `--wave-weight`. Rings that share a center never cross.
 
 ### Outcomes (`outcomes.tsx`, numbers in each case study's `outcomes`)
 

@@ -1,6 +1,8 @@
 export const hero = {
-  greeting: "Hi, I’m Ernest.",
-  line: "I’m a designer who builds with AI. I love making complex tools feel easy for the people who rely on them.",
+  greeting: "I’m Ernest, a designer who builds with AI.",
+  line: "I love making complex tools feel easy for the people who rely on them.",
+  proof: "Lead product designer. Home Depot, AKQA, Cardlytics, Autotrader.",
+  loves: "Things I love doing",
   wheelhouse: {
     heading: "Wheelhouse",
     items: [

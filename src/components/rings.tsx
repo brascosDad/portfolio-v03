@@ -38,12 +38,13 @@ export function Rings({ ref, from, at: [ax, ay] }: RingsProps) {
       if (!svg.current || !img) return;
       // offsetLeft ignores the translate that puts the photo on its third.
       const [tx = 0, ty = 0] = getComputedStyle(img).translate.split(" ").map((t) => (parseFloat(t) || 0) / 100);
-      const gap = Math.max(12, readToken("--wave-gap"));
+      // The rings always cover the same ground; --wave-count says how many share it.
+      const far = Math.max(260, svg.current.clientWidth * 0.62);
+      const gap = far / Math.max(1, Math.round(readToken("--wave-count")));
       g.current = {
         cx: img.offsetLeft + img.offsetWidth * (ax + tx),
         cy: img.offsetTop + img.offsetHeight * (ay + ty),
-        // As many rings as --wave-count; the last one has faded out completely.
-        far: Math.round(readToken("--wave-count")) * gap,
+        far: readToken("--wave-count") < 1 ? 0 : far,
         gap,
         strength: readToken("--wave-strength"),
         fade: readToken("--wave-fade"),

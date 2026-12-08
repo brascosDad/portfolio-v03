@@ -92,14 +92,13 @@
     inset 1px 2px 0 rgb(0 0 0 / var(--cutout-edge));
 
   /* Pattern: the logo, tiled on the gray layer. 1 = on, 0 = off */
-  --pattern-on: 1;
+  --pattern-on: 0;
   --pattern-size: 600px;
   --pattern-strength: 0.015;
 
   /* Waves: the orange sound rings under the paper */
-  --wave-count: 10;
+  --wave-count: 5; /* how many rings */
   --wave-weight: 1.4px;
-  --wave-gap: 56px; /* space between rings in the hero */
   --wave-drift: 7; /* how fast hero rings move on their own, in pixels a second */
   --wave-strength: 0.9;
   --wave-fade: 2; /* higher = disappears sooner as it travels */
@@ -108,7 +107,13 @@
   /* Hero */
   --hero-height: 1020px; /* tallest it gets, header included */
   --hero-top: 120px; /* most space under the header; shrinks to 32px on short windows */
-  --hero-below: 240px; /* space before the next section */
+  --hero-below: 120px; /* space before the next section */
+  --hero-work: block; /* work floating out of the notebook: block or none */
+  --hero-loves: none; /* "Things I love doing" */
+  --hero-music: none; /* the guitar window */
+  --photo-size: 0.96; /* 1 = as tall as its window */
+  --photo-x: 28; /* where my face is, left to right, in percent */
+  --photo-y: 0; /* up or down, in percent */
   --greeting-column: 8; /* which of the 12 grid columns the greeting starts on */
   --wheelhouse-column: 3; /* which of the 12 grid columns Wheelhouse starts on */
   --outcome-1: 1; /* which of the 12 grid columns each outcome starts on */
@@ -123,13 +128,13 @@
   --gradient-ai: linear-gradient(120deg, #F23505 0%, #F80064 22%, #EA00AB 42%, #AD49FF 66%, #806BFF 82%, #3E7FFF 100%); /* AI tool badges: every stop has the accent's lightness (0.625 in OKLCH) */
 }
 
-/* A hole in the paper. Every gray surface on the site is one of these. */
 @utility raised {
   border-radius: var(--radius-md);
   background: var(--color-bg-primary);
   box-shadow: var(--shadow-raised);
 }
 
+/* A hole in the paper. Every gray surface on the site is one of these. */
 @utility cutout {
   position: relative;
   isolation: isolate;
@@ -223,26 +228,32 @@ body {
 .hero { width: 100%; max-width: 1440px; margin: 0 auto min(var(--hero-below), 80px); padding: calc(46px + var(--clear)) 10px 0; --clear: clamp(20px, 4svh, 40px); }
 .hero-bento { display: flex; flex-direction: column; gap: 10px; }
 .hero-cafe, .hero-guitar { position: absolute; width: auto; max-width: none; }
-.hero-cafe { left: 0; right: 0; margin-inline: auto; bottom: 0; height: min(52%, 360px); filter: drop-shadow(1px 4px 5px rgb(0 0 0 / 0.25)); animation: hero-climb 0.9s 0.25s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+.hero-cafe { left: 0; right: 0; margin-inline: auto; bottom: 0; height: 340px; filter: drop-shadow(1px 4px 5px rgb(0 0 0 / 0.25)); animation: hero-climb 0.9s 0.25s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
 .hero-guitar { right: 12px; top: 45%; height: auto; width: 56%; transform: scaleX(-1); filter: drop-shadow(-1px 4px 5px rgb(0 0 0 / 0.25)); }
-.hero-design { min-height: min(calc(100svh - 92px - var(--clear) * 2), 780px); animation: hero-open 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+.hero-design { padding-bottom: 360px; min-height: min(calc(100svh - 92px - var(--clear) * 2), 780px); animation: hero-open 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
 .hero-greeting { padding: 30px 20px 0; animation: hero-rise 0.7s 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
-.hero-music { padding-bottom: 260px; }
+.hero-music { display: var(--hero-music); padding-bottom: 260px; }
+.hero-loves { display: var(--hero-loves); }
+.hero-work { display: none; position: absolute; inset: 0; }
+.hero-work img { position: absolute; left: 0; top: 0; height: auto; max-width: none; will-change: transform; }
+.hero-work .sheet { border-radius: 3px; border: solid var(--color-bg-primary); border-width: clamp(2px, 0.5vw, 7px); box-shadow: var(--shadow-raised); }
+.hero-work .bare { filter: drop-shadow(-2px 6px 8px rgb(0 0 0 / 0.15)); }
 .hero-list { padding: 30px 20px 0; }
 @media (min-width: 768px) {
   .hero { margin-bottom: var(--hero-below); padding: calc(72px + var(--clear)) 30px 0; --clear: clamp(32px, 8svh, max(32px, var(--hero-top))); }
   .hero-bento { gap: 20px; }
-  .hero-design { min-height: max(340px, calc(100svh - 144px - var(--clear) * 2)); }
+  .hero-loves ul { columns: 2; column-gap: 30px; }
+  .hero-design { padding-bottom: 0; min-height: max(340px, calc(100svh - 144px - var(--clear) * 2)); }
   .hero-music { min-height: 380px; padding-bottom: 30px; }
-  /* Rule of thirds: my eyes sit on the top left intersection of the design window
-     and the top right one of the music window. translate = where the eyes are. */
-  .hero-cafe { left: 33.33%; right: auto; top: 33.33%; bottom: auto; margin: 0; height: 86%; translate: -40% -21%; }
+  .hero-cafe { left: calc(var(--photo-x) * 1%); right: auto; bottom: calc(var(--photo-y) * 1%); margin: 0; height: calc(var(--photo-size) * 100%); translate: -40% 0; }
   .hero-greeting { position: absolute; left: calc((100% + 30px) * (var(--greeting-column) - 1) / 12); right: 30px; top: 0; bottom: 0; padding: 0; display: flex; flex-direction: column; justify-content: center; }
   .hero-list { position: absolute; left: max(30px, calc((100% + 30px) * (var(--wheelhouse-column) - 2) / 12)); top: 0; bottom: 0; padding: 0; display: flex; flex-direction: column; justify-content: center; }
+  /* My eyes sit on the top right third. translate = where the eyes are. */
   .hero-guitar { left: 66.67%; right: auto; top: 33.33%; height: 130%; width: auto; translate: -62% -7.5%; }
 }
 @media (min-width: 1024px) {
   .hero { padding-inline: 60px; }
+  .hero-work { display: var(--hero-work); }
   .hero-list { left: max(40px, calc((100% + 30px) * (var(--wheelhouse-column) - 1) / 12)); }
 }
 @media (min-width: 768px) and (min-height: 720px) {

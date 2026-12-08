@@ -11,9 +11,17 @@ const KEY = "tweaks-4";
 
 const GROUPS: { title: string; controls: TokenControl[] }[] = [
   {
+    title: "Photo of me",
+    controls: [
+      { token: "--photo-size", label: "Size", min: 0.4, max: 1.8, step: 0.02 },
+      { token: "--photo-x", label: "Left and right", min: 0, max: 80, step: 1 },
+      { token: "--photo-y", label: "Up and down", min: -80, max: 40, step: 1 },
+    ],
+  },
+  {
     title: "Position (grid columns)",
     controls: [
-      { token: "--greeting-column", label: "Hi, I'm Ernest", min: 5, max: 10, step: 1 },
+      { token: "--greeting-column", label: "Hero words", min: 5, max: 10, step: 1 },
       { token: "--wheelhouse-column", label: "Wheelhouse", min: 1, max: 8, step: 1 },
       { token: "--outcome-1", label: "First outcome", min: 1, max: 10, step: 1 },
       { token: "--outcome-2", label: "Second outcome", min: 1, max: 10, step: 1 },
@@ -31,7 +39,6 @@ const GROUPS: { title: string; controls: TokenControl[] }[] = [
     title: "Orange waves",
     controls: [
       { token: "--wave-count", label: "How many", min: 0, max: 24, step: 1 },
-      { token: "--wave-gap", label: "Space between (hero)", min: 14, max: 140, step: 1, unit: "px" },
       { token: "--wave-drift", label: "Drift on their own (hero)", min: 0, max: 40, step: 1 },
       { token: "--wave-weight", label: "Thickness", min: 0.4, max: 6, step: 0.1, unit: "px" },
       { token: "--wave-strength", label: "Strength", min: 0, max: 1, step: 0.01 },
@@ -65,11 +72,15 @@ const GROUPS: { title: string; controls: TokenControl[] }[] = [
   },
 ];
 
-const TOKENS = [...GROUPS.flatMap((g) => g.controls.map((c) => c.token)), "--wheelhouse-color", "--pattern-on"];
 const CHOICES = [
+  { title: "Work from the notebook", token: "--hero-work", options: { On: "block", Off: "none" } },
+  { title: "Things I love doing", token: "--hero-loves", options: { On: "block", Off: "none" } },
+  { title: "Guitar box", token: "--hero-music", options: { On: "block", Off: "none" } },
   { title: "Wheelhouse color", token: "--wheelhouse-color", options: { Orange: "var(--color-accent)", "Text color": "var(--color-text-primary)" } },
   { title: "Logo pattern", token: "--pattern-on", options: { On: "1", Off: "0" } },
 ];
+
+const TOKENS = [...GROUPS.flatMap((g) => g.controls.map((c) => c.token)), ...CHOICES.map((c) => c.token)];
 
 const changed = () =>
   Object.fromEntries(
@@ -116,14 +127,6 @@ export function TweakPanel() {
     <div className="fixed right-10 bottom-10 z-[60] flex flex-col items-end">
       {open && (
         <div className="mb-10 max-h-[60vh] w-[280px] overflow-y-auto overscroll-contain rounded-sm border border-border bg-bg-primary p-20">
-          {GROUPS.map((group) => (
-            <fieldset key={group.title} className="mb-20">
-              <legend className="mb-5 text-eyebrow uppercase text-text-muted">{group.title}</legend>
-              {group.controls.map((c) => (
-                <TokenSlider key={c.token} {...c} onChange={save} />
-              ))}
-            </fieldset>
-          ))}
           {CHOICES.map((choice) => (
             <fieldset key={choice.token} className="mb-20">
               <legend className="mb-5 text-eyebrow uppercase text-text-muted">{choice.title}</legend>
@@ -134,6 +137,14 @@ export function TweakPanel() {
                   </button>
                 ))}
               </div>
+            </fieldset>
+          ))}
+          {GROUPS.map((group) => (
+            <fieldset key={group.title} className="mb-20">
+              <legend className="mb-5 text-eyebrow uppercase text-text-muted">{group.title}</legend>
+              {group.controls.map((c) => (
+                <TokenSlider key={c.token} {...c} onChange={save} />
+              ))}
             </fieldset>
           ))}
           <div className="flex gap-10">
