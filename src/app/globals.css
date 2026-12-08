@@ -11,7 +11,7 @@
   --color-accent-hover: #F23205;
 
   /* ── Colors: Results ───────────────────────── */
-  --color-good: #15803D;
+  --color-good: #02A42C; /* same lightness as the accent (0.625 in OKLCH) */
 
   /* ── Colors: Background ────────────────────── */
   --color-bg-primary: #FFFFFF;
@@ -106,6 +106,7 @@
   --hero-top: 120px; /* most space under the header; shrinks to 32px on short windows */
   --hero-below: 240px; /* space before the next section */
   --wheelhouse-column: 5; /* which of the 12 grid columns Wheelhouse starts on */
+  --outcome-columns: 3; /* how many of the 12 grid columns each outcome takes */
   --footer-gap: 60px; /* above "Let's work together" */
   --wheelhouse-color: var(--color-text-primary);
 
@@ -180,6 +181,17 @@ body {
   stroke-width: var(--wave-weight);
   vector-effect: non-scaling-stroke;
   opacity: 0;
+}
+
+/* Case study results. Grouped on the left, off the two-column line above, so they
+   read as the project's results and not as captions. */
+.outcomes { display: grid; gap: 20px; }
+@media (min-width: 768px) {
+  .outcomes { grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 30px; }
+  .outcomes > li { grid-column: span 4; }
+}
+@media (min-width: 1024px) {
+  .outcomes > li { grid-column: span var(--outcome-columns); }
 }
 
 /* ── Hero ─────────────────────────────────────────────────────────── */

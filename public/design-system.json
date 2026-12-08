@@ -18,7 +18,7 @@
     "--color-text-muted": "#676767",
     "--color-accent": "#F23505",
     "--color-accent-hover": "#F23205",
-    "--color-good": "#15803D",
+    "--color-good": "#02A42C",
     "--color-bg-primary": "#FFFFFF",
     "--color-bg-secondary": "#EFEFEF",
     "--color-device": "#8A8A8C",
@@ -79,6 +79,7 @@
     "--hero-top": "120px",
     "--hero-below": "240px",
     "--wheelhouse-column": "5",
+    "--outcome-columns": "3",
     "--footer-gap": "60px",
     "--wheelhouse-color": "var(--color-text-primary)",
     "--gradient-ai": "linear-gradient(120deg, #F23505 0%, #F80064 22%, #EA00AB 42%, #AD49FF 66%, #806BFF 82%, #3E7FFF 100%)"

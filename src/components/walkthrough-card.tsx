@@ -30,6 +30,7 @@ export function WalkthroughCard({ item }: { item: Walkthrough }) {
       <div className="cutout aspect-video">
         <button
           type="button"
+          data-video={item.loomId}
           onClick={play}
           disabled={!recorded}
           aria-label={recorded ? `Play ${item.title} walkthrough, ${item.duration}` : `${item.title} walkthrough, coming soon`}

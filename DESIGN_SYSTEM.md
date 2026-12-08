@@ -14,7 +14,7 @@
 | `--color-text-primary`   | `#222222` | `text-text-primary`    | Headings, primary content          |
 | `--color-text-secondary` | `#696969` | `text-text-secondary`  | Subtitles, labels                  |
 | `--color-text-muted`     | `#676767` | `text-text-muted`      | Body copy, descriptions, metadata  |
-| `--color-good`           | `#15803D` | `text-good`            | Result symbols only                |
+| `--color-good`           | `#02A42C` | `text-good`            | Result symbols only                |
 
 ### Accent
 
@@ -106,7 +106,7 @@ Every line in the hero uses `--wave-gap` and `--wave-weight`. Rings that share a
 
 ### Outcomes (`outcomes.tsx`, numbers in each case study's `outcomes`)
 
-The results on each home page card. They play once, the first time they're on screen. Every result is a win, so every symbol is `text-good`; the slope shows direction.
+The results on each home page card. The numbers count once, the first time they're on screen; the symbols keep moving while they're visible. Every result is a win, so every symbol is `text-good`; the slope shows direction.
 
 | Trend   | Symbol and motion                                         |
 | ------- | --------------------------------------------------------- |

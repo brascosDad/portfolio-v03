@@ -1,12 +1,12 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { clsx } from "clsx";
 import { clamp, mix } from "@/lib/motion";
 import type { Outcome } from "@/lib/types";
 
-const COUNT = 1300;
-const STAGGER = 180;
+const COUNT = 1800;
+const STAGGER = 250;
+const LOOP = 3200; // the symbols repeat this often
 
 function show(n: number, unit: Outcome["unit"]): string {
   const v = Math.round(n);
@@ -33,8 +33,8 @@ function Symbol({ trend }: { trend: Outcome["trend"] }) {
   );
 }
 
-// Each case study's results. They play once, the first time they're on screen.
-// The finished state is what's in the HTML, so nothing depends on the motion.
+// Each case study's results. Numbers count once, the first time they're on screen.
+// The symbols keep going while they're visible. The finished state is what's in the HTML, so nothing depends on the motion.
 export function Outcomes({ items }: { items: Outcome[] }) {
   const list = useRef<HTMLUListElement>(null);
 
@@ -48,37 +48,52 @@ export function Outcomes({ items }: { items: Outcome[] }) {
       dots: [...li.querySelectorAll("circle")].slice(0, 4),
     }));
 
+    // Lean back, then spring past the mark and settle.
+    const spring = (t: number) => 1 + 2.2 * (t - 1) ** 3 + 1.2 * (t - 1) ** 2;
+    const slopeAt = (ms: number) => {
+      if (ms < COUNT) return spring(clamp(ms / COUNT));
+      const t = (ms - COUNT) % LOOP;
+      if (t < LOOP - 1200) return 1;
+      const lean = clamp((t - (LOOP - 1200)) / 450);
+      return lean < 1 ? 1 - 0.7 * lean * lean : mix(0.3, 1, spring(clamp((t - (LOOP - 750)) / 750)));
+    };
+
     const draw = (ms: number) => {
       rows.forEach(({ item, number, polygon, dots }, i) => {
-        const t = clamp((ms - i * STAGGER) / COUNT);
-        const out = 1 - (1 - t) ** 3;
-        number.textContent = show(mix(item.from, item.to, out), item.unit);
-        // A little past the mark, then back
-        const spring = 1 + 2.2 * (t - 1) ** 3 + 1.2 * (t - 1) ** 2;
-        polygon?.setAttribute("points", slope(item.trend, spring));
+        const mine = Math.max(0, ms - i * STAGGER);
+        const count = 1 - (1 - clamp(mine / COUNT)) ** 3;
+        const text = show(mix(item.from, item.to, count), item.unit);
+        if (number.textContent !== text) number.textContent = text;
+        polygon?.setAttribute("points", slope(item.trend, slopeAt(mine)));
         dots.forEach((dot, d) => {
-          const gone = clamp((ms - i * STAGGER - 250 - d * 230) / 260);
-          dot.setAttribute("r", String(7 + 6 * Math.sin(gone * Math.PI)));
-          dot.setAttribute("opacity", String(1 - gone * 0.85));
+          const t = mine % LOOP;
+          const gone = clamp((t - 250 - d * 230) / 260);
+          const back = clamp((t - (LOOP - 500) - d * 60) / 220);
+          dot.setAttribute("r", String(7 + 6 * Math.sin(gone * Math.PI) + 2 * Math.sin(back * Math.PI)));
+          dot.setAttribute("opacity", String(1 - 0.85 * gone * (1 - back)));
         });
       });
     };
 
     draw(0);
     let frame = 0;
+    let played = 0;
+    let then = 0;
+    const step = (now: number) => {
+      played += Math.min(50, now - then);
+      then = now;
+      draw(played);
+      frame = requestAnimationFrame(step);
+    };
     const seen = new IntersectionObserver(
       ([entry]) => {
+        cancelAnimationFrame(frame);
         if (!entry.isIntersecting) return;
-        seen.disconnect();
-        const start = performance.now();
-        const end = COUNT + STAGGER * rows.length;
-        const step = (now: number) => {
-          draw(Math.max(0, now - start));
-          if (now - start < end) frame = requestAnimationFrame(step);
-        };
+        then = performance.now();
         frame = requestAnimationFrame(step);
       },
-      { threshold: 0.6 },
+      // Waits until they're well up the screen, where people are looking.
+      { threshold: 1, rootMargin: "0px 0px -18% 0px" },
     );
     seen.observe(el);
     return () => {
@@ -88,7 +103,7 @@ export function Outcomes({ items }: { items: Outcome[] }) {
   }, [items]);
 
   return (
-    <ul ref={list} className={clsx("grid gap-20 md:gap-30", items.length === 2 && "md:grid-cols-2", items.length > 2 && "md:grid-cols-3")}>
+    <ul ref={list} className="outcomes">
       {items.map((item) => (
         <li key={item.label} className="flex items-start gap-20">
           <span className="text-good">

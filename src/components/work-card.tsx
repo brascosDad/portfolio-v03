@@ -347,7 +347,7 @@ export function WorkCard({ study }: WorkCardProps) {
       </div>
 
       {study.outcomes && (
-        <div className="mt-[30px]">
+        <div className="mt-[50px]">
           <Outcomes items={study.outcomes} />
         </div>
       )}

@@ -193,7 +193,7 @@ export const caseStudies: CaseStudy[] = [
   {
     slug: "work/akqaqt",
     outcomes: [
-      { trend: "fewer", from: 5, to: 1, label: "step to find a customer\u2019s miles", note: "Down from 5" },
+      { trend: "fewer", from: 5, to: 1, label: "step to find miles", note: "Down from 5" },
     ],
     title: "AKQA — Unifying the Airline Agent Workflow",
     subtitle: "A streamlined experience for managing creative projects at scale.",

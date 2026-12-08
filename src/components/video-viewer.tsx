@@ -18,11 +18,14 @@ export function VideoViewer({ loomId, title, onClose }: VideoViewerProps) {
     if (!dialog) return;
     dialog.showModal();
     document.body.style.overflow = "hidden";
+    // React removes the dialog without closing it, so focus is returned by hand.
+    const opener = document.querySelector<HTMLElement>(`[data-video="${loomId}"]`);
     return () => {
       document.body.style.overflow = "";
       dialog.close();
+      opener?.focus({ preventScroll: true });
     };
-  }, []);
+  }, [loomId]);
 
   return (
     <dialog
