@@ -54,12 +54,22 @@ const GROUPS: { title: string; controls: TokenControl[] }[] = [
     ],
   },
   {
+    title: "Hood handle",
+    controls: [
+      { token: "--hood-ajar", label: "How far it hangs open", min: 0, max: 60, step: 1 },
+      { token: "--hood-wiggle", label: "Seconds between wiggles", min: 1, max: 12, step: 0.5 },
+    ],
+  },
+  {
     title: "Spacing",
     controls: [
+      { token: "--hero-below", label: "Hero to walkthroughs", min: 100, max: 320, step: 10, unit: "px" },
+      { token: "--section-gap", label: "Between sections", min: 40, max: 320, step: 10, unit: "px" },
+      { token: "--case-gap", label: "Between case studies", min: 40, max: 320, step: 10, unit: "px" },
       { token: "--card-title-gap", label: "Company to title", min: 0, max: 60, step: 10, unit: "px" },
       { token: "--card-badges-gap", label: "Title to badges", min: 0, max: 60, step: 10, unit: "px" },
       { token: "--card-media-gap", label: "Badges to pictures", min: 0, max: 100, step: 10, unit: "px" },
-      { token: "--footer-gap", label: "Above Let's work together", min: 0, max: 240, step: 10, unit: "px" },
+      { token: "--footer-gap", label: "Above Let's work together", min: 0, max: 320, step: 10, unit: "px" },
     ],
   },
   {
@@ -67,7 +77,6 @@ const GROUPS: { title: string; controls: TokenControl[] }[] = [
     controls: [
       { token: "--hero-height", label: "Height", min: 720, max: 1400, step: 10, unit: "px" },
       { token: "--hero-top", label: "Space under the header", min: 0, max: 120, step: 4, unit: "px" },
-      { token: "--hero-below", label: "Space below", min: 20, max: 240, step: 10, unit: "px" },
     ],
   },
 ];

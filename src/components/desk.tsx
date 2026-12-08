@@ -5,12 +5,13 @@ import { drawnSoFar, fromPath, inkLength, toPath, type Point } from "@/lib/ink";
 import { engine } from "@/lib/engine";
 import { clamp, ease, mix } from "@/lib/motion";
 import { bend, puppet, type Joint } from "@/lib/puppet";
+import { steamer } from "@/lib/steam";
 import { readToken } from "@/lib/tokens";
 
 export interface DeskHandle {
   measure: () => void;
   draw: () => void;
-  // How caffeinated I am, 0 to 1.
+  // How much a drink is speeding me up: 1 at most, under 0 to slow down.
   buzz: () => number;
 }
 
@@ -50,9 +51,11 @@ const CUP = { x: 944, y: 903 };
 const SHEET = { x: 752, y: 788, w: 150 }; // the paper being drawn on
 const FINGERS = { x: 810, y: 735 };
 const SHOULDER: Joint = { x: 470, y: 360, toward: [0.85, 0.52], from: -15, to: 95 };
-const LEFT: Joint[] = [{ x: 630, y: 475, toward: [0.75, 0.66], from: -60, to: 60 }, SHOULDER]; // elbow, shoulder
+const LEFT: Joint[] = [{ x: 630, y: 475, toward: [0.75, 0.66], from: -90, to: 90 }, SHOULDER]; // elbow, shoulder
 const RIGHT: Joint[] = [{ x: ELBOW.x, y: ELBOW.y, toward: [1, 0.05], from: -50, to: 75 }];
-const REACH = [-28, -50]; // degrees my left elbow and shoulder turn to reach the pile
+// Degrees my left elbow and shoulder turn to flick a sheet onto the pile. Any further
+// and the photo starts to look bent.
+const REACH = [-24, -14];
 const LIMBS = [
   { src: "/hero/desk/left-arm.webp", box: [430, 270, 456, 482] as [number, number, number, number], joints: LEFT },
   { src: "/hero/desk/right-arm.webp", box: [150, 725, 570, 170] as [number, number, number, number], joints: RIGHT },
@@ -60,7 +63,7 @@ const LIMBS = [
 const LIFT = -66; // degrees the forearm turns to reach my mouth
 const SIP = { hop: 0.5, lift: 0.65, drink: 1.2, lower: 0.55, back: 0.5 };
 const SIP_LENGTH = Object.values(SIP).reduce((a, b) => a + b);
-const CARRY = { grab: 0.2, swing: 0.75, back: 0.65 };
+const CARRY = { grab: 0.2, swing: 0.6, back: 0.8 };
 const REST = 4; // seconds between drawings when nobody's playing
 const BUZZ = 6; // seconds a coffee lasts
 const MOST = 12; // sheets on the pile
@@ -98,7 +101,8 @@ export function Desk({ ref, figure }: DeskProps) {
   const arms = useRef<ReturnType<typeof puppet>>(null);
   const cup = useRef<HTMLDivElement>(null);
   const coffee = useRef<SVGEllipseElement>(null);
-  const steam = useRef<SVGGElement>(null);
+  const steam = useRef<HTMLCanvasElement>(null);
+  const puff = useRef<ReturnType<typeof steamer>>(null);
   const sheet = useRef<HTMLDivElement>(null);
   const scribble = useRef<SVGPathElement>(null);
   const s = useRef({
@@ -109,7 +113,7 @@ export function Desk({ ref, figure }: DeskProps) {
     queue: 0, next: 0,
     drawing: null as null | { art: Art; began: number; seconds: number }, tip: 50,
     carry: null as null | { paper: Paper | null; began: number; from: number },
-    sip: 0, level: 0, buzzed: 0,
+    sip: 0, level: 0, buzzed: 0, drink: "coffee",
   });
 
   // The photo's pixels to the window's, without getBoundingClientRect: that's wrong
@@ -238,7 +242,7 @@ export function Desk({ ref, figure }: DeskProps) {
   const pose = (now: number) => {
     const g = s.current;
     const k = (figure.current?.offsetWidth ?? 0) / PHOTO.w;
-    let angle = 0, x: number = CUP.x, y: number = CUP.y, tilt = 0, reach = 0;
+    let angle = 0, x: number = CUP.x, y: number = CUP.y, tilt = 0;
     let sipping = false;
 
     if (g.sip) {
@@ -278,30 +282,29 @@ export function Desk({ ref, figure }: DeskProps) {
     if (g.drawing) angle += (g.tip - 50) * 0.05 + Math.sin(now * 24) * 0.8;
     if (!g.sip) angle += engine.arm;
 
+    // The elbow leads and the shoulder follows, like a real reach.
+    let bent = [0, 0];
     if (g.carry) {
       const { paper, began, from } = g.carry;
       const t = now - began;
       const swing = ease((t - CARRY.grab) / CARRY.swing);
       const back = ease((t - CARRY.grab - CARRY.swing) / CARRY.back);
-      // Aim at the pile. At full reach my hand has gone 67 degrees around my shoulder.
-      const s0 = spot(SHOULDER.x, SHOULDER.y);
-      const rest = Math.atan2(FINGERS.y - SHOULDER.y, FINGERS.x - SHOULDER.x);
-      const aim = rest - Math.atan2(g.pile.y - s0.y, g.pile.x - s0.x);
-      reach = Math.max(0.4, Math.min(1.1, (aim * 180) / Math.PI / 67)) * (swing - back);
+      const late = ease((t - CARRY.grab - 0.12) / CARRY.swing) - ease((t - CARRY.grab - CARRY.swing - 0.1) / CARRY.back);
+      bent = [REACH[0] * (swing - back), REACH[1] * late];
       if (paper && (back > 0 || !paper.pile)) g.carry.paper = null; // let go
       else if (paper) {
-        const f = bend(FINGERS.x, FINGERS.y, LEFT, REACH.map((d) => d * reach));
+        const f = bend(FINGERS.x, FINGERS.y, LEFT, bent);
         const hand = spot(f.x, f.y);
         paper.x = hand.x + mix(SHEET.x - FINGERS.x, 45, swing) * k;
         paper.y = hand.y + mix(SHEET.y - FINGERS.y, -10, swing) * k;
-        paper.turn = mix(-4, 8, swing);
-        paper.size = mix(from, 1, swing);
+        paper.turn = mix(-4, 14, swing);
+        paper.size = mix(from, 0.9, swing);
         place(paper);
       }
-      if (back >= 1) g.carry = null;
+      if (t > CARRY.grab + CARRY.swing + CARRY.back + 0.1) g.carry = null;
     }
 
-    arms.current?.([REACH.map((d) => d * reach), [angle]]);
+    arms.current?.([bent, [angle]]);
     if (cup.current) {
       cup.current.style.transform = `translate(${(x - CUP.x) * k}px, ${(y - CUP.y) * k}px) rotate(${tilt}deg)`;
       cup.current.classList.toggle("flying", sipping);
@@ -312,7 +315,9 @@ export function Desk({ ref, figure }: DeskProps) {
       coffee.current.setAttribute("ry", String(mix(5, 24, l)));
       coffee.current.setAttribute("cy", String(mix(911, 892, l)));
     }
-    if (steam.current) steam.current.style.opacity = g.level > 0.95 && !sipping ? "1" : "0";
+    // Coffee and matcha are hot; beer isn't.
+    if (steam.current) steam.current.style.opacity = g.level > 0.8 && !sipping && g.drink !== "beer" ? "1" : "0";
+    if (!g.still) puff.current?.(now, 1);
   };
 
   // The pile goes right above the greeting.
@@ -377,9 +382,16 @@ export function Desk({ ref, figure }: DeskProps) {
         engine.ideas = 0;
       }
       if (!g.next) g.next = now + 1.5;
-      const buzzing = g.buzzed > 0 && now - g.buzzed < BUZZ;
+      // A new drink fills the cup from empty.
+      if (engine.drink !== g.drink) {
+        g.drink = engine.drink;
+        g.level = g.buzzed = 0;
+      }
+      const after = g.buzzed > 0 && now - g.buzzed < BUZZ;
+      const buzzing = after && g.drink === "coffee";
+      if (figure.current) figure.current.style.rotate = after && g.drink === "beer" ? `${Math.sin(now * 2.2) * 1.6 * clamp((BUZZ - now + g.buzzed) / 2)}deg` : "";
 
-      if (!g.sip && !buzzing) g.level = Math.min(1, g.level + dt / 3);
+      if (!g.sip && !after) g.level = Math.min(1, g.level + dt / 3);
       if (!g.sip && !g.drawing && !g.carry && (g.queue > 0 || now > g.next)) {
         const art = choose(g.queue > 0);
         if (!art) return; // still loading
@@ -403,7 +415,8 @@ export function Desk({ ref, figure }: DeskProps) {
       const g = s.current;
       if (!g.buzzed) return 0;
       const t = performance.now() / 1000 - g.buzzed;
-      return clamp(t / 0.5) * clamp((BUZZ - t) / 2);
+      const much = clamp(t / 0.5) * clamp((BUZZ - t) / 2);
+      return g.drink === "coffee" ? much : g.drink === "matcha" ? -much * 0.025 : 0;
     },
   }));
 
@@ -411,6 +424,7 @@ export function Desk({ ref, figure }: DeskProps) {
   useEffect(() => {
     const canvas = limbs.current;
     if (!canvas) return;
+    if (steam.current) puff.current = steamer(steam.current);
     arms.current = puppet(canvas, PHOTO, LIMBS, () => canvas.classList.add("ready"));
   }, []);
 
@@ -459,7 +473,7 @@ export function Desk({ ref, figure }: DeskProps) {
       path.setAttribute("d", "");
     };
     const down = (e: PointerEvent) => {
-      if (!s.current.on || e.pointerType === "touch" || e.button || (e.target as Element).closest("button, .paper, .typefaces, .blocks, .pens")) return;
+      if (!s.current.on || e.pointerType === "touch" || e.button || (e.target as Element).closest("button, .paper, .typefaces, .blocks")) return;
       e.preventDefault();
       clearTimeout(done);
       drawing = true;
@@ -528,17 +542,11 @@ export function Desk({ ref, figure }: DeskProps) {
             <ellipse ref={coffee} cx="944.5" cy="911" rx="13" ry="5" clipPath="url(#cup-inside)" className="desk-coffee" />
           </svg>
         </div>
-        <svg viewBox={`0 0 ${PHOTO.w} ${PHOTO.h}`} aria-hidden="true" className="absolute inset-0 h-full w-full overflow-visible">
-          <g ref={steam} className="desk-steam">
-            {[922, 944, 966].map((x) => (
-              <path key={x} pathLength={1} d={`M${x} 852c-16-18 16-30 0-50s16-30 0-50`} />
-            ))}
-          </g>
-        </svg>
+        <canvas ref={steam} aria-hidden="true" className="desk-steam" style={share(844, 590, 200, 310)} />
         <button type="button" onClick={idea} aria-label="Draw a new idea" className="desk-toy" style={share(490, 690, 365, 195)}>
           <span className="desk-tip text-small">Draw</span>
         </button>
-        <button type="button" onClick={drink} aria-label="Drink the coffee" className="desk-toy" style={share(862, 770, 160, 210)}>
+        <button type="button" onClick={drink} aria-label="Drink" className="desk-toy" style={share(862, 770, 160, 210)}>
           <span className="desk-tip text-small">Drink</span>
         </button>
       </div>

@@ -12,9 +12,9 @@ export default function HomePage() {
       <div className="hero-pin flex flex-col">
         <Hero />
         <WalkthroughsSection />
-        <div className="mt-[60px]"><WorkSection /></div>
-        <div className="mt-[60px]"><Marquee /></div>
-        <div className="mt-[60px]"><HardwareSection /></div>
+        <div className="mt-(--section-gap)"><WorkSection /></div>
+        <div className="mt-(--section-gap)"><Marquee /></div>
+        <div className="mt-(--section-gap)"><HardwareSection /></div>
         <div className="mt-(--footer-gap)"><Footer /></div>
       </div>
       <div className="hero-runway" />

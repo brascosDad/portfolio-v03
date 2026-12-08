@@ -28,12 +28,7 @@ const BLOCKS = BOLD.flatMap((rows) => {
   .sort((a, b) => b.y - a.y || a.x - b.x);
 const COLUMNS = across - 1;
 
-interface BlocksProps {
-  // One element per letter, so each can move like a piston.
-  pistons?: boolean;
-}
-
-export function Blocks({ pistons = false }: BlocksProps) {
+function Blocks() {
   const [falling, setFalling] = useState(false);
   const [round, setRound] = useState(0);
 
@@ -46,13 +41,6 @@ export function Blocks({ pistons = false }: BlocksProps) {
     return () => clearTimeout(t);
   }, [falling]);
 
-  if (pistons) {
-    return BOLD.map((rows, l) => (
-      <span key={l} className="blocks hood-piston" style={{ "--columns": rows[0].length, "--rows": ROWS } as React.CSSProperties}>
-        {rows.flatMap((row, y) => [...row].map((c, x) => c === "X" && <i key={`${x}-${y}`} style={{ "--x": x, "--y": y } as React.CSSProperties} />))}
-      </span>
-    ));
-  }
   return (
     <span
       key={round}

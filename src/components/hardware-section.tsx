@@ -3,7 +3,7 @@ import { HardwareCard } from "./hardware-card";
 
 export function HardwareSection() {
   return (
-    <section id="hardware" className="w-full bg-bg-primary max-w-[1440px] mx-auto px-10 md:px-30 lg:px-60 py-16 md:py-24">
+    <section id="hardware" className="w-full bg-bg-primary max-w-[1440px] mx-auto px-10 md:px-30 lg:px-60">
       <h2 className="text-eyebrow uppercase text-text-secondary">
         Beyond the Screen
       </h2>

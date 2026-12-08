@@ -107,9 +107,13 @@
   /* Hero */
   --hero-height: 1020px; /* tallest it gets, header included */
   --hero-top: 120px; /* most space under the header; shrinks to 32px on short windows */
-  --hero-below: 120px; /* space before the next section */
+  --hero-below: 200px; /* space before the next section */
   --desk-toys: 1; /* coffee you can drink, a hand that draws: 1 or 0 */
   --hood: block; /* the handle that opens the page: block or none */
+  --hood-ajar: 34; /* how far the handle hangs open, in degrees */
+  --hood-wiggle: 2; /* seconds between wiggles */
+  --drink-matcha: #8fae3c;
+  --drink-beer: #e39a12;
   --ink-ballpoint: #1f3fae;
   --ink-pencil: #5c5c5c;
   --ink-highlighter: #ffd21f;
@@ -128,7 +132,9 @@
   --card-title-gap: 10px; /* case study card: company to title */
   --card-badges-gap: 20px; /* title to badges */
   --card-media-gap: 40px; /* badges to pictures */
-  --footer-gap: 60px; /* above "Let's work together" */
+  --section-gap: 200px; /* between the big sections */
+  --case-gap: 160px; /* between case studies */
+  --footer-gap: 200px; /* above "Let's work together" */
   --wheelhouse-color: var(--color-text-primary);
 
   --gradient-ai: linear-gradient(120deg, #F23505 0%, #F80064 22%, #EA00AB 42%, #AD49FF 66%, #806BFF 82%, #3E7FFF 100%); /* AI tool badges: every stop has the accent's lightness (0.625 in OKLCH) */
@@ -250,14 +256,10 @@ body {
 .desk-cup { position: absolute; transform-origin: 41% 53%; }
 .desk-cup.flying { filter: drop-shadow(0 0 1px var(--color-text-primary)) drop-shadow(1px 3px 3px rgb(0 0 0 / 0.3)); }
 .desk-coffee { fill: var(--color-text-primary); stroke: var(--color-accent); stroke-width: 1.5; }
-.desk-steam { transition: opacity 0.6s; }
-.desk-steam path { fill: none; stroke: var(--color-accent); stroke-width: 4; stroke-linecap: round; stroke-dasharray: 0.35 1; animation: desk-steam 2.4s linear infinite; }
-.desk-steam path:nth-child(2) { animation-delay: -0.9s; }
-.desk-steam path:nth-child(3) { animation-delay: -1.7s; }
-@keyframes desk-steam { from { stroke-dashoffset: 0.35; } to { stroke-dashoffset: -1; } }
+.desk-steam { position: absolute; pointer-events: none; opacity: 0; transition: opacity 1.2s; }
 .desk-toy { position: absolute; border-radius: 10px; cursor: pointer; }
 .desk-tip { position: absolute; left: 50%; bottom: 100%; white-space: nowrap; translate: -50% 4px; padding: 2px 10px; border-radius: 10px; background: var(--color-text-primary); color: var(--color-bg-primary); opacity: 0; transition: opacity 0.15s, translate 0.15s; pointer-events: none; }
-.desk-toy:is(:hover, :focus-visible) span, .pen:is(:hover, :focus-visible) .desk-tip { opacity: 1; translate: -50% -4px; }
+.desk-toy:is(:hover, :focus-visible) span { opacity: 1; translate: -50% -4px; }
 .desk-toy:focus-visible { outline: 2px solid var(--color-accent); }
 :root[style*="--desk-toys: 0"] :is(.desk-toy, .desk-steam) { display: none; }
 
@@ -276,81 +278,53 @@ body {
 .ink-line, .desk-scribble { fill: none; stroke: var(--ink, var(--color-accent)); stroke-width: var(--nib, 4.5); opacity: var(--flow, 1); filter: var(--feel, none); stroke-linecap: round; stroke-linejoin: round; }
 .desk-scribble { stroke-width: calc(var(--nib, 4.5) * 1.6px); }
 .ink-fill { fill: var(--ink, var(--color-accent)); opacity: var(--flow, 1); }
-.pens { position: absolute; right: 30px; bottom: 0; display: none; gap: 6px; }
-.pen { position: relative; width: 36px; height: 92px; cursor: pointer; }
-.pen svg { position: absolute; left: 0; top: 34px; width: 36px; height: 164px; filter: drop-shadow(0 0 1px rgb(0 0 0 / 0.3)) drop-shadow(1px 3px 3px rgb(0 0 0 / 0.2)); transition: translate 0.25s cubic-bezier(0.3, 1.5, 0.6, 1); }
-.pen:is(:hover, :focus-visible) svg { translate: 0 -14px; }
-.pen[aria-pressed="true"] svg { translate: 0 -34px; }
-.pen .ink { fill: var(--ink); }
-.pen .shell { fill: var(--color-bg-primary); fill-opacity: 0.9; }
-.pen .metal { fill: var(--color-text-muted); }
-.pen .wood { fill: var(--ink-wood); }
-.pen .dark { fill: var(--color-text-primary); }
-.pen .edge { fill: none; stroke: rgb(0 0 0 / 0.15); }
-.pen[data-pen="pencil"] .edge { stroke: rgb(255 255 255 / 0.3); }
-@media (min-width: 768px) { .pens { display: flex; } }
-:root[style*="--desk-toys: 0"] .pens { display: none; }
+[data-drink="matcha"] .desk-coffee { fill: var(--drink-matcha); stroke: var(--color-bg-primary); }
+[data-drink="beer"] .desk-coffee { fill: var(--drink-beer); stroke: var(--color-bg-primary); stroke-width: 8; }
 
-/* Playground: the hood. White sheet over gray sheet over engine, like the page. */
+/* Playground: the hood. White sheet over gray sheet over engine, like the page. The
+   engine is src/lib/engine-bay.ts. */
 .hood-break, .hood-pull { display: none; }
-.hood-gray, .hood-bay, .hood-white { position: absolute; visibility: hidden; }
+.hood-under, .hood-stage, .hood-white { position: absolute; visibility: hidden; }
 @media (min-width: 768px) and (min-height: 720px) {
   .hood-break { display: var(--hood); position: absolute; top: calc(100% + 13px); left: 50%; width: 100vw; translate: -50% 0; height: 1px; background: var(--color-border); }
-  .hood-pull { display: var(--hood); position: absolute; top: calc(100% + 14px); right: 90px; width: 104px; height: 78px; cursor: grab; touch-action: none; perspective: 260px; perspective-origin: 50% 20%; }
+  .hood-pull { display: var(--hood); position: absolute; top: calc(100% + 14px); right: 90px; width: 132px; height: 78px; cursor: grab; touch-action: none; perspective: 320px; perspective-origin: 50% 0; }
 }
 .hood-pull:active { cursor: grabbing; }
-/* The well your fingers go into */
-.hood-well { position: absolute; inset: 0; border-radius: 4px 4px 26px 26px; background: linear-gradient(var(--color-border) 45%, var(--color-text-secondary)); box-shadow: inset 0 3px 5px rgb(0 0 0 / 0.25), inset 0 -2px 3px rgb(0 0 0 / 0.2), 0 1px 0 var(--color-bg-primary); }
-.hood-paddle { --pull: 0; position: absolute; left: 9px; right: 9px; top: 6px; height: 54px; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 8px; border-radius: 3px 3px 14px 14px; background: linear-gradient(var(--color-bg-secondary), var(--color-bg-primary) 22% 80%, var(--color-border)); color: var(--color-text-secondary); transform-origin: 50% 0; transform: rotateX(calc(var(--pull) * 1deg)); transition: transform 0.22s cubic-bezier(0.3, 1.4, 0.5, 1); box-shadow: inset 0 -2px 1px rgb(255 255 255 / 0.9), 0 2px 0 var(--color-border), 0 calc(5px + var(--pull) * 0.3px) calc(6px + var(--pull) * 0.25px) rgb(0 0 0 / 0.35); }
-.hood-pull:hover .hood-paddle:not([style]) { --pull: 10; }
-.hood-pull:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 3px; border-radius: 6px 6px 26px 26px; }
-.hood-paddle svg { width: 40px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
-.hood-pin { position: absolute; top: 3px; width: 12px; height: 7px; border-radius: 3px; background: linear-gradient(var(--color-bg-primary), var(--color-text-secondary)); }
-.hood-pin.left { left: 4px; }
-.hood-pin.right { right: 4px; }
+/* A hole in the paper, orange underneath, under a flap left ajar so you'll lift it */
+.hood-well { position: absolute; inset: 0; border-radius: 0 0 var(--radius-md) var(--radius-md); background: var(--color-accent); }
+.hood-well::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(rgb(0 0 0 / 0.45), transparent 85%); }
+.hood-paddle { --pull: var(--hood-ajar); position: absolute; left: 0; right: 0; top: 0; height: 58px; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 10px; border-radius: 0 0 var(--radius-md) var(--radius-md); background: var(--color-bg-primary); color: var(--color-text-primary); transform-origin: 50% 0; transform: rotateX(calc(var(--pull) * 1deg)); transition: transform 0.22s cubic-bezier(0.3, 1.4, 0.5, 1); box-shadow: -3px 12px 14px rgb(0 0 0 / 0.28), 0 0 0 1px rgb(0 0 0 / 0.05); animation: hood-wiggle calc(var(--hood-wiggle) * 1s) infinite; }
+.hood-pull:is(:hover, :active) .hood-paddle { animation: none; }
+.hood-pull:hover .hood-paddle:not([style*="--pull"]) { --pull: calc(var(--hood-ajar) + 14); }
+/* The wiggle is the first part of each round; the rest is the wait */
+@keyframes hood-wiggle {
+  0%, 36%, 100% { transform: rotateX(calc(var(--pull) * 1deg)); }
+  7% { transform: rotateX(calc((var(--pull) + 22) * 1deg)); }
+  14% { transform: rotateX(calc((var(--pull) - 10) * 1deg)); }
+  21% { transform: rotateX(calc((var(--pull) + 13) * 1deg)); }
+  28% { transform: rotateX(calc((var(--pull) - 5) * 1deg)); }
+}
+.hood-pull:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 3px; border-radius: 0 0 var(--radius-md) var(--radius-md); }
+.hood-paddle svg { width: 46px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 
 [data-hero-track].hood { position: relative; z-index: 60; } /* the sheets swing up in front of the navigation */
-.hood :is(.hood-gray, .hood-bay, .hood-white) { visibility: visible; }
-.hood-gray { z-index: 0; background: var(--color-bg-secondary); box-shadow: inset 0 0 60px rgb(0 0 0 / 0.12); }
+.hood :is(.hood-under, .hood-stage, .hood-white) { visibility: visible; }
+.hood-under { z-index: 0; background: var(--color-bg-primary); }
+.hood-stage { z-index: 2; }
+.hood-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; }
 .hood .hero-bento { position: relative; z-index: 3; pointer-events: none; }
+.hood-stage.open { z-index: 5; }
 .hood-white { z-index: 4; background: var(--color-bg-primary); pointer-events: none; }
-.hood-white.flipped { z-index: 2; background: linear-gradient(var(--color-bg-primary), var(--color-border)); }
 /* A panel gap, so you can see the gray opens too */
-.hood .hero-design { outline: 2px solid rgb(0 0 0 / 0.35); box-shadow: 0 0 0 3px rgb(255 255 255 / 0.7); cursor: default; }
+.hood .hero-design { outline: 2px solid rgb(0 0 0 / 0.3); cursor: default; }
 .hood .hero-design::after { box-shadow: none; }
-.hood-ribs { position: absolute; inset: 0; z-index: 30; display: none; border-radius: inherit; background:
-  radial-gradient(circle at 6% 9%, var(--color-text-secondary) 0 7px, transparent 8px), radial-gradient(circle at 94% 9%, var(--color-text-secondary) 0 7px, transparent 8px),
-  repeating-linear-gradient(90deg, transparent 0 11%, rgb(0 0 0 / 0.14) 11% 11.3%, rgb(255 255 255 / 0.6) 11.3% 11.6%, transparent 11.6% 14%, rgb(0 0 0 / 0.1) 14% 14.3%, transparent 14.3% 20%),
-  linear-gradient(rgb(0 0 0 / 0.25), transparent 30%), var(--color-border); box-shadow: inset 0 0 0 14px rgb(255 255 255 / 0.45); }
-.hero-design.flipped .hood-ribs { display: block; }
-.hood-bay { z-index: 1; overflow: hidden; border-radius: var(--radius-md); background: var(--color-text-primary); }
-.hood-bay::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 10px 40px rgb(0 0 0 / 0.8); pointer-events: none; }
-.hood-floor { height: var(--seen); display: flex; flex-direction: column; padding: 20px 20px 16px; }
-.hood-floor > svg { flex: 1; min-height: 0; width: 100%; overflow: visible; touch-action: none; }
-.hood-gear { filter: drop-shadow(1px 6px 6px rgb(0 0 0 / 0.6)); }
-.hood-gear path { fill: var(--color-bg-primary); }
-.hood-drive { cursor: grab; }
-.hood-drive:active { cursor: grabbing; }
-.hood-drive path { fill: var(--color-accent); }
-.hood-drive text, .hood-knob { fill: var(--color-bg-primary); pointer-events: none; }
-.hood-drive text { user-select: none; }
-.hood-type { fill: var(--color-text-primary); }
-.hood-rod { fill: none; stroke: var(--color-text-secondary); stroke-width: 7; stroke-linecap: round; }
-.hood-ring { fill: none; stroke: var(--color-accent); stroke-width: 1.4; vector-effect: non-scaling-stroke; }
-.hood-paper rect { fill: var(--color-bg-primary); }
-.hood-spine { fill: var(--color-accent); }
-.hood-mold rect { fill: var(--color-text-secondary); }
-.hood-label { fill: var(--color-border); }
-.hood-pistons { display: flex; justify-content: center; gap: 0.1em; padding-top: 0.7em; }
-.hood-pistons .blocks { margin: 0; cursor: default; }
-.hood-pistons i { animation: none; }
-.hood-controls { position: relative; flex: none; height: 150px; }
-.hood-dial { position: absolute; left: 50%; bottom: 0; width: 110px; height: 110px; translate: -50% 0; color: var(--color-border); }
-.hood-dial [role="radio"] { position: absolute; left: 50%; top: 50%; width: 130px; margin: -14px -65px; padding: 4px 0; cursor: pointer; white-space: nowrap; text-align: center; transform: translate(calc(sin(var(--a)) * 132px), calc(cos(var(--a)) * -76px)); }
-.hood-dial [aria-checked="true"] { color: var(--color-accent); font-weight: 700; }
-.hood-knob-dial { position: absolute; inset: 8px; border-radius: 50%; cursor: pointer; background: conic-gradient(from 0deg, #fff, #ccc, #fff, #bbb, #fff, #ccc, #fff); box-shadow: 0 6px 12px rgb(0 0 0 / 0.6), inset 0 0 0 8px rgb(255 255 255 / 0.5); transition: rotate 0.35s cubic-bezier(0.3, 1.6, 0.5, 1); }
-.hood-knob-dial::after { content: ""; position: absolute; left: calc(50% - 3px); top: 6px; width: 6px; height: 28px; border-radius: 3px; background: var(--color-accent); }
-.hood-shut { position: absolute; right: 10px; bottom: 10px; padding: 10px 20px; border-radius: 10px; background: var(--color-bg-primary); color: var(--color-text-primary); cursor: pointer; }
+.hood-label, .hood-shut { opacity: 0; transition: opacity 0.4s; }
+.hood-stage.open :is(.hood-label, .hood-shut) { opacity: 1; }
+.hood-label { position: absolute; left: 0; top: 0; width: 0; height: 0; cursor: pointer; color: var(--color-bg-primary); }
+.hood-label span { position: absolute; translate: -50% -50%; padding: 4px 12px; border-radius: 20px; white-space: nowrap; }
+.hood-label:hover span { background: rgb(255 255 255 / 0.15); }
+.hood-label[aria-checked="true"] span { background: var(--color-bg-primary); color: var(--color-text-primary); }
+.hood-shut { position: absolute; left: 50%; bottom: var(--shut); translate: -50% 0; padding: 12px 24px; border-radius: var(--radius-sm); background: var(--color-accent); color: var(--color-bg-primary); cursor: pointer; }
 
 /* Playground: the words. The only place on the site with other typefaces; each
    file holds the eight letters of "designer" and nothing else. */
@@ -404,7 +378,7 @@ body {
 @keyframes hero-climb { from { transform: translateY(60vh); } }
 @media (prefers-reduced-motion: reduce) {
   .hero-runway { height: 0; }
-  .hero-design, .hero-cafe, .hero-greeting, .blocks i, .desk-steam path { animation: none; }
+  .hero-design, .hero-cafe, .hero-greeting, .blocks i, .hood-paddle { animation: none; }
 }
 
 ::selection {
