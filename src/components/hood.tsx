@@ -10,8 +10,8 @@ const BREAK = 14; // from the gray to the line where the white ends
 const CAMERA = 150; // how far you step back to look in
 const LENS = 1600;
 // Degrees. The gray opens a little less, so it ends up leaning on the white.
-const WHITE = { open: 108, after: 0.5 };
-const GRAY = { open: 100, after: 1.75 };
+const WHITE = { open: 108, after: 0.7, speed: 2 };
+const GRAY = { open: 100, after: 3.4, speed: 2.6 };
 const TAU = Math.PI * 2;
 const TOOTH = 8; // pitch radius is TOOTH * teeth / 2
 
@@ -80,12 +80,13 @@ const RING = `M${Array.from({ length: 90 }, (_, j) => {
 const PRESS = 1060; // where the mold slams shut
 const ELBOW = { x: 84, y: 520 };
 
-// Pops, sits ajar for a beat, then swings up and settles.
-const swing = (seconds: number, { open, after }: { open: number; after: number }) => {
+// Pops, sits ajar for a beat, then rises like it's on gas struts: slow to start, slow
+// to stop.
+const swing = (seconds: number, { open, after, speed }: typeof WHITE) => {
   const ajar = 4;
-  const u = seconds - after;
-  if (u < 0) return ajar * clamp((seconds - after + 0.45) / 0.1);
-  return open - (open - ajar) * Math.exp(-3.8 * u) * Math.cos(u * 4);
+  const u = (seconds - after) * speed;
+  if (u < 0) return ajar * clamp((seconds - after + 0.5) / 0.12);
+  return ajar + (open - ajar) * (1 - (1 + u) * Math.exp(-u));
 };
 
 // Pull the handle and the page opens the way it's made: the white sheet, hinged on
@@ -274,7 +275,7 @@ export function Hood() {
       then = t;
       const s = (t - began) / 1000;
       if (still) lift(WHITE.open, GRAY.open, CAMERA);
-      else lift(swing(s, WHITE), s > GRAY.after - 0.45 ? swing(s, GRAY) : 0, CAMERA * ease((s - WHITE.after) / 1.6));
+      else lift(swing(s, WHITE), s > GRAY.after - 0.5 ? swing(s, GRAY) : 0, CAMERA * ease((s - WHITE.after) / 3));
       if (!holding) {
         const idle = still ? 0 : -0.3;
         speed += (idle - speed) * (1 - Math.exp(-dt * 1.2));
@@ -305,9 +306,9 @@ export function Hood() {
       const start = performance.now();
       const shut = (t: number) => {
         const k = still ? 1 : (t - start) / 1000;
-        const down = (after: number) => 1 - clamp((k - after) / 0.45) ** 2.5;
-        lift(from.white * down(0.4), from.gray * down(0), from.camera * (1 - ease(k / 0.85)));
-        if (k < 0.9) {
+        const down = (after: number) => 1 - clamp((k - after) / 0.6) ** 2.5;
+        lift(from.white * down(0.5), from.gray * down(0), from.camera * (1 - ease(k / 1.1)));
+        if (k < 1.15) {
           requestAnimationFrame(shut);
           return;
         }

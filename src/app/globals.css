@@ -263,6 +263,8 @@ body {
 
 .hero-design { cursor: crosshair; user-select: none; }
 
+.desk-arm { position: absolute; max-width: none; }
+.desk-arm:has(~ canvas.ready) { visibility: hidden; }
 .desk-sheet { position: absolute; rotate: -4deg; background: var(--color-bg-primary); border-radius: 2px; box-shadow: 0 1px 3px rgb(0 0 0 / 0.3); opacity: 0; transition: opacity 0.15s; }
 .desk-sheet svg { display: block; width: 100%; height: 100%; }
 

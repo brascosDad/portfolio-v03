@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect, useImperativeHandle, useRef } from "react";
-import { doodle, drawnSoFar, fromPath, inkLength, toPath, type Point } from "@/lib/doodles";
+import { drawnSoFar, fromPath, inkLength, toPath, type Point } from "@/lib/ink";
 import { engine } from "@/lib/engine";
 import { clamp, ease, mix } from "@/lib/motion";
+import { bend, puppet, type Joint } from "@/lib/puppet";
 import { readToken } from "@/lib/tokens";
 
 export interface DeskHandle {
@@ -47,8 +48,15 @@ const ELBOW = { x: 238, y: 822 };
 const GRIP = { x: 700, y: 800 };
 const CUP = { x: 944, y: 903 };
 const SHEET = { x: 752, y: 788, w: 150 }; // the paper being drawn on
-const SLEEVE = { x: 540, y: 425 }; // my left arm turns here
 const FINGERS = { x: 810, y: 735 };
+const SHOULDER: Joint = { x: 470, y: 360, toward: [0.85, 0.52], from: -15, to: 95 };
+const LEFT: Joint[] = [{ x: 630, y: 475, toward: [0.75, 0.66], from: -60, to: 60 }, SHOULDER]; // elbow, shoulder
+const RIGHT: Joint[] = [{ x: ELBOW.x, y: ELBOW.y, toward: [1, 0.05], from: -50, to: 75 }];
+const REACH = [-28, -50]; // degrees my left elbow and shoulder turn to reach the pile
+const LIMBS = [
+  { src: "/hero/desk/left-arm.webp", box: [430, 270, 456, 482] as [number, number, number, number], joints: LEFT },
+  { src: "/hero/desk/right-arm.webp", box: [150, 725, 570, 170] as [number, number, number, number], joints: RIGHT },
+];
 const LIFT = -66; // degrees the forearm turns to reach my mouth
 const SIP = { hop: 0.5, lift: 0.65, drink: 1.2, lower: 0.55, back: 0.5 };
 const SIP_LENGTH = Object.values(SIP).reduce((a, b) => a + b);
@@ -86,12 +94,12 @@ const share = (x: number, y: number, w: number, h: number): React.CSSProperties 
 // throw any sheet you like.
 export function Desk({ ref, figure }: DeskProps) {
   const air = useRef<HTMLDivElement>(null);
-  const arm = useRef<HTMLImageElement>(null);
+  const limbs = useRef<HTMLCanvasElement>(null);
+  const arms = useRef<ReturnType<typeof puppet>>(null);
   const cup = useRef<HTMLDivElement>(null);
   const coffee = useRef<SVGEllipseElement>(null);
   const steam = useRef<SVGGElement>(null);
   const sheet = useRef<HTMLDivElement>(null);
-  const left = useRef<HTMLImageElement>(null);
   const scribble = useRef<SVGPathElement>(null);
   const s = useRef({
     on: true, still: false,
@@ -195,16 +203,13 @@ export function Desk({ ref, figure }: DeskProps) {
     });
   };
 
-  // What to draw next. Asked: whatever the dial under the hood says. On my own: a new
-  // pattern, with a real sketch every fourth time.
-  const choose = (asked: boolean): Art => {
+  // What to draw next, always something I've really drawn. Asked: whatever the dial
+  // under the hood says. On my own: the next one in the stack.
+  const choose = (asked: boolean): Art | undefined => {
     const g = s.current;
     const real = Object.keys(g.art);
-    const n = g.made++;
-    const id = asked && engine.pick !== "surprise" ? engine.pick : n % 4 === 3 ? real[Math.floor(n / 4) % real.length] : "";
-    if (g.art[id]) return g.art[id];
-    const lines = [doodle()];
-    return { lines, length: inkLength(lines), seconds: 1.6 };
+    const id = asked && g.art[engine.pick] ? engine.pick : real[(g.made++ * 5) % real.length];
+    return g.art[id];
   };
 
   const ink = (on: Element, art: Art, u: number) => {
@@ -278,17 +283,15 @@ export function Desk({ ref, figure }: DeskProps) {
       const t = now - began;
       const swing = ease((t - CARRY.grab) / CARRY.swing);
       const back = ease((t - CARRY.grab - CARRY.swing) / CARRY.back);
-      // Aim at the pile.
-      const s0 = spot(SLEEVE.x, SLEEVE.y);
-      const rest = Math.atan2(FINGERS.y - SLEEVE.y, FINGERS.x - SLEEVE.x);
-      const aim = Math.atan2(g.pile.y - s0.y, g.pile.x - s0.x) - rest;
-      reach = Math.max(-85, Math.min(-20, (aim * 180) / Math.PI)) * (swing - back);
+      // Aim at the pile. At full reach my hand has gone 67 degrees around my shoulder.
+      const s0 = spot(SHOULDER.x, SHOULDER.y);
+      const rest = Math.atan2(FINGERS.y - SHOULDER.y, FINGERS.x - SHOULDER.x);
+      const aim = rest - Math.atan2(g.pile.y - s0.y, g.pile.x - s0.x);
+      reach = Math.max(0.4, Math.min(1.1, (aim * 180) / Math.PI / 67)) * (swing - back);
       if (paper && (back > 0 || !paper.pile)) g.carry.paper = null; // let go
       else if (paper) {
-        const a = (reach * Math.PI) / 180;
-        const fx = FINGERS.x - SLEEVE.x;
-        const fy = FINGERS.y - SLEEVE.y;
-        const hand = spot(SLEEVE.x + fx * Math.cos(a) - fy * Math.sin(a), SLEEVE.y + fx * Math.sin(a) + fy * Math.cos(a));
+        const f = bend(FINGERS.x, FINGERS.y, LEFT, REACH.map((d) => d * reach));
+        const hand = spot(f.x, f.y);
         paper.x = hand.x + mix(SHEET.x - FINGERS.x, 45, swing) * k;
         paper.y = hand.y + mix(SHEET.y - FINGERS.y, -10, swing) * k;
         paper.turn = mix(-4, 8, swing);
@@ -298,8 +301,7 @@ export function Desk({ ref, figure }: DeskProps) {
       if (back >= 1) g.carry = null;
     }
 
-    if (left.current) left.current.style.transform = `rotate(${reach}deg)`;
-    if (arm.current) arm.current.style.transform = `rotate(${angle}deg)`;
+    arms.current?.([REACH.map((d) => d * reach), [angle]]);
     if (cup.current) {
       cup.current.style.transform = `translate(${(x - CUP.x) * k}px, ${(y - CUP.y) * k}px) rotate(${tilt}deg)`;
       cup.current.classList.toggle("flying", sipping);
@@ -380,8 +382,9 @@ export function Desk({ ref, figure }: DeskProps) {
       if (!g.sip && !buzzing) g.level = Math.min(1, g.level + dt / 3);
       if (!g.sip && !g.drawing && !g.carry && (g.queue > 0 || now > g.next)) {
         const art = choose(g.queue > 0);
+        if (!art) return; // still loading
         g.queue = Math.max(0, g.queue - 1);
-        g.drawing = { art, began: now, seconds: buzzing ? 0.45 : art.seconds };
+        g.drawing = { art, began: now, seconds: buzzing ? 0.6 : art.seconds };
         sheet.current.innerHTML = artwork(art);
         sheet.current.style.opacity = "1";
       }
@@ -404,13 +407,20 @@ export function Desk({ ref, figure }: DeskProps) {
     },
   }));
 
+  // The pictures of my arms hold their place until the bending ones are ready.
+  useEffect(() => {
+    const canvas = limbs.current;
+    if (!canvas) return;
+    arms.current = puppet(canvas, PHOTO, LIMBS, () => canvas.classList.add("ready"));
+  }, []);
+
   useEffect(() => {
     fetch("/hero/desk/drawings.json")
       .then((r) => r.json())
       .then((all: Record<string, { x: number; y: number; w: number; h: number; pen: number; d: string }>) => {
         Object.entries(all).forEach(([id, { d, pen, ...box }]) => {
           const lines = fromPath(d);
-          s.current.art[id] = { lines, length: inkLength(lines), seconds: 4.5, ink: { src: `art-${id}`, nib: pen, ...box } };
+          s.current.art[id] = { lines, length: inkLength(lines), seconds: 3.5, ink: { src: `art-${id}`, nib: pen, ...box } };
         });
       })
       .catch(() => {});
@@ -493,6 +503,7 @@ export function Desk({ ref, figure }: DeskProps) {
       return;
     }
     const art = choose(true);
+    if (!art) return;
     const p = add(artwork(art), {});
     ink(p.el, art, 1);
     settle(1);
@@ -504,12 +515,11 @@ export function Desk({ ref, figure }: DeskProps) {
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/hero/desk/base.webp" alt="Ernest sketching in a notebook, with an espresso" width={PHOTO.w} height={PHOTO.h} fetchPriority="high" className="h-full w-auto max-w-none" />
         <div ref={sheet} aria-hidden="true" className="desk-sheet" style={share(SHEET.x - SHEET.w / 2, SHEET.y - SHEET.w / 2, SHEET.w, SHEET.w)} />
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img ref={left} src="/hero/desk/left.webp" alt="" className="absolute max-w-none" style={{ ...share(514, 380, 366, 368), transformOrigin: `${((SLEEVE.x - 514) / 366) * 100}% ${((SLEEVE.y - 380) / 368) * 100}%` }} />
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/hero/desk/sleeve.webp" alt="" className="absolute max-w-none" style={share(438, 295, 126, 165)} />
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img ref={arm} src="/hero/desk/arm.webp" alt="" className="absolute max-w-none" style={{ ...share(174, 739, 541, 151), transformOrigin: `${((ELBOW.x - 174) / 541) * 100}% ${((ELBOW.y - 739) / 151) * 100}%` }} />
+        {LIMBS.map(({ src, box }) => (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img key={src} src={src} alt="" className="desk-arm" style={share(...box)} />
+        ))}
+        <canvas ref={limbs} aria-hidden="true" className="absolute inset-0 h-full w-full" />
         <div ref={cup} className="desk-cup" style={share(899, 853, 111, 94)}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/hero/desk/cup.webp" alt="" className="absolute inset-0 h-full w-full" />
