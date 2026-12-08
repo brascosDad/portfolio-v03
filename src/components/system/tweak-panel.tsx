@@ -23,6 +23,7 @@ const GROUPS: { title: string; controls: TokenControl[] }[] = [
     controls: [
       { token: "--wave-count", label: "How many", min: 0, max: 16, step: 1 },
       { token: "--wave-gap", label: "Space between (hero)", min: 14, max: 90, step: 1, unit: "px" },
+      { token: "--wave-drift", label: "Drift on their own (hero)", min: 0, max: 40, step: 1 },
       { token: "--wave-weight", label: "Thickness", min: 0.4, max: 6, step: 0.1, unit: "px" },
       { token: "--wave-strength", label: "Strength", min: 0, max: 1, step: 0.01 },
       { token: "--wave-fade", label: "Fade with distance", min: 0, max: 5, step: 0.1 },
@@ -39,10 +40,7 @@ const GROUPS: { title: string; controls: TokenControl[] }[] = [
       { token: "--hero-height", label: "Height", min: 720, max: 1400, step: 10, unit: "px" },
       { token: "--hero-top", label: "Space under the header", min: 0, max: 120, step: 4, unit: "px" },
       { token: "--hero-below", label: "Space below", min: 20, max: 240, step: 10, unit: "px" },
-      { token: "--hero-row", label: "Play window height", min: 0.2, max: 0.55, step: 0.01 },
       { token: "--hero-scroll", label: "Scroll length", min: 0.3, max: 2, step: 0.05 },
-      { token: "--jam-guitar", label: "Guitar size", min: 0.6, max: 1.6, step: 0.05 },
-      { token: "--jam-water", label: "Water level", min: 0.5, max: 0.95, step: 0.01 },
     ],
   },
 ];

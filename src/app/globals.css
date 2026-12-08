@@ -96,6 +96,7 @@
   --wave-count: 11;
   --wave-weight: 1.4px;
   --wave-gap: 38px; /* space between lines in the hero: rings, sound and water */
+  --wave-drift: 7; /* how fast hero rings move on their own, in pixels a second */
   --wave-strength: 0.9;
   --wave-fade: 2; /* higher = disappears sooner as it travels */
   --wave-speed: 1.68;
@@ -104,10 +105,7 @@
   --hero-height: 1020px; /* tallest it gets, header included */
   --hero-top: 120px; /* most space under the header; shrinks to 32px on short windows */
   --hero-below: 240px; /* space before the next section */
-  --hero-row: 0.382; /* golden ratio: the play window */
   --hero-scroll: 1.1; /* how much scrolling it takes */
-  --jam-guitar: 1;
-  --jam-water: 0.68; /* where the water settles */
   --footer-gap: 60px; /* above "Let's work together" */
   --wheelhouse-color: var(--color-text-primary);
 
@@ -189,18 +187,24 @@ body {
    lets the hero be shorter than the screen with the next section in view. */
 .hero-pin { position: sticky; top: 0; }
 .hero-runway { height: 0; }
-.hero { width: 100%; max-width: 1440px; margin: 0 auto min(var(--hero-below), 80px); padding: calc(46px + var(--clear)) 10px 0; --clear: clamp(24px, 4svh, 40px); }
+.hero { width: 100%; max-width: 1440px; margin: 0 auto min(var(--hero-below), 80px); padding: calc(46px + var(--clear)) 10px 0; --clear: clamp(20px, 4svh, 40px); }
 .hero-bento { display: flex; flex-direction: column; gap: 10px; }
-.hero-work { padding-bottom: 290px; animation: hero-open 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
-.hero-words { padding: 30px 20px 0; animation: hero-rise 0.7s 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
-.hero-list { margin-top: 30px; }
-.hero-cafe { position: absolute; left: 50%; bottom: 0; height: 250px; width: auto; max-width: none; translate: -50% 0; filter: drop-shadow(1px 4px 5px rgb(0 0 0 / 0.25)); animation: hero-climb 0.9s 0.25s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
-.hero-jam { height: 250px; }
-.jam-guitar { position: absolute; left: 0; top: 0; height: auto; max-width: none; filter: drop-shadow(-1px 4px 5px rgb(0 0 0 / 0.25)); }
-.waves .jam-line { opacity: var(--wave-strength); }
+.hero-cafe, .hero-guitar { position: absolute; width: auto; max-width: none; }
+.hero-cafe { left: 0; right: 0; margin-inline: auto; bottom: 0; height: min(52%, 360px); filter: drop-shadow(1px 4px 5px rgb(0 0 0 / 0.25)); animation: hero-climb 0.9s 0.25s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+.hero-guitar { right: 12px; top: 45%; height: auto; width: 56%; transform: scaleX(-1); filter: drop-shadow(-1px 4px 5px rgb(0 0 0 / 0.25)); }
+.hero-design { min-height: min(calc(100svh - 46px - var(--clear) * 2), 680px); animation: hero-open 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+.hero-greeting { padding: 30px 20px 0; animation: hero-rise 0.7s 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
+.hero-music { padding-bottom: 260px; }
+.hero-list { padding: 30px 20px 0; }
 @media (min-width: 768px) {
   .hero { margin-bottom: var(--hero-below); padding: calc(72px + var(--clear)) 30px 0; --clear: clamp(32px, 8svh, max(32px, var(--hero-top))); }
   .hero-bento { gap: 20px; }
+  .hero-design { min-height: 400px; }
+  .hero-music { min-height: 380px; padding-bottom: 30px; }
+  .hero-cafe { left: clamp(10px, 3%, 40px); right: auto; margin: 0; height: min(calc(100% - 20px), 46vw, 640px); }
+  .hero-greeting { position: absolute; left: 50%; right: 30px; top: 0; bottom: 0; padding: 0; display: flex; flex-direction: column; justify-content: center; }
+  .hero-list { position: absolute; left: 18%; top: 0; bottom: 0; padding: 0; display: flex; flex-direction: column; justify-content: center; }
+  .hero-guitar { right: clamp(10px, 4%, 60px); top: 16px; height: 150%; width: auto; }
 }
 @media (min-width: 1024px) {
   .hero { padding-inline: 60px; }
@@ -209,22 +213,16 @@ body {
   .hero, .hero-runway { --hero-h: clamp(720px, 100svh, var(--hero-height)); }
   .hero-runway { height: calc(var(--hero-h) * var(--hero-scroll)); }
   .hero { height: var(--hero-h); padding-bottom: 40px; position: relative; z-index: 1; }
-  .hero-bento { --work: 100%; --play: 38%; height: 100%; }
-  .hero-work { flex: none; height: var(--work); padding-bottom: 0; }
-  .hero-jam { flex: none; height: var(--play); }
-  .hero-cafe { left: clamp(10px, 3%, 40px); height: min(calc(100% - 20px), 46vw, 640px); translate: none; }
-  .hero-words { position: absolute; left: 50%; right: 30px; top: 0; bottom: 0; padding: 0; display: flex; flex-direction: column; justify-content: center; }
-  .hero-list { margin-top: 40px; }
-}
-@media (min-width: 1024px) and (min-height: 720px) {
-  .hero-list ul { columns: 2; column-gap: 30px; max-width: 30em; }
+  .hero-bento { --first: 100%; --second: 48%; height: 100%; }
+  .hero-design { flex: none; min-height: 0; height: var(--first); }
+  .hero-music { flex: none; min-height: 0; height: var(--second); padding-bottom: 0; }
 }
 @keyframes hero-open { from { clip-path: inset(46% 0 round 20px); } to { clip-path: inset(0 round 20px); } }
 @keyframes hero-rise { from { opacity: 0; transform: translateY(28px); } }
 @keyframes hero-climb { from { transform: translateY(60vh); } }
 @media (prefers-reduced-motion: reduce) {
   .hero-runway { height: 0; }
-  .hero-work, .hero-cafe, .hero-words { animation: none; }
+  .hero-design, .hero-cafe, .hero-greeting { animation: none; }
 }
 
 ::selection {

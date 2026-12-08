@@ -39,6 +39,6 @@ export const decisions = [
   },
   {
     title: "Motion belongs to the reader",
-    why: "The waves move only when you scroll. If your device asks for less motion, the hero stops pinning and shows everything at once.",
+    why: "The hero drifts slowly and otherwise moves only when you scroll. If your device asks for less motion, the hero stops pinning and shows everything at once.",
   },
 ];
