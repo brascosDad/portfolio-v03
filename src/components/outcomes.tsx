@@ -107,7 +107,7 @@ export function Outcomes({ items }: { items: Outcome[] }) {
     <ul ref={list} className="outcomes">
       {items.map((item) => (
         <li key={item.label} className="flex items-start gap-20">
-          <span className="text-good">
+          <span className="text-accent">
             <Symbol trend={item.trend} />
           </span>
           <p>

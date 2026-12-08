@@ -10,9 +10,6 @@
   --color-accent: #F23505;
   --color-accent-hover: #F23205;
 
-  /* ── Colors: Results ───────────────────────── */
-  --color-good: #02A42C; /* same lightness as the accent (0.625 in OKLCH) */
-
   /* ── Colors: Background ────────────────────── */
   --color-bg-primary: #FFFFFF;
   --color-bg-secondary: #EFEFEF; /* the gray layer under the paper */
@@ -105,7 +102,8 @@
   --hero-height: 1020px; /* tallest it gets, header included */
   --hero-top: 120px; /* most space under the header; shrinks to 32px on short windows */
   --hero-below: 240px; /* space before the next section */
-  --wheelhouse-column: 5; /* which of the 12 grid columns Wheelhouse starts on */
+  --greeting-column: 8; /* which of the 12 grid columns the greeting starts on */
+  --wheelhouse-column: 3; /* which of the 12 grid columns Wheelhouse starts on */
   --outcome-1: 1; /* which of the 12 grid columns each outcome starts on */
   --outcome-2: 4;
   --outcome-3: 7;
@@ -199,8 +197,8 @@ body {
 }
 
 /* ── Hero ─────────────────────────────────────────────────────────── */
-/* Text sits on the page's 12-column grid (30px gutters): the greeting on column 7,
-   where the second walkthrough starts, and Wheelhouse on --wheelhouse-column
+/* Text sits on the page's 12-column grid (30px gutters): the greeting on
+   --greeting-column and Wheelhouse on --wheelhouse-column
    (one to the left on tablets). */
 /* The pin is the whole page, held at the top until the runway scrolls by. That
    lets the hero be shorter than the screen with the next section in view. */
@@ -220,10 +218,12 @@ body {
   .hero-bento { gap: 20px; }
   .hero-design { min-height: max(340px, calc(100svh - 144px - var(--clear) * 2)); }
   .hero-music { min-height: 380px; padding-bottom: 30px; }
-  .hero-cafe { left: clamp(10px, 3%, 40px); right: auto; margin: 0; height: min(calc(100% - 20px), 44vw, 690px); }
-  .hero-greeting { position: absolute; left: calc((100% + 30px) * 6 / 12); right: 30px; top: 0; bottom: 0; padding: 0; display: flex; flex-direction: column; justify-content: center; }
+  /* Rule of thirds: my eyes sit on the top left intersection of the design window
+     and the top right one of the music window. translate = where the eyes are. */
+  .hero-cafe { left: 33.33%; right: auto; top: 33.33%; bottom: auto; margin: 0; height: 86%; translate: -40% -21%; }
+  .hero-greeting { position: absolute; left: calc((100% + 30px) * (var(--greeting-column) - 1) / 12); right: 30px; top: 0; bottom: 0; padding: 0; display: flex; flex-direction: column; justify-content: center; }
   .hero-list { position: absolute; left: max(30px, calc((100% + 30px) * (var(--wheelhouse-column) - 2) / 12)); top: 0; bottom: 0; padding: 0; display: flex; flex-direction: column; justify-content: center; }
-  .hero-guitar { right: clamp(10px, 3%, 40px); top: 16px; height: 150%; width: auto; }
+  .hero-guitar { left: 66.67%; right: auto; top: 33.33%; height: 130%; width: auto; translate: -62% -7.5%; }
 }
 @media (min-width: 1024px) {
   .hero { padding-inline: 60px; }

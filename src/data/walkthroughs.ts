@@ -7,14 +7,14 @@ export const walkthroughs: Walkthrough[] = [
   {
     id: "fall-fest",
     title: "Building a design system AI can follow",
-    subtitle: "Fall Fest map, used by about 1,100 people",
+    subtitle: "Tested on a neighborhood festival map",
     duration: "5 min",
     loomId: "28e3253049d94652957f23616053415e",
   },
   {
     id: "niagara",
-    title: "Simplifying a complex tool",
-    subtitle: "Niagara, software that runs whole buildings",
+    title: "Creating a simple mode for complex tools",
+    subtitle: "Updating building management software after 20 years",
     duration: "9 min",
     poster: "/walkthroughs/niagara.webp",
     loomId: "3a8bd892a20f43f2af727054bd33d175",

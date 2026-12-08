@@ -36,9 +36,11 @@ export function Rings({ ref, from, at: [ax, ay] }: RingsProps) {
     measure() {
       const img = from.current;
       if (!svg.current || !img) return;
+      // offsetLeft ignores the translate that puts the photo on its third.
+      const [tx = 0, ty = 0] = getComputedStyle(img).translate.split(" ").map((t) => (parseFloat(t) || 0) / 100);
       g.current = {
-        cx: img.offsetLeft + img.offsetWidth * ax,
-        cy: img.offsetTop + img.offsetHeight * ay,
+        cx: img.offsetLeft + img.offsetWidth * (ax + tx),
+        cy: img.offsetTop + img.offsetHeight * (ay + ty),
         far: Math.max(260, svg.current.clientWidth * 0.62),
         gap: Math.max(12, readToken("--wave-gap")),
         strength: readToken("--wave-strength"),

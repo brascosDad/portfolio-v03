@@ -13,6 +13,7 @@ const GROUPS: { title: string; controls: TokenControl[] }[] = [
   {
     title: "Position (grid columns)",
     controls: [
+      { token: "--greeting-column", label: "Hi, I'm Ernest", min: 5, max: 10, step: 1 },
       { token: "--wheelhouse-column", label: "Wheelhouse", min: 1, max: 8, step: 1 },
       { token: "--outcome-1", label: "First outcome", min: 1, max: 10, step: 1 },
       { token: "--outcome-2", label: "Second outcome", min: 1, max: 10, step: 1 },
