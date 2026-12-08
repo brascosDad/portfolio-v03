@@ -102,7 +102,7 @@ export interface CaseStudy {
   // When set, bentoMedia[0] renders between sections at this index
   // instead of after all sections.
   mediaInsertIndex?: number;
-  bentoLayout?: "hero-split" | "hero-hero" | "hero-triple" | "side-by-side";
+  bentoLayout?: "hero-split" | "hero-pair" | "hero-hero" | "hero-triple" | "side-by-side";
   bentoMedia?: BentoMediaItem[];
   aiTools?: string[];
   nextSlug?: string;

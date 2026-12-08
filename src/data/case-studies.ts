@@ -100,9 +100,11 @@ export const caseStudies: CaseStudy[] = [
       "90% of the team uses it every day",
     ],
     aiTools: ["Claude Code", "Claude"],
-    bentoLayout: "hero-hero" as const,
+    bentoLayout: "hero-split" as const,
     bentoMedia: [
-      { type: "component" as const, componentId: "yonas-reel", alt: "Yonas Media — animated booking story" },
+      { type: "component" as const, componentId: "yonas-reel", alt: "Yonas Media — the working booking tool" },
+      { type: "image" as const, src: "/images/yonas-media/sketch-calendar-first.png", alt: "An early sketch of the calendar" },
+      { type: "image" as const, src: "/images/yonas-media/visual-direction-3.png", alt: "The visual direction we chose" },
     ],
     mediaInsertIndex: 4,
     sections: [
@@ -272,10 +274,11 @@ export const caseStudies: CaseStudy[] = [
       "Data scientists were manually seeking out sources of truth when checking transaction data. Users waited up to three weeks for their data cleaning work to be verified.",
     outcome:
       "Increased task efficiency by 75%. Decreased backlog items by 45%.",
-    bentoLayout: "hero-hero",
+    bentoLayout: "hero-pair",
     bentoMedia: [
       { type: "video", src: "/videos/CDLX-TQ-animation.mov", alt: "TQ animation", scale: 0.83, translateY: -55 },
-      { type: "video", src: "/videos/CDLX-analytics-animation.mov", alt: "Analytics animation", scale: 0.85 },
+      { type: "image", src: "/images/cdlx/journey-map.png", alt: "Journey map made with the data scientists" },
+      { type: "video", src: "/videos/CDLX-analytics-animation.mov", alt: "Analytics animation" },
     ],
     problemPoints: [
       "Data scientists were manually seeking out sources of truth when checking transaction data",

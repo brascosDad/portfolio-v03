@@ -112,7 +112,6 @@
   --hero-top: 120px; /* most space under the header; shrinks to 32px on short windows */
   --hero-below: 200px; /* space before the next section */
   --desk-toys: 1; /* coffee you can drink, a hand that draws: 1 or 0 */
-  --yonas: sheet; /* Yonas on the home page: sheet or reel */
   --hood: block; /* the handle that opens the page: block or none */
   --hood-ajar: 34; /* how far the handle hangs open, in degrees */
   --hood-wiggle: 2; /* seconds between wiggles */

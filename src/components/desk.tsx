@@ -139,7 +139,7 @@ export function Desk({ ref, figure }: DeskProps) {
 
   const slot = (mess = 0.02) => ({
     x: (Math.random() * 2 - 1) * mess,
-    y: (Math.random() - 0.8) * mess, // up, not down onto the words
+    y: -Math.random() * mess, // up, not down onto the words
     turn: (Math.random() * 2 - 1) * (6 + mess * 60),
   });
 
@@ -364,7 +364,7 @@ export function Desk({ ref, figure }: DeskProps) {
     if (!words || !title || g.w < 708) g.pile = { x: g.w * 0.8, y: g.h * 0.52 };
     else g.pile = {
       x: words.offsetLeft + size * 0.62,
-      y: Math.max(size * 0.6, words.offsetTop + title.offsetTop - size * 0.72),
+      y: Math.max(size * 0.6, words.offsetTop + title.offsetTop - size * 0.8),
     };
   };
 

@@ -7,9 +7,7 @@ import { clsx } from "clsx";
 import type { CaseStudy, BentoMediaItem } from "@/lib/types";
 import { Outcomes } from "./outcomes";
 import { PlaceholderImage } from "./placeholder-image";
-import { BookingSheet } from "./yonas-media/BookingSheet";
 import { ReelPoster } from "./yonas-media/reel/ReelPoster";
-import { TOKENS_CHANGED } from "@/lib/tokens";
 import { useIsLg } from "@/lib/use-is-lg";
 import { trackPrototypeInteraction } from "@/lib/analytics";
 
@@ -19,8 +17,8 @@ const ApplyFlowPrototype = dynamic(
 const ProfileBuilderPrototype = dynamic(
   () => import("./homedepot/ProfileBuilderPrototype").then((m) => m.ProfileBuilderPrototype),
 );
-const YonasReel = dynamic(
-  () => import("./yonas-media/reel").then((m) => m.YonasReel),
+const YonasPrototype = dynamic(
+  () => import("./yonas-media/reel").then((m) => m.YonasPrototype),
   { ssr: false, loading: () => <ReelPoster /> },
 );
 const YonasStatic = dynamic(
@@ -30,17 +28,13 @@ const YonasStatic = dynamic(
 
 function YonasBentoView() {
   const isLg = useIsLg();
-  const [reel, setReel] = useState(false);
-  useEffect(() => {
-    const read = () => setReel(getComputedStyle(document.documentElement).getPropertyValue("--yonas").trim() === "reel");
-    read();
-    addEventListener(TOKENS_CHANGED, read);
-    return () => removeEventListener(TOKENS_CHANGED, read);
-  }, []);
-  if (!reel) return <BookingSheet />;
   // SSR and below-lg viewports get the static snapshot so there's no
   // wasted animation work on mobile and no layout shift on swap.
-  return isLg === true ? <YonasReel /> : <YonasStatic />;
+  return (
+    <div className="mb-20 overflow-hidden rounded-md border-[15px] border-device bg-device md:mb-30">
+      {isLg === true ? <YonasPrototype /> : <YonasStatic />}
+    </div>
+  );
 }
 
 const componentMap: Record<string, React.ComponentType> = {
@@ -268,33 +262,28 @@ export function WorkCard({ study }: WorkCardProps) {
         })}
 
         {layout !== "side-by-side" && (
-          <div className="md:col-span-2 cutout px-10 pt-10 md:px-30 md:pt-30 pb-0">
+          <div className="md:col-span-2 cutout px-20 pt-10 md:px-30 md:pt-20 pb-0">
             <BentoCell media={media[0]} />
           </div>
         )}
 
-        {layout === "hero-split" && media[1] && media[2] && (
-          <>
-            <div className="cutout px-20 py-20 md:px-40 md:py-30 h-[350px] md:h-[700px] overflow-hidden">
-              <img
-                src={media[1].src || ""}
-                alt={media[1].alt || ""}
-                className="mx-auto object-contain rounded-lg h-full"
-              />
-            </div>
-            <div className="cutout px-20 py-20 md:px-40 md:py-30 h-[350px] md:h-[700px] overflow-hidden">
-              <video
-                autoPlay
-                loop
-                muted
-                playsInline
-                className="w-full h-full object-contain rounded-lg"
-              >
-                <source src={media[2].src || ""} />
+        {(layout === "hero-split" || layout === "hero-pair") && media.slice(1).map((item) => (
+          <div
+            key={item.src}
+            className={clsx(
+              "cutout px-20 py-20 md:px-40 md:py-30 overflow-hidden",
+              layout === "hero-pair" ? "aspect-[4/3]" : "h-[350px] md:h-[700px]",
+            )}
+          >
+            {item.type === "video" ? (
+              <video autoPlay loop muted playsInline className="w-full h-full object-contain rounded-lg">
+                <source src={item.src || ""} />
               </video>
-            </div>
-          </>
-        )}
+            ) : (
+              <img src={item.src || ""} alt={item.alt || ""} className="mx-auto object-contain rounded-lg h-full" />
+            )}
+          </div>
+        ))}
 
         {layout === "hero-hero" && media[1] && (
           <div className="md:col-span-2 cutout px-20 py-20 md:px-30 md:py-30 aspect-[3/1] flex items-center justify-center">
