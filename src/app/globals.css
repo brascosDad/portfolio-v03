@@ -105,6 +105,7 @@
   --hero-height: 1020px; /* tallest it gets, header included */
   --hero-top: 120px; /* most space under the header; shrinks to 32px on short windows */
   --hero-below: 240px; /* space before the next section */
+  --wheelhouse-column: 5; /* which of the 12 grid columns Wheelhouse starts on */
   --footer-gap: 60px; /* above "Let's work together" */
   --wheelhouse-color: var(--color-text-primary);
 
@@ -183,8 +184,8 @@ body {
 
 /* ── Hero ─────────────────────────────────────────────────────────── */
 /* Text sits on the page's 12-column grid (30px gutters): the greeting on column 7,
-   where the second walkthrough starts, and Wheelhouse on column 5, where the
-   second of three outcomes starts. */
+   where the second walkthrough starts, and Wheelhouse on --wheelhouse-column
+   (one to the left on tablets). */
 /* The pin is the whole page, held at the top until the runway scrolls by. That
    lets the hero be shorter than the screen with the next section in view. */
 .hero-pin { position: sticky; top: 0; }
@@ -205,12 +206,12 @@ body {
   .hero-music { min-height: 380px; padding-bottom: 30px; }
   .hero-cafe { left: clamp(10px, 3%, 40px); right: auto; margin: 0; height: min(calc(100% - 20px), 44vw, 690px); }
   .hero-greeting { position: absolute; left: calc((100% + 30px) * 6 / 12); right: 30px; top: 0; bottom: 0; padding: 0; display: flex; flex-direction: column; justify-content: center; }
-  .hero-list { position: absolute; left: calc((100% + 30px) * 3 / 12); top: 0; bottom: 0; padding: 0; display: flex; flex-direction: column; justify-content: center; }
+  .hero-list { position: absolute; left: max(30px, calc((100% + 30px) * (var(--wheelhouse-column) - 2) / 12)); top: 0; bottom: 0; padding: 0; display: flex; flex-direction: column; justify-content: center; }
   .hero-guitar { right: clamp(10px, 3%, 40px); top: 16px; height: 150%; width: auto; }
 }
 @media (min-width: 1024px) {
   .hero { padding-inline: 60px; }
-  .hero-list { left: calc((100% + 30px) * 4 / 12); }
+  .hero-list { left: max(40px, calc((100% + 30px) * (var(--wheelhouse-column) - 1) / 12)); }
 }
 @media (min-width: 768px) and (min-height: 720px) {
   .hero { --hero-h: clamp(720px, 100svh, var(--hero-height)); }

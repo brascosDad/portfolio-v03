@@ -37,6 +37,7 @@ const GROUPS: { title: string; controls: TokenControl[] }[] = [
   {
     title: "Hero",
     controls: [
+      { token: "--wheelhouse-column", label: "Wheelhouse grid column", min: 1, max: 8, step: 1 },
       { token: "--hero-height", label: "Height", min: 720, max: 1400, step: 10, unit: "px" },
       { token: "--hero-top", label: "Space under the header", min: 0, max: 120, step: 4, unit: "px" },
       { token: "--hero-below", label: "Space below", min: 20, max: 240, step: 10, unit: "px" },
