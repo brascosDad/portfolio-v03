@@ -108,7 +108,8 @@
   --hero-height: 1020px; /* tallest it gets, header included */
   --hero-top: 120px; /* most space under the header; shrinks to 32px on short windows */
   --hero-below: 120px; /* space before the next section */
-  --hero-work: block; /* work floating out of the notebook: block or none */
+  --desk-toys: 1; /* coffee you can drink, a hand that draws: 1 or 0 */
+  --word-toys: 1; /* "designer" changes typeface, "builds" is blocks: 1 or 0 */
   --hero-loves: none; /* "Things I love doing" */
   --hero-music: none; /* the guitar window */
   --photo-size: 0.96; /* 1 = as tall as its window */
@@ -223,21 +224,64 @@ body {
    (one to the left on tablets). */
 /* The pin is the whole page, held at the top until the runway scrolls by. That
    lets the hero be shorter than the screen with the next section in view. */
+[data-hero-track] { overflow-anchor: none; }
 .hero-pin { position: sticky; top: 0; }
 .hero-runway { height: 0; } /* hero.tsx sets it to the distance music travels */
 .hero { width: 100%; max-width: 1440px; margin: 0 auto min(var(--hero-below), 80px); padding: calc(46px + var(--clear)) 10px 0; --clear: clamp(20px, 4svh, 40px); }
 .hero-bento { display: flex; flex-direction: column; gap: 10px; }
 .hero-cafe, .hero-guitar { position: absolute; width: auto; max-width: none; }
-.hero-cafe { left: 0; right: 0; margin-inline: auto; bottom: 0; height: 340px; filter: drop-shadow(1px 4px 5px rgb(0 0 0 / 0.25)); animation: hero-climb 0.9s 0.25s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+.hero-cafe { left: 0; right: 0; width: fit-content; margin-inline: auto; bottom: 0; height: 340px; filter: drop-shadow(1px 4px 5px rgb(0 0 0 / 0.25)); animation: hero-climb 0.9s 0.25s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
 .hero-guitar { right: 12px; top: 45%; height: auto; width: 56%; transform: scaleX(-1); filter: drop-shadow(-1px 4px 5px rgb(0 0 0 / 0.25)); }
 .hero-design { padding-bottom: 360px; min-height: min(calc(100svh - 92px - var(--clear) * 2), 780px); animation: hero-open 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
 .hero-greeting { padding: 30px 20px 0; animation: hero-rise 0.7s 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
 .hero-music { display: var(--hero-music); padding-bottom: 260px; }
 .hero-loves { display: var(--hero-loves); }
-.hero-work { display: none; position: absolute; inset: 0; }
-.hero-work img { position: absolute; left: 0; top: 0; height: auto; max-width: none; will-change: transform; }
-.hero-work .sheet { border-radius: 3px; border: solid var(--color-bg-primary); border-width: clamp(2px, 0.5vw, 7px); box-shadow: var(--shadow-raised); }
-.hero-work .bare { filter: drop-shadow(-2px 6px 8px rgb(0 0 0 / 0.15)); }
+/* Playground: the desk. Sizes in .paper are a share of the window's height. */
+.hero-greeting { pointer-events: none; }
+.desk-air { position: absolute; inset: 0; pointer-events: none; }
+.paper { position: absolute; left: 0; top: 0; width: calc(var(--w) * var(--h)); padding: 6px; background: var(--color-bg-primary); border-radius: 3px; box-shadow: var(--shadow-raised); pointer-events: auto; touch-action: none; cursor: grab; will-change: transform; user-select: none; }
+.paper:active { cursor: grabbing; }
+.paper img, .paper svg { display: block; width: 100%; height: auto; pointer-events: none; }
+.paper path, .desk-line { fill: none; stroke: var(--color-accent); stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round; }
+.paper-orange:has(svg) { background: var(--color-accent); }
+.paper-orange path { stroke: var(--color-bg-primary); }
+.desk-cup { position: absolute; transform-origin: 41% 53%; }
+.desk-cup.flying { filter: drop-shadow(0 0 1px var(--color-text-primary)) drop-shadow(1px 3px 3px rgb(0 0 0 / 0.3)); }
+.desk-coffee { fill: var(--color-text-primary); stroke: var(--color-accent); stroke-width: 1.5; }
+.desk-steam { transition: opacity 0.6s; }
+.desk-steam path { fill: none; stroke: var(--color-accent); stroke-width: 4; stroke-linecap: round; stroke-dasharray: 0.35 1; animation: desk-steam 2.4s linear infinite; }
+.desk-steam path:nth-child(2) { animation-delay: -0.9s; }
+.desk-steam path:nth-child(3) { animation-delay: -1.7s; }
+@keyframes desk-steam { from { stroke-dashoffset: 0.35; } to { stroke-dashoffset: -1; } }
+.desk-toy { position: absolute; border-radius: 10px; cursor: pointer; }
+.desk-toy span { position: absolute; left: 50%; bottom: 100%; translate: -50% 4px; padding: 2px 10px; border-radius: 10px; background: var(--color-text-primary); color: var(--color-bg-primary); opacity: 0; transition: opacity 0.15s, translate 0.15s; pointer-events: none; }
+.desk-toy:is(:hover, :focus-visible) span { opacity: 1; translate: -50% -4px; }
+.desk-toy:focus-visible { outline: 2px solid var(--color-accent); }
+:root[style*="--desk-toys: 0"] :is(.desk-toy, .desk-steam) { display: none; }
+
+/* Playground: the words. The only place on the site with other typefaces; each
+   file holds the eight letters of "designer" and nothing else. */
+@font-face { font-family: "designer-playfair-display"; src: url("/fonts/designer/playfair-display.woff2") format("woff2"); font-display: block; }
+@font-face { font-family: "designer-bebas-neue"; src: url("/fonts/designer/bebas-neue.woff2") format("woff2"); font-display: block; }
+@font-face { font-family: "designer-pacifico"; src: url("/fonts/designer/pacifico.woff2") format("woff2"); font-display: block; }
+@font-face { font-family: "designer-monoton"; src: url("/fonts/designer/monoton.woff2") format("woff2"); font-display: block; }
+@font-face { font-family: "designer-special-elite"; src: url("/fonts/designer/special-elite.woff2") format("woff2"); font-display: block; }
+@font-face { font-family: "designer-bungee-shade"; src: url("/fonts/designer/bungee-shade.woff2") format("woff2"); font-display: block; }
+@font-face { font-family: "designer-permanent-marker"; src: url("/fonts/designer/permanent-marker.woff2") format("woff2"); font-display: block; }
+@font-face { font-family: "designer-silkscreen"; src: url("/fonts/designer/silkscreen.woff2") format("woff2"); font-display: block; }
+@font-face { font-family: "designer-unifrakturcook"; src: url("/fonts/designer/unifrakturcook.woff2") format("woff2"); font-display: block; }
+.typefaces, .blocks { position: relative; display: inline-block; pointer-events: auto; cursor: pointer; }
+.typeface { position: absolute; left: 0; bottom: 0; white-space: nowrap; transform-origin: 0 78%; }
+.blocks { --cell: 0.102em; width: calc(var(--columns) * var(--cell)); height: calc(var(--rows) * var(--cell)); margin-inline: 0.03em; vertical-align: baseline; }
+.blocks i { position: absolute; left: calc(var(--x) * var(--cell)); top: calc(var(--y) * var(--cell)); width: calc(var(--cell) * 0.94); height: calc(var(--cell) * 0.94); background: var(--color-accent); border-radius: 1px; animation: block-drop 0.55s calc(var(--wait) + var(--i) * 18ms) backwards; }
+.blocks.falling i { animation: block-fall 0.9s calc((var(--b) + 1) * 60ms) cubic-bezier(0.4, -0.5, 0.9, 0.6) forwards; }
+@keyframes block-drop {
+  from { transform: translateY(-5em) rotate(calc(var(--a) * 60deg)); opacity: 0; animation-timing-function: cubic-bezier(0.5, 0, 1, 0.8); }
+  30% { opacity: 1; }
+  70% { transform: none; animation-timing-function: ease-out; }
+  84% { transform: translateY(-0.12em); animation-timing-function: ease-in; }
+}
+@keyframes block-fall { to { transform: translate(calc(var(--a) * 3em), 10em) rotate(calc(var(--b) * 400deg)); opacity: 0; } }
 .hero-list { padding: 30px 20px 0; }
 @media (min-width: 768px) {
   .hero { margin-bottom: var(--hero-below); padding: calc(72px + var(--clear)) 30px 0; --clear: clamp(32px, 8svh, max(32px, var(--hero-top))); }
@@ -253,7 +297,6 @@ body {
 }
 @media (min-width: 1024px) {
   .hero { padding-inline: 60px; }
-  .hero-work { display: var(--hero-work); }
   .hero-list { left: max(40px, calc((100% + 30px) * (var(--wheelhouse-column) - 1) / 12)); }
 }
 @media (min-width: 768px) and (min-height: 720px) {
@@ -268,7 +311,7 @@ body {
 @keyframes hero-climb { from { transform: translateY(60vh); } }
 @media (prefers-reduced-motion: reduce) {
   .hero-runway { height: 0; }
-  .hero-design, .hero-cafe, .hero-greeting { animation: none; }
+  .hero-design, .hero-cafe, .hero-greeting, .blocks i, .desk-steam path { animation: none; }
 }
 
 ::selection {

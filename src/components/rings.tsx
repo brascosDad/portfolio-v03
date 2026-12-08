@@ -14,7 +14,7 @@ export interface RingsHandle {
 interface RingsProps {
   ref: React.Ref<RingsHandle>;
   // The photo the rings come out of, and where on it (fractions).
-  from: React.RefObject<HTMLImageElement | null>;
+  from: React.RefObject<HTMLElement | null>;
   at: [number, number];
 }
 

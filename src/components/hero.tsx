@@ -4,25 +4,28 @@ import { useEffect, useRef } from "react";
 import { hero } from "@/data/hero";
 import { clamp, mix } from "@/lib/motion";
 import { readToken, TOKENS_CHANGED } from "@/lib/tokens";
-import { NotebookWork, type NotebookWorkHandle } from "./notebook-work";
+import { Desk, type DeskHandle } from "./desk";
 import { Rings, type RingsHandle } from "./rings";
 import { Window } from "./window";
+import { WordToys } from "./word-toys";
 
 const HEADER = 72;
+const SMALL = 340; // how short design gets on its own
 
 // Two mirrored windows with the same rings: same person, different source. Design
 // opens alone, centered on the screen at any size. Scrolling brings music up
 // under it, one pixel per pixel, with Wheelhouse already inside. The moment it
 // arrives the page scrolls on, so there's never anything to wait for.
 // On phones and short windows nothing is pinned. The music window can be turned
-// off (--hero-music); then nothing is pinned anywhere.
+// off (--hero-music). Then the page holds while design shrinks to just its words, so
+// the work arrives at twice the speed of the scroll.
 export function Hero() {
   const section = useRef<HTMLElement>(null);
-  const cafe = useRef<HTMLImageElement>(null);
+  const cafe = useRef<HTMLDivElement>(null);
   const guitar = useRef<HTMLImageElement>(null);
   const design = useRef<RingsHandle>(null);
   const music = useRef<RingsHandle>(null);
-  const work = useRef<NotebookWorkHandle>(null);
+  const desk = useRef<DeskHandle>(null);
 
   useEffect(() => {
     const root = section.current;
@@ -37,7 +40,7 @@ export function Hero() {
     const runway = track?.querySelector<HTMLElement>(".hero-runway");
 
     let solo = false;
-    let g = { room: 0, gap: 0, first: 0, second: 0, top: 0, offscreen: 0, travel: 0, drift: 0 };
+    let g = { room: 0, gap: 0, first: 0, second: 0, top: 0, rest: 0, offscreen: 0, travel: 0, drift: 0 };
     const measure = () => {
       solo = getComputedStyle(musicBox).display === "none";
       root.style.height = "";
@@ -53,17 +56,15 @@ export function Hero() {
       const rest = bento.offsetTop;
       // Music starts just below the bottom of the screen, however tall that is.
       const offscreen = Math.max(40, innerHeight - (rest + first + gap) + 20);
-      const travel = first + offscreen - (room - second - gap);
-      if (runway) runway.style.height = pinned.matches && !still.matches && !solo ? `${travel}px` : "0px";
+      const travel = solo ? Math.max(1, (first - SMALL) / 2) : first + offscreen - (room - second - gap);
+      if (runway) runway.style.height = pinned.matches && !still.matches ? `${travel}px` : "0px";
       g = {
-        room, gap, first, second, offscreen, travel,
+        room, gap, first, second, offscreen, travel, rest,
         top: (innerHeight - first) / 2 - rest,
-        
         drift: readToken("--wave-drift"),
       };
-      // Alone, the hero ends where its one window does.
-      if (solo && pinned.matches) root.style.height = `${g.top + rest + first}px`;
       design.current?.measure();
+      desk.current?.measure();
       music.current?.measure();
     };
 
@@ -73,18 +74,36 @@ export function Hero() {
         return;
       }
       const scrolled = -(track?.getBoundingClientRect().top ?? 0);
-      const k = solo ? 0 : still.matches ? 1 : clamp(scrolled / g.travel);
+      if (solo) {
+        // Alone, the hero ends where its one window does.
+        const k = still.matches ? 0 : clamp(scrolled / g.travel);
+        const height = mix(g.first, Math.min(g.first, SMALL), k);
+        const top = mix(g.top, HEADER + 24 - g.rest, k);
+        bento.style.setProperty("--first", `${height}px`);
+        designBox.style.transform = `translateY(${top}px)`;
+        root.style.height = `${g.rest + top + height}px`;
+        design.current?.measure();
+        desk.current?.measure();
+        return;
+      }
+      const k = still.matches ? 1 : clamp(scrolled / g.travel);
       bento.style.setProperty("--first", `${mix(g.first, g.room - g.second - g.gap, k)}px`);
       designBox.style.transform = `translateY(${(1 - k) * g.top}px)`;
       musicBox.style.transform = `translateY(${(1 - k) * g.offscreen}px)`;
       design.current?.measure();
+      desk.current?.measure();
     };
 
+    let buzzed = 0;
+    let then = 0;
     const drawRings = () => {
       const drifted = still.matches ? 0 : (performance.now() / 1000) * g.drift;
-      const traveled = still.matches ? 0 : scrollY + drifted;
+      const now = performance.now() / 1000;
+      buzzed += Math.min(0.05, now - then) * (desk.current?.buzz() ?? 0) * 260; // coffee
+      then = now;
+      const traveled = still.matches ? 0 : scrollY + drifted + buzzed;
       design.current?.draw(traveled);
-      work.current?.draw(traveled);
+      desk.current?.draw();
       music.current?.draw(traveled);
     };
 
@@ -112,7 +131,7 @@ export function Hero() {
     remeasure();
     seen.observe(root);
     document.fonts?.ready.then(remeasure);
-    const photos = [cafe.current, guitar.current];
+    const photos = [cafe.current?.querySelector("img"), guitar.current];
     photos.forEach((photo) => photo?.addEventListener("load", remeasure));
     addEventListener("scroll", follow, { passive: true });
     addEventListener("resize", remeasure);
@@ -132,19 +151,9 @@ export function Hero() {
       <div className="hero-bento">
         <Window className="hero-design">
           <Rings ref={design} from={cafe} at={[0.64, 0.71]} />
-          <NotebookWork ref={work} from={cafe} at={[0.64, 0.71]} />
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            ref={cafe}
-            src="/hero/ernest-cafe.webp"
-            alt="Ernest sketching in a notebook, with an espresso"
-            width={1023}
-            height={1100}
-            fetchPriority="high"
-            className="hero-cafe"
-          />
+          <Desk ref={desk} figure={cafe} />
           <div className="hero-greeting">
-            <h1 className="max-w-[12em] text-balance text-h1 text-text-primary">{hero.greeting}</h1>
+            <h1 className="max-w-[12em] text-balance text-h1 text-text-primary"><WordToys text={hero.greeting} /></h1>
             <p className="mt-10 max-w-[24em] text-balance text-body text-text-primary md:mt-20">{hero.line}</p>
             <p className="mt-10 max-w-[30em] text-balance text-small text-text-muted md:mt-20">{hero.proof}</p>
             <div className="hero-loves mt-20 md:mt-30">

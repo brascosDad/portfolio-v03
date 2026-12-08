@@ -73,7 +73,8 @@ const GROUPS: { title: string; controls: TokenControl[] }[] = [
 ];
 
 const CHOICES = [
-  { title: "Work from the notebook", token: "--hero-work", options: { On: "block", Off: "none" } },
+  { title: "Desk toys: coffee and drawing", token: "--desk-toys", options: { On: "1", Off: "0" } },
+  { title: "Word toys: designer and builds", token: "--word-toys", options: { On: "1", Off: "0" } },
   { title: "Things I love doing", token: "--hero-loves", options: { On: "block", Off: "none" } },
   { title: "Guitar box", token: "--hero-music", options: { On: "block", Off: "none" } },
   { title: "Wheelhouse color", token: "--wheelhouse-color", options: { Orange: "var(--color-accent)", "Text color": "var(--color-text-primary)" } },
