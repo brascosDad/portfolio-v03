@@ -80,6 +80,7 @@
     "--hero-top": "120px",
     "--hero-below": "120px",
     "--desk-toys": "1",
+    "--hood": "flex",
     "--word-toys": "1",
     "--hero-loves": "none",
     "--hero-music": "none",

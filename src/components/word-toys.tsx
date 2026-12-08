@@ -18,7 +18,8 @@ const ROWS = 7;
 
 let across = 0;
 // Uprights are two blocks wide, so the word is as bold as its neighbors.
-const BLOCKS = LETTERS.map((rows) => rows.map((r) => (r.length === 1 ? r + r : r[0] + r + r[3]))).flatMap((rows) => {
+const BOLD = LETTERS.map((rows) => rows.map((r) => (r.length === 1 ? r + r : r[0] + r + r[3])));
+const BLOCKS = BOLD.flatMap((rows) => {
   const x0 = across;
   across += rows[0].length + 1;
   return rows.flatMap((row, y) => [...row].flatMap((c, x) => (c === "X" ? [{ x: x0 + x, y }] : [])));
@@ -27,7 +28,12 @@ const BLOCKS = LETTERS.map((rows) => rows.map((r) => (r.length === 1 ? r + r : r
   .sort((a, b) => b.y - a.y || a.x - b.x);
 const COLUMNS = across - 1;
 
-function Blocks() {
+interface BlocksProps {
+  // One element per letter, so each can move like a piston.
+  pistons?: boolean;
+}
+
+export function Blocks({ pistons = false }: BlocksProps) {
   const [falling, setFalling] = useState(false);
   const [round, setRound] = useState(0);
 
@@ -40,6 +46,13 @@ function Blocks() {
     return () => clearTimeout(t);
   }, [falling]);
 
+  if (pistons) {
+    return BOLD.map((rows, l) => (
+      <span key={l} className="blocks hood-piston" style={{ "--columns": rows[0].length, "--rows": ROWS } as React.CSSProperties}>
+        {rows.flatMap((row, y) => [...row].map((c, x) => c === "X" && <i key={`${x}-${y}`} style={{ "--x": x, "--y": y } as React.CSSProperties} />))}
+      </span>
+    ));
+  }
   return (
     <span
       key={round}

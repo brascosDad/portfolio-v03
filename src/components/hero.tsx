@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { hero } from "@/data/hero";
+import { engine } from "@/lib/engine";
 import { clamp, mix } from "@/lib/motion";
 import { readToken, TOKENS_CHANGED } from "@/lib/tokens";
 import { Desk, type DeskHandle } from "./desk";
@@ -101,7 +102,7 @@ export function Hero() {
       const now = performance.now() / 1000;
       buzzed += Math.min(0.05, now - then) * (desk.current?.buzz() ?? 0) * 260; // coffee
       then = now;
-      const traveled = still.matches ? 0 : scrollY + drifted + buzzed;
+      const traveled = still.matches ? 0 : scrollY + drifted + buzzed + engine.turn * -120;
       design.current?.draw(traveled);
       desk.current?.draw();
       music.current?.draw(traveled);

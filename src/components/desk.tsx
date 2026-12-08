@@ -1,7 +1,8 @@
 "use client";
 
-import { useImperativeHandle, useRef } from "react";
+import { useEffect, useImperativeHandle, useRef } from "react";
 import { doodle } from "@/lib/doodles";
+import { engine } from "@/lib/engine";
 import { clamp, ease, mix } from "@/lib/motion";
 import { readToken } from "@/lib/tokens";
 
@@ -72,6 +73,7 @@ export function Desk({ ref, figure }: DeskProps) {
   const coffee = useRef<SVGEllipseElement>(null);
   const steam = useRef<SVGGElement>(null);
   const line = useRef<SVGPathElement>(null);
+  const scribble = useRef<SVGPathElement>(null);
   const s = useRef({
     on: true, still: false,
     w: 0, h: 0, then: 0,
@@ -80,16 +82,16 @@ export function Desk({ ref, figure }: DeskProps) {
     sip: 0, level: 0, buzzed: 0,
   });
 
-  const add = (art: string, at?: { x: number; y: number }, rush = false) => {
+  const add = (art: string, at?: { x: number; y: number }, rush = false, mine = 0) => {
     const box = air.current;
     if (!box) return;
     const g = s.current;
-    const n = g.made++;
+    const n = mine ? g.made : g.made++;
     // Two new patterns for every real sketch.
-    const sketch = n % 3 === 0 ? SKETCHES[Math.floor(n / 3) % SKETCHES.length] : null;
+    const sketch = !mine && n % 3 === 0 ? SKETCHES[Math.floor(n / 3) % SKETCHES.length] : null;
     const el = document.createElement("div");
-    el.className = `paper ${n % 6 === 5 ? "paper-orange" : ""}`;
-    el.style.setProperty("--w", String(sketch?.w ?? 0.17));
+    el.className = `paper ${!mine && n % 6 === 5 ? "paper-orange" : ""}`;
+    el.style.setProperty("--w", String(mine || (sketch?.w ?? 0.17)));
     if (sketch) {
       const img = document.createElement("img");
       img.src = `/hero/desk/${sketch.src}.webp`;
@@ -99,13 +101,14 @@ export function Desk({ ref, figure }: DeskProps) {
     } else {
       el.innerHTML = `<svg viewBox="-8 -8 116 116"><path d="${art}"/></svg>`;
     }
-    const photo = figure.current!.getBoundingClientRect();
-    const b = box.getBoundingClientRect();
-    const k = photo.width / PHOTO.w;
+    // Not getBoundingClientRect: it's wrong while the hood is up.
+    const photo = figure.current!;
+    const left = photo.offsetLeft + (photo.offsetWidth * (parseFloat(getComputedStyle(photo).translate) || 0)) / 100;
+    const k = photo.offsetWidth / PHOTO.w;
     const paper: Paper = {
       el,
-      x: at?.x ?? photo.left - b.left + PAGE.x * k,
-      y: at?.y ?? photo.top - b.top + PAGE.y * k,
+      x: at?.x ?? left + PAGE.x * k,
+      y: at?.y ?? photo.offsetTop + PAGE.y * k,
       vx: at ? 0 : rush ? g.w * (0.75 * Math.random() - 0.3) : -g.h * 0.06,
       vy: at ? 0 : -g.h * (rush ? 1.1 : 0.42),
       turn: at ? 5 : -24,
@@ -113,7 +116,7 @@ export function Desk({ ref, figure }: DeskProps) {
       lane: n % 2 ? 0.035 : -0.035,
       born: at ? -9 : performance.now() / 1000,
       held: false,
-      tossed: rush,
+      tossed: rush || mine > 0,
       rush,
     };
     grab(paper);
@@ -234,6 +237,8 @@ export function Desk({ ref, figure }: DeskProps) {
     }
     if (g.drawing) angle += Math.sin(now * 26) * 1.1 + Math.sin(now * 9) * 1.3;
 
+    if (!g.sip) angle += engine.arm;
+
     if (arm.current) arm.current.style.transform = `rotate(${angle}deg)`;
     if (cup.current) {
       cup.current.style.transform = `translate(${(x - CUP.x) * k}px, ${(y - CUP.y) * k}px) rotate(${tilt}deg)`;
@@ -285,6 +290,10 @@ export function Desk({ ref, figure }: DeskProps) {
       const now = performance.now() / 1000;
       const dt = g.then ? Math.min(0.05, now - g.then) : 0;
       g.then = now;
+      if (engine.ideas > 0) {
+        g.queue = Math.min(3, g.queue + engine.ideas);
+        engine.ideas = 0;
+      }
       if (!g.next) g.next = now + 2;
       const buzzing = g.buzzed > 0 && now - g.buzzed < BUZZ;
 
@@ -310,6 +319,69 @@ export function Desk({ ref, figure }: DeskProps) {
       return clamp(t / 0.5) * clamp((BUZZ - t) / 2);
     },
   }));
+
+  // Draw anywhere on the gray and it becomes a paper too. Mouse and pen only: on a
+  // touch screen, dragging is scrolling.
+  useEffect(() => {
+    const paper = air.current?.parentElement;
+    const path = scribble.current;
+    if (!paper || !path) return;
+    let lines: [number, number][][] = [];
+    let drawing = false;
+    let done: ReturnType<typeof setTimeout>;
+    const shape = () => lines.map((l) => `M${l.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join("L")}`).join("");
+    const spot = (e: PointerEvent): [number, number] => {
+      const b = paper.getBoundingClientRect();
+      return [e.clientX - b.left, e.clientY - b.top];
+    };
+    const finish = () => {
+      const all = lines.flat();
+      const xs = all.map(([x]) => x);
+      const ys = all.map(([, y]) => y);
+      const [x0, y0] = [Math.min(...xs), Math.min(...ys)];
+      const size = Math.max(Math.max(...xs) - x0, Math.max(...ys) - y0, 1);
+      if (all.length > 5 && size > 12) {
+        const x = (x0 + Math.max(...xs)) / 2;
+        const y = (y0 + Math.max(...ys)) / 2;
+        const small = `M${shape().slice(1)}`.replace(/(-?[\d.]+) (-?[\d.]+)/g, (_, a, b) => `${(50 + ((a - x) / size) * 100).toFixed(1)} ${(50 + ((b - y) / size) * 100).toFixed(1)}`);
+        add(small, { x, y }, false, Math.max(0.12, Math.min(0.3, size / s.current.h)));
+        const p = s.current.papers[s.current.papers.length - 1];
+        if (p) place(p, performance.now() / 1000);
+      }
+      lines = [];
+      path.setAttribute("d", "");
+    };
+    const down = (e: PointerEvent) => {
+      if (!s.current.on || e.pointerType === "touch" || e.button || (e.target as Element).closest("button, .paper, .typefaces, .blocks")) return;
+      e.preventDefault();
+      clearTimeout(done);
+      drawing = true;
+      paper.setPointerCapture(e.pointerId);
+      lines.push([spot(e)]);
+    };
+    const move = (e: PointerEvent) => {
+      if (!drawing) return;
+      lines[lines.length - 1].push(spot(e));
+      path.setAttribute("d", shape());
+    };
+    const up = () => {
+      if (!drawing) return;
+      drawing = false;
+      done = setTimeout(finish, 900); // time to start another line
+    };
+    paper.addEventListener("pointerdown", down);
+    paper.addEventListener("pointermove", move);
+    paper.addEventListener("pointerup", up);
+    paper.addEventListener("pointercancel", up);
+    return () => {
+      clearTimeout(done);
+      paper.removeEventListener("pointerdown", down);
+      paper.removeEventListener("pointermove", move);
+      paper.removeEventListener("pointerup", up);
+      paper.removeEventListener("pointercancel", up);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const drink = () => {
     const g = s.current;
@@ -360,7 +432,9 @@ export function Desk({ ref, figure }: DeskProps) {
           <span className="text-small">Drink</span>
         </button>
       </div>
-      <div ref={air} aria-hidden="true" className="desk-air" />
+      <div ref={air} aria-hidden="true" className="desk-air">
+        <svg className="absolute inset-0 h-full w-full"><path ref={scribble} className="desk-scribble" /></svg>
+      </div>
     </>
   );
 }
