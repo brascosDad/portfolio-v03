@@ -80,6 +80,6 @@
     "--hero-below": "240px",
     "--footer-gap": "60px",
     "--wheelhouse-color": "var(--color-text-primary)",
-    "--gradient-ai": "linear-gradient(120deg, #F23505 0%, #EC4899 35%, #8B5CF6 65%, #3B82F6 100%)"
+    "--gradient-ai": "linear-gradient(120deg, #F23505 0%, #FF2E6E 45%, #D023C8 80%, #9D2BEE 100%)"
   }
 }

@@ -108,7 +108,7 @@
   --footer-gap: 60px; /* above "Let's work together" */
   --wheelhouse-color: var(--color-text-primary);
 
-  --gradient-ai: linear-gradient(120deg, #F23505 0%, #EC4899 35%, #8B5CF6 65%, #3B82F6 100%);
+  --gradient-ai: linear-gradient(120deg, #F23505 0%, #FF2E6E 45%, #D023C8 80%, #9D2BEE 100%); /* AI tool badges: accent to purple, no blue */
 }
 
 /* A hole in the paper. Every gray surface on the site is one of these. */
