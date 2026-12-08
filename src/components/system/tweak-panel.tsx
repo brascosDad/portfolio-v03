@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { CUTOUT_CONTROLS, setToken, TokenSlider, type TokenControl } from "./token-slider";
+import { setToken, TokenSlider, type TokenControl } from "./token-slider";
 
 // Preview-only. Changes real tokens on the real pages, remembers them in this
 // browser, and copies them as CSS to paste into globals.css.
@@ -10,7 +10,15 @@ import { CUTOUT_CONTROLS, setToken, TokenSlider, type TokenControl } from "./tok
 const KEY = "tweaks-4";
 
 const GROUPS: { title: string; controls: TokenControl[] }[] = [
-  { title: "Cutout shadow", controls: CUTOUT_CONTROLS },
+  {
+    title: "Position (grid columns)",
+    controls: [
+      { token: "--wheelhouse-column", label: "Wheelhouse", min: 1, max: 8, step: 1 },
+      { token: "--outcome-1", label: "First outcome", min: 1, max: 10, step: 1 },
+      { token: "--outcome-2", label: "Second outcome", min: 1, max: 10, step: 1 },
+      { token: "--outcome-3", label: "Third outcome", min: 1, max: 10, step: 1 },
+    ],
+  },
   {
     title: "Pattern size and darkness",
     controls: [
@@ -33,14 +41,12 @@ const GROUPS: { title: string; controls: TokenControl[] }[] = [
   {
     title: "Spacing",
     controls: [
-      { token: "--outcome-columns", label: "Outcome width, in grid columns", min: 2, max: 4, step: 1 },
       { token: "--footer-gap", label: "Above Let's work together", min: 0, max: 240, step: 10, unit: "px" },
     ],
   },
   {
     title: "Hero",
     controls: [
-      { token: "--wheelhouse-column", label: "Wheelhouse grid column", min: 1, max: 8, step: 1 },
       { token: "--hero-height", label: "Height", min: 720, max: 1400, step: 10, unit: "px" },
       { token: "--hero-top", label: "Space under the header", min: 0, max: 120, step: 4, unit: "px" },
       { token: "--hero-below", label: "Space below", min: 20, max: 240, step: 10, unit: "px" },
@@ -99,6 +105,14 @@ export function TweakPanel() {
     <div className="fixed right-10 bottom-10 z-[60] flex flex-col items-end">
       {open && (
         <div className="mb-10 max-h-[60vh] w-[280px] overflow-y-auto overscroll-contain rounded-sm border border-border bg-bg-primary p-20">
+          {GROUPS.map((group) => (
+            <fieldset key={group.title} className="mb-20">
+              <legend className="mb-5 text-eyebrow uppercase text-text-muted">{group.title}</legend>
+              {group.controls.map((c) => (
+                <TokenSlider key={c.token} {...c} onChange={save} />
+              ))}
+            </fieldset>
+          ))}
           {CHOICES.map((choice) => (
             <fieldset key={choice.token} className="mb-20">
               <legend className="mb-5 text-eyebrow uppercase text-text-muted">{choice.title}</legend>
@@ -109,14 +123,6 @@ export function TweakPanel() {
                   </button>
                 ))}
               </div>
-            </fieldset>
-          ))}
-          {GROUPS.map((group) => (
-            <fieldset key={group.title} className="mb-20">
-              <legend className="mb-5 text-eyebrow uppercase text-text-muted">{group.title}</legend>
-              {group.controls.map((c) => (
-                <TokenSlider key={c.token} {...c} onChange={save} />
-              ))}
             </fieldset>
           ))}
           <div className="flex gap-10">

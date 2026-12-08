@@ -6,7 +6,7 @@ import type { Outcome } from "@/lib/types";
 
 const COUNT = 1800;
 const STAGGER = 250;
-const LOOP = 3200; // the symbols repeat this often
+const LOOP = 2200; // the symbols repeat this often
 
 function show(n: number, unit: Outcome["unit"]): string {
   const v = Math.round(n);
@@ -55,7 +55,7 @@ export function Outcomes({ items }: { items: Outcome[] }) {
       const t = (ms - COUNT) % LOOP;
       if (t < LOOP - 1200) return 1;
       const lean = clamp((t - (LOOP - 1200)) / 450);
-      return lean < 1 ? 1 - 0.7 * lean * lean : mix(0.3, 1, spring(clamp((t - (LOOP - 750)) / 750)));
+      return lean < 1 ? 1 - 0.95 * lean * lean : mix(0.05, 1, spring(clamp((t - (LOOP - 750)) / 750)));
     };
 
     const draw = (ms: number) => {
@@ -88,12 +88,13 @@ export function Outcomes({ items }: { items: Outcome[] }) {
     const seen = new IntersectionObserver(
       ([entry]) => {
         cancelAnimationFrame(frame);
-        if (!entry.isIntersecting) return;
+        // Starts once they're well up the screen, where people are looking, then
+        // keeps going until they're gone.
+        if (!entry.isIntersecting || (!played && entry.intersectionRatio < 1)) return;
         then = performance.now();
         frame = requestAnimationFrame(step);
       },
-      // Waits until they're well up the screen, where people are looking.
-      { threshold: 1, rootMargin: "0px 0px -18% 0px" },
+      { threshold: [0, 1], rootMargin: "0px 0px -18% 0px" },
     );
     seen.observe(el);
     return () => {

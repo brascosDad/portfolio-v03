@@ -79,7 +79,9 @@
     "--hero-top": "120px",
     "--hero-below": "240px",
     "--wheelhouse-column": "5",
-    "--outcome-columns": "3",
+    "--outcome-1": "1",
+    "--outcome-2": "4",
+    "--outcome-3": "7",
     "--footer-gap": "60px",
     "--wheelhouse-color": "var(--color-text-primary)",
     "--gradient-ai": "linear-gradient(120deg, #F23505 0%, #F80064 22%, #EA00AB 42%, #AD49FF 66%, #806BFF 82%, #3E7FFF 100%)"
