@@ -40,6 +40,13 @@ const GROUPS: { title: string; controls: TokenControl[] }[] = [
     ],
   },
   {
+    title: "Outcome cards",
+    controls: [
+      { token: "--raised-y", label: "Height off the page", min: 0, max: 30, step: 1, unit: "px" },
+      { token: "--raised-opacity", label: "Shadow", min: 0, max: 0.4, step: 0.01 },
+    ],
+  },
+  {
     title: "Spacing",
     controls: [
       { token: "--footer-gap", label: "Above Let's work together", min: 0, max: 240, step: 10, unit: "px" },

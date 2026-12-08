@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { clamp, mix } from "@/lib/motion";
+import { clsx } from "clsx";
+import { clamp, ease, mix } from "@/lib/motion";
 import type { Outcome } from "@/lib/types";
 
 const COUNT = 1800;
@@ -14,27 +15,41 @@ function show(n: number, unit: Outcome["unit"]): string {
   return unit === "percent" ? `${v}%` : String(v);
 }
 
-// Up: the slope tilts from flat to 45 degrees. Down: it tips the other way.
-const slope = (trend: Outcome["trend"], k: number) =>
-  trend === "up" ? `4,44 44,44 44,${mix(43, 4, k)}` : `4,4 44,${mix(4, 43, k)} 44,44 4,44`;
-
 // The five on a die. All but the middle one go poof.
 const DOTS = [[8, 8], [40, 8], [8, 40], [40, 40], [24, 24]];
 
 function Symbol({ trend }: { trend: Outcome["trend"] }) {
+  const size = "block h-[40px] w-[40px] shrink-0 md:h-[48px] md:w-[48px]";
+  if (trend === "fewer") {
+    return (
+      <svg viewBox="0 0 48 48" aria-hidden="true" className={clsx(size, "overflow-visible text-accent")}>
+        {DOTS.map(([cx, cy], i) => (
+          <circle key={i} cx={cx} cy={cy} r={7} fill="currentColor" opacity={i < 4 ? 0.15 : 1} />
+        ))}
+      </svg>
+    );
+  }
   return (
-    <svg viewBox="0 0 48 48" aria-hidden="true" className="h-[36px] w-[36px] shrink-0 overflow-visible md:h-[44px] md:w-[44px]">
-      {trend === "fewer" ? (
-        DOTS.map(([cx, cy], i) => <circle key={i} cx={cx} cy={cy} r={7} fill="currentColor" opacity={i < 4 ? 0.15 : 1} />)
-      ) : (
-        <polygon points={slope(trend, 1)} fill="currentColor" stroke="currentColor" strokeWidth="4" strokeLinejoin="round" />
-      )}
-    </svg>
+    <span aria-hidden="true" className={clsx(size, "overflow-hidden rounded-full bg-accent text-bg-primary")}>
+      <svg viewBox="0 0 48 48" className="h-full w-full">
+        <g data-arrow>
+          <path
+            d={trend === "up" ? "M24 35V14M14 23L24 13L34 23" : "M24 13V34M14 25L24 35L34 25"}
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="4"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </g>
+      </svg>
+    </span>
   );
 }
 
 // Each case study's results. Numbers count once, the first time they're on screen.
-// The symbols keep going while they're visible. The finished state is what's in the HTML, so nothing depends on the motion.
+// The symbols keep going while they're visible. The finished state is
+// what's in the HTML, so nothing depends on the motion.
 export function Outcomes({ items }: { items: Outcome[] }) {
   const list = useRef<HTMLUListElement>(null);
 
@@ -44,27 +59,26 @@ export function Outcomes({ items }: { items: Outcome[] }) {
     const rows = [...el.children].map((li, i) => ({
       item: items[i],
       number: li.querySelector<HTMLElement>("[data-number]")!,
-      polygon: li.querySelector("polygon"),
+      arrow: li.querySelector("[data-arrow]"),
       dots: [...li.querySelectorAll("circle")].slice(0, 4),
     }));
 
-    // Lean back, then spring past the mark and settle.
-    const spring = (t: number) => 1 + 2.2 * (t - 1) ** 3 + 1.2 * (t - 1) ** 2;
-    const slopeAt = (ms: number) => {
-      if (ms < COUNT) return spring(clamp(ms / COUNT));
-      const t = (ms - COUNT) % LOOP;
-      if (t < LOOP - 1200) return 1;
-      const lean = clamp((t - (LOOP - 1200)) / 450);
-      return lean < 1 ? 1 - 0.95 * lean * lean : mix(0.05, 1, spring(clamp((t - (LOOP - 750)) / 750)));
+    // How far an arrow has gone the way it points, in 48ths of its circle: out one
+    // side, in from the other, a little past the middle, and settle.
+    const flight = (ms: number) => {
+      const t = ms % LOOP;
+      if (t < 420) return 50 * ease(t / 420) ** 2;
+      const back = clamp((t - 420) / 620) - 1;
+      return -50 * (1 - (1 + 2.2 * back ** 3 + 1.2 * back ** 2));
     };
 
     const draw = (ms: number) => {
-      rows.forEach(({ item, number, polygon, dots }, i) => {
+      rows.forEach(({ item, number, arrow, dots }, i) => {
         const mine = Math.max(0, ms - i * STAGGER);
         const count = 1 - (1 - clamp(mine / COUNT)) ** 3;
         const text = show(mix(item.from, item.to, count), item.unit);
         if (number.textContent !== text) number.textContent = text;
-        polygon?.setAttribute("points", slope(item.trend, slopeAt(mine)));
+        arrow?.setAttribute("transform", `translate(0 ${flight(mine) * (item.trend === "up" ? -1 : 1)})`);
         dots.forEach((dot, d) => {
           const t = mine % LOOP;
           const gone = clamp((t - 250 - d * 230) / 260);
@@ -106,10 +120,8 @@ export function Outcomes({ items }: { items: Outcome[] }) {
   return (
     <ul ref={list} className="outcomes">
       {items.map((item) => (
-        <li key={item.label} className="flex items-start gap-20">
-          <span className="text-accent">
-            <Symbol trend={item.trend} />
-          </span>
+        <li key={item.label} className="raised flex items-start gap-20 p-20">
+          <Symbol trend={item.trend} />
           <p>
             <span data-number aria-hidden="true" className="block text-h1 tabular-nums text-text-primary">
               {show(item.to, item.unit)}

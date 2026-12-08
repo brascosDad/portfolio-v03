@@ -73,6 +73,13 @@
    These are the only copy of each value. CSS uses them directly and the
    hero reads them from here, so changing one line changes the whole site. */
 :root {
+  /* Raised: a piece of paper lying on top, lit from the same side as the cutouts */
+  --raised-y: 8px;
+  --raised-opacity: 0.12;
+  --shadow-raised:
+    calc(var(--raised-y) * -0.35) var(--raised-y) calc(var(--raised-y) * 3) rgb(0 0 0 / var(--raised-opacity)),
+    0 1px 2px rgb(0 0 0 / calc(var(--raised-opacity) * 0.6));
+
   /* Cutout: the shadow a sheet of white paper casts into a hole */
   --cutout-x: -6px;
   --cutout-y: 17px;
@@ -114,6 +121,12 @@
 }
 
 /* A hole in the paper. Every gray surface on the site is one of these. */
+@utility raised {
+  border-radius: var(--radius-md);
+  background: var(--color-bg-primary);
+  box-shadow: var(--shadow-raised);
+}
+
 @utility cutout {
   position: relative;
   isolation: isolate;

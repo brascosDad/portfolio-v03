@@ -207,19 +207,12 @@ export function WorkCard({ study }: WorkCardProps) {
 
   return (
     <div className="group pt-[10px]">
-      {/* Year */}
-      <p className="text-small font-bold tracking-wider text-text-secondary">
-        {study.meta.year}
-      </p>
-
-      {/* Where, and as what */}
-      <p className="mt-5 text-body text-text-primary">
+      <p className="text-body text-text-primary">
         <span className="font-bold">{study.meta.company}</span>
-        <span className="text-text-muted">, {study.meta.role}</span>
+        <span className="text-text-muted">, {study.meta.year}</span>
       </p>
 
-      {/* Title */}
-      <h3 className="mt-10 text-h2 text-text-primary">
+      <h3 className="mt-5 text-h2 text-text-primary">
         {study.title.split(/\s[—\u2014]\s/)[1] || study.title}
       </h3>
 
@@ -347,7 +340,7 @@ export function WorkCard({ study }: WorkCardProps) {
       </div>
 
       {study.outcomes && (
-        <div className="mt-[50px]">
+        <div className="mt-[30px]">
           <Outcomes items={study.outcomes} />
         </div>
       )}

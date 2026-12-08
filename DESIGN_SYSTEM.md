@@ -105,12 +105,12 @@ Every line in the hero uses `--wave-gap` and `--wave-weight`. Rings that share a
 
 ### Outcomes (`outcomes.tsx`, numbers in each case study's `outcomes`)
 
-The results on each home page card. The numbers count once, the first time they're on screen; the symbols keep moving while they're visible. Every result is a win, so every symbol is `text-accent`; the slope shows direction.
+The results on each home page card. The numbers count once, the first time they're on screen; the symbols keep moving while they're visible. Every result is a win, so every symbol is `text-accent`; the arrow shows direction. Each sits on a `raised` card: white paper lying on top of the page (`--shadow-raised`), the opposite of a cutout. Use it for results only.
 
 | Trend   | Symbol and motion                                         |
 | ------- | --------------------------------------------------------- |
-| `up`    | Slope tilts up to 45°, number counts                      |
-| `down`  | Slope tips down to 45°, number counts                     |
+| `up`    | Arrow flies out the top and back in the bottom, number counts |
+| `down`  | Same, the other way                                       |
 | `fewer` | Five dots, four go poof, number counts down               |
 | Reduced motion | Finished state, no animation                       |
 
