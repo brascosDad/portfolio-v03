@@ -10,11 +10,11 @@ export function WalkthroughsSection() {
   if (isProduction && !allRecorded) return null;
 
   return (
-    <section id="walkthroughs" className="w-full bg-bg-primary max-w-[1440px] mx-auto px-10 md:px-30 lg:px-60">
+    <section id="walkthroughs" className="page bg-bg-primary">
       <h2 className="text-eyebrow uppercase text-text-secondary">
         Walkthroughs
       </h2>
-      <div className="mt-[20px] grid grid-cols-1 gap-40 md:grid-cols-2 md:gap-30">
+      <div className="mt-20 grid grid-cols-1 gap-40 md:grid-cols-2 md:gap-30">
         {walkthroughs.map((item) => (
           <WalkthroughCard key={item.id} item={item} />
         ))}

@@ -62,7 +62,7 @@ export function AutoCarousel({
         {/* Inner slot. For "contain" mode this gives images breathing room
             so the edges of the image never touch the container border. */}
         <div
-          className={`absolute inset-0 ${isContain ? "p-[16px] md:p-[24px]" : ""}`}
+          className={`absolute inset-0 ${isContain ? "p-15 md:p-20" : ""}`}
         >
           <div className="relative w-full h-full">
             <AnimatePresence initial={false} mode="sync">
@@ -82,21 +82,18 @@ export function AutoCarousel({
           </div>
         </div>
 
-        <div className="absolute bottom-[10px] left-1/2 -translate-x-1/2 flex gap-[6px] pointer-events-none">
+        <div className="absolute bottom-[10px] left-1/2 -translate-x-1/2 flex gap-5 pointer-events-none">
           {images.map((_, i) => (
             <span
               key={i}
-              className="w-[6px] h-[6px] rounded-full transition-colors"
-              style={{
-                background: i === index ? "rgba(34,34,34,0.7)" : "rgba(34,34,34,0.2)",
-              }}
+              className={`w-[6px] h-[6px] rounded-full transition-colors ${i === index ? "bg-text-primary/70" : "bg-text-primary/20"}`}
             />
           ))}
         </div>
       </div>
 
       {hasBadge && (
-        <div className="mt-[12px] flex justify-center min-h-[24px]">
+        <div className="mt-10 flex justify-center min-h-[24px]">
           <AnimatePresence initial={false} mode="wait">
             <motion.span
               key={`badge-${index}`}
@@ -104,7 +101,7 @@ export function AutoCarousel({
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               transition={{ duration: crossfadeMs / 1000, ease: "linear" }}
-              className={`inline-flex items-center gap-[4px] rounded-sm px-10 py-5 text-small ${current.selected ? "bg-text-primary text-bg-primary" : "bg-bg-secondary text-text-primary"}`}
+              className={`inline-flex items-center gap-5 rounded-sm px-10 py-5 text-small ${current.selected ? "bg-text-primary text-bg-primary" : "bg-bg-secondary text-text-primary"}`}
             >
               <span aria-hidden>{current.selected ? "✓" : "✗"}</span>
               <span>{current.selected ? "Selected direction" : "Not selected"}</span>
@@ -114,7 +111,7 @@ export function AutoCarousel({
       )}
 
       {hasCaptions && (
-        <div className={`relative ${hasBadge ? "mt-[8px]" : "mt-[12px]"}`}>
+        <div className={`relative ${hasBadge ? "mt-10" : "mt-10"}`}>
           {/* All captions occupy the same grid cell so the block height
               equals the tallest caption — no layout jump on swap. */}
           <div className="grid">

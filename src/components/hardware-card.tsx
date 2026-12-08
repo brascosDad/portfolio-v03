@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef } from "react";
+import { clsx } from "clsx";
 import { useInView } from "motion/react";
 import type { HardwareEntry } from "@/lib/types";
 
@@ -30,36 +31,29 @@ export function HardwareCard({ item }: HardwareCardProps) {
 
       {/* Light overlay */}
       <div
-        className="absolute inset-0"
-        style={{
-          backgroundColor: inView
-            ? "rgba(255, 255, 255, 0.52)"
-            : "rgba(255, 255, 255, 0)",
-          transition: "background-color 0.5s ease",
-        }}
+        className={clsx("absolute inset-0 bg-bg-primary/50 transition-opacity duration-500", !inView && "opacity-0")}
       />
 
       {/* Text block */}
       <div
-        className="absolute inset-0 flex flex-col justify-end p-[20px]"
+        className="absolute inset-0 flex flex-col justify-end p-20"
         style={{
           opacity: inView ? 1 : 0,
           transform: inView ? "translateY(0)" : "translateY(10px)",
           transition: "opacity 0.42s ease 0.16s, transform 0.42s ease 0.16s",
         }}
       >
-        <p className="ml-[10px] text-body font-bold text-text-primary">
+        <p className="ml-10 text-body font-bold text-text-primary">
           {item.name}
         </p>
-        <p className="ml-[10px] mt-0 text-body text-text-secondary">
+        <p className="ml-10 mt-0 text-body text-text-secondary">
           {item.company}
         </p>
-        <div className="mt-[10px] flex flex-wrap gap-[5px]">
+        <div className="mt-10 flex flex-wrap gap-5">
           {item.roles.map((role) => (
             <span
               key={role}
-              className="text-eyebrow uppercase px-[10px] py-[5px] text-text-muted border border-border"
-              style={{ borderRadius: "20px" }}
+              className="text-eyebrow uppercase px-10 py-5 text-text-muted border border-border rounded-full"
             >
               {role}
             </span>

@@ -394,7 +394,7 @@ export function createBay(canvas: HTMLCanvasElement, l: BayLayout, onPick: (p: B
   ctx.strokeRect(20, 20, 600, 260);
   const face = getComputedStyle(document.body).fontFamily;
   ctx.font = `700 62px ${face}`;
-  ctx.fillText("Ernest Leeson", 52, 112);
+  ctx.fillText("Ernest Son", 52, 112);
   ctx.font = `400 34px ${face}`;
   ctx.fillText("Mechanical engineering, then UX.", 52, 176);
   ctx.fillText("Designed and built in Atlanta.", 52, 226);

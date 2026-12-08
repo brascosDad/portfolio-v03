@@ -13,13 +13,13 @@ export function CaseStudyMeta({ meta }: CaseStudyMetaProps) {
   ];
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 lg:flex gap-[30px] md:gap-[40px] lg:gap-[80px]">
+    <div className="grid grid-cols-1 md:grid-cols-2 lg:flex gap-30 md:gap-40 lg:gap-80">
       {items.map((item) => (
         <div key={item.label}>
           <h4 className="text-eyebrow uppercase text-text-muted">
             {item.label}
           </h4>
-          <p className="mt-[5px] md:mt-[10px] text-body text-text-primary">
+          <p className="mt-5 md:mt-10 text-body text-text-primary">
             {item.value}
           </p>
         </div>

@@ -27,7 +27,7 @@ export default function SystemPage() {
   ];
 
   return (
-    <div className="mx-auto w-full max-w-[1440px] px-10 pt-[56px] pb-80 md:px-30 md:pt-[84px] lg:px-60">
+    <div className="page pt-60 pb-80 md:pt-80">
       <WaveField reach={1}>
         <Window waves className="min-h-[300px] p-20 md:min-h-[380px] md:p-30 lg:p-40">
           <span data-wave-origin="0.5,0.5" aria-hidden="true" className="absolute right-[6%] bottom-[10%] size-[120px]" />

@@ -49,9 +49,9 @@ interface WorkCardProps {
 
 function PhoneFrame({ children }: { children: React.ReactNode }) {
   return (
-    <div className="relative rounded-[44px] bg-text-primary p-[8px]">
+    <div className="relative rounded-phone bg-text-primary p-10">
       <div
-        className="relative rounded-[36px] overflow-hidden bg-white"
+        className="relative rounded-phone-screen overflow-hidden bg-white"
         style={{ width: 390, height: 780 }}
       >
         <div className="absolute top-[10px] left-1/2 -translate-x-1/2 w-[120px] h-[32px] bg-black rounded-full z-10" />
@@ -206,7 +206,7 @@ export function WorkCard({ study }: WorkCardProps) {
   ];
 
   return (
-    <div className="group pt-[10px]">
+    <div className="group pt-10">
       <p className="text-body text-text-primary">
         <span className="font-bold">{study.meta.company}</span>
         <span className="text-text-muted">, {study.meta.year}</span>
@@ -222,7 +222,7 @@ export function WorkCard({ study }: WorkCardProps) {
           {study.aiTools.map((tool) => (
             <span
               key={tool}
-              className="px-[12px] py-[4px] text-small text-text-primary rounded-full"
+              className="px-10 py-5 text-small text-text-primary rounded-full"
               style={{
                 background:
                   "linear-gradient(white, white) padding-box, var(--gradient-ai) border-box",
@@ -236,7 +236,7 @@ export function WorkCard({ study }: WorkCardProps) {
       )}
 
       {/* Bento media grid — each cell has its own bg, white gaps between */}
-      <div className="mt-(--card-media-gap) grid grid-cols-1 md:grid-cols-2 gap-[30px]">
+      <div className="mt-(--card-media-gap) grid grid-cols-1 md:grid-cols-2 gap-30">
         {layout === "side-by-side" && media.map((item, i) => {
           const isPhoneFrame =
             item.type === "component" &&
@@ -248,8 +248,8 @@ export function WorkCard({ study }: WorkCardProps) {
               className={clsx(
                 "cutout flex items-center justify-center",
                 isPhoneFrame
-                  ? "py-[40px] px-[20px]"
-                  : "px-[20px] py-[30px] h-[350px] md:h-[700px]",
+                  ? "py-40 px-20"
+                  : "px-20 py-30 h-[350px] md:h-[700px]",
               )}
             >
               <BentoCell media={item} />
@@ -258,21 +258,21 @@ export function WorkCard({ study }: WorkCardProps) {
         })}
 
         {layout !== "side-by-side" && (
-          <div className="md:col-span-2 cutout px-[20px] pt-[10px] md:px-[30px] md:pt-[20px] pb-0">
+          <div className="md:col-span-2 cutout px-20 pt-10 md:px-30 md:pt-20 pb-0">
             <BentoCell media={media[0]} />
           </div>
         )}
 
         {layout === "hero-split" && media[1] && media[2] && (
           <>
-            <div className="cutout px-[20px] py-[20px] md:px-[40px] md:py-[30px] h-[350px] md:h-[700px] overflow-hidden">
+            <div className="cutout px-20 py-20 md:px-40 md:py-30 h-[350px] md:h-[700px] overflow-hidden">
               <img
                 src={media[1].src || ""}
                 alt={media[1].alt || ""}
                 className="mx-auto object-contain rounded-lg h-full"
               />
             </div>
-            <div className="cutout px-[20px] py-[20px] md:px-[40px] md:py-[30px] h-[350px] md:h-[700px] overflow-hidden">
+            <div className="cutout px-20 py-20 md:px-40 md:py-30 h-[350px] md:h-[700px] overflow-hidden">
               <video
                 autoPlay
                 loop
@@ -287,7 +287,7 @@ export function WorkCard({ study }: WorkCardProps) {
         )}
 
         {layout === "hero-hero" && media[1] && (
-          <div className="md:col-span-2 cutout px-[20px] py-[20px] md:px-[30px] md:py-[30px] aspect-[3/1] flex items-center justify-center">
+          <div className="md:col-span-2 cutout px-20 py-20 md:px-30 md:py-30 aspect-[3/1] flex items-center justify-center">
             <video
               autoPlay
               loop
@@ -308,11 +308,11 @@ export function WorkCard({ study }: WorkCardProps) {
         {layout === "hero-triple" && (
           <>
             {/* Mobile: 3 separate bento cells, one per screen */}
-            <div className="md:hidden col-span-1 grid grid-cols-1 gap-[30px]">
+            <div className="md:hidden col-span-1 grid grid-cols-1 gap-30">
               {media.slice(1).map((item, i) => (
                 <div
                   key={i}
-                  className="cutout py-[30px] px-[20px] flex items-center justify-center h-[350px]"
+                  className="cutout py-30 px-20 flex items-center justify-center h-[350px]"
                 >
                   <img
                     src={item.src || ""}
@@ -323,8 +323,8 @@ export function WorkCard({ study }: WorkCardProps) {
               ))}
             </div>
             {/* Tablet/desktop: grouped in one cell, three-up */}
-            <div className="hidden md:block md:col-span-2 cutout py-[40px] px-[30px] overflow-hidden">
-              <div className="flex items-center justify-center gap-[20px] h-[500px]">
+            <div className="hidden md:block md:col-span-2 cutout py-40 px-30 overflow-hidden">
+              <div className="flex items-center justify-center gap-20 h-[500px]">
                 {media.slice(1).map((item, i) => (
                   <img
                     key={i}
@@ -340,7 +340,7 @@ export function WorkCard({ study }: WorkCardProps) {
       </div>
 
       {study.outcomes && (
-        <div className="mt-[30px]">
+        <div className="mt-30">
           <Outcomes items={study.outcomes} />
         </div>
       )}
@@ -348,7 +348,7 @@ export function WorkCard({ study }: WorkCardProps) {
       <Link
         href={`/${study.slug}`}
         aria-label={`More details about ${study.meta.company}`}
-        className="mt-20 inline-flex items-center gap-2 text-body font-bold text-accent hover:underline"
+        className="mt-20 inline-flex items-center gap-10 text-body font-bold text-accent hover:underline"
       >
         More details
         <svg width="16" height="16" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">

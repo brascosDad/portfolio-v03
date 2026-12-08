@@ -46,18 +46,13 @@ function MediaBlock({ media, label }: { media: BentoMediaItem; label?: string })
     return (
       <div>
         <div
-          className="overflow-hidden"
-          style={{
-            border: "15px solid var(--color-device)",
-            background: "var(--color-device)",
-            borderRadius: 20,
-          }}
+          className="overflow-hidden rounded-md border-[15px] border-device bg-device"
           onClick={() => trackPrototypeInteraction("yonas")}
         >
           {showInteractive ? <YonasPrototype /> : <YonasStatic />}
         </div>
         {label && (
-          <Caption label="Live prototype." className="mt-[1rem]">
+          <Caption label="Live prototype." className="mt-15">
             {label}
           </Caption>
         )}
@@ -69,7 +64,7 @@ function MediaBlock({ media, label }: { media: BentoMediaItem; label?: string })
     const hasTransform = media.scale || media.translateY;
     return (
       <div>
-        <div className="cutout flex flex-col items-center justify-center px-[30px] pt-[20px] pb-[20px]">
+        <div className="cutout flex flex-col items-center justify-center px-30 pt-20 pb-20">
           <div className="overflow-hidden aspect-video w-full">
             <video
               ref={videoRef}
@@ -88,7 +83,7 @@ function MediaBlock({ media, label }: { media: BentoMediaItem; label?: string })
           </div>
         </div>
         {label && (
-          <Caption className="mt-[1rem]">{label}</Caption>
+          <Caption className="mt-15">{label}</Caption>
         )}
       </div>
     );
@@ -96,7 +91,7 @@ function MediaBlock({ media, label }: { media: BentoMediaItem; label?: string })
 
   if (media.type === "image" && media.src) {
     return (
-      <div className="cutout px-[30px] py-[20px]">
+      <div className="cutout px-30 py-20">
         <img
           src={media.src}
           alt={media.alt || ""}
@@ -111,7 +106,7 @@ function MediaBlock({ media, label }: { media: BentoMediaItem; label?: string })
 
 function MvpToReelDivider() {
   return (
-    <div className="flex items-center justify-between gap-4 py-5">
+    <div className="flex items-center justify-between gap-15 py-5">
       <span className="text-eyebrow uppercase whitespace-nowrap text-text-secondary">
         Initial build <span className="text-text-muted">↑</span>
       </span>
@@ -172,26 +167,26 @@ export function CaseStudyPage({ study }: CaseStudyPageProps) {
         ref={sentinel90Ref}
       />
       {/* Header */}
-      <section className="w-full max-w-[1440px] mx-auto px-10 md:px-30 lg:px-60 pt-[90px] md:pt-[120px] lg:pt-[140px]">
+      <section className="page pt-100 md:pt-120 lg:pt-160">
         <p className="text-eyebrow uppercase text-text-secondary">
           {study.eyebrow || "Case Study"}
         </p>
-        <h1 className="mt-[10px] text-h1 text-text-primary">
+        <h1 className="mt-10 text-h1 text-text-primary">
           {displayTitle}
         </h1>
 
         {/* Meta: Company, Role, Type */}
-        <div className="mt-[40px]">
+        <div className="mt-40">
           <CaseStudyMeta meta={study.meta} />
         </div>
 
         {/* The Brief */}
         {study.brief && (
-          <div className="mt-[40px] md:mt-[80px]">
+          <div className="mt-40 md:mt-80">
             <h2 className="text-h2 text-text-primary">
               The Brief
             </h2>
-            <div className="mt-[10px] space-y-[16px]">
+            <div className="mt-10 space-y-15">
               {study.brief.split(/\n\n+/).map((para, i) => (
                 <p key={i} className="text-body text-text-muted">
                   {para}
@@ -202,11 +197,11 @@ export function CaseStudyPage({ study }: CaseStudyPageProps) {
         )}
 
         {/* Divider */}
-        <hr className="mt-[40px] border-border" />
+        <hr className="mt-40 border-border" />
       </section>
 
       {/* Content sections — alternating image + text */}
-      <section className="w-full max-w-[1440px] mx-auto px-10 md:px-30 lg:px-60 py-[60px]">
+      <section className="page py-60">
         {(() => {
           const insertIdx = study.solutionInsertIndex ?? study.sections.length;
           const preSections = study.sections.slice(0, insertIdx);
@@ -262,21 +257,21 @@ export function CaseStudyPage({ study }: CaseStudyPageProps) {
 
           return (
             <>
-              <div className="space-y-[60px]">
+              <div className="space-y-60">
                 {renderSections(preSections, 0)}
               </div>
 
               {/* Solution section (optional) */}
               {study.solutionHeading && study.solutionBody && (
-                <div className="mt-[60px]">
+                <div className="mt-60">
                   <h3 className="text-h2 text-text-primary">
                     {study.solutionHeading}
                   </h3>
-                  <p className="mt-[10px] text-body text-text-muted">
+                  <p className="mt-10 text-body text-text-muted">
                     {study.solutionBody}
                   </p>
                   {study.solutionImages && study.solutionImages.length > 0 && (
-                    <div className={`mt-[30px] grid gap-[20px] ${study.solutionImages.length > 1 ? "md:grid-cols-2" : "grid-cols-1"}`}>
+                    <div className={`mt-30 grid gap-20 ${study.solutionImages.length > 1 ? "md:grid-cols-2" : "grid-cols-1"}`}>
                       {study.solutionImages.map((img) => (
                         <button
                           key={img.src}
@@ -296,7 +291,7 @@ export function CaseStudyPage({ study }: CaseStudyPageProps) {
               )}
 
               {postSections.length > 0 && (
-                <div className="mt-[60px] space-y-[60px]">
+                <div className="mt-60 space-y-60">
                   {renderSections(postSections, insertIdx)}
                 </div>
               )}
@@ -306,7 +301,7 @@ export function CaseStudyPage({ study }: CaseStudyPageProps) {
 
         {/* Animation / video block (only if no solution section AND no inline media insert) */}
         {!study.solutionHeading && study.mediaInsertIndex === undefined && study.bentoMedia && study.bentoMedia.length > 0 && (
-          <div className="mt-[60px]">
+          <div className="mt-60">
             <MediaBlock
               media={study.bentoMedia[0]}
               label={
@@ -319,14 +314,14 @@ export function CaseStudyPage({ study }: CaseStudyPageProps) {
         )}
 
         {/* The Result block */}
-        <div className="mt-[60px] cutout p-[30px]">
+        <div className="mt-60 cutout p-30">
           <h2 className="text-h2 text-text-primary">
             The Result
           </h2>
           {study.metrics ? (
-            <div className="mt-[20px] flex gap-[40px] md:gap-[60px]">
+            <div className="mt-20 flex gap-40 md:gap-60">
               {study.metrics.map((metric) => (
-                <div key={metric.label} className="flex flex-col gap-[5px]">
+                <div key={metric.label} className="flex flex-col gap-5">
                   <span className="text-h2 text-text-primary">
                     {metric.value}
                   </span>
@@ -337,7 +332,7 @@ export function CaseStudyPage({ study }: CaseStudyPageProps) {
               ))}
             </div>
           ) : (
-            <div className="mt-[10px] space-y-2">
+            <div className="mt-10 space-y-10">
               {(study.resultPoints || study.outcomePoints || [study.outcome]).map((point, i) => (
                 <p key={i} className="text-body text-text-muted">
                   {point}

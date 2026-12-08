@@ -295,22 +295,22 @@ function FlowArrow() {
 
 function ScreenCounter({ children }: { children: ReactNode }) {
   return (
-    <div style={{ fontSize: "9px", color: MUTED, textAlign: "center", marginTop: "6px" }}>{children}</div>
+    <div className="mt-5 text-center font-sans text-small text-text-muted">{children}</div>
   );
 }
 
 function ColumnLabel({ title, descriptor }: { title: string; descriptor: string }) {
   return (
-    <div style={{ marginBottom: "16px" }}>
-      <div style={{ fontSize: "12px", fontWeight: 500, color: DARK, marginBottom: "3px" }}>{title}</div>
-      <div style={{ fontSize: "11px", color: MUTED, lineHeight: 1.4 }}>{descriptor}</div>
+    <div className="mb-20 font-sans text-small">
+      <div className="font-bold text-text-primary">{title}</div>
+      <div className="text-text-muted">{descriptor}</div>
     </div>
   );
 }
 
 function Caption({ children }: { children: ReactNode }) {
   return (
-    <p style={{ fontSize: "11px", color: MUTED, lineHeight: 1.5, marginTop: "14px", maxWidth: "260px" }}>{children}</p>
+    <p className="mt-20 font-sans text-small text-text-muted">{children}</p>
   );
 }
 
@@ -336,21 +336,13 @@ function SharedJobsScreen({ withProgressDots }: { withProgressDots?: { total: nu
 
 export function OnboardingWireframes() {
   return (
-    <section style={{ margin: "2.5rem 0", ...fontStack }} className="lg:pb-32">
+    <section style={{ margin: "2.5rem 0", ...fontStack }} className="lg:pb-120">
       <div className="lg:scale-[1.1] lg:origin-top-left">
-        <div
-          style={{
-            fontSize: "11px",
-            textTransform: "uppercase",
-            letterSpacing: "0.06em",
-            color: MUTED,
-            marginBottom: "24px",
-          }}
-        >
+        <div className="mb-20 font-sans text-eyebrow uppercase text-text-secondary">
           Early competing prototypes — onboarding flow
         </div>
 
-        <div className="flex flex-col gap-12">
+        <div className="flex flex-col gap-50">
         {/* Proto A — Ultra-short */}
         <div>
           <ColumnLabel title="A — Ultra-short" descriptor="One screen to collect everything. Fastest path to jobs." />
@@ -437,15 +429,7 @@ export function OnboardingWireframes() {
           </Caption>
         </div>
       </div>
-        <p
-          style={{
-            fontSize: "11px",
-            color: MUTED,
-            lineHeight: 1.5,
-            marginTop: "32px",
-            fontStyle: "italic",
-          }}
-        >
+        <p className="mt-30 font-sans text-small text-text-muted">
           Competing prototype pairs were also developed and tested for profile building and job application. Details available on request.
         </p>
       </div>

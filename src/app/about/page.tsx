@@ -50,7 +50,7 @@ function Story({ heading, children, className }: { heading: string; children: Re
 
 export default function AboutPage() {
   return (
-    <WaveField reach={1.2} className="mx-auto w-full max-w-[1440px] px-10 pt-[56px] pb-60 md:px-30 md:pt-[84px] lg:px-60">
+    <WaveField reach={1.2} className="page pt-60 pb-60 md:pt-80">
       <div className="grid gap-10 md:grid-cols-12 md:gap-20">
         <Window waves className="flex min-h-[320px] p-20 md:col-span-7 md:min-h-[460px] md:p-30 lg:p-40">
           <div className="relative flex flex-col justify-between gap-40">

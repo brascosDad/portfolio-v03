@@ -10,12 +10,12 @@ const handleHomeDepotInteraction = () => trackPrototypeInteraction("homedepot");
 export function PrototypesShowcase() {
   return (
     <div>
-      <div className="flex flex-col lg:flex-row gap-[40px] lg:gap-[60px] items-start justify-center">
+      <div className="flex flex-col lg:flex-row gap-40 lg:gap-60 items-start justify-center">
         <div className="flex flex-col items-center w-full max-w-[360px]">
           <div onClick={handleHomeDepotInteraction}>
             <ApplyFlowPrototype />
           </div>
-          <Caption className="mt-[12px] w-full" label="Apply flow.">
+          <Caption className="mt-10 w-full" label="Apply flow.">
             Tested whether surfacing job recency, company research signals, and remaining openings alongside the application increased candidate confidence. Prior research showed candidates couldn&rsquo;t tell if jobs were current or already filled.
           </Caption>
         </div>
@@ -23,7 +23,7 @@ export function PrototypesShowcase() {
           <div onClick={handleHomeDepotInteraction}>
             <ProfileBuilderPrototype />
           </div>
-          <Caption className="mt-[12px] w-full">
+          <Caption className="mt-10 w-full">
             AI-assisted profile builder — strongest signal of the study
           </Caption>
         </div>

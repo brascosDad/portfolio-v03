@@ -34,35 +34,35 @@ export function YearsHood() {
       lid={
         <>
           <h4 className="text-h2 text-text-primary">You need an electrician. Who do you call?</h4>
-          <div className="mt-[24px] grid gap-[16px] md:grid-cols-2">
+          <div className="mt-20 grid gap-15 md:grid-cols-2">
             {PEOPLE.map(({ id, name }) => (
               <button
                 key={id}
                 type="button"
-                className="raised cursor-pointer p-[24px] text-left transition-transform hover:-translate-y-[3px]"
+                className="raised cursor-pointer p-20 text-left transition-transform hover:-translate-y-[3px]"
                 onClick={() => {
                   setPicked(id);
                   setOpen(true);
                 }}
               >
                 <span className="block text-body font-bold text-text-primary">{name}</span>
-                <span className="mt-[4px] block text-body text-text-muted">Electrical, painting</span>
+                <span className="mt-5 block text-body text-text-muted">Electrical, painting</span>
                 <span className="block text-body text-text-muted">10 years of experience</span>
-                <span className="mt-[16px] block text-body font-bold text-accent">Call {name}</span>
+                <span className="mt-15 block text-body font-bold text-accent">Call {name}</span>
               </button>
             ))}
           </div>
-          <p className="mt-[16px] text-small text-text-secondary">Made-up people. Real decision.</p>
+          <p className="mt-15 text-small text-text-secondary">Made-up people. Real decision.</p>
         </>
       }
     >
       <h4 className="text-h2">{RESULT[picked] ?? "Same profile. Two different people."}</h4>
-      <div className="mt-[24px] grid gap-[24px] md:grid-cols-2 md:gap-[40px]">
+      <div className="mt-20 grid gap-20 md:grid-cols-2 md:gap-40">
         {PEOPLE.map(({ id, name, trades }) => (
           <div key={id}>
             <p className="text-body font-bold">{name}</p>
             {trades.map((t) => (
-              <div key={t.name} className="mt-[10px]">
+              <div key={t.name} className="mt-10">
                 <p className="flex justify-between text-small"><span>{t.name}</span><span>{t.label}</span></p>
                 <div className="case-hood-bar"><span data-main={t.name === "Electrical" || undefined} style={{ "--years": t.years / 10 } as React.CSSProperties} /></div>
               </div>
@@ -70,11 +70,11 @@ export function YearsHood() {
           </div>
         ))}
       </div>
-      <dl className="mt-[32px] grid gap-[20px] md:grid-cols-3 md:gap-[32px]">
+      <dl className="mt-30 grid gap-20 md:grid-cols-3 md:gap-30">
         {NOTES.map(({ title, body }) => (
           <div key={title}>
             <dt className="text-small font-bold">{title}</dt>
-            <dd className="mt-[4px] text-small">{body}</dd>
+            <dd className="mt-5 text-small">{body}</dd>
           </div>
         ))}
       </dl>

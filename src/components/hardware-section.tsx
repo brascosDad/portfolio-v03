@@ -3,11 +3,11 @@ import { HardwareCard } from "./hardware-card";
 
 export function HardwareSection() {
   return (
-    <section id="hardware" className="w-full bg-bg-primary max-w-[1440px] mx-auto px-10 md:px-30 lg:px-60">
+    <section id="hardware" className="page bg-bg-primary">
       <h2 className="text-eyebrow uppercase text-text-secondary">
         Beyond the Screen
       </h2>
-      <div className="mt-[0px] pt-[20px] grid gap-[20px] sm:grid-cols-2 lg:grid-cols-3">
+      <div className="mt-0 pt-20 grid gap-20 sm:grid-cols-2 lg:grid-cols-3">
         {hardware.map((item) => (
           <HardwareCard key={item.name} item={item} />
         ))}

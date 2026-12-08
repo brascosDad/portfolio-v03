@@ -10,13 +10,19 @@ const ROOT = process.env.DS_ROOT ?? process.cwd();
 
 // Recreations of other companies' products. They carry that product's own
 // look on purpose, so the site's rules don't apply.
-const EXEMPT = ["src/components/homedepot/", "src/components/yonas-media/"];
+const EXEMPT = [
+  "src/components/homedepot/ApplyFlowPrototype",
+  "src/components/homedepot/ProfileBuilderPrototype",
+  "src/components/homedepot/OnboardingWireframes",
+  "src/components/yonas-media/YonasMvpTable",
+  "src/components/yonas-media/reel/",
+];
 
 export const RULES = [
   {
     id: "color",
     why: "Use a color token (text-accent, bg-bg-secondary…), not a hex value.",
-    find: /#[0-9a-fA-F]{8}\b|#[0-9a-fA-F]{6}\b|#[0-9a-fA-F]{3}\b/g,
+    find: /#[0-9a-fA-F]{8}\b|#[0-9a-fA-F]{6}\b|#[0-9a-fA-F]{3}\b|rgba?\(/g,
   },
   {
     id: "type-size",
@@ -27,6 +33,16 @@ export const RULES = [
     id: "type-weight",
     why: "Two weights only: regular, and font-bold.",
     find: /\bfont-(?:thin|light|medium|semibold|extrabold|black)\b|fontWeight:/g,
+  },
+  {
+    id: "spacing",
+    why: "Space comes from the scale: 5, 10, 15, 20, 30, 40, 50, 60, 80, 100, 120, 160, 200.",
+    find: /(?<![\w-])-?(?:[mp][trblxy]?|gap(?:-[xy])?|space-[xy])-(?:\[[\d.]+(?:px|rem)\]|(?!(?:0|5|10|15|20|30|40|50|60|80|100|120|160|200)(?![\d.]))\d[\d.]*)/g,
+  },
+  {
+    id: "radius",
+    why: "Corners: rounded-sm, rounded-md, rounded-lg or rounded-full.",
+    find: /\brounded(?:-[trbl]{1,2})?-(?:\[|xl|[2-4]xl)|borderRadius:/g,
   },
   {
     id: "cutout",

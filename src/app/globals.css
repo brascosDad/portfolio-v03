@@ -52,6 +52,7 @@
   --spacing-0: 0px;
   --spacing-5: 5px;
   --spacing-10: 10px;
+  --spacing-15: 15px;
   --spacing-20: 20px;
   --spacing-30: 30px;
   --spacing-40: 40px;
@@ -67,6 +68,8 @@
   --radius-sm: 10px;
   --radius-md: 20px;
   --radius-lg: 30px;
+  --radius-phone: 44px; /* device frames */
+  --radius-phone-screen: 36px;
 }
 
 /* ── Tokens the Tweak panel can change live ──────────────────────────
@@ -140,6 +143,16 @@
   --wheelhouse-color: var(--color-text-primary);
 
   --gradient-ai: linear-gradient(120deg, #F23505 0%, #F80064 22%, #EA00AB 42%, #AD49FF 66%, #806BFF 82%, #3E7FFF 100%); /* AI tool badges: every stop has the accent's lightness (0.625 in OKLCH) */
+}
+
+/* The page: one width and one set of side margins, everywhere */
+@utility page {
+  width: 100%;
+  max-width: 1440px;
+  margin-inline: auto;
+  padding-inline: 10px;
+  @media (width >= 48rem) { padding-inline: 30px; }
+  @media (width >= 64rem) { padding-inline: 60px; }
 }
 
 @utility raised {

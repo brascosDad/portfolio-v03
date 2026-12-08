@@ -92,14 +92,14 @@ export function CaseStudyBlock({ section, index }: CaseStudyBlockProps) {
     const textColumn = (maxWidthClass: string) => (
       <>
         {section.subtitle && (
-          <p className="text-body text-text-secondary italic mb-[4px]">
+          <p className="text-body text-text-secondary italic mb-5">
             {section.subtitle}
           </p>
         )}
         <h3 className="text-h2 text-text-primary">
           {section.heading}
         </h3>
-        <div className={`mt-[16px] ${maxWidthClass}`}>
+        <div className={`mt-15 ${maxWidthClass}`}>
           <p className="text-body text-text-muted">
             {renderBody(section.body)}
           </p>
@@ -112,7 +112,7 @@ export function CaseStudyBlock({ section, index }: CaseStudyBlockProps) {
                 {InlineComponent && inline?.afterParagraph === 0 && <InlineComponent />}
                 {paragraphs.map((para, i) => (
                   <Fragment key={i}>
-                    <p className="mt-[16px] text-body text-text-muted">
+                    <p className="mt-15 text-body text-text-muted">
                       {renderBody(para)}
                     </p>
                     {InlineComponent && inline?.afterParagraph === i + 1 && <InlineComponent />}
@@ -123,8 +123,8 @@ export function CaseStudyBlock({ section, index }: CaseStudyBlockProps) {
           })()}
         </div>
         {section.gateBlock && (
-          <div className="mt-[40px] cutout p-[24px] md:p-[30px] flex items-start gap-[16px]">
-            <svg className="w-[20px] h-[20px] text-text-muted flex-shrink-0 mt-[2px]" viewBox="0 0 16 16" fill="none">
+          <div className="mt-40 cutout p-20 md:p-30 flex items-start gap-15">
+            <svg className="w-[20px] h-[20px] text-text-muted flex-shrink-0 mt-0" viewBox="0 0 16 16" fill="none">
               <rect x="2" y="7" width="12" height="8" rx="1.5" stroke="currentColor" strokeWidth="1.2" />
               <path d="M5 7V5a3 3 0 016 0v2" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
             </svg>
@@ -132,7 +132,7 @@ export function CaseStudyBlock({ section, index }: CaseStudyBlockProps) {
               <p className="text-body font-bold text-text-primary">
                 {section.gateBlock!.heading}
               </p>
-              <p className="mt-[8px] text-small text-text-muted">
+              <p className="mt-10 text-small text-text-muted">
                 {section.gateBlock!.body}
               </p>
             </div>
@@ -143,7 +143,7 @@ export function CaseStudyBlock({ section, index }: CaseStudyBlockProps) {
 
     if (section.customComponentLayout === "side-by-side") {
       return (
-        <div className="grid gap-[30px] md:grid-cols-2 md:items-center md:gap-[60px]">
+        <div className="grid gap-30 md:grid-cols-2 md:items-center md:gap-60">
           <div className={isReversed ? "md:order-2" : ""}>
             {textColumn("")}
           </div>
@@ -158,7 +158,7 @@ export function CaseStudyBlock({ section, index }: CaseStudyBlockProps) {
       <div>
         {textColumn("max-w-[720px]")}
         {CustomComponent && (
-          <div className="mt-[30px]">
+          <div className="mt-30">
             <CustomComponent />
           </div>
         )}
@@ -183,13 +183,13 @@ export function CaseStudyBlock({ section, index }: CaseStudyBlockProps) {
         <h3 className="text-h2 text-text-primary">
           {section.heading}
         </h3>
-        <p className="mt-[10px] max-w-[720px] text-body text-text-muted">
+        <p className="mt-10 max-w-[720px] text-body text-text-muted">
           {renderBody(section.body)}
         </p>
         {extraParagraphs.map((para, i) => (
           <p
             key={i}
-            className="mt-[16px] max-w-[720px] text-body text-text-muted"
+            className="mt-15 max-w-[720px] text-body text-text-muted"
           >
             {renderBody(para)}
           </p>
@@ -203,8 +203,8 @@ export function CaseStudyBlock({ section, index }: CaseStudyBlockProps) {
     // Quote block with portrait
     if (section.quotes && section.quotes.length > 0) {
       return (
-        <div className="cutout flex items-center gap-[20px] px-[30px] pt-[30px] pb-0 min-h-[200px] md:min-h-[260px]">
-          <div className="flex-1 flex flex-col gap-[16px] pb-[30px] z-10">
+        <div className="cutout flex items-center gap-20 px-30 pt-30 pb-0 min-h-[200px] md:min-h-[260px]">
+          <div className="flex-1 flex flex-col gap-15 pb-30 z-10">
             {section.quotes.map((quote, i) => (
               <p
                 key={i}
@@ -231,7 +231,7 @@ export function CaseStudyBlock({ section, index }: CaseStudyBlockProps) {
     // Video block
     if (section.videoSrc) {
       return (
-        <div className="cutout flex items-center justify-center px-[20px] py-[20px]">
+        <div className="cutout flex items-center justify-center px-20 py-20">
           <video
             ref={videoRef}
             autoPlay
@@ -260,7 +260,7 @@ export function CaseStudyBlock({ section, index }: CaseStudyBlockProps) {
     // Multiple images grid
     if (section.images && section.images.length > 0) {
       return (
-        <div className="grid grid-cols-2 gap-[10px]">
+        <div className="grid grid-cols-2 gap-10">
           {section.images.map((img) => (
             <button
               key={img.src}
@@ -305,12 +305,12 @@ export function CaseStudyBlock({ section, index }: CaseStudyBlockProps) {
 
   return (
     <>
-      <div className="grid gap-[30px] md:grid-cols-2 md:items-center md:gap-[60px]">
+      <div className="grid gap-30 md:grid-cols-2 md:items-center md:gap-60">
         <div className={isReversed ? "md:order-2" : ""}>
           <h3 className="text-h2 text-text-primary">
             {section.heading}
           </h3>
-          <p className="mt-[10px] text-body text-text-muted">
+          <p className="mt-10 text-body text-text-muted">
             {renderBody(section.body)}
           </p>
         </div>
