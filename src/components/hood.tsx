@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { DRINKS, engine, PENS, PICKS } from "@/lib/engine";
 import type { BayPick, BayPose, createBay } from "@/lib/engine-bay";
 import { clamp, ease } from "@/lib/motion";
+import { HoodIcon } from "./hood-icon";
 import { IRIS } from "./spout";
 
 const NAV = 72;
@@ -279,12 +280,7 @@ export function Hood() {
       <button type="button" aria-label="Open the hood" aria-expanded={open} className="hood-pull" {...pull}>
         <span className="hood-well" />
         <span ref={paddle} className="hood-paddle">
-          <svg viewBox="0 0 48 30" aria-hidden="true">
-            <path d="M5 23H3.5V19Q3.5 16.5 6.5 16L14 15M14 15L19.5 8.5Q20.5 7.5 22 7.5H33Q35 7.5 36.5 9L42 15Q44.5 16 44.5 19V23H42M16 23H31M14 15H42M28 8V15" />
-            <circle cx="10.5" cy="23" r="4" />
-            <circle cx="36.5" cy="23" r="4" />
-            <path d="M14 14L4 3.5" />
-          </svg>
+          <HoodIcon />
         </span>
       </button>
     </>

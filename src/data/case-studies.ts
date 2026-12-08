@@ -59,6 +59,11 @@ export const caseStudies: CaseStudy[] = [
         inlineComponent: { id: "onboarding-wireframes", afterParagraph: 1 },
         customComponent: "prototypes",
       },
+      {
+        heading: "What Didn\u2019t Ship",
+        body: "One thing we tested never made it into the product. Pick someone, or pull the handle.",
+        customComponent: "years-hood",
+      },
     ],
     ctaText: "This work moved into The Home Depot's FY26 roadmap, and the vision prototype was one of the first full Figma Make prototypes the company had seen. A full walkthrough \u2014 including the sprint findings, prototype approaches, and usability results \u2014 is available on request.",
     ctaButtonLabel: "Let\u2019s talk",

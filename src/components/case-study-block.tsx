@@ -38,6 +38,9 @@ const PrototypesShowcase = dynamic(
 const OnboardingWireframes = dynamic(
   () => import("./homedepot/OnboardingWireframes").then((m) => m.OnboardingWireframes),
 );
+const YearsHood = dynamic(
+  () => import("./homedepot/YearsHood").then((m) => m.YearsHood),
+);
 const JourneyMaps = dynamic(
   () => import("./yonas-media/JourneyMaps").then((m) => m.JourneyMaps),
 );
@@ -49,6 +52,7 @@ const customComponentMap: Record<string, React.ComponentType> = {
   "competitive-grid": CompetitiveGrid,
   "sprint-structure": SprintStructure,
   "prototypes": PrototypesShowcase,
+  "years-hood": YearsHood,
   "journey-maps": JourneyMaps,
   "yonas-mvp-table": YonasMvpTable,
 };
