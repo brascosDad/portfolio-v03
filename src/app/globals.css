@@ -77,12 +77,12 @@
    hero reads them from here, so changing one line changes the whole site. */
 :root {
   /* Cutout: the shadow a sheet of white paper casts into a hole */
-  --cutout-x: -2px;
+  --cutout-x: -6px;
   --cutout-y: 10px;
-  --cutout-blur: 24px;
-  --cutout-spread: -4px;
-  --cutout-opacity: 0.22;
-  --cutout-edge: 0.05; /* the thin cut edge of the paper */
+  --cutout-blur: 16px;
+  --cutout-spread: -8px;
+  --cutout-opacity: 0.08;
+  --cutout-edge: 0; /* the thin cut edge of the paper */
   --shadow-cutout:
     inset var(--cutout-x) var(--cutout-y) var(--cutout-blur) var(--cutout-spread) rgb(0 0 0 / var(--cutout-opacity)),
     inset 1px 2px 0 rgb(0 0 0 / var(--cutout-edge));
@@ -102,10 +102,10 @@
 
   /* Hero */
   --hero-height: 1020px; /* tallest it gets, header included */
-  --hero-top: 120px; /* space under the header */
+  --hero-top: 120px; /* most space under the header; shrinks to 32px on short windows */
   --hero-below: 240px; /* space before the next section */
-  --hero-row: 0.25; /* starting height of the bottom row */
-  --hero-scroll: 0.8; /* how much scrolling it takes */
+  --hero-row: 0.382; /* golden ratio: the play window */
+  --hero-scroll: 1.1; /* how much scrolling it takes */
   --jam-guitar: 1;
   --jam-water: 0.68; /* where the water settles */
   --footer-gap: 60px; /* above "Let's work together" */
@@ -189,36 +189,42 @@ body {
    lets the hero be shorter than the screen with the next section in view. */
 .hero-pin { position: sticky; top: 0; }
 .hero-runway { height: 0; }
-.hero { width: 100%; max-width: 1440px; margin: 0 auto min(var(--hero-below), 80px); padding: calc(46px + min(var(--hero-top), 24px)) 10px 0; }
+.hero { width: 100%; max-width: 1440px; margin: 0 auto min(var(--hero-below), 80px); padding: calc(46px + var(--clear)) 10px 0; --clear: clamp(24px, 4svh, 40px); }
 .hero-bento { display: flex; flex-direction: column; gap: 10px; }
-.hero-text { padding: 30px 20px 0; }
-.hero-cafe { position: absolute; left: 50%; bottom: 0; height: 250px; width: auto; max-width: none; translate: -50% 0; filter: drop-shadow(1px 4px 5px rgb(0 0 0 / 0.25)); animation: hero-climb 0.9s 0.1s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
-.hero-text { animation: hero-rise 0.7s 0.25s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
-.hero-desk { padding-bottom: 270px; }
-.hero-list { padding: 20px; }
+.hero-work { padding-bottom: 290px; animation: hero-open 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+.hero-words { padding: 30px 20px 0; animation: hero-rise 0.7s 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
+.hero-list { margin-top: 30px; }
+.hero-cafe { position: absolute; left: 50%; bottom: 0; height: 250px; width: auto; max-width: none; translate: -50% 0; filter: drop-shadow(1px 4px 5px rgb(0 0 0 / 0.25)); animation: hero-climb 0.9s 0.25s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
 .hero-jam { height: 250px; }
 .jam-guitar { position: absolute; left: 0; top: 0; height: auto; max-width: none; filter: drop-shadow(-1px 4px 5px rgb(0 0 0 / 0.25)); }
 .waves .jam-line { opacity: var(--wave-strength); }
 @media (min-width: 768px) {
-  .hero, .hero-runway { --hero-h: clamp(680px, 90svh, var(--hero-height)); }
-  .hero-runway { height: calc(var(--hero-h) * var(--hero-scroll)); }
-  .hero { height: var(--hero-h); margin-bottom: var(--hero-below); padding: calc(72px + min(var(--hero-top), 11svh)) 30px 0; }
-  .hero-bento { --row: 25%; display: grid; height: 100%; gap: 20px; grid-template: minmax(0, 1fr) var(--row) / repeat(2, minmax(0, 1fr)); }
-  .hero-desk { grid-column: 1 / -1; padding-bottom: 0; }
-  .hero-cafe { left: clamp(10px, 3%, 40px); height: calc(100% - 20px); translate: none; }
-  .hero-text { position: absolute; left: 50%; right: 30px; top: 0; bottom: 0; padding: 0; display: flex; flex-direction: column; justify-content: center; }
-  .hero-list { position: absolute; bottom: 0; padding: 36px 30px; }
-  .hero-jam { height: auto; }
+  .hero { margin-bottom: var(--hero-below); padding: calc(72px + var(--clear)) 30px 0; --clear: clamp(32px, 8svh, max(32px, var(--hero-top))); }
+  .hero-bento { gap: 20px; }
 }
 @media (min-width: 1024px) {
   .hero { padding-inline: 60px; }
-  .hero-list { padding-inline: 40px; }
 }
+@media (min-width: 768px) and (min-height: 720px) {
+  .hero, .hero-runway { --hero-h: clamp(720px, 100svh, var(--hero-height)); }
+  .hero-runway { height: calc(var(--hero-h) * var(--hero-scroll)); }
+  .hero { height: var(--hero-h); padding-bottom: 40px; position: relative; z-index: 1; }
+  .hero-bento { --work: 100%; --play: 38%; height: 100%; }
+  .hero-work { flex: none; height: var(--work); padding-bottom: 0; }
+  .hero-jam { flex: none; height: var(--play); }
+  .hero-cafe { left: clamp(10px, 3%, 40px); height: min(calc(100% - 20px), 46vw, 640px); translate: none; }
+  .hero-words { position: absolute; left: 50%; right: 30px; top: 0; bottom: 0; padding: 0; display: flex; flex-direction: column; justify-content: center; }
+  .hero-list { margin-top: 40px; }
+}
+@media (min-width: 1024px) and (min-height: 720px) {
+  .hero-list ul { columns: 2; column-gap: 30px; max-width: 30em; }
+}
+@keyframes hero-open { from { clip-path: inset(46% 0 round 20px); } to { clip-path: inset(0 round 20px); } }
 @keyframes hero-rise { from { opacity: 0; transform: translateY(28px); } }
 @keyframes hero-climb { from { transform: translateY(60vh); } }
 @media (prefers-reduced-motion: reduce) {
   .hero-runway { height: 0; }
-  .hero-cafe, .hero-text { animation: none; }
+  .hero-work, .hero-cafe, .hero-words { animation: none; }
 }
 
 ::selection {

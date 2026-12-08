@@ -7,7 +7,7 @@ import { readToken } from "@/lib/tokens";
 const GUITAR = { src: "/hero/ernest-guitar.webp", w: 951, h: 1960, x: 0.62, y: 0.41 }; // x, y: middle of the guitar
 const BOAT = { src: "/hero/ernest-boat.webp", w: 1100, h: 704, waist: 0.6 };
 const LINES = 40;
-const ARRIVE = 0.92; // the boat is in place, along with the last Wheelhouse item
+const ARRIVE = 0.92; // the boat is in place
 const STROKES = 3; // pulls on the oars
 
 // One set of rings, all the way through. They spread from the guitar, then their
@@ -32,9 +32,9 @@ export function GuitarToBoat({ ref }: { ref: React.Ref<Scrubbed> }) {
       if (!W || !H) return;
 
       // Guitar
-      const gw = Math.min(W * 0.46, 250) * readToken("--jam-guitar");
+      const gw = Math.min(W * 0.46, Math.max(H, 200) * 0.75) * readToken("--jam-guitar");
       const gh = (gw * GUITAR.h) / GUITAR.w;
-      const gx = W * 0.94 - gw;
+      const gx = W - gw - Math.min(W * 0.06, 60);
       const gy = mix(16, H * 0.52 - gh * GUITAR.y, clamp(p / 0.4));
       const out = ease((p - 0.38) / 0.26);
       guitar.style.width = `${gw}px`;
@@ -54,9 +54,9 @@ export function GuitarToBoat({ ref }: { ref: React.Ref<Scrubbed> }) {
       const trace = (k: number) => {
         const ring = widest - k * gap;
         const radius = ring + sunk;
-        const sweep = Math.min(Math.PI, (W * 1.7) / radius);
+        const sweep = Math.min(Math.PI, (W * 1.25) / radius);
         const closed = sweep === Math.PI;
-        const steps = 150;
+        const steps = Math.max(120, Math.round(W / 3.6));
         let d = "";
         for (let j = 0; j <= steps; j++) {
           const q = mix(-sweep, sweep, j / steps);
@@ -72,7 +72,7 @@ export function GuitarToBoat({ ref }: { ref: React.Ref<Scrubbed> }) {
       });
 
       // Boat: only what's above the waterline shows
-      const row = clamp((p - 0.5) / (ARRIVE - 0.5));
+      const row = clamp((p - 0.44) / (ARRIVE - 0.44));
       const pull = row - (Math.sin(row * Math.PI * 2 * STROKES) / (Math.PI * 2 * STROKES)) * 0.8;
       const bh = Math.min((W * 0.92 * BOAT.h) / BOAT.w, (surface - 12) / BOAT.waist);
       const bw = (bh * BOAT.w) / BOAT.h;

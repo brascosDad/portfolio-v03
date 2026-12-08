@@ -61,11 +61,11 @@ The page is a sheet of white paper. Every gray surface is a hole cut in it.
 | Token             | Default | What it does                          |
 | ----------------- | ------- | ------------------------------------- |
 | `--shadow-cutout` | built from the tokens below | The shadow inside every hole |
-| `--cutout-x`, `--cutout-y` | -2px, 10px | Direction and depth             |
-| `--cutout-blur`   | 24px    | Softness                              |
-| `--cutout-spread` | -4px    | Spread                                |
-| `--cutout-opacity` | 0.22   | Darkness                              |
-| `--cutout-edge`   | 0.05    | The thin cut edge of the paper        |
+| `--cutout-x`, `--cutout-y` | -6px, 10px | Direction and depth             |
+| `--cutout-blur`   | 16px    | Softness                              |
+| `--cutout-spread` | -8px    | Spread                                |
+| `--cutout-opacity` | 0.08   | Darkness                              |
+| `--cutout-edge`   | 0       | The thin cut edge of the paper        |
 
 Use `<Window>` (`window.tsx`), or the `cutout` class when the element has to be a button or grid cell. Never write a shadow by hand.
 
@@ -96,12 +96,10 @@ Orange rings that run under the paper. Add `waves` to a `<Window>`, wrap the gro
 
 | State          | Behavior                                                                          |
 | -------------- | --------------------------------------------------------------------------------- |
-| Load           | Text fades up, café photo climbs in.                                              |
-| Scroll 0–92%   | Bottom row grows; Wheelhouse scrolls up into it. Its last item lands with the boat. |
-| Scroll 0–40%   | Ernest moves up; rings spread from the guitar.                                    |
-| Scroll 36–70%  | He slides off to the right. The rings flatten into water.                         |
-| Scroll 50–92%  | The water drops and he rows in from the left.                                     |
-| Phone          | No pin. Wheelhouse is open, and the guitar box plays as it scrolls through view.  |
+| Load           | The work window opens like a cut in the paper, alone, with the greeting centered.  |
+| Scroll 0–42%   | Wheelhouse comes up into the work window; the play window comes up under it.      |
+| Scroll 25–94%  | Rings spread from the guitar, flatten into water, and Ernest rows in.             |
+| Phone, or a window under 720px tall | No pin. Wheelhouse is open, and the play window runs as it scrolls through view. |
 | Reduced motion | No pin. Everything open, boat on the water.                                       |
 
 Every line in the hero uses `--wave-gap` and `--wave-weight`. Rings that share a center never cross.

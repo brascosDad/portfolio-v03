@@ -7,7 +7,7 @@ import { CUTOUT_CONTROLS, setToken, TokenSlider, type TokenControl } from "./tok
 // browser, and copies them as CSS to paste into globals.css.
 // The number goes up when saved tweaks become the defaults, so old ones
 // don't cover new work.
-const KEY = "tweaks-3";
+const KEY = "tweaks-4";
 
 const GROUPS: { title: string; controls: TokenControl[] }[] = [
   { title: "Cutout shadow", controls: CUTOUT_CONTROLS },
@@ -36,10 +36,10 @@ const GROUPS: { title: string; controls: TokenControl[] }[] = [
   {
     title: "Hero",
     controls: [
-      { token: "--hero-height", label: "Height", min: 680, max: 1200, step: 10, unit: "px" },
+      { token: "--hero-height", label: "Height", min: 720, max: 1400, step: 10, unit: "px" },
       { token: "--hero-top", label: "Space under the header", min: 0, max: 120, step: 4, unit: "px" },
       { token: "--hero-below", label: "Space below", min: 20, max: 240, step: 10, unit: "px" },
-      { token: "--hero-row", label: "Bottom row starting height", min: 0.15, max: 0.45, step: 0.01 },
+      { token: "--hero-row", label: "Play window height", min: 0.2, max: 0.55, step: 0.01 },
       { token: "--hero-scroll", label: "Scroll length", min: 0.3, max: 2, step: 0.05 },
       { token: "--jam-guitar", label: "Guitar size", min: 0.6, max: 1.6, step: 0.05 },
       { token: "--jam-water", label: "Water level", min: 0.5, max: 0.95, step: 0.01 },
