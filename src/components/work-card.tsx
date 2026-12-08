@@ -7,7 +7,9 @@ import { clsx } from "clsx";
 import type { CaseStudy, BentoMediaItem } from "@/lib/types";
 import { Outcomes } from "./outcomes";
 import { PlaceholderImage } from "./placeholder-image";
+import { BookingSheet } from "./yonas-media/BookingSheet";
 import { ReelPoster } from "./yonas-media/reel/ReelPoster";
+import { TOKENS_CHANGED } from "@/lib/tokens";
 import { useIsLg } from "@/lib/use-is-lg";
 import { trackPrototypeInteraction } from "@/lib/analytics";
 
@@ -28,6 +30,14 @@ const YonasStatic = dynamic(
 
 function YonasBentoView() {
   const isLg = useIsLg();
+  const [reel, setReel] = useState(false);
+  useEffect(() => {
+    const read = () => setReel(getComputedStyle(document.documentElement).getPropertyValue("--yonas").trim() === "reel");
+    read();
+    addEventListener(TOKENS_CHANGED, read);
+    return () => removeEventListener(TOKENS_CHANGED, read);
+  }, []);
+  if (!reel) return <BookingSheet />;
   // SSR and below-lg viewports get the static snapshot so there's no
   // wasted animation work on mobile and no layout shift on swap.
   return isLg === true ? <YonasReel /> : <YonasStatic />;
@@ -258,7 +268,7 @@ export function WorkCard({ study }: WorkCardProps) {
         })}
 
         {layout !== "side-by-side" && (
-          <div className="md:col-span-2 cutout px-20 pt-10 md:px-30 md:pt-20 pb-0">
+          <div className="md:col-span-2 cutout px-10 pt-10 md:px-30 md:pt-30 pb-0">
             <BentoCell media={media[0]} />
           </div>
         )}

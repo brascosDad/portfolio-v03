@@ -112,6 +112,7 @@
   --hero-top: 120px; /* most space under the header; shrinks to 32px on short windows */
   --hero-below: 200px; /* space before the next section */
   --desk-toys: 1; /* coffee you can drink, a hand that draws: 1 or 0 */
+  --yonas: sheet; /* Yonas on the home page: sheet or reel */
   --hood: block; /* the handle that opens the page: block or none */
   --hood-ajar: 34; /* how far the handle hangs open, in degrees */
   --hood-wiggle: 2; /* seconds between wiggles */
@@ -272,8 +273,8 @@ body {
 .desk-cup.flying { filter: drop-shadow(0 0 1px var(--color-text-primary)) drop-shadow(1px 3px 3px rgb(0 0 0 / 0.3)); }
 .desk-coffee { fill: var(--drink-espresso); stroke: var(--drink-crema); stroke-width: 2; }
 .desk-steam { position: absolute; pointer-events: none; opacity: 0; transition: opacity 1.2s; }
-.desk-toy { position: absolute; border-radius: 10px; cursor: pointer; }
-.desk-tip { position: absolute; left: 50%; bottom: 100%; white-space: nowrap; translate: -50% 4px; padding: 2px 10px; border-radius: 10px; background: var(--color-text-primary); color: var(--color-bg-primary); opacity: 0; transition: opacity 0.15s, translate 0.15s; pointer-events: none; }
+.desk-toy { position: absolute; border-radius: var(--radius-sm); cursor: pointer; }
+.desk-tip { position: absolute; left: 50%; bottom: 100%; white-space: nowrap; translate: -50% 4px; padding: 2px 10px; border-radius: var(--radius-sm); background: var(--color-text-primary); color: var(--color-bg-primary); opacity: 0; transition: opacity 0.15s, translate 0.15s; pointer-events: none; }
 .desk-toy:is(:hover, :focus-visible) span { opacity: 1; translate: -50% -4px; }
 .desk-toy:focus-visible { outline: 2px solid var(--color-accent); }
 :root[style*="--desk-toys: 0"] :is(.desk-toy, .desk-steam) { display: none; }
@@ -335,15 +336,194 @@ body {
 .hood-under, .hood-stage, .hood-white { position: absolute; visibility: hidden; }
 @media (min-width: 768px) and (min-height: 720px) {
   .hood-break { display: var(--hood); position: absolute; top: calc(100% + 13px); left: 50%; width: 100vw; translate: -50% 0; height: 1px; background: var(--color-border); }
-  .hood-pull { display: var(--hood); position: absolute; top: calc(100% + 14px); right: 90px; width: 132px; height: 78px; cursor: grab; touch-action: none; perspective: 320px; perspective-origin: 50% 0; }
+  .hood-pull { display: var(--hood); position: absolute; top: calc(100% + 14px); right: 90px; cursor: grab; touch-action: none; }
 }
 .hood-pull:active { cursor: grabbing; }
+/* A hole in the paper. Every gray surface on the site is one of these. */
+@utility cutout {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  background-color: var(--color-bg-secondary);
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background-color: black;
+    mask: url("/logo-tile.svg") var(--pattern-anchor, 0 0) / var(--pattern-size) repeat;
+    opacity: calc(var(--pattern-on) * var(--pattern-strength));
+    pointer-events: none;
+  }
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 20;
+    border-radius: inherit;
+    box-shadow: var(--shadow-cutout);
+    pointer-events: none;
+  }
+}
+
+/* Those videos have a plain gray background of their own, so a pattern around
+   them would stop short at the video's edge. */
+.cutout:has(video)::before {
+  display: none;
+}
+
+/* The case study videos were exported on #F7F7F7. This lands that gray on the
+   cutout color so their edges don't show. (239 / 247) */
+.cutout video {
+  filter: brightness(0.9676);
+}
+
+/* clip, not hidden: hidden would break the hero's sticky position */
+html,
+body {
+  max-width: 100vw;
+  overflow-x: clip;
+}
+
+body {
+  background-color: var(--color-bg-primary);
+  color: var(--color-text-primary);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.waves {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.waves path {
+  fill: none;
+  stroke: var(--color-accent);
+  stroke-width: var(--wave-weight);
+  vector-effect: non-scaling-stroke;
+  opacity: 0;
+}
+
+/* Case study results. Grouped on the left, off the two-column line above, so they
+   read as the project's results and not as captions. */
+.outcomes { display: grid; gap: 20px; }
+@media (min-width: 768px) {
+  .outcomes { grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 30px; }
+  .outcomes > li { grid-column: span 4; }
+}
+@media (min-width: 1024px) {
+  .outcomes > li { grid-row: 1; grid-column: var(--outcome-1) / span 3; }
+  .outcomes > li:nth-child(2) { grid-column-start: var(--outcome-2); }
+  .outcomes > li:nth-child(3) { grid-column-start: var(--outcome-3); }
+}
+
+/* ── Hero ─────────────────────────────────────────────────────────── */
+/* Text sits on the page's 12-column grid (30px gutters): the greeting on
+   --greeting-column and Wheelhouse on --wheelhouse-column
+   (one to the left on tablets). */
+/* The pin is the whole page, held at the top until the runway scrolls by. That
+   lets the hero be shorter than the screen with the next section in view. */
+[data-hero-track] { overflow-anchor: none; }
+.hero-pin { position: sticky; top: 0; }
+.hero-runway { height: 0; } /* hero.tsx sets it to the distance music travels */
+.hero { position: relative; width: 100%; max-width: 1440px; margin: 0 auto min(var(--hero-below), 80px); padding: calc(46px + var(--clear)) 10px 0; --clear: clamp(20px, 4svh, 40px); }
+.hero-bento { display: flex; flex-direction: column; gap: 10px; }
+.hero-cafe, .hero-guitar { position: absolute; width: auto; max-width: none; }
+.hero-cafe { left: 0; right: 0; width: fit-content; margin-inline: auto; bottom: 0; height: 340px; filter: drop-shadow(1px 4px 5px rgb(0 0 0 / 0.25)); animation: hero-climb 0.9s 0.25s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+.hero-guitar { right: 12px; top: 45%; height: auto; width: 56%; transform: scaleX(-1); filter: drop-shadow(-1px 4px 5px rgb(0 0 0 / 0.25)); }
+.hero-design { padding-bottom: 360px; min-height: min(calc(100svh - 92px - var(--clear) * 2), 780px); animation: hero-open 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+.hero-greeting { padding: 30px 20px 0; animation: hero-rise 0.7s 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
+.hero-music { display: var(--hero-music); padding-bottom: 260px; }
+.hero-loves { display: var(--hero-loves); }
+/* Playground: the desk. Sizes in .paper are a share of the window's height. */
+.hero-greeting { pointer-events: none; }
+.desk-air { position: absolute; inset: 0; pointer-events: none; }
+.paper { position: absolute; left: 0; top: 0; width: calc(var(--w) * var(--h)); padding: 6px; background: var(--color-bg-primary); border-radius: 3px; box-shadow: var(--shadow-raised); pointer-events: auto; touch-action: none; cursor: grab; will-change: transform; user-select: none; }
+.paper:active { cursor: grabbing; }
+.paper img, .paper svg { display: block; width: 100%; height: auto; pointer-events: none; }
+.desk-cup { position: absolute; transform-origin: 41% 53%; }
+.desk-cup.flying { filter: drop-shadow(0 0 1px var(--color-text-primary)) drop-shadow(1px 3px 3px rgb(0 0 0 / 0.3)); }
+.desk-coffee { fill: var(--drink-espresso); stroke: var(--drink-crema); stroke-width: 2; }
+.desk-steam { position: absolute; pointer-events: none; opacity: 0; transition: opacity 1.2s; }
+.desk-toy { position: absolute; border-radius: var(--radius-sm); cursor: pointer; }
+.desk-tip { position: absolute; left: 50%; bottom: 100%; white-space: nowrap; translate: -50% 4px; padding: 2px 10px; border-radius: var(--radius-sm); background: var(--color-text-primary); color: var(--color-bg-primary); opacity: 0; transition: opacity 0.15s, translate 0.15s; pointer-events: none; }
+.desk-toy:is(:hover, :focus-visible) span { opacity: 1; translate: -50% -4px; }
+.desk-toy:focus-visible { outline: 2px solid var(--color-accent); }
+:root[style*="--desk-toys: 0"] :is(.desk-toy, .desk-steam) { display: none; }
+
+.hero-design { cursor: crosshair; user-select: none; }
+
+.desk-arm { position: absolute; max-width: none; }
+.desk-arm:has(~ canvas.ready) { visibility: hidden; }
+.desk-sheet { position: absolute; rotate: -4deg; background: var(--color-bg-primary); border-radius: 2px; box-shadow: 0 1px 3px rgb(0 0 0 / 0.3); opacity: 0; transition: opacity 0.15s; }
+.desk-sheet svg { display: block; width: 100%; height: 100%; }
+
+/* Playground: pens. A pen is a color, a nib and a feel. */
+[data-pen="marker"] { --ink: var(--color-accent); --nib: 4.5; }
+[data-pen="ballpoint"] { --ink: var(--ink-ballpoint); --nib: 1.1; --flow: 0.85; }
+[data-pen="pencil"] { --ink: var(--ink-pencil); --nib: 2; --feel: url("#graphite"); }
+[data-pen="highlighter"] { --ink: var(--ink-highlighter); --nib: 8; }
+.ink-line, .desk-scribble { fill: none; stroke: var(--ink, var(--color-accent)); stroke-width: var(--nib, 4.5); opacity: var(--flow, 1); filter: var(--feel, none); stroke-linecap: round; stroke-linejoin: round; }
+.desk-scribble { stroke-width: calc(var(--nib, 4.5) * 1.6px); }
+.ink-fill { fill: var(--ink, var(--color-accent)); opacity: var(--flow, 1); }
+[data-drink="espresso"], .hero-design { --drink: var(--drink-espresso); }
+[data-drink="matcha"] { --drink: var(--drink-matcha); }
+[data-drink="beer"] { --drink: var(--drink-beer); }
+/* The mug and the glass are 3D models, rendered at the photo's camera angle: 11 pictures
+   side by side, empty to full. */
+.desk-vessel { display: none; position: absolute; left: -41.4%; top: -136.2%; width: 193.7%; height: 276.6%; background-size: 1100% 100%; }
+[data-drink="matcha"] .desk-vessel { display: block; background-image: url("/hero/desk/mug.webp"); }
+[data-drink="beer"] .desk-vessel { display: block; background-image: url("/hero/desk/pint.webp"); }
+:is([data-drink="matcha"], [data-drink="beer"]) :is(.desk-espresso, .desk-saucer) { display: none; }
+.desk-saucer { position: absolute; max-width: none; }
+.desk-coaster { display: none; position: absolute; border-radius: 50%; background: radial-gradient(closest-side, rgb(0 0 0 / 0.28), transparent); translate: -8% 12%; }
+:is([data-drink="matcha"], [data-drink="beer"]) .desk-coaster { display: block; }
+.hero-cafe:has(.flying) .desk-coaster { opacity: 0; }
+.desk-coaster { transition: opacity 0.2s; }
+.spout { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.spout path, .spout ellipse { fill: none; stroke-linejoin: round; }
+.spout-ring { fill: var(--color-border); stroke: rgb(0 0 0 / 0.25); stroke-width: 1.5; }
+.spout-edges { stroke: rgb(0 0 0 / 0.45); stroke-width: 1.2; }
+.spout-hole { fill: var(--color-text-primary); }
+.spout-lip { fill: none; stroke: rgb(0 0 0 / 0.4); stroke-width: 2.5; }
+/* Chrome: the same line drawn narrower and lighter, with rings like a gooseneck lamp */
+.spout-pipe path { stroke-linecap: butt; }
+.spout-pipe path:nth-child(1) { stroke: var(--color-text-primary); stroke-width: 25; }
+.spout-pipe path:nth-child(2) { stroke: var(--color-device); stroke-width: 22; }
+.spout-pipe path:nth-child(3) { stroke: var(--color-border); stroke-width: 13; translate: -1.5px -1.5px; }
+.spout-pipe path:nth-child(4) { stroke: var(--color-bg-primary); stroke-width: 5; translate: -3px -3px; }
+.spout-pipe path:nth-child(5) { stroke: rgb(0 0 0 / 0.3); stroke-width: 24; stroke-dasharray: 1.2 6; }
+.spout-tip path:nth-child(1) { stroke: var(--color-text-primary); stroke-width: 31; }
+.spout-tip path:nth-child(2) { stroke: var(--color-text-secondary); stroke-width: 27; }
+.spout-tip path:nth-child(3) { stroke: var(--color-border); stroke-width: 8; translate: -4px 0; }
+.spout-stream path { stroke: var(--drink); stroke-width: 8; stroke-linecap: round; }
+.spout-stream path:nth-child(2) { stroke: rgb(255 255 255 / 0.35); stroke-width: 2; translate: -1.5px 0; }
+.spout-stream ellipse { stroke: rgb(255 255 255 / 0.8); stroke-width: 1.5; }
+:root[style*="--desk-toys: 0"] .spout { display: none; }
+@media (max-width: 767px) { .spout { display: none; } }
+
+/* Playground: the hood. White sheet over gray sheet over engine, like the page. The
+   engine is src/lib/engine-bay.ts. */
+.hood-under, .hood-stage, .hood-white { position: absolute; visibility: hidden; }
+@media (min-width: 768px) and (min-height: 720px) {
+  .hood-break { display: var(--hood); position: absolute; top: calc(100% + 13px); left: 50%; width: 100vw; translate: -50% 0; height: 1px; background: var(--color-border); }
+  .hood-pull { display: var(--hood); position: absolute; top: calc(100% + 14px); right: 90px; cursor: grab; touch-action: none; }
+}
+.hood-pull:active { cursor: grabbing; }
+.handle { display: block; position: relative; width: 132px; height: 78px; cursor: pointer; perspective: 320px; perspective-origin: 50% 0; }
+.handle:is(:hover, :active) .hood-paddle { animation: none; }
+.handle:hover .hood-paddle:not([style*="--pull"]) { --pull: calc(var(--hood-ajar) + 14); }
+.handle[aria-expanded="true"] .hood-paddle { animation: none; }
+.handle:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 3px; border-radius: 0 0 var(--radius-md) var(--radius-md); }
 /* A hole in the paper, orange underneath, under a flap left ajar so you'll lift it */
 .hood-well { position: absolute; inset: 0; border-radius: 0 0 var(--radius-md) var(--radius-md); background: var(--color-accent); }
 .hood-well::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(rgb(0 0 0 / 0.45), transparent 85%); }
 .hood-paddle { --pull: var(--hood-ajar); position: absolute; left: 0; right: 0; top: 0; height: 58px; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 10px; border-radius: 0 0 var(--radius-md) var(--radius-md); background: var(--color-bg-primary); color: var(--color-text-primary); transform-origin: 50% 0; transform: rotateX(calc(var(--pull) * 1deg)); transition: transform 0.22s cubic-bezier(0.3, 1.4, 0.5, 1); box-shadow: -3px 12px 14px rgb(0 0 0 / 0.28), 0 0 0 1px rgb(0 0 0 / 0.05); animation: hood-wiggle calc(var(--hood-wiggle) * 1s) infinite; }
-.hood-pull:is(:hover, :active) .hood-paddle { animation: none; }
-.hood-pull:hover .hood-paddle:not([style*="--pull"]) { --pull: calc(var(--hood-ajar) + 14); }
 /* The wiggle is the first part of each round; the rest is the wait */
 @keyframes hood-wiggle {
   0%, 36%, 100% { transform: rotateX(calc(var(--pull) * 1deg)); }
@@ -352,7 +532,6 @@ body {
   21% { transform: rotateX(calc((var(--pull) + 13) * 1deg)); }
   28% { transform: rotateX(calc((var(--pull) - 5) * 1deg)); }
 }
-.hood-pull:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 3px; border-radius: 0 0 var(--radius-md) var(--radius-md); }
 .hood-paddle svg { width: 46px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 
 [data-hero-track].hood { position: relative; z-index: 60; } /* the sheets swing up in front of the navigation */
@@ -371,10 +550,12 @@ body {
 .hood-label, .hood-shut { opacity: 0; transition: opacity 0.4s; }
 .hood-stage.open :is(.hood-label, .hood-shut) { opacity: 1; }
 .hood-label { position: absolute; left: 0; top: 0; width: 0; height: 0; cursor: pointer; color: var(--color-bg-primary); }
-.hood-label span { position: absolute; translate: -50% -50%; padding: 4px 12px; border-radius: 20px; white-space: nowrap; }
+.hood-label span { position: absolute; translate: -50% -50%; padding: 5px 10px; border-radius: var(--radius-md); white-space: nowrap; }
 .hood-label:hover span { background: rgb(255 255 255 / 0.15); }
 .hood-label[aria-checked="true"] span { background: var(--color-bg-primary); color: var(--color-text-primary); }
 .hood-shut { position: absolute; left: 50%; bottom: var(--shut); translate: -50% 0; padding: 12px 24px; border-radius: var(--radius-sm); background: var(--color-accent); color: var(--color-bg-primary); cursor: pointer; }
+
+.part-cup { position: relative; display: block; width: 62px; height: 52px; margin: 70px 30px 0; }
 
 /* The hood, for case studies. Lid and bay share one grid cell, so they're always the
    same size. Works on phones. */
@@ -388,10 +569,7 @@ body {
 .case-hood.open .case-hood-lid { transform: rotateX(92deg); transition: transform 1.6s cubic-bezier(0.45, 0, 0.15, 1); pointer-events: none; }
 .case-hood-lid::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: var(--color-border); box-shadow: inset 0 0 0 18px rgb(255 255 255 / 0.55), inset 0 60px 60px rgb(0 0 0 / 0.12); opacity: 0; pointer-events: none; transition: opacity 0s 0.14s; }
 .case-hood.open .case-hood-lid::after { opacity: 1; transition-delay: 1s; }
-.case-hood-pull { display: block; position: relative; width: 132px; height: 78px; margin: 12px 24px 0 auto; perspective: 320px; perspective-origin: 50% 0; cursor: pointer; }
-.case-hood-pull:is(:hover, :active) .hood-paddle { animation: none; --pull: calc(var(--hood-ajar) + 14); }
 .case-hood.open .hood-paddle { animation: none; }
-.case-hood-pull:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 3px; }
 .case-hood-bar { height: 10px; margin-top: 4px; border-radius: 5px; overflow: hidden; background: rgb(255 255 255 / 0.15); }
 .case-hood-bar span { display: block; height: 100%; border-radius: inherit; background: rgb(255 255 255 / 0.5); transform: scaleX(0); transform-origin: 0 50%; transition: transform 0.8s; }
 .case-hood-bar [data-main] { background: var(--color-accent); }

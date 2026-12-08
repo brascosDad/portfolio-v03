@@ -28,7 +28,7 @@ const BLOCKS = BOLD.flatMap((rows) => {
   .sort((a, b) => b.y - a.y || a.x - b.x);
 const COLUMNS = across - 1;
 
-function Blocks() {
+export function Blocks() {
   const [falling, setFalling] = useState(false);
   const [round, setRound] = useState(0);
 
@@ -55,7 +55,7 @@ function Blocks() {
   );
 }
 
-function Typefaces() {
+export function Typefaces() {
   const own = useRef<HTMLSpanElement>(null);
   const face = useRef<HTMLSpanElement>(null);
   const over = useRef(false);

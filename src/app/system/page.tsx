@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { WaveField } from "@/components/wave-field";
 import { Window } from "@/components/window";
+import { Parts } from "@/components/system/parts";
 import { CutoutPlayground } from "@/components/system/cutout-playground";
 import { baseline, decisions, rules, today, typeStyles } from "@/data/system";
 
@@ -63,6 +64,10 @@ export default function SystemPage() {
         intro="Every gray area is a hole cut in it. That look is one shadow, stored in one place. Move a slider and every cutout on the page changes."
       >
         <CutoutPlayground />
+      </Section>
+
+      <Section heading="The hero, taken apart" intro="It looks one of a kind, but it’s built from nine parts. These are the real ones, so go ahead and play with them.">
+        <Parts />
       </Section>
 
       <Section heading="Five type styles, two weights" intro="If a page needs a sixth style, the page is probably the problem.">

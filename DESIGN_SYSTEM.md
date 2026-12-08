@@ -206,3 +206,9 @@ States:
 | Hover        | Play button `bg-accent-hover`, scales to 105%.                          |
 | Focus        | Inset `ring-2 ring-accent` on the thumbnail button.                     |
 | Playing      | Thumbnail swaps for the Loom embed (autoplay). Details line and optional link pill appear under the subtitle. Fires GA4 `walkthrough_play` once per video. |
+
+## Hero parts
+
+The hero's parts are shared components, shown live on `/system` ("The hero, taken apart"): `HoodHandle`, `Iris`, `Blocks`, `Typefaces`, `Window`. Use the hood for the hero and one Home Depot moment only. Other case studies get at most one thing to do.
+
+`--yonas` picks the home-page Yonas card: `sheet` (default) or `reel`.

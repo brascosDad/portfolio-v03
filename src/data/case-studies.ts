@@ -15,7 +15,7 @@ export const caseStudies: CaseStudy[] = [
       projectType: "B2B2C \u00b7 Mobile, Web",
       year: "2025\u20132026",
     },
-    brief: "The candidate experience on Path to Pro had gone untouched for two years. Research had already identified several areas that needed attention, but the product had been in KTLO and nothing had been acted on. When a new team was assembled to pick it back up, I joined a few weeks later \u2014 and the question of where to focus was still wide open.\n\nI was the sole designer on a cross-functional team that included front-end and back-end developers, a product manager, two marketing stakeholders, and a dedicated UX researcher. I collaborated closely with both the product manager and the UX researcher throughout the project — the researcher brought deep product history that shaped every design decision.",
+    brief: "Path to Pro is a job marketplace for skilled trades. Its candidate experience hadn’t been touched in two years, and the research about it hadn’t been acted on.\n\nI was the only designer, working closely with a product manager and a researcher. The question was where to start.",
     problem: "Candidate experience was inherited and untested \u2014 no one knew what was working or where job seekers were dropping off",
     outcome: "Three opportunity areas \u2014 each with tested, evidence-backed direction \u2014 moved into the FY26 product roadmap. Work that would typically take months was completed in under three weeks, using an AI-assisted workflow that compressed the cycle without cutting corners on rigor.",
     problemPoints: [
@@ -40,22 +40,22 @@ export const caseStudies: CaseStudy[] = [
     sections: [
       {
         heading: "Earlier on Pro Network",
-        body: "Before this sprint, I simplified the Pro Network landing page: a stronger call to action, quick search, and a clearer hierarchy on the candidate cards. The data science team compared revenue before and after the changes and measured a $6M lift.",
+        body: "Before this project, I simplified the landing page: a stronger call to action, quick search, and clearer candidate cards. The data science team compared revenue before and after, and measured a $6M lift.",
       },
       {
         heading: "Reading the Landscape",
-        body: "With a stale product and a backlog of unresolved research, one thing missing was an understanding of how competitors were serving candidates in the trades space. I mapped what they were doing across navigation, search, profile building, and job posting quality. I also used NotebookLM to collect and synthesize all existing research \u2014 asking questions of it quickly rather than combing through documents manually.",
+        body: "We didn’t know how competitors served candidates, so I compared them with us, from navigation to job quality. I used NotebookLM to ask questions of all the existing research.",
         customComponent: "competitive-grid",
       },
       {
         heading: "Where the Work Was",
-        body: "The competitive analysis wasn’t a separate effort — it was one of three inputs to a focused design sprint. The product team had identified the candidate experience as the area with the most friction \u2014 but not <em>where</em> in that experience. Before any design work could begin, we needed to find the seam. I ran a focused design sprint to locate it: structured activities, real constraints, a clear output. That sprint defined the problem space the rest of the project was built around. The full team — UX research, product, and engineering — reviewed the research together and dot voted on where we had the most open questions and risk. Three areas rose to the top.",
+        body: "We knew candidates were struggling, but not <em>where</em>. I ran a design sprint to find out. Research, product and engineering reviewed the evidence and dot-voted on the biggest risks. Three areas rose to the top.",
         customComponent: "sprint-structure",
       },
       {
         heading: "Finding a Strong Signal",
-        body: "Development had slowed around Thanksgiving, and the product manager and I saw it as the perfect time for discovery on the areas the team had flagged during the sprint.",
-        bodyExtra: "For each area, I used Gemini to help conceive the research plan \u2014 iterating on it until the approach felt right, then building competing prototype pairs in Figma Make. Each pair tested a different hypothesis about what candidates actually needed. Where testing surfaced unclear findings, we iterated and ran another cycle. We put the prototypes in front of real tradespeople, watched how they responded, synthesized the findings, and presented back to the team. The prototypes themselves were more interactive than anything Figma alone could have handled cleanly \u2014 Figma Make made the complexity manageable. The three areas consumed about two and a half weeks \u2014 work that would typically stretch across a month or more.\n\nOur bar for a meaningful signal wasn\u2019t a perfect score \u2014 it was 80% of participants responding with genuine, unprompted enthusiasm. Prompted responses carry inherent social bias and tell you what people will tolerate. Unprompted ones tell you what they actually want.\n\nOne usability finding stood out. Early prototypes asked candidates to rate their years of experience directly alongside a skill selection \u2014 two questions in close proximity. Participants consistently glossed over the experience input. Separating them into sequential steps changed the behavior immediately.\n\nOne direction generated the strongest signal of the entire study. An AI-assisted profile builder produced 100% unprompted enthusiasm across every participant. That finding directly shaped the direction that moved into the FY26 roadmap.",
+        body: "Development slowed around Thanksgiving, so the product manager and I used the time to test those three areas.",
+        bodyExtra: "I planned the research with Gemini, built competing prototypes in Figma Make, and put them in front of real tradespeople. It took two and a half weeks instead of a month or more.\n\nOur bar was 80% of people getting excited without being asked. Prompted answers only tell you what people will tolerate.\n\nOne lesson: we asked for years of experience right beside each skill, and people missed it. Splitting it into two steps fixed it immediately.\n\nThe winner was an AI-assisted profile builder. Every single participant got excited, unprompted, and it shaped the FY26 roadmap.",
         inlineComponent: { id: "onboarding-wireframes", afterParagraph: 1 },
         customComponent: "prototypes",
       },
@@ -65,7 +65,7 @@ export const caseStudies: CaseStudy[] = [
         customComponent: "years-hood",
       },
     ],
-    ctaText: "This work moved into The Home Depot's FY26 roadmap, and the vision prototype was one of the first full Figma Make prototypes the company had seen. A full walkthrough \u2014 including the sprint findings, prototype approaches, and usability results \u2014 is available on request.",
+    ctaText: "This work is on The Home Depot’s FY26 roadmap. I’m happy to walk you through the findings and prototypes.",
     ctaButtonLabel: "Let\u2019s talk",
     ctaButtonHref: "mailto:ernestleeson@gmail.com",
     nextSlug: "work/yonas-media",
@@ -86,7 +86,7 @@ export const caseStudies: CaseStudy[] = [
       projectType: "Enterprise",
       year: "2026",
     },
-    brief: "I wasn\u2019t handed this project \u2014 I went looking for it. The goal was to find a real company with a real problem and solve it end-to-end: define what to build, design it, and build it.\n\nYonas Media manages roughly 15 active touring artists. Their booking operation ran across 15 individual Google Sheets, a CRM with 9,000+ venue records disconnected from the booking calendar, and verbal handoffs between three core team members.\n\nAfter an introductory meeting with Ben (business owner), I constructed a brief with a clear goal: establish a consolidated live view of every artist, their availability, booking status, and venue data \u2014 built for how the team worked.",
+    brief: "I went looking for a real company with a real problem I could solve end to end: define it, design it, build it.\n\nYonas Media manages about 15 touring artists. Booking ran on 15 spreadsheets, a separate database of 9,000 venues, and word of mouth. Ben, the owner, needed every artist, date and venue in one place.",
     problem: "15 spreadsheets, a disconnected CRM, and email handoffs \u2014 no single person could see the full booking picture",
     outcome: "Booking inquiry time: 13 min \u2192 1 min 10 sec. Contract entry time: 1 min 15 sec \u2192 ~5 sec. Live and in active daily use.",
     problemPoints: [
@@ -108,20 +108,20 @@ export const caseStudies: CaseStudy[] = [
     sections: [
       {
         heading: "The Hidden Cost",
-        body: "Before writing a line of code, we timed the work. Benchmarking with Ben revealed that evaluating a single booking inquiry \u2014 checking artist availability, cross-referencing routing, looking up a venue \u2014 took 13 minutes. He handles 10 to 15 of them a day. Downstream, Kylie was spending 1 minute 15 seconds re-entering confirmed booking data into the contract system \u2014 the same data Ben had already entered, copied by hand. Two people. Two workflows. We now had the benchmarks that would define success.",
+        body: "Before writing code, we timed the work. One booking inquiry took Ben 13 minutes, and he gets 10 to 15 a day. Then Kylie spent 1:15 retyping each confirmed show for its contract. Those were the numbers to beat.",
         customComponent: "journey-maps",
         customComponentLayout: "side-by-side",
       },
       {
         heading: "Built Around How They Think",
-        body: "The decisions that shaped the tool came directly from working sessions with Ben and Kylie. Listening for how they actually thought about their work \u2014 not what they asked for \u2014 is what drove the directions sketched out here: a date-first entry model, and a venue search that considered both a venue-name approach and a broader search by city or state.",
+        body: "I worked with Ben and Kylie, listening for how they think, not just what they asked for. That led to two ideas: start with the date, and make venues searchable.",
         imageCarousel: [
           {
             src: "/images/yonas-media/sketch-calendar-first.png",
             alt: "Calendar-first layout direction",
             caption: {
               label: "Calendar-first layout.",
-              body: "Ben didn’t think in lists — he thought in calendars. This sketch explored mapping artist availability to a month view, closer to how he already reasoned about routing.",
+              body: "Ben thinks in calendars, not lists. This sketch put artists on a month view.",
             },
           },
           {
@@ -129,7 +129,7 @@ export const caseStudies: CaseStudy[] = [
             alt: "Date-first filter view",
             caption: {
               label: "Date-first filter.",
-              body: "Every inquiry starts with a date. This sketch asked one question: how do we get there faster? A date range filter at the top, everything else secondary.",
+              body: "Every inquiry starts with a date, so the date comes first.",
             },
           },
           {
@@ -137,14 +137,14 @@ export const caseStudies: CaseStudy[] = [
             alt: "Venue name autocomplete directions",
             caption: {
               label: "Venue autocomplete.",
-              body: "Kylie was entering venue, city, state, and country as separate fields — and getting them wrong. This sketch explored letting the venue drive everything. One search, location auto-filled.",
+              body: "Kylie typed venue, city, state and country by hand, and they came out wrong. One search fills in all of it.",
             },
           },
         ],
       },
       {
         heading: "Finding the Visual Language",
-        body: "Before writing a line of CSS, I wanted to understand how the team thought about the tool aesthetically \u2014 not just functionally. A short moodboarding exercise with the team surfaced what tools they used daily, what products they admired, and how they wanted the tool to feel. The direction that emerged was confident and utilitarian \u2014 something that felt built for professionals, not assembled from a template.",
+        body: "A quick moodboard with the team showed what they use, what they admire, and how this should feel: confident and practical.",
         imageCarousel: [
           {
             src: "/images/yonas-media/visual-direction-1.png",
@@ -152,7 +152,7 @@ export const caseStudies: CaseStudy[] = [
             selected: false,
             caption: {
               label: "Neo-Swiss.",
-              body: "Inspired by Linear and Vercel. Precise and structured, but the high contrast felt cold and fatiguing for all-day use.",
+              body: "Inspired by Linear and Vercel. Precise, but too stark to look at all day.",
             },
           },
           {
@@ -161,7 +161,7 @@ export const caseStudies: CaseStudy[] = [
             selected: false,
             caption: {
               label: "Cyber-Tactical.",
-              body: "Inspired by Discord, Twitch, and Palantir. High energy, but too heavy for daylight work. The team consistently gravitated toward lighter themes.",
+              body: "Inspired by Discord, Twitch and Palantir. High energy, but too dark for daytime.",
             },
           },
           {
@@ -170,7 +170,7 @@ export const caseStudies: CaseStudy[] = [
             selected: true,
             caption: {
               label: "Refined Industrial.",
-              body: "Inspired by Basecamp and Stripe. Light surfaces, single accent, built for professionals. Initial explorations ran too dark — we pulled the palette back until it felt right.",
+              body: "Inspired by Basecamp and Stripe. Light, with one accent color. We kept lightening it until it felt right.",
             },
           },
         ],
@@ -178,19 +178,17 @@ export const caseStudies: CaseStudy[] = [
       },
       {
         heading: "Built to Be Used",
-        body: "There was no handoff on this project because there was no one to hand off to. As the designer and the developer, every decision from research to deployment was the same person\u2019s call \u2014 which compressed the feedback loop from days to minutes, and meant the tool could be in beta with real users while it was still being built. The constraint was the same one Ben faces every day: booking season doesn\u2019t wait. The tool had to be reliable before it had to be perfect.",
-        bodyExtra:
-          "One tension worth naming: the original Google Sheets had eight to ten columns, and the team was attached to them. Reducing that to the most commonly used fields meant pushing back on familiar patterns — but the horizontal scrolling and cognitive load those extra columns created was working against the tool’s core job. Simplicity won. The columns that stayed are the ones that get used every day.",
+        body: "I designed it and built it, so feedback took minutes instead of days. The team used a beta while I was still building. It had to be reliable before it was perfect.",
+        bodyExtra: "The old sheets had eight to ten columns, and the team was attached to them. I pushed back, because the scrolling slowed them down. Only the columns they use every day stayed.",
         customComponent: "yonas-mvp-table",
       },
       {
         heading: "A New Baseline",
-        body: "Two weeks after launch, we ran the same timed sessions with Ben and Kylie \u2014 same tasks, same conditions. The goal was simple: find out if the benchmarks we\u2019d set before building anything had moved.",
-        bodyExtra:
-          "One thing that shifted post-launch: the team discovered they needed date ranges, not single dates. It was an eleventh-hour adjustment — though not a surprising one. Routing logic rarely lives on a single day. The benchmarks moved sharply, and the expectation is they’ll move further as the tool matures.",
+        body: "Two weeks after launch, we timed the same tasks again.",
+        bodyExtra: "We also learned they needed date ranges, not single dates. Routing a tour rarely comes down to one day.",
       },
     ],
-    ctaText: "This is a live product, in active daily use, and Claude Code built it directly against the design guidelines file. The work isn\u2019t finished \u2014 it\u2019s in its second cycle, with a third already visible on the horizon. Want to see where this goes next?",
+    ctaText: "It’s live, used every day, and in its second round of work. Want to see what’s next?",
     ctaButtonLabel: "Let\u2019s talk",
     nextSlug: "work/akqaqt",
     nextTitle: "AKQA",
@@ -208,7 +206,7 @@ export const caseStudies: CaseStudy[] = [
       projectType: "Service Design, Desktop",
       year: "2022",
     },
-    brief: "Delta engaged AKQA to reduce time spent per customer call. Specialists were navigating multiple tools mid-conversation, slowing resolution times.",
+    brief: "Delta asked AKQA to shorten customer calls. Specialists were juggling several tools while they talked.",
     problem:
       "Average call length was too high. Users were navigating multiple tools while on calls with customers and repeating tasks while trying to resolve customer problems.",
     outcome:
@@ -229,25 +227,25 @@ export const caseStudies: CaseStudy[] = [
     sections: [
       {
         heading: "In the Field",
-        body: "I traveled to the Dallas hub to observe specialists on live calls. I mapped every action \u2014 tool switches, repeated lookups, total steps \u2014 and turned it into a task analysis the team could act on.",
+        body: "I went to the Dallas hub, watched specialists on live calls, and mapped every tool switch and repeated lookup.",
         imageLabel: "Task analysis / research artifacts",
         imageSrc: "/images/akqa/task-analysis.png",
       },
       {
         heading: "Laying the Groundwork",
-        body: "Armed with the task analysis, I facilitated a UX Strategy Blueprint session \u2014 translating what we observed in Dallas into goals the full team could design toward. Mapping user needs against business goals meant that when it came time to choose a direction, the Blueprint pointed the way.",
+        body: "I ran a UX Strategy Blueprint session to match what specialists needed with what the business needed. When it was time to choose a direction, it pointed the way.",
         imageLabel: "UX Strategy Blueprint",
         imageSrc: "/images/akqa/ux-strategy-blueprint.png",
       },
       {
         heading: "Two Directions",
-        body: "The task analysis had a clear focal point: removing passengers from a flight was the task specialists repeated most, and it required leaving their primary workflow entirely. Two directions emerged for how to solve it. \u201CSingle\u201D surfaced everything at once. \u201CFlo\u201D used contextual panels \u2014 surfacing the right information at the right moment in a call. Both had merit, but would either solve the problem the way specialists needed?",
+        body: "Specialists’ most repeated task was removing passengers from a flight, and it meant leaving their main tool. “Single” showed everything at once. “Flo” showed the right thing at the right moment.",
         imageLabel: "Early concept wireframes",
         imageSrc: "/images/akqa/early-concepts.png",
       },
       {
         heading: "Specialists Set Us Straight",
-        body: "We brought both directions back to specialists. Their feedback was direct: a busy screen wasn\u2019t the issue \u2014 irrelevant information at the wrong moment was. Flo was the right call. We refined it around what they told us.",
+        body: "Specialists told us a busy screen wasn’t the problem. Irrelevant information was. Flo won, and we refined it around what they said.",
         imageLabel: "Annotated wireframes + feedback",
         imageSrc: "/images/akqa/annotated-feedback.png",
       },
@@ -269,7 +267,7 @@ export const caseStudies: CaseStudy[] = [
       projectType: "Service Design, Desktop",
       year: "2020",
     },
-    brief: "Cardlytics data scientists were manually hunting for sources of truth when validating transaction data \u2014 and waiting up to three weeks to find out if their work was right. The cost was measured in backlog items, wasted effort, and slow iteration cycles.",
+    brief: "Data scientists hunted for sources of truth by hand, then waited up to three weeks to learn if their work was right.",
     problem:
       "Data scientists were manually seeking out sources of truth when checking transaction data. Users waited up to three weeks for their data cleaning work to be verified.",
     outcome:
@@ -294,31 +292,31 @@ export const caseStudies: CaseStudy[] = [
     sections: [
       {
         heading: "Choosing the Right Problem",
-        body: "Before designing anything, the team needed agreement on what to tackle first. During quarterly planning, I ran a prioritization exercise with design, product, and engineering \u2014 mapping every potential initiative against impact and effort. My job was to make sure there was a balance between user needs and business goals.",
+        body: "I ran a prioritization exercise with design, product and engineering, weighing impact against effort, and users against the business.",
         imageLabel: "Impact / effort prioritization matrix",
         imageSrc: "/images/cdlx/impact-effort-matrix.png",
       },
       {
         heading: "Into the Work",
-        body: "With priority set, I structured research in two phases: user interviews to understand attitudes and behaviors, and contextual interviews to observe data scientists on the job. The output was a current-state journey map built with all key stakeholders \u2014 creating shared agreement not just on what was broken, but on how it felt to experience it.",
+        body: "I interviewed data scientists, then watched them work. We built the journey map together, so everyone agreed on what was broken and how it felt.",
         imageLabel: "Journey map \u2014 Rate the Data Scientist",
         imageSrc: "/images/cdlx/journey-map.png",
       },
       {
         heading: "Drawing Clear Lines",
-        body: "The journey map surfaced overlapping pain points across multiple tools. Rather than guess at boundaries, I ran a card sorting activity with data scientists to let them define which needs belonged where. It gave us defensible product boundaries and eliminated the feature overlap debates that slow cross-team work.",
+        body: "Several tools shared the same pain points. In a card sort, data scientists decided what belonged where, which ended the debates about overlap.",
         imageLabel: "Card sorting \u2014 Bin / Rabbit Queue / Turtle Queue",
         imageSrc: "/images/cdlx/card-sort.png",
       },
       {
         heading: "Two Approaches",
-        body: "With boundaries clear, I moved into concepts. Two directions explored how data scientists might validate transaction strings \u2014 one surfacing algorithm matches with confidence scores for quick review, the other guiding them through a structured decision flow. We tested both to find out which fit how they actually work.",
+        body: "One concept suggested matches with a confidence score. The other walked people through each decision. We tested both.",
         imageLabel: "Use case concept screens",
         imageSrc: "/images/cdlx/use-case-concepts.png",
       },
     ],
     solutionHeading: "One Source of Truth",
-    solutionBody: "The final design gave data scientists a single place to search, review, and validate transaction strings \u2014 replacing the multi-system lookup that had been eating hours per day. Algorithm matches surfaced with confidence scores, recommendations guided the decision, and approved strings moved directly to the purchase graph without leaving the tool.",
+    solutionBody: "One place to search, review and approve. Matches come with a confidence score, and approved ones go straight to the purchase graph. It replaced lookups that took hours a day.",
     solutionImages: [
       { src: "/images/cdlx/final-design-screen.png", label: "Validation tool \u2014 queue view" },
     ],
@@ -340,7 +338,7 @@ export const caseStudies: CaseStudy[] = [
       projectType: "B2C, Web & Native iOS / Android",
       year: "2019",
     },
-    brief: "65\u2009% of users landing on Autotrader\u2019s search results page weren\u2019t engaging with filters at all \u2014 and 45\u2009% were bouncing. Filters existed, but people weren\u2019t using them.",
+    brief: "65% of people on Autotrader’s results page ignored the filters, and 45% left.",
     problem:
       "Users were not engaging with search filters. 65% of users ignored filters entirely and 45% bounced from the results page.",
     outcome:
@@ -369,19 +367,19 @@ export const caseStudies: CaseStudy[] = [
     sections: [
       {
         heading: "Prioritizing the Right Problem",
-        body: "Our squad used bullseye diagramming as a recurring exercise to keep strategy current \u2014 separating immediate priorities from longer-term bets. Filter engagement surfaced as one of the highest-impact, most addressable problems on the board. That\u2019s what pointed us here.",
+        body: "Our squad used a bullseye diagram to sort priorities. Filters were one of the biggest problems we could realistically fix.",
         imageLabel: "Bullseye / squad strategy diagram",
         imageSrc: "/images/autotrader/bullseye-diagram.png",
       },
       {
         heading: "What the Data Told Us",
-        body: "With filter engagement confirmed as the priority, we dug into the numbers. Make, Model, and Body Style were the most commonly used filters \u2014 and users who selected both a Make and Model were most likely to convert. The filters that drove results were buried among ones that didn\u2019t. The problem wasn\u2019t the filters. It was how we were presenting them.",
+        body: "People who picked a make and a model were the most likely to convert. But the filters that worked were buried among ones that didn’t.",
         imageLabel: "Analytics / search results page with filter UI",
         videoSrc: "/videos/AT-filter-scroll.mov",
       },
       {
         heading: "What Users Told Us",
-        body: "User testing confirmed what the data suggested. Users felt overwhelmed the moment they landed on the results page. Too many options, too little guidance \u2014 users didn\u2019t know where to start, so most didn\u2019t.",
+        body: "Testing agreed. People felt overwhelmed the moment they arrived. They didn’t know where to start, so most didn’t.",
         quotes: [
           "I\u2019m not sure which filters to use..",
           "What\u2019s a \u2018drive type\u2019?",
@@ -390,7 +388,7 @@ export const caseStudies: CaseStudy[] = [
       },
       {
         heading: "Two Directions",
-        body: "Armed with a clear problem, I moved into lo-fi concepts. The question was how to surface the most relevant filters without overwhelming users on arrival. I built a decision matrix to help the squad work through a genuinely difficult decision \u2014 each criterion carried different weight, and the matrix made that visible. Two directions emerged. We tested both to find out which helped users move faster.",
+        body: "How do you surface the right filters without overwhelming people? I sketched two directions, built a weighted decision matrix for the squad, and we tested both.",
         imageLabel: "Lo-fi concept screens",
         images: [
           { src: "/images/autotrader/concept-a.png", label: "Direction A" },
@@ -399,13 +397,13 @@ export const caseStudies: CaseStudy[] = [
       },
       {
         heading: "Built to Last",
-        body: "Shipping at this scale meant staying involved past the design file. I established guiding principles for the engineering team, helped fill gaps as they emerged, and treated the handoff as a delivery \u2014 staying close to the implementation until the feature was live and behaving as intended.",
+        body: "I stayed past the handoff: set principles for engineering, filled gaps, and stuck around until it was live and working.",
         imageLabel: "Component spec / delivery documentation",
         imageSrc: "/images/autotrader/component-spec.png",
       },
     ],
     solutionHeading: "Final Design",
-    solutionBody: "The solution was a contextual suggested filters layer \u2014 a recommendation service at the top of the results page based on how the user had arrived at the page. Rather than presenting every filter at once, the design guided users toward Make and Model first, the two filters most correlated with finding a car. Usability testing showed 80\u2009% of users engaged with suggested filters first, and 75\u2009% continued into the sidebar without confusion.",
+    solutionBody: "Suggested filters at the top of the page, based on how you got there, starting with make and model. In testing, 80% of people used them first, and 75% moved on to the sidebar without confusion.",
     solutionImages: [
       { src: "/images/autotrader/final-design.png", label: "Suggested filters \u2014 final design" },
     ],

@@ -1,7 +1,7 @@
 "use client";
 
 import { clsx } from "clsx";
-import { HoodIcon } from "./hood-icon";
+import { HoodHandle } from "./hood-handle";
 
 interface CaseHoodProps {
   open: boolean;
@@ -19,10 +19,7 @@ export function CaseHood({ open, onToggle, lid, children }: CaseHoodProps) {
         <div className="case-hood-bay" inert={!open} aria-live="polite">{children}</div>
         <div className="case-hood-lid" inert={open}>{lid}</div>
       </div>
-      <button type="button" className="case-hood-pull" aria-expanded={open} aria-label={open ? "Shut the hood" : "Open the hood"} onClick={onToggle}>
-        <span className="hood-well" />
-        <span className="hood-paddle"><HoodIcon /></span>
-      </button>
+      <HoodHandle open={open} className="mt-10 mr-20 ml-auto" onClick={onToggle} />
     </div>
   );
 }
