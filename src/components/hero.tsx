@@ -38,9 +38,10 @@ export function Hero() {
       const room = bento.clientHeight;
       const gap = parseFloat(getComputedStyle(bento).rowGap) || 0;
       const second = Math.max((room - gap) / 2, 320);
-      const space = innerHeight - HEADER;
-      const margin = Math.max(32, Math.min(80, space * 0.06));
-      const first = Math.min(space - margin * 2, bento.clientWidth * 0.62, 800);
+      // Centered on the whole screen. The header is see-through, so it reads as
+      // empty space; the same amount goes below.
+      const margin = HEADER + Math.max(24, innerHeight * 0.03);
+      const first = Math.min(innerHeight - margin * 2, bento.clientWidth * 0.7, 920);
       if (pinned.matches) bento.style.setProperty("--second", `${second}px`);
       else ["--first", "--second"].forEach((name) => bento.style.removeProperty(name));
       const rest = bento.offsetTop;
@@ -50,7 +51,7 @@ export function Hero() {
       if (runway) runway.style.height = pinned.matches && !still.matches ? `${travel}px` : "0px";
       g = {
         room, gap, first, second, offscreen, travel,
-        top: HEADER + (space - first) / 2 - rest,
+        top: (innerHeight - first) / 2 - rest,
         ring: Math.max(12, readToken("--wave-gap")),
         drift: readToken("--wave-drift"),
       };
