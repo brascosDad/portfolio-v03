@@ -1,12 +1,17 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { engine } from "@/lib/engine";
-import { clamp, wobble } from "@/lib/motion";
+import { engine, PICKS } from "@/lib/engine";
+import { clamp, ease, wobble } from "@/lib/motion";
 import { Blocks } from "./word-toys";
 
 const NAV = 72;
-const OPEN = 79; // degrees
+const BREAK = 14; // from the gray to the line where the white ends
+const CAMERA = 150; // how far you step back to look in
+const LENS = 1600;
+// Degrees. The gray opens a little less, so it ends up leaning on the white.
+const WHITE = { open: 108, after: 0.5 };
+const GRAY = { open: 100, after: 1.75 };
 const TAU = Math.PI * 2;
 const TOOTH = 8; // pitch radius is TOOTH * teeth / 2
 
@@ -75,22 +80,39 @@ const RING = `M${Array.from({ length: 90 }, (_, j) => {
 const PRESS = 1060; // where the mold slams shut
 const ELBOW = { x: 84, y: 520 };
 
-// A hood release for the page. Pull it and the white sheet lifts to show the gears
-// that run the hero. They're connected: turning the big gear turns the hero's rings,
-// moves my arm, and every full turn draws an idea.
+// Pops, sits ajar for a beat, then swings up and settles.
+const swing = (seconds: number, { open, after }: { open: number; after: number }) => {
+  const ajar = 4;
+  const u = seconds - after;
+  if (u < 0) return ajar * clamp((seconds - after + 0.45) / 0.1);
+  return open - (open - ajar) * Math.exp(-3.8 * u) * Math.cos(u * 4);
+};
+
+// Pull the handle and the page opens the way it's made: the white sheet, hinged on
+// the line under the navigation, then the gray one beneath it, which comes to rest on
+// the white. Underneath are the gears that run the hero, and they're connected.
 export function Hood() {
   const [open, setOpen] = useState(false);
   const bay = useRef<HTMLDivElement>(null);
   const svg = useRef<SVGSVGElement>(null);
-  const lever = useRef<HTMLButtonElement>(null);
+  const white = useRef<HTMLDivElement>(null);
+  const gray = useRef<HTMLDivElement>(null);
+  const paddle = useRef<HTMLSpanElement>(null);
   const pulled = useRef({ from: 0, by: 0, moved: false });
+  const [pick, setPick] = useState(engine.pick);
 
   useEffect(() => {
     if (!open) return;
-    const page = document.querySelector<HTMLElement>("[data-hero-track]");
+    const track = document.querySelector<HTMLElement>("[data-hero-track]");
+    const pin = track?.querySelector<HTMLElement>(".hero-pin");
+    const nav = document.querySelector<HTMLElement>("nav");
+    const hero = document.querySelector<HTMLElement>(".hero");
+    const box = hero?.querySelector<HTMLElement>(".hero-design");
     const el = bay.current;
     const art = svg.current;
-    if (!page || !el || !art) return;
+    const top = white.current;
+    const under = gray.current;
+    if (!track || !pin || !nav || !hero || !box || !el || !art || !top || !under) return;
     const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const part = <T extends Element>(name: string) => [...art.querySelectorAll<T>(`[data-part="${name}"]`)];
     const gears = part<SVGGElement>("gear");
@@ -105,17 +127,44 @@ export function Hood() {
     const rings = part("ring");
     const pistons = [...el.querySelectorAll<HTMLElement>(".hood-piston")];
 
-    page.inert = true;
-    page.classList.add("hood");
-    el.style.visibility = "visible";
+    const rest = [...pin.children].filter((c): c is HTMLElement => c !== hero).concat(box, nav);
+    rest.forEach((c) => { c.inert = true; });
+    track.classList.add("hood");
 
-    // Lift
-    let lift = 0;
-    const raise = () => {
-      const top = scrollY + NAV - page.offsetTop;
-      page.style.transformOrigin = `50% ${top}px`;
-      page.style.clipPath = `inset(${top}px 0 ${Math.max(0, page.offsetHeight - top - (innerHeight - NAV))}px 0)`;
-      page.style.transform = `perspective(${innerHeight * 2.4}px) rotateX(${lift}deg)`;
+    // Everything is measured shut, then placed in the hero's own space.
+    const base = box.style.transform;
+    const h = hero.getBoundingClientRect();
+    const b = box.getBoundingClientRect();
+    const size = (part: HTMLElement, x: number, y: number, w: number, tall: number) => {
+      part.style.left = `${x - h.left}px`;
+      part.style.top = `${y - h.top}px`;
+      part.style.width = `${w}px`;
+      part.style.height = `${tall}px`;
+    };
+    const wide = document.documentElement.clientWidth;
+    const tall = b.bottom + BREAK - NAV;
+    size(top, 0, NAV, wide, tall);
+    size(under, 0, NAV, wide, tall);
+    size(el, b.left, b.top, b.width, b.height);
+    el.style.setProperty("--seen", `${Math.min(b.height, innerHeight - b.top - CAMERA)}px`);
+    const [x0, y0, x1, y1, r] = [b.left, b.top - NAV, b.right, b.bottom - NAV, 20];
+    const window = `M${x0 + r} ${y0}H${x1 - r}a${r} ${r} 0 0 1 ${r} ${r}V${y1 - r}a${r} ${r} 0 0 1 ${-r} ${r}H${x0 + r}a${r} ${r} 0 0 1 ${-r} ${-r}V${y0 + r}a${r} ${r} 0 0 1 ${r} ${-r}Z`;
+    top.style.clipPath = `path(evenodd, "M0 0H${wide}V${tall}H0Z${window}")`;
+
+    let pose = { white: 0, gray: 0, camera: 0 };
+    const flap = (part: HTMLElement, hinge: number, degrees: number, before = "") => {
+      const c = innerHeight / 2 - hinge;
+      part.style.transformOrigin = "50% 0";
+      part.style.transform = `${before} translateY(${c}px) perspective(${LENS}px) translateY(${-c}px) rotateX(${degrees}deg)`;
+      // Past edge-on, you're looking at the bottom of it.
+      const flipped = c > 0 && degrees > (Math.atan(LENS / c) * 180) / Math.PI;
+      part.classList.toggle("flipped", flipped);
+    };
+    const lift = (w: number, g: number, camera: number) => {
+      pose = { white: w, gray: g, camera };
+      track.style.translate = nav.style.translate = `0 ${camera}px`;
+      flap(top, NAV + camera, w);
+      flap(box, b.top + camera, g, base);
     };
 
     // Turn
@@ -161,8 +210,8 @@ export function Hood() {
     gears[0].addEventListener("pointercancel", up);
     addEventListener("wheel", wheel, { passive: false });
     addEventListener("keydown", keys);
-    addEventListener("scroll", raise);
-    addEventListener("resize", raise);
+    const shutNow = () => setOpen(false);
+    addEventListener("resize", shutNow);
 
     const draw = () => {
       const a = angles(engine.turn);
@@ -224,10 +273,8 @@ export function Hood() {
       const dt = then ? Math.min(0.05, (t - then) / 1000) : 0;
       then = t;
       const s = (t - began) / 1000;
-      // The latch lets go, it sits ajar for a beat, then swings up and settles.
-      const u = s - 0.55;
-      lift = still ? OPEN : u < 0 ? 5 * clamp(s / 0.12) : OPEN - (OPEN - 5) * Math.exp(-3.4 * u) * Math.cos(u * 4.4);
-      raise();
+      if (still) lift(WHITE.open, GRAY.open, CAMERA);
+      else lift(swing(s, WHITE), s > GRAY.after - 0.45 ? swing(s, GRAY) : 0, CAMERA * ease((s - WHITE.after) / 1.6));
       if (!holding) {
         const idle = still ? 0 : -0.3;
         speed += (idle - speed) * (1 - Math.exp(-dt * 1.2));
@@ -250,55 +297,72 @@ export function Hood() {
       gears[0].removeEventListener("pointercancel", up);
       removeEventListener("wheel", wheel);
       removeEventListener("keydown", keys);
-      removeEventListener("scroll", raise);
-      removeEventListener("resize", raise);
-      engine.arm = engine.ideas = 0;
-      // Slam
-      const from = lift;
+      removeEventListener("resize", shutNow);
+      engine.arm = 0;
+      engine.ideas = 1; // draw whatever the dial's on
+      // Gray down, then white.
+      const from = pose;
       const start = performance.now();
       const shut = (t: number) => {
-        const k = still ? 1 : clamp((t - start) / 420);
-        lift = from * (1 - k * k * k);
-        raise();
-        if (k < 1) requestAnimationFrame(shut);
-        else {
-          page.style.transform = page.style.transformOrigin = page.style.clipPath = "";
-          page.classList.remove("hood");
-          page.inert = false;
-          el.style.visibility = "";
+        const k = still ? 1 : (t - start) / 1000;
+        const down = (after: number) => 1 - clamp((k - after) / 0.45) ** 2.5;
+        lift(from.white * down(0.4), from.gray * down(0), from.camera * (1 - ease(k / 0.85)));
+        if (k < 0.9) {
+          requestAnimationFrame(shut);
+          return;
         }
+        box.style.transform = base;
+        box.style.transformOrigin = top.style.transform = track.style.translate = nav.style.translate = "";
+        box.classList.remove("flipped");
+        top.classList.remove("flipped");
+        track.classList.remove("hood");
+        rest.forEach((c) => { c.inert = false; });
       };
       requestAnimationFrame(shut);
     };
   }, [open]);
 
-  const drag = {
+  const pop = () => {
+    if (open) return;
+    const go = () => setOpen(true);
+    if (scrollY > 4) {
+      scrollTo({ top: 0, behavior: "smooth" });
+      setTimeout(go, 600);
+    } else go();
+  };
+  const bend = (degrees: number) => paddle.current?.style.setProperty("--pull", String(degrees));
+  const pull = {
     onPointerDown: (e: React.PointerEvent<HTMLButtonElement>) => {
       e.currentTarget.setPointerCapture(e.pointerId);
-      pulled.current = { from: e.clientX, by: 0, moved: false };
+      pulled.current = { from: e.clientY, by: 0, moved: false };
+      bend(10);
     },
     onPointerMove: (e: React.PointerEvent<HTMLButtonElement>) => {
       if (!e.currentTarget.hasPointerCapture(e.pointerId)) return;
-      const by = Math.max(0, Math.min(90, e.clientX - pulled.current.from));
+      const by = Math.min(52, 10 + Math.abs(e.clientY - pulled.current.from) * 0.9);
       pulled.current.by = by;
-      if (by > 6) pulled.current.moved = true;
-      e.currentTarget.style.setProperty("--pull", `${by}px`);
+      if (by > 16) pulled.current.moved = true;
+      bend(by);
     },
-    onPointerUp: (e: React.PointerEvent<HTMLButtonElement>) => {
-      e.currentTarget.style.removeProperty("--pull");
-    },
-    // A short tug that isn't let go of on purpose doesn't count.
+    // Dragged but not far enough: springs back, nothing opens.
     onClick: () => {
-      if (pulled.current.moved && pulled.current.by < 30) return;
-      setOpen((o) => !o);
+      const { moved, by } = pulled.current;
+      pulled.current.moved = false;
+      if (moved && by < 34) return bend(0);
+      bend(52);
+      setTimeout(() => { bend(0); pop(); }, 260);
     },
+    onPointerCancel: () => bend(0),
   };
+  useEffect(() => { engine.pick = pick; }, [pick]);
+  const at = PICKS.findIndex((p) => p.id === pick);
 
   return (
     <>
-      <div ref={bay} aria-hidden="true" className="hood-bay">
-        <svg ref={svg} viewBox="0 195 1440 465">
-          <path d="M22 660L50 -200" className="hood-rod" />
+      <div ref={gray} aria-hidden="true" className="hood-gray" />
+      <div ref={bay} inert={!open} className="hood-bay">
+        <div className="hood-floor">
+        <svg ref={svg} aria-hidden="true" viewBox="0 195 1440 465">
           {[0, 1, 2, 3].map((i) => <path key={i} data-part="ring" d={RING} className="hood-ring" />)}
 
           <g data-part="arm">
@@ -358,15 +422,34 @@ export function Hood() {
             <div className="hood-pistons text-h1"><Blocks pistons /></div>
           </foreignObject>
         </svg>
+        <div className="hood-controls">
+          <div role="radiogroup" aria-label="What should I draw?" className="hood-dial text-small">
+            {PICKS.map((p, i) => (
+              <button key={p.id} type="button" role="radio" aria-checked={p.id === pick} style={{ "--a": `${(i - 2) * 48}deg` } as React.CSSProperties} onClick={() => setPick(p.id)}>{p.name}</button>
+            ))}
+            <button type="button" tabIndex={-1} aria-hidden="true" className="hood-knob-dial" style={{ rotate: `${(at - 2) * 48}deg` }} onClick={() => setPick(PICKS[(at + 1) % PICKS.length].id)} />
+          </div>
+          <button type="button" className="hood-shut text-small" onClick={() => setOpen(false)}>
+            {pick === "surprise" ? "Shut the hood" : "Shut the hood and watch me draw it"}
+          </button>
+        </div>
+        </div>
       </div>
-      <button ref={lever} type="button" aria-expanded={open} className="hood-lever text-small" {...drag}>
-        <svg viewBox="0 0 40 24" aria-hidden="true">
-          <path d="M3 20V15L12 13L17 9H29L35 14V20H32M3 20H7M13 20H26" />
-          <circle cx="10" cy="20" r="3" />
-          <circle cx="29" cy="20" r="3" />
-          <path d="M12 13L4 4" />
-        </svg>
-        {open ? "Close the hood" : "Pop the hood"}
+      <div ref={white} aria-hidden="true" className="hood-white" />
+
+      <div aria-hidden="true" className="hood-break" />
+      <button type="button" aria-label="Open the hood" aria-expanded={open} className="hood-pull" {...pull}>
+        <span className="hood-well" />
+        <span ref={paddle} className="hood-paddle">
+          <svg viewBox="0 0 48 30" aria-hidden="true">
+            <path d="M5 23H3.5V19Q3.5 16.5 6.5 16L14 15M14 15L19.5 8.5Q20.5 7.5 22 7.5H33Q35 7.5 36.5 9L42 15Q44.5 16 44.5 19V23H42M16 23H31M14 15H42M28 8V15" />
+            <circle cx="10.5" cy="23" r="4" />
+            <circle cx="36.5" cy="23" r="4" />
+            <path d="M14 14L4 3.5" />
+          </svg>
+        </span>
+        <span className="hood-pin left" />
+        <span className="hood-pin right" />
       </button>
     </>
   );

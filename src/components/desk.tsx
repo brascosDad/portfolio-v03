@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useImperativeHandle, useRef } from "react";
-import { doodle } from "@/lib/doodles";
+import { doodle, drawnSoFar, fromPath, inkLength, toPath, type Point } from "@/lib/doodles";
 import { engine } from "@/lib/engine";
 import { clamp, ease, mix } from "@/lib/motion";
 import { readToken } from "@/lib/tokens";
@@ -25,12 +25,20 @@ interface Paper {
   vx: number;
   vy: number;
   turn: number;
-  spin: number;
-  lane: number;
-  born: number;
+  size: number;
   held: boolean;
-  tossed: boolean;
-  rush: boolean; // drawn on coffee: leaves fast, in any direction
+  wait: number; // seconds before it heads for the pile
+  // Where it sits on the pile, as a share of the window's height. Null once thrown.
+  pile: { x: number; y: number; turn: number } | null;
+}
+
+// Something to draw, in a 100 by 100 square. Real sketches come with a picture of
+// their ink; the lines are the order it goes down in.
+interface Art {
+  lines: Point[][];
+  length: number;
+  seconds: number;
+  ink?: { src: string; x: number; y: number; w: number; h: number; nib: number };
 }
 
 // Everything on the photo is in the photo's own pixels.
@@ -38,23 +46,33 @@ const PHOTO = { w: 1023, h: 1100 };
 const ELBOW = { x: 238, y: 822 };
 const GRIP = { x: 700, y: 800 };
 const CUP = { x: 944, y: 903 };
-const PAGE = { x: 770, y: 805 };
+const SHEET = { x: 752, y: 788, w: 150 }; // the paper being drawn on
+const SLEEVE = { x: 540, y: 425 }; // my left arm turns here
+const FINGERS = { x: 810, y: 735 };
 const LIFT = -66; // degrees the forearm turns to reach my mouth
 const SIP = { hop: 0.5, lift: 0.65, drink: 1.2, lower: 0.55, back: 0.5 };
 const SIP_LENGTH = Object.values(SIP).reduce((a, b) => a + b);
-const DRAW = 1.1; // seconds to draw one idea
-const REST = 6; // seconds between ideas when nobody's playing
+const CARRY = { grab: 0.2, swing: 0.75, back: 0.65 };
+const REST = 4; // seconds between drawings when nobody's playing
 const BUZZ = 6; // seconds a coffee lasts
-const MOST = 14; // papers in the air at once
+const MOST = 12; // sheets on the pile
+const PAPER = 0.17; // a sheet's width, as a share of the window's height
 
-const SKETCHES = [
-  { src: "strap", w: 0.24 },
-  { src: "bio", w: 0.2 },
-  { src: "frame", w: 0.23 },
-  { src: "card", w: 0.17 },
-  { src: "wireframe", w: 0.27 },
-  { src: "tablet", w: 0.24 },
-];
+const SKETCHES = ["frame", "bio", "strap"];
+
+let masks = 0;
+
+function artwork(art: Art) {
+  const svg = (inside: string) => `<svg viewBox="-8 -8 116 116" data-pen="${engine.pen}">${inside}</svg>`;
+  if (!art.ink) return svg(`<path class="ink-line" data-ink />`);
+  const { src, x, y, w, h, nib } = art.ink;
+  const id = `ink-${masks++}`;
+  return svg(
+    `<mask id="${id}"><path data-ink fill="none" stroke="white" stroke-width="${nib}" stroke-linecap="round" stroke-linejoin="round" /></mask>` +
+    `<mask id="${id}-art" style="mask-type:alpha"><image href="/hero/desk/${src}.webp" x="${x}" y="${y}" width="${w}" height="${h}" /></mask>` +
+    `<g mask="url(#${id})" data-reveal><rect x="${x}" y="${y}" width="${w}" height="${h}" class="ink-fill" mask="url(#${id}-art)" /></g>`,
+  );
+}
 
 const share = (x: number, y: number, w: number, h: number): React.CSSProperties => ({
   left: `${(x / PHOTO.w) * 100}%`,
@@ -64,75 +82,67 @@ const share = (x: number, y: number, w: number, h: number): React.CSSProperties 
 });
 
 // Me at the café table, cut into parts that move. Click the coffee and I drink it;
-// click my hand and I draw something, which comes off the page as a sheet of paper
-// you can throw.
+// click my hand and I draw something, then my other hand puts it on the pile. You can
+// throw any sheet you like.
 export function Desk({ ref, figure }: DeskProps) {
   const air = useRef<HTMLDivElement>(null);
   const arm = useRef<HTMLImageElement>(null);
   const cup = useRef<HTMLDivElement>(null);
   const coffee = useRef<SVGEllipseElement>(null);
   const steam = useRef<SVGGElement>(null);
-  const line = useRef<SVGPathElement>(null);
+  const sheet = useRef<HTMLDivElement>(null);
+  const left = useRef<HTMLImageElement>(null);
   const scribble = useRef<SVGPathElement>(null);
   const s = useRef({
     on: true, still: false,
     w: 0, h: 0, then: 0,
-    papers: [] as Paper[], made: 0,
-    queue: 0, drawing: 0, next: 0, art: "",
+    pile: { x: 0, y: 0 },
+    papers: [] as Paper[], made: 0, art: {} as Record<string, Art>,
+    queue: 0, next: 0,
+    drawing: null as null | { art: Art; began: number; seconds: number }, tip: 50,
+    carry: null as null | { paper: Paper | null; began: number; from: number },
     sip: 0, level: 0, buzzed: 0,
   });
 
-  const add = (art: string, at?: { x: number; y: number }, rush = false, mine = 0) => {
-    const box = air.current;
-    if (!box) return;
-    const g = s.current;
-    const n = mine ? g.made : g.made++;
-    // Two new patterns for every real sketch.
-    const sketch = !mine && n % 3 === 0 ? SKETCHES[Math.floor(n / 3) % SKETCHES.length] : null;
-    const el = document.createElement("div");
-    el.className = `paper ${!mine && n % 6 === 5 ? "paper-orange" : ""}`;
-    el.style.setProperty("--w", String(mine || (sketch?.w ?? 0.17)));
-    if (sketch) {
-      const img = document.createElement("img");
-      img.src = `/hero/desk/${sketch.src}.webp`;
-      img.alt = "";
-      img.draggable = false;
-      el.append(img);
-    } else {
-      el.innerHTML = `<svg viewBox="-8 -8 116 116"><path d="${art}"/></svg>`;
-    }
-    // Not getBoundingClientRect: it's wrong while the hood is up.
+  // The photo's pixels to the window's, without getBoundingClientRect: that's wrong
+  // while the hood is up.
+  const spot = (x: number, y: number) => {
     const photo = figure.current!;
-    const left = photo.offsetLeft + (photo.offsetWidth * (parseFloat(getComputedStyle(photo).translate) || 0)) / 100;
     const k = photo.offsetWidth / PHOTO.w;
-    const paper: Paper = {
-      el,
-      x: at?.x ?? left + PAGE.x * k,
-      y: at?.y ?? photo.offsetTop + PAGE.y * k,
-      vx: at ? 0 : rush ? g.w * (0.75 * Math.random() - 0.3) : -g.h * 0.06,
-      vy: at ? 0 : -g.h * (rush ? 1.1 : 0.42),
-      turn: at ? 5 : -24,
-      spin: at ? 0 : 60,
-      lane: n % 2 ? 0.035 : -0.035,
-      born: at ? -9 : performance.now() / 1000,
-      held: false,
-      tossed: rush || mine > 0,
-      rush,
-    };
-    grab(paper);
-    box.append(el);
-    g.papers.push(paper);
+    const shift = (photo.offsetWidth * (parseFloat(getComputedStyle(photo).translate) || 0)) / 100;
+    return { x: photo.offsetLeft + shift + x * k, y: photo.offsetTop + y * k, k };
+  };
+
+  const slot = (mess = 0.02) => ({
+    x: (Math.random() * 2 - 1) * mess,
+    y: (Math.random() - 0.8) * mess, // up, not down onto the words
+    turn: (Math.random() * 2 - 1) * (6 + mess * 60),
+  });
+
+  const add = (inside: Node | string, paper: Partial<Paper>, width = PAPER) => {
+    const g = s.current;
+    const el = document.createElement("div");
+    el.className = "paper";
+    el.style.setProperty("--w", String(width));
+    if (typeof inside === "string") el.innerHTML = inside;
+    else el.append(inside);
+    const p: Paper = { el, x: g.pile.x, y: g.pile.y, vx: 0, vy: 0, turn: 0, size: 1, held: false, wait: 0, pile: slot(), ...paper };
+    grab(p);
+    air.current!.append(el);
+    g.papers.push(p);
     if (g.papers.length > MOST) g.papers.shift()!.el.remove();
+    return p;
   };
 
   const grab = (p: Paper) => {
     let px = 0, py = 0, pt = 0;
     p.el.onpointerdown = (e) => {
       p.el.setPointerCapture(e.pointerId);
-      p.held = p.tossed = true;
-      p.rush = false;
-      p.vx = p.vy = p.spin = 0;
-      p.el.style.zIndex = "1";
+      p.held = true;
+      p.pile = null;
+      p.vx = p.vy = 0;
+      air.current?.append(p.el); // top of the pile
+      p.el.setPointerCapture(e.pointerId);
       [px, py, pt] = [e.clientX, e.clientY, e.timeStamp];
     };
     p.el.onpointermove = (e) => {
@@ -146,60 +156,84 @@ export function Desk({ ref, figure }: DeskProps) {
       p.vy = mix(p.vy, dy / dt, 0.4);
       p.turn = mix(p.turn, Math.max(-18, Math.min(18, p.vx * 0.02)), 0.15);
       [px, py, pt] = [e.clientX, e.clientY, e.timeStamp];
-      if (s.current.still) place(p, 0);
+      if (s.current.still) place(p);
     };
     p.el.onpointerup = p.el.onpointercancel = (e) => {
       p.held = false;
       if (e.timeStamp - pt > 80) p.vx = p.vy = 0;
-      p.spin = p.vx * 0.12;
-      p.el.style.zIndex = "";
     };
   };
 
-  const place = (p: Paper, now: number) => {
-    const age = now - p.born;
-    // Pops past full size, then settles.
-    const size = s.current.still || age > 1 ? 1 : 1 - Math.exp(-6 * age) * Math.cos(age * 9);
-    const fade = innerWidth < 768 ? clamp((p.y / s.current.h - 0.38) / 0.1) : 1;
-    p.el.style.transform = `translate(${p.x}px, ${p.y}px) translate(-50%, -50%) rotate(${p.turn}deg) scale(${Math.max(0.08, size)})`;
-    p.el.style.opacity = String(fade);
+  const place = (p: Paper) => {
+    p.el.style.transform = `translate(${p.x}px, ${p.y}px) translate(-50%, -50%) rotate(${p.turn}deg) scale(${p.size})`;
   };
 
-  const fly = (dt: number, now: number) => {
+  const settle = (dt: number) => {
     const g = s.current;
-    const rise = -g.h * 0.045;
-    g.papers = g.papers.filter((p) => {
-      if (!p.held) {
-        const settle = 1 - Math.exp(-dt * 1.5);
-        // Ideas nobody's touched stay in the clear between my face and the words.
-        const lane = (innerWidth < 768 ? 0.6 : 0.47) + p.lane;
-        const want = p.tossed ? 0 : (g.w * lane - p.x) * 0.4 + Math.sin(now * 0.9 + p.lane * 90) * 12;
-        p.vx = mix(p.vx, want, settle);
-        p.vy = mix(p.vy, p.rush ? rise * 5 : rise, settle);
-        p.spin = mix(p.spin, Math.sin(now * 0.6 + p.lane * 60) * 4 - p.turn * 0.25, settle);
+    g.papers.forEach((p) => {
+      if (p.held || g.carry?.paper === p) return;
+      if (p.wait > 0) p.wait -= dt;
+      else if (p.pile) {
+        const u = g.still ? 1 : 1 - Math.exp(-dt * 7);
+        p.x = mix(p.x, g.pile.x + p.pile.x * g.h, u);
+        p.y = mix(p.y, g.pile.y + p.pile.y * g.h, u);
+        p.turn = mix(p.turn, p.pile.turn, u);
+        p.size = mix(p.size, 1, u);
+      } else {
+        // Thrown: slides, bounces off the edges, stops.
+        const drag = Math.exp(-dt * 2.2);
+        p.vx *= drag;
+        p.vy *= drag;
         p.x += p.vx * dt;
         p.y += p.vy * dt;
-        p.turn += p.spin * dt;
+        p.turn += p.vx * dt * 0.05;
         const half = p.el.offsetWidth / 2;
-        if ((p.x < half && p.vx < 0) || (p.x > g.w - half && p.vx > 0)) {
-          p.vx *= -0.7;
-          p.spin *= -0.7;
-        }
-        if (p.y > g.h - half && p.vy > 0) p.vy *= -0.6;
+        if ((p.x < half && p.vx < 0) || (p.x > g.w - half && p.vx > 0)) p.vx *= -0.7;
+        if ((p.y < half && p.vy < 0) || (p.y > g.h - half && p.vy > 0)) p.vy *= -0.7;
       }
-      place(p, now);
-      if (p.y < -g.h * 0.3 && !p.held) {
-        p.el.remove();
-        return false;
-      }
-      return true;
+      place(p);
     });
+  };
+
+  // What to draw next. Asked: whatever the dial under the hood says. On my own: a new
+  // pattern, with a real sketch every fourth time.
+  const choose = (asked: boolean): Art => {
+    const g = s.current;
+    const real = Object.keys(g.art);
+    const n = g.made++;
+    const id = asked && engine.pick !== "surprise" ? engine.pick : n % 4 === 3 ? real[Math.floor(n / 4) % real.length] : "";
+    if (g.art[id]) return g.art[id];
+    const lines = [doodle()];
+    return { lines, length: inkLength(lines), seconds: 1.6 };
+  };
+
+  const ink = (on: Element, art: Art, u: number) => {
+    const so = u < 1 ? drawnSoFar(art.lines, art.length * u) : art.lines;
+    on.querySelector("[data-ink]")?.setAttribute("d", toPath(so));
+    if (u >= 1) on.querySelector("[data-reveal]")?.removeAttribute("mask");
+    return so[so.length - 1]?.[so[so.length - 1].length - 1] ?? [50, 50];
+  };
+
+  const finish = (rushed: boolean, now: number) => {
+    const g = s.current;
+    const done = sheet.current?.querySelector("svg");
+    if (!g.drawing || !sheet.current || !done) return;
+    ink(sheet.current, g.drawing.art, 1);
+    g.drawing = null;
+    sheet.current.style.opacity = "0";
+    const at = spot(SHEET.x, SHEET.y);
+    const small = (SHEET.w * at.k) / (PAPER * g.h);
+    const paper = add(done, { x: at.x, y: at.y, turn: -4, size: small });
+    // On coffee there's no time to be neat.
+    if (rushed) paper.pile = slot(0.1);
+    else g.carry = { paper, began: now, from: small };
+    place(paper);
   };
 
   const pose = (now: number) => {
     const g = s.current;
     const k = (figure.current?.offsetWidth ?? 0) / PHOTO.w;
-    let angle = 0, x: number = CUP.x, y: number = CUP.y, tilt = 0;
+    let angle = 0, x: number = CUP.x, y: number = CUP.y, tilt = 0, reach = 0;
     let sipping = false;
 
     if (g.sip) {
@@ -235,10 +269,36 @@ export function Desk({ ref, figure }: DeskProps) {
         if (gulp > 0) g.level = Math.min(g.level, 1 - gulp);
       }
     }
-    if (g.drawing) angle += Math.sin(now * 26) * 1.1 + Math.sin(now * 9) * 1.3;
-
+    // The hand follows the pen down the page.
+    if (g.drawing) angle += (g.tip - 50) * 0.05 + Math.sin(now * 24) * 0.8;
     if (!g.sip) angle += engine.arm;
 
+    if (g.carry) {
+      const { paper, began, from } = g.carry;
+      const t = now - began;
+      const swing = ease((t - CARRY.grab) / CARRY.swing);
+      const back = ease((t - CARRY.grab - CARRY.swing) / CARRY.back);
+      // Aim at the pile.
+      const s0 = spot(SLEEVE.x, SLEEVE.y);
+      const rest = Math.atan2(FINGERS.y - SLEEVE.y, FINGERS.x - SLEEVE.x);
+      const aim = Math.atan2(g.pile.y - s0.y, g.pile.x - s0.x) - rest;
+      reach = Math.max(-85, Math.min(-20, (aim * 180) / Math.PI)) * (swing - back);
+      if (paper && (back > 0 || !paper.pile)) g.carry.paper = null; // let go
+      else if (paper) {
+        const a = (reach * Math.PI) / 180;
+        const fx = FINGERS.x - SLEEVE.x;
+        const fy = FINGERS.y - SLEEVE.y;
+        const hand = spot(SLEEVE.x + fx * Math.cos(a) - fy * Math.sin(a), SLEEVE.y + fx * Math.sin(a) + fy * Math.cos(a));
+        paper.x = hand.x + mix(SHEET.x - FINGERS.x, 45, swing) * k;
+        paper.y = hand.y + mix(SHEET.y - FINGERS.y, -10, swing) * k;
+        paper.turn = mix(-4, 8, swing);
+        paper.size = mix(from, 1, swing);
+        place(paper);
+      }
+      if (back >= 1) g.carry = null;
+    }
+
+    if (left.current) left.current.style.transform = `rotate(${reach}deg)`;
     if (arm.current) arm.current.style.transform = `rotate(${angle}deg)`;
     if (cup.current) {
       cup.current.style.transform = `translate(${(x - CUP.x) * k}px, ${(y - CUP.y) * k}px) rotate(${tilt}deg)`;
@@ -251,11 +311,19 @@ export function Desk({ ref, figure }: DeskProps) {
       coffee.current.setAttribute("cy", String(mix(911, 892, l)));
     }
     if (steam.current) steam.current.style.opacity = g.level > 0.95 && !sipping ? "1" : "0";
-    if (line.current) {
-      const u = g.drawing ? clamp((now - g.drawing) / DRAW) : 0;
-      line.current.style.strokeDashoffset = String(1 - u);
-      line.current.style.opacity = u ? "1" : "0";
-    }
+  };
+
+  // The pile goes right above the greeting.
+  const findPile = () => {
+    const g = s.current;
+    const words = air.current?.parentElement?.querySelector<HTMLElement>(".hero-greeting");
+    const title = words?.querySelector<HTMLElement>("h1");
+    const size = PAPER * g.h;
+    if (!words || !title || g.w < 708) g.pile = { x: g.w * 0.8, y: g.h * 0.52 };
+    else g.pile = {
+      x: words.offsetLeft + size * 0.62,
+      y: Math.max(size * 0.6, words.offsetTop + title.offsetTop - size * 0.72),
+    };
   };
 
   useImperativeHandle(ref, () => ({
@@ -272,21 +340,33 @@ export function Desk({ ref, figure }: DeskProps) {
       });
       g.w = w;
       g.h = h;
-      box.style.setProperty("--h", `${Math.max(h, 520)}px`);
+      box.style.setProperty("--h", `${h}px`);
+      findPile();
       if (!g.on) {
         g.papers.forEach((p) => p.el.remove());
         g.papers = [];
-        g.sip = g.drawing = g.queue = 0;
-      } else if (!g.papers.length && !g.made && w >= 708) {
-        add("", { x: w * 0.47, y: h * 0.24 });
+        g.sip = g.queue = g.made = 0;
+        g.drawing = g.carry = null;
+        if (sheet.current) sheet.current.style.opacity = "0";
+      } else if (!g.papers.length && !g.made && h) {
+        SKETCHES.forEach((src) => add(`<img src="/hero/desk/${src}.webp" alt="" draggable="false">`, {}));
+        g.made = 1;
       }
       if (g.still) g.level = 1;
       pose(performance.now() / 1000);
-      g.papers.forEach((p) => place(p, performance.now() / 1000));
+      // Sheets on the pile stay on it while the window changes size.
+      g.papers.forEach((p) => {
+        if (p.pile && !p.held && !p.wait && g.carry?.paper !== p && p.size > 0.99) {
+          p.x = g.pile.x + p.pile.x * h;
+          p.y = g.pile.y + p.pile.y * h;
+          p.turn = p.pile.turn;
+        }
+        place(p);
+      });
     },
     draw() {
       const g = s.current;
-      if (!g.on || g.still || !g.w) return;
+      if (!g.on || g.still || !g.w || !sheet.current) return;
       const now = performance.now() / 1000;
       const dt = g.then ? Math.min(0.05, now - g.then) : 0;
       g.then = now;
@@ -294,22 +374,26 @@ export function Desk({ ref, figure }: DeskProps) {
         g.queue = Math.min(3, g.queue + engine.ideas);
         engine.ideas = 0;
       }
-      if (!g.next) g.next = now + 2;
+      if (!g.next) g.next = now + 1.5;
       const buzzing = g.buzzed > 0 && now - g.buzzed < BUZZ;
 
       if (!g.sip && !buzzing) g.level = Math.min(1, g.level + dt / 3);
-      if (!g.sip && !g.drawing && (g.queue > 0 || now > g.next)) {
+      if (!g.sip && !g.drawing && !g.carry && (g.queue > 0 || now > g.next)) {
+        const art = choose(g.queue > 0);
         g.queue = Math.max(0, g.queue - 1);
-        g.drawing = now;
-        g.art = doodle();
-        line.current?.setAttribute("d", g.art);
+        g.drawing = { art, began: now, seconds: buzzing ? 0.45 : art.seconds };
+        sheet.current.innerHTML = artwork(art);
+        sheet.current.style.opacity = "1";
       }
-      if (g.drawing && now - g.drawing > (buzzing ? 0.35 : DRAW)) {
-        add(g.art, undefined, buzzing);
-        g.drawing = 0;
-        g.next = now + (buzzing ? 0.25 : REST);
+      if (g.drawing) {
+        const u = clamp((now - g.drawing.began) / g.drawing.seconds);
+        g.tip = ink(sheet.current, g.drawing.art, u)[1];
+        if (u >= 1) {
+          finish(buzzing, now);
+          g.next = now + (buzzing ? 0.1 : REST);
+        }
       }
-      fly(dt, now);
+      settle(dt);
       pose(now);
     },
     buzz() {
@@ -320,54 +404,67 @@ export function Desk({ ref, figure }: DeskProps) {
     },
   }));
 
+  useEffect(() => {
+    fetch("/hero/desk/drawings.json")
+      .then((r) => r.json())
+      .then((all: Record<string, { x: number; y: number; w: number; h: number; pen: number; d: string }>) => {
+        Object.entries(all).forEach(([id, { d, pen, ...box }]) => {
+          const lines = fromPath(d);
+          s.current.art[id] = { lines, length: inkLength(lines), seconds: 4.5, ink: { src: `art-${id}`, nib: pen, ...box } };
+        });
+      })
+      .catch(() => {});
+  }, []);
+
   // Draw anywhere on the gray and it becomes a paper too. Mouse and pen only: on a
   // touch screen, dragging is scrolling.
   useEffect(() => {
     const paper = air.current?.parentElement;
     const path = scribble.current;
     if (!paper || !path) return;
-    let lines: [number, number][][] = [];
+    let lines: Point[][] = [];
     let drawing = false;
     let done: ReturnType<typeof setTimeout>;
-    const shape = () => lines.map((l) => `M${l.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join("L")}`).join("");
-    const spot = (e: PointerEvent): [number, number] => {
+    const here = (e: PointerEvent): Point => {
       const b = paper.getBoundingClientRect();
       return [e.clientX - b.left, e.clientY - b.top];
     };
-    const finish = () => {
+    const keep = () => {
       const all = lines.flat();
       const xs = all.map(([x]) => x);
       const ys = all.map(([, y]) => y);
-      const [x0, y0] = [Math.min(...xs), Math.min(...ys)];
-      const size = Math.max(Math.max(...xs) - x0, Math.max(...ys) - y0, 1);
+      const size = Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys), 1);
       if (all.length > 5 && size > 12) {
-        const x = (x0 + Math.max(...xs)) / 2;
-        const y = (y0 + Math.max(...ys)) / 2;
-        const small = `M${shape().slice(1)}`.replace(/(-?[\d.]+) (-?[\d.]+)/g, (_, a, b) => `${(50 + ((a - x) / size) * 100).toFixed(1)} ${(50 + ((b - y) / size) * 100).toFixed(1)}`);
-        add(small, { x, y }, false, Math.max(0.12, Math.min(0.3, size / s.current.h)));
-        const p = s.current.papers[s.current.papers.length - 1];
-        if (p) place(p, performance.now() / 1000);
+        const x = (Math.max(...xs) + Math.min(...xs)) / 2;
+        const y = (Math.max(...ys) + Math.min(...ys)) / 2;
+        const scaled = lines.map((l) => l.map(([a, b]): Point => [50 + ((a - x) / size) * 100, 50 + ((b - y) / size) * 100]));
+        const art: Art = { lines: scaled, length: 0, seconds: 0 };
+        const p = add(artwork(art), { x, y, wait: 0.7 });
+        ink(p.el, art, 1);
+        p.size = Math.max(0.4, size / (PAPER * s.current.h));
+        place(p);
+        if (s.current.still) settle(1);
       }
       lines = [];
       path.setAttribute("d", "");
     };
     const down = (e: PointerEvent) => {
-      if (!s.current.on || e.pointerType === "touch" || e.button || (e.target as Element).closest("button, .paper, .typefaces, .blocks")) return;
+      if (!s.current.on || e.pointerType === "touch" || e.button || (e.target as Element).closest("button, .paper, .typefaces, .blocks, .pens")) return;
       e.preventDefault();
       clearTimeout(done);
       drawing = true;
       paper.setPointerCapture(e.pointerId);
-      lines.push([spot(e)]);
+      lines.push([here(e)]);
     };
     const move = (e: PointerEvent) => {
       if (!drawing) return;
-      lines[lines.length - 1].push(spot(e));
-      path.setAttribute("d", shape());
+      lines[lines.length - 1].push(here(e));
+      path.setAttribute("d", toPath(lines));
     };
     const up = () => {
       if (!drawing) return;
       drawing = false;
-      done = setTimeout(finish, 900); // time to start another line
+      done = setTimeout(keep, 900); // time to start another line
     };
     paper.addEventListener("pointerdown", down);
     paper.addEventListener("pointermove", move);
@@ -386,18 +483,19 @@ export function Desk({ ref, figure }: DeskProps) {
   const drink = () => {
     const g = s.current;
     if (g.still || g.sip) return;
-    if (g.drawing) {
-      add(g.art);
-      g.drawing = 0;
-    }
+    finish(true, performance.now() / 1000);
     g.sip = performance.now() / 1000;
   };
   const idea = () => {
     const g = s.current;
-    if (g.still) {
-      add(doodle(), { x: g.w * (0.3 + 0.2 * Math.random()), y: g.h * (0.15 + 0.3 * Math.random()) });
-      place(g.papers[g.papers.length - 1], 0);
-    } else g.queue = Math.min(3, g.queue + 1);
+    if (!g.still) {
+      g.queue = Math.min(3, g.queue + 1);
+      return;
+    }
+    const art = choose(true);
+    const p = add(artwork(art), {});
+    ink(p.el, art, 1);
+    settle(1);
   };
 
   return (
@@ -405,9 +503,11 @@ export function Desk({ ref, figure }: DeskProps) {
       <div ref={figure} className="hero-cafe">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/hero/desk/base.webp" alt="Ernest sketching in a notebook, with an espresso" width={PHOTO.w} height={PHOTO.h} fetchPriority="high" className="h-full w-auto max-w-none" />
-        <svg viewBox={`0 0 ${PHOTO.w} ${PHOTO.h}`} aria-hidden="true" className="absolute inset-0 h-full w-full">
-          <path ref={line} pathLength={1} strokeDasharray={1} strokeDashoffset={1} transform={`translate(${PAGE.x - 50} ${PAGE.y - 45}) scale(1 .85)`} className="desk-line" />
-        </svg>
+        <div ref={sheet} aria-hidden="true" className="desk-sheet" style={share(SHEET.x - SHEET.w / 2, SHEET.y - SHEET.w / 2, SHEET.w, SHEET.w)} />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img ref={left} src="/hero/desk/left.webp" alt="" className="absolute max-w-none" style={{ ...share(514, 380, 366, 368), transformOrigin: `${((SLEEVE.x - 514) / 366) * 100}% ${((SLEEVE.y - 380) / 368) * 100}%` }} />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/hero/desk/sleeve.webp" alt="" className="absolute max-w-none" style={share(438, 295, 126, 165)} />
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img ref={arm} src="/hero/desk/arm.webp" alt="" className="absolute max-w-none" style={{ ...share(174, 739, 541, 151), transformOrigin: `${((ELBOW.x - 174) / 541) * 100}% ${((ELBOW.y - 739) / 151) * 100}%` }} />
         <div ref={cup} className="desk-cup" style={share(899, 853, 111, 94)}>
@@ -426,14 +526,21 @@ export function Desk({ ref, figure }: DeskProps) {
           </g>
         </svg>
         <button type="button" onClick={idea} aria-label="Draw a new idea" className="desk-toy" style={share(490, 690, 365, 195)}>
-          <span className="text-small">Draw</span>
+          <span className="desk-tip text-small">Draw</span>
         </button>
         <button type="button" onClick={drink} aria-label="Drink the coffee" className="desk-toy" style={share(862, 770, 160, 210)}>
-          <span className="text-small">Drink</span>
+          <span className="desk-tip text-small">Drink</span>
         </button>
       </div>
       <div ref={air} aria-hidden="true" className="desk-air">
-        <svg className="absolute inset-0 h-full w-full"><path ref={scribble} className="desk-scribble" /></svg>
+        <svg className="absolute inset-0 h-full w-full">
+          <filter id="graphite" x="-10%" y="-10%" width="120%" height="120%">
+            <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" result="grain" />
+            <feColorMatrix in="grain" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -5 3.4" result="holes" />
+            <feComposite in="SourceGraphic" in2="holes" operator="in" />
+          </filter>
+          <path ref={scribble} className="desk-scribble" />
+        </svg>
       </div>
     </>
   );

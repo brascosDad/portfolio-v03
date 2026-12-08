@@ -6,6 +6,8 @@ import { engine } from "@/lib/engine";
 import { clamp, mix } from "@/lib/motion";
 import { readToken, TOKENS_CHANGED } from "@/lib/tokens";
 import { Desk, type DeskHandle } from "./desk";
+import { Hood } from "./hood";
+import { Pens } from "./pens";
 import { Rings, type RingsHandle } from "./rings";
 import { Window } from "./window";
 import { WordToys } from "./word-toys";
@@ -166,6 +168,8 @@ export function Hero() {
               </ul>
             </div>
           </div>
+          <Pens />
+          <div aria-hidden="true" className="hood-ribs" />
         </Window>
 
         <Window className="hero-music">
@@ -189,6 +193,7 @@ export function Hero() {
           />
         </Window>
       </div>
+      <Hood />
     </section>
   );
 }

@@ -74,7 +74,7 @@ const GROUPS: { title: string; controls: TokenControl[] }[] = [
 
 const CHOICES = [
   { title: "Desk toys: coffee, drawing, papers", token: "--desk-toys", options: { On: "1", Off: "0" } },
-  { title: "Hood release", token: "--hood", options: { On: "flex", Off: "none" } },
+  { title: "Hood release", token: "--hood", options: { On: "block", Off: "none" } },
   { title: "Word toys: designer and builds", token: "--word-toys", options: { On: "1", Off: "0" } },
   { title: "Things I love doing", token: "--hero-loves", options: { On: "block", Off: "none" } },
   { title: "Guitar box", token: "--hero-music", options: { On: "block", Off: "none" } },

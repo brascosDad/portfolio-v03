@@ -95,8 +95,8 @@ Orange rings that run under the paper. Add `waves` to a `<Window>`, wrap the gro
 | State          | Behavior                                                                          |
 | -------------- | --------------------------------------------------------------------------------- |
 | Load           | The design window opens like a cut in the paper, alone and centered on the screen. |
-| Desk toys | Click the coffee and I drink it, then draw fast. Click my hand and I draw one idea. Papers can be thrown (`--desk-toys`). |
-| Hood release | Lifts the page to show the gears running the hero. Spin the big one (`--hood`). Not on phones. |
+| Desk toys | Click the coffee and I drink it, then draw fast. Click my hand and I draw; my other hand adds it to the pile. Sheets can be thrown. Pens change the ink: each is a color, a nib and a feel under `[data-pen]` (`--desk-toys`). |
+| Hood | Pull the handle. The white sheet opens on the navigation line, then the gray one opens and rests on it. Gears and a dial for what I draw are underneath (`--hood`). Not on phones or short windows. |
 | Word toys | “designer” tries on typefaces, “builds” is made of blocks (`--word-toys`). The one exception to the single-typeface rule. |
 | Guitar box off | The default. One window, nothing pinned (`--hero-music`).                 |
 | Always         | Rings drift slowly out of the notebook and the guitar at the same speed (`--wave-drift`). |
