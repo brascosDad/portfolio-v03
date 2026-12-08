@@ -84,8 +84,8 @@ Orange rings that run under the paper. Add `waves` to a `<Window>`, wrap the gro
 
 | Token             | Default | What it does                       |
 | ----------------- | ------- | ---------------------------------- |
-| `--wave-count`    | 11      | How many (up to 16)                |
-| `--wave-gap`      | 38px    | Space between lines in the hero    |
+| `--wave-count`    | 10      | How many (up to 16)                |
+| `--wave-gap`      | 56px    | Space between lines in the hero    |
 | `--wave-weight`   | 1.4px   | Thickness                          |
 | `--wave-strength` | 0.9     | Overall opacity                    |
 | `--wave-fade`     | 2       | How fast they fade with distance   |

@@ -30,8 +30,8 @@ const GROUPS: { title: string; controls: TokenControl[] }[] = [
   {
     title: "Orange waves",
     controls: [
-      { token: "--wave-count", label: "How many", min: 0, max: 16, step: 1 },
-      { token: "--wave-gap", label: "Space between (hero)", min: 14, max: 90, step: 1, unit: "px" },
+      { token: "--wave-count", label: "How many", min: 0, max: 24, step: 1 },
+      { token: "--wave-gap", label: "Space between (hero)", min: 14, max: 140, step: 1, unit: "px" },
       { token: "--wave-drift", label: "Drift on their own (hero)", min: 0, max: 40, step: 1 },
       { token: "--wave-weight", label: "Thickness", min: 0.4, max: 6, step: 0.1, unit: "px" },
       { token: "--wave-strength", label: "Strength", min: 0, max: 1, step: 0.01 },

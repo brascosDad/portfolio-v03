@@ -97,9 +97,9 @@
   --pattern-strength: 0.015;
 
   /* Waves: the orange sound rings under the paper */
-  --wave-count: 11;
+  --wave-count: 10;
   --wave-weight: 1.4px;
-  --wave-gap: 38px; /* space between lines in the hero: rings, sound and water */
+  --wave-gap: 56px; /* space between rings in the hero */
   --wave-drift: 7; /* how fast hero rings move on their own, in pixels a second */
   --wave-strength: 0.9;
   --wave-fade: 2; /* higher = disappears sooner as it travels */

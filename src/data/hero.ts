@@ -4,7 +4,8 @@ export const hero = {
   wheelhouse: {
     heading: "Wheelhouse",
     items: [
-      "Discovery and strategy",
+      "Discovery",
+      "Strategy",
       "User research",
       "Complex workflows",
       "Design systems",
