@@ -10,9 +10,6 @@ export const walkthroughs: Walkthrough[] = [
     subtitle: "Fall Fest map, used by about 1,100 people",
     duration: "5 min",
     loomId: "28e3253049d94652957f23616053415e",
-    details:
-      "Design co-chair · About two weeks · Digital map (QR) + print companion · About 1,100 people used it, over 90% on phones",
-    link: { label: "View the live map", href: "https://fall-fest-map.vercel.app/" },
   },
   {
     id: "niagara",

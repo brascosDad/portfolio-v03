@@ -131,7 +131,4 @@ export interface Walkthrough {
   loomId?: string;
   /** Poster image under /public. Falls back to a plain surface. */
   poster?: string;
-  /** One-line summary shown under the card once the video is playing. */
-  details?: string;
-  link?: { label: string; href: string };
 }
