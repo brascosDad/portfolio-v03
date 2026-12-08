@@ -102,7 +102,7 @@ export function Hero() {
             <h1 className="text-h1 text-text-primary">{hero.greeting}</h1>
             <p className="mt-10 max-w-[26em] text-body text-text-primary md:mt-20">{hero.line}</p>
             <p className="mt-10 text-small text-text-muted md:mt-20">
-              Built from scratch:{" "}
+              Built with AI:{" "}
               {hero.built.map((item, i) => {
                 const external = item.href.startsWith("http");
                 return (
