@@ -78,10 +78,10 @@
 :root {
   /* Cutout: the shadow a sheet of white paper casts into a hole */
   --cutout-x: -6px;
-  --cutout-y: 10px;
-  --cutout-blur: 16px;
-  --cutout-spread: -8px;
-  --cutout-opacity: 0.08;
+  --cutout-y: 17px;
+  --cutout-blur: 20px;
+  --cutout-spread: -7px;
+  --cutout-opacity: 0.1;
   --cutout-edge: 0; /* the thin cut edge of the paper */
   --shadow-cutout:
     inset var(--cutout-x) var(--cutout-y) var(--cutout-blur) var(--cutout-spread) rgb(0 0 0 / var(--cutout-opacity)),

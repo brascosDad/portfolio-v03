@@ -61,10 +61,10 @@ The page is a sheet of white paper. Every gray surface is a hole cut in it.
 | Token             | Default | What it does                          |
 | ----------------- | ------- | ------------------------------------- |
 | `--shadow-cutout` | built from the tokens below | The shadow inside every hole |
-| `--cutout-x`, `--cutout-y` | -6px, 10px | Direction and depth             |
-| `--cutout-blur`   | 16px    | Softness                              |
-| `--cutout-spread` | -8px    | Spread                                |
-| `--cutout-opacity` | 0.08   | Darkness                              |
+| `--cutout-x`, `--cutout-y` | -6px, 17px | Direction and depth             |
+| `--cutout-blur`   | 20px    | Softness                              |
+| `--cutout-spread` | -7px    | Spread                                |
+| `--cutout-opacity` | 0.1    | Darkness                              |
 | `--cutout-edge`   | 0       | The thin cut edge of the paper        |
 
 Use `<Window>` (`window.tsx`), or the `cutout` class when the element has to be a button or grid cell. Never write a shadow by hand.
