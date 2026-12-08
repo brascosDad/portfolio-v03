@@ -114,6 +114,9 @@
   --outcome-1: 1; /* which of the 12 grid columns each outcome starts on */
   --outcome-2: 4;
   --outcome-3: 7;
+  --card-title-gap: 10px; /* case study card: company to title */
+  --card-badges-gap: 20px; /* title to badges */
+  --card-media-gap: 40px; /* badges to pictures */
   --footer-gap: 60px; /* above "Let's work together" */
   --wheelhouse-color: var(--color-text-primary);
 

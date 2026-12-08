@@ -212,13 +212,13 @@ export function WorkCard({ study }: WorkCardProps) {
         <span className="text-text-muted">, {study.meta.year}</span>
       </p>
 
-      <h3 className="mt-5 text-h2 text-text-primary">
+      <h3 className="mt-(--card-title-gap) text-h2 text-text-primary">
         {study.title.split(/\s[—\u2014]\s/)[1] || study.title}
       </h3>
 
       {/* AI tool badges (optional) — colorful gradient stroke reads as "AI" */}
       {study.aiTools && study.aiTools.length > 0 && (
-        <div className="mt-[10px] flex flex-wrap gap-[8px]">
+        <div className="mt-(--card-badges-gap) flex flex-wrap gap-10">
           {study.aiTools.map((tool) => (
             <span
               key={tool}
@@ -236,7 +236,7 @@ export function WorkCard({ study }: WorkCardProps) {
       )}
 
       {/* Bento media grid — each cell has its own bg, white gaps between */}
-      <div className="mt-[20px] grid grid-cols-1 md:grid-cols-2 gap-[30px]">
+      <div className="mt-(--card-media-gap) grid grid-cols-1 md:grid-cols-2 gap-[30px]">
         {layout === "side-by-side" && media.map((item, i) => {
           const isPhoneFrame =
             item.type === "component" &&

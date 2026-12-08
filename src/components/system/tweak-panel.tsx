@@ -49,6 +49,9 @@ const GROUPS: { title: string; controls: TokenControl[] }[] = [
   {
     title: "Spacing",
     controls: [
+      { token: "--card-title-gap", label: "Company to title", min: 0, max: 60, step: 10, unit: "px" },
+      { token: "--card-badges-gap", label: "Title to badges", min: 0, max: 60, step: 10, unit: "px" },
+      { token: "--card-media-gap", label: "Badges to pictures", min: 0, max: 100, step: 10, unit: "px" },
       { token: "--footer-gap", label: "Above Let's work together", min: 0, max: 240, step: 10, unit: "px" },
     ],
   },
