@@ -79,22 +79,30 @@ export function puppet(canvas: HTMLCanvasElement, photo: { w: number; h: number 
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, faces);
     gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(index), gl.STATIC_DRAW);
     const texture = gl.createTexture();
-    const img = new Image();
-    img.onload = () => {
-      gl.bindTexture(gl.TEXTURE_2D, texture);
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-      dirty = true;
-      waiting -= 1;
+    const load = (src: string) => {
+      const img = new Image();
+      img.onload = () => {
+        gl.bindTexture(gl.TEXTURE_2D, texture);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+        dirty = true;
+        waiting -= 1;
+      };
+      img.src = src;
     };
-    img.src = limb.src;
-    return { limb, rest, moved: new Float32Array(rest.length), points, coords, faces, count: index.length, texture };
+    load(limb.src);
+    return { load, limb, rest, moved: new Float32Array(rest.length), points, coords, faces, count: index.length, texture };
   });
 
   let shown = false;
-  return (degrees: number[][]) => {
+  // A different picture of the same limb, like one holding another pen.
+  const dress = (n: number, src: string) => {
+    waiting += 1;
+    parts[n].load(src);
+  };
+  const draw = (degrees: number[][]) => {
     if (waiting) return;
     const scale = Math.min(2, devicePixelRatio || 1);
     const [w, h] = [Math.round(canvas.clientWidth * scale), Math.round(canvas.clientHeight * scale)];
@@ -130,4 +138,5 @@ export function puppet(canvas: HTMLCanvasElement, photo: { w: number; h: number 
       ready();
     }
   };
+  return { draw, dress };
 }

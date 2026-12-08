@@ -5,6 +5,7 @@ import { drawnSoFar, fromPath, inkLength, toPath, type Point } from "@/lib/ink";
 import { engine } from "@/lib/engine";
 import { clamp, ease, mix } from "@/lib/motion";
 import { bend, puppet, type Joint } from "@/lib/puppet";
+import { IRIS, Spout, TALL, type SpoutHandle } from "./spout";
 import { steamer } from "@/lib/steam";
 import { readToken } from "@/lib/tokens";
 
@@ -58,14 +59,23 @@ const RIGHT: Joint[] = [{ x: ELBOW.x, y: ELBOW.y, toward: [1, 0.05], from: -50, 
 const REACH = [-24, -14];
 const LIMBS = [
   { src: "/hero/desk/left-arm.webp", box: [430, 270, 456, 482] as [number, number, number, number], joints: LEFT },
-  { src: "/hero/desk/right-arm.webp", box: [150, 725, 570, 170] as [number, number, number, number], joints: RIGHT },
+  { src: "/hero/desk/right-arm-marker.webp", box: [150, 690, 570, 205] as [number, number, number, number], joints: RIGHT },
 ];
 const LIFT = -66; // degrees the forearm turns to reach my mouth
 const SIP = { hop: 0.5, lift: 0.65, drink: 1.2, lower: 0.55, back: 0.5 };
 const SIP_LENGTH = Object.values(SIP).reduce((a, b) => a + b);
 const CARRY = { grab: 0.2, swing: 0.6, back: 0.8 };
 const REST = 4; // seconds between drawings when nobody's playing
-const BUZZ = 6; // seconds a coffee lasts
+// What I drink from. Sizes are in photo pixels, as if the photo were taken straight on:
+// how tall it is, and where the drink sits when it's empty and full.
+const VESSELS: Record<string, { tall: number; empty: number; full: number; hold: number }> = {
+  espresso: { tall: 60, empty: 6, full: 57, hold: 0 },
+  matcha: { tall: 124, empty: 12, full: 106, hold: 30 },
+  beer: { tall: 195, empty: 14, full: 186, hold: 62 },
+};
+const FRAMES = 11; // pictures of the mug and the glass, empty to full
+const FILL = { iris: 0.5, up: 0.35, bend: 0.85, pour: 1.9, stop: 3.9, back: 4.2, down: 4.7, shut: 5.6, done: 6.2 };
+const BUZZ = 6; // seconds a drink lasts
 const MOST = 12; // sheets on the pile
 const PAPER = 0.17; // a sheet's width, as a share of the window's height
 
@@ -102,6 +112,8 @@ export function Desk({ ref, figure }: DeskProps) {
   const cup = useRef<HTMLDivElement>(null);
   const coffee = useRef<SVGEllipseElement>(null);
   const steam = useRef<HTMLCanvasElement>(null);
+  const vessel = useRef<HTMLDivElement>(null);
+  const spout = useRef<SpoutHandle>(null);
   const puff = useRef<ReturnType<typeof steamer>>(null);
   const sheet = useRef<HTMLDivElement>(null);
   const scribble = useRef<SVGPathElement>(null);
@@ -113,7 +125,7 @@ export function Desk({ ref, figure }: DeskProps) {
     queue: 0, next: 0,
     drawing: null as null | { art: Art; began: number; seconds: number }, tip: 50,
     carry: null as null | { paper: Paper | null; began: number; from: number },
-    sip: 0, level: 0, buzzed: 0, drink: "coffee",
+    sip: 0, level: 0, buzzed: 0, drink: "espresso", fill: 0, pen: "marker",
   });
 
   // The photo's pixels to the window's, without getBoundingClientRect: that's wrong
@@ -269,8 +281,9 @@ export function Desk({ ref, figure }: DeskProps) {
         const a = (angle * Math.PI) / 180;
         const gx = GRIP.x - ELBOW.x;
         const gy = GRIP.y - ELBOW.y;
+        const { hold } = VESSELS[g.drink];
         const hx = ELBOW.x + gx * Math.cos(a) - gy * Math.sin(a) + 32;
-        const hy = ELBOW.y + gx * Math.sin(a) + gy * Math.cos(a) - 55;
+        const hy = ELBOW.y + gx * Math.sin(a) + gy * Math.cos(a) - 55 + hold;
         const inHand = hop - back;
         x = mix(CUP.x, hx, inHand);
         y = mix(CUP.y, hy, inHand) - Math.sin(inHand * Math.PI) * 160 * (raised > 0 ? 0 : 1);
@@ -304,19 +317,41 @@ export function Desk({ ref, figure }: DeskProps) {
       if (t > CARRY.grab + CARRY.swing + CARRY.back + 0.1) g.carry = null;
     }
 
-    arms.current?.([bent, [angle]]);
+    arms.current?.draw([bent, [angle]]);
     if (cup.current) {
       cup.current.style.transform = `translate(${(x - CUP.x) * k}px, ${(y - CUP.y) * k}px) rotate(${tilt}deg)`;
       cup.current.classList.toggle("flying", sipping);
     }
+    // A drink just picked under the hood starts empty.
+    const l = engine.drink === g.drink ? g.level : 0;
+    const v = VESSELS[engine.drink];
+    // The drink's surface is a circle seen from the photo's angle: lower in the cup is
+    // smaller and further down, and the front of the rim hides part of it.
     if (coffee.current) {
-      const l = g.level;
-      coffee.current.setAttribute("rx", String(mix(13, 36, Math.sqrt(l))));
-      coffee.current.setAttribute("ry", String(mix(5, 24, l)));
-      coffee.current.setAttribute("cy", String(mix(911, 892, l)));
+      const rx = mix(26, 36, l);
+      coffee.current.setAttribute("rx", String(rx));
+      coffee.current.setAttribute("ry", String(rx * 0.72));
+      coffee.current.setAttribute("cy", String(mix(928, 890.5, Math.max(0, l))));
+      coffee.current.style.opacity = l > 0.01 ? "1" : "0";
     }
-    // Coffee and matcha are hot; beer isn't.
-    if (steam.current) steam.current.style.opacity = g.level > 0.8 && !sipping && g.drink !== "beer" ? "1" : "0";
+    if (vessel.current) vessel.current.style.backgroundPositionX = `${(Math.round(l * (FRAMES - 1)) / (FRAMES - 1)) * 100}%`;
+    if (steam.current) {
+      // Beer isn't hot.
+      steam.current.style.opacity = l > 0.8 && !sipping && engine.drink !== "beer" ? "1" : "0";
+      steam.current.style.translate = `0 ${-(v.tall - 60) * TALL * k}px`;
+    }
+    const t = g.fill ? now - g.fill : 99;
+    const ramp = (from: number, to: number) => ease((t - from) / (to - from));
+    const rim = IRIS.y - v.tall * TALL;
+    const surface = IRIS.y - mix(v.empty, v.full, l) * TALL;
+    spout.current?.draw({
+      iris: ramp(0, FILL.iris) - ramp(FILL.shut, FILL.done),
+      up: ramp(FILL.up, FILL.up + 1) - ramp(FILL.down, FILL.down + 1),
+      bend: ramp(FILL.bend, FILL.bend + 0.9) - ramp(FILL.back, FILL.back + 0.9),
+      pour: clamp((t - FILL.pour) / (FILL.stop - FILL.pour)),
+      over: v.tall + 62,
+      to: g.drink === "beer" ? surface : Math.min(surface, rim + (g.drink === "matcha" ? 32 : 24)),
+    });
     if (!g.still) puff.current?.(now, 1);
   };
 
@@ -383,15 +418,24 @@ export function Desk({ ref, figure }: DeskProps) {
       }
       if (!g.next) g.next = now + 1.5;
       // A new drink fills the cup from empty.
-      if (engine.drink !== g.drink) {
+      if (engine.drink !== g.drink && !engine.open) {
         g.drink = engine.drink;
-        g.level = g.buzzed = 0;
+        g.level = g.buzzed = g.fill = 0;
+      }
+      if (engine.pen !== g.pen) {
+        g.pen = engine.pen;
+        arms.current?.dress(1, `/hero/desk/right-arm-${g.pen}.webp`);
       }
       const after = g.buzzed > 0 && now - g.buzzed < BUZZ;
-      const buzzing = after && g.drink === "coffee";
+      const buzzing = after && g.drink === "espresso";
       if (figure.current) figure.current.style.rotate = after && g.drink === "beer" ? `${Math.sin(now * 2.2) * 1.6 * clamp((BUZZ - now + g.buzzed) / 2)}deg` : "";
 
-      if (!g.sip && !after) g.level = Math.min(1, g.level + dt / 3);
+      if (!g.sip && !after && !g.fill && g.level < 0.05 && !engine.open) g.fill = now + 0.6;
+      if (g.fill) {
+        const t = now - g.fill;
+        if (t > FILL.pour) g.level = Math.max(g.level, clamp((t - FILL.pour - 0.15) / (FILL.stop - FILL.pour - 0.15)));
+        if (t > FILL.done) g.fill = 0;
+      }
       if (!g.sip && !g.drawing && !g.carry && (g.queue > 0 || now > g.next)) {
         const art = choose(g.queue > 0);
         if (!art) return; // still loading
@@ -416,7 +460,7 @@ export function Desk({ ref, figure }: DeskProps) {
       if (!g.buzzed) return 0;
       const t = performance.now() / 1000 - g.buzzed;
       const much = clamp(t / 0.5) * clamp((BUZZ - t) / 2);
-      return g.drink === "coffee" ? much : g.drink === "matcha" ? -much * 0.025 : 0;
+      return g.drink === "espresso" ? much : g.drink === "matcha" ? -much * 0.025 : 0;
     },
   }));
 
@@ -506,9 +550,10 @@ export function Desk({ ref, figure }: DeskProps) {
 
   const drink = () => {
     const g = s.current;
-    if (g.still || g.sip) return;
-    finish(true, performance.now() / 1000);
-    g.sip = performance.now() / 1000;
+    const now = performance.now() / 1000;
+    if (g.still || g.sip || g.level < 0.95 || (g.fill && now - g.fill < FILL.done)) return; // wait for it to fill
+    finish(true, now);
+    g.sip = now;
   };
   const idea = () => {
     const g = s.current;
@@ -528,25 +573,31 @@ export function Desk({ ref, figure }: DeskProps) {
       <div ref={figure} className="hero-cafe">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/hero/desk/base.webp" alt="Ernest sketching in a notebook, with an espresso" width={PHOTO.w} height={PHOTO.h} fetchPriority="high" className="h-full w-auto max-w-none" />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/hero/desk/saucer.webp" alt="" className="desk-saucer" style={share(850, 830, 173, 170)} />
+        <div aria-hidden="true" className="desk-coaster" style={share(878, 892, 150, 84)} />
         <div ref={sheet} aria-hidden="true" className="desk-sheet" style={share(SHEET.x - SHEET.w / 2, SHEET.y - SHEET.w / 2, SHEET.w, SHEET.w)} />
         {LIMBS.map(({ src, box }) => (
           // eslint-disable-next-line @next/next/no-img-element
           <img key={src} src={src} alt="" className="desk-arm" style={share(...box)} />
         ))}
         <canvas ref={limbs} aria-hidden="true" className="absolute inset-0 h-full w-full" />
+        <Spout ref={spout} photo={PHOTO}>
         <div ref={cup} className="desk-cup" style={share(899, 853, 111, 94)}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/hero/desk/cup.webp" alt="" className="absolute inset-0 h-full w-full" />
-          <svg viewBox="899 853 111 94" aria-hidden="true" className="absolute inset-0 h-full w-full">
-            <clipPath id="cup-inside"><ellipse cx="944.5" cy="888" rx="38" ry="27.5" /></clipPath>
-            <ellipse ref={coffee} cx="944.5" cy="911" rx="13" ry="5" clipPath="url(#cup-inside)" className="desk-coffee" />
+          <img src="/hero/desk/cup.webp" alt="" className="desk-espresso absolute inset-0 h-full w-full" />
+          <div ref={vessel} aria-hidden="true" className="desk-vessel" />
+          <svg viewBox="899 853 111 94" aria-hidden="true" className="desk-espresso absolute inset-0 h-full w-full">
+            <clipPath id="cup-inside"><ellipse cx="943.5" cy="888" rx="37.5" ry="27" /></clipPath>
+            <ellipse ref={coffee} cx="944.5" cy="928" rx="26" ry="18.7" clipPath="url(#cup-inside)" className="desk-coffee" />
           </svg>
         </div>
+        </Spout>
         <canvas ref={steam} aria-hidden="true" className="desk-steam" style={share(844, 590, 200, 310)} />
         <button type="button" onClick={idea} aria-label="Draw a new idea" className="desk-toy" style={share(490, 690, 365, 195)}>
           <span className="desk-tip text-small">Draw</span>
         </button>
-        <button type="button" onClick={drink} aria-label="Drink" className="desk-toy" style={share(862, 770, 160, 210)}>
+        <button type="button" onClick={drink} aria-label="Drink" className="desk-toy" style={share(862, 800, 160, 180)}>
           <span className="desk-tip text-small">Drink</span>
         </button>
       </div>

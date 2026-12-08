@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { DRINKS, engine, PENS, PICKS } from "@/lib/engine";
 import type { BayPick, BayPose, createBay } from "@/lib/engine-bay";
 import { clamp, ease } from "@/lib/motion";
+import { IRIS } from "./spout";
 
 const NAV = 72;
 const BREAK = 14; // from the gray to the line where the white ends
@@ -12,9 +13,9 @@ const LENS = 2600;
 // Degrees. The gray opens a little less, so it ends up leaning on the white.
 const WHITE = { open: 99, after: 0.7, speed: 2 };
 const GRAY = { open: 92, after: 3.4, speed: 2.4 };
-const PHOTO = 1023; // the café photo's width; my elbow and cup are at these points across it
+const PHOTO = 1023; // the café photo's width; my elbow is this far across it
 const ELBOW = 238;
-const CUP = 944;
+
 
 // Pops, sits ajar for a beat, then rises like it's on gas struts: slow to start, slow
 // to stop.
@@ -25,13 +26,34 @@ const swing = (seconds: number, { open, after, speed }: typeof WHITE) => {
   return ajar + (open - ajar) * (1 - (1 + u) * Math.exp(-u));
 };
 
+// Let go of: the struts hold it back, then it drops the last bit, hits, and bounces.
+const EASE_DOWN = 1.25;
+const DROP = 0.26;
+const fall = (seconds: number, from: number) => {
+  const held = 13;
+  if (seconds <= 0) return from;
+  if (seconds < EASE_DOWN) {
+    // Leaves gently and is still moving when the struts give out
+    const u = seconds / EASE_DOWN;
+    return from + (held - from) * (u * u * (2.2 - 1.2 * u));
+  }
+  const t = (seconds - EASE_DOWN) / DROP;
+  if (t < 1) return held * (1 - 0.45 * t - 0.55 * t * t);
+  const b = (seconds - EASE_DOWN - DROP) / 0.17;
+  if (b < 1) return 1.9 * 4 * b * (1 - b);
+  const c = (b - 1) / 0.62;
+  return c < 1 ? 0.55 * 4 * c * (1 - c) : 0;
+};
+const HIT = EASE_DOWN + DROP;
+const SETTLED = HIT + 0.3;
+
 // Pull the handle and the page opens the way it's made: the white sheet, hinged on
 // the line under the navigation, then the gray one beneath it, which comes to rest on
 // the white. Underneath is the machinery that runs the hero, and it's connected: pick
 // a drink, a pen and a drawing, shut the hood, and that's what I do.
 export function Hood() {
   const [open, setOpen] = useState(false);
-  const [chosen, setChosen] = useState({ pick: "surprise", pen: "marker", drink: "coffee" });
+  const [chosen, setChosen] = useState({ pick: "surprise", pen: "marker", drink: "espresso" });
   const canvas = useRef<HTMLCanvasElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const white = useRef<HTMLDivElement>(null);
@@ -73,6 +95,7 @@ export function Hood() {
     const rest = [...pin.children].filter((c): c is HTMLElement => c !== hero).concat(box, nav);
     rest.forEach((c) => { c.inert = true; });
     track.classList.add("hood");
+    engine.open = true;
 
     // Everything is measured shut, then placed in the hero's own space.
     const base = box.style.transform;
@@ -114,6 +137,10 @@ export function Hood() {
         whiteFlipped: flap(top, NAV + camera, w),
         grayFlipped: flap(box, b.top + camera, g, base),
       };
+      // Tipped away from the light, they darken
+      top.style.filter = `brightness(${1 - 0.2 * Math.sin((Math.min(w, 90) * Math.PI) / 180)})`;
+      box.style.filter = g > 0 ? `brightness(${1 - 0.24 * Math.sin((Math.min(g, 90) * Math.PI) / 180)})` : "";
+      view.classList.toggle("over", g <= 0);
       view.classList.toggle("open", g > GRAY.open * 0.93);
       const t = performance.now() / 1000;
       bay.current?.render(pose, t);
@@ -139,19 +166,16 @@ export function Hood() {
         width: wide, height: innerHeight, nav: NAV, foot, lens: LENS,
         box: { left: b.left, top: b.top, width: b.width, height: b.height, radius: r },
         elbow: p.left - b.left + (ELBOW / PHOTO) * p.width,
-        cup: p.left - b.left + (CUP / PHOTO) * p.width,
+        iris: p.left - b.left + (IRIS.x / PHOTO) * p.width,
         color: (t) => styles.getPropertyValue(t).trim(),
       }, (pick: BayPick) => choose(pick.kind, pick.id));
       bay.current.choose({ pick: engine.pick, pen: engine.pen, drink: engine.drink });
       const began = performance.now();
-      const started = engine.turn;
       const step = (t: number) => {
         const s = (t - began) / 1000;
         if (still) lift(WHITE.open, GRAY.open, CAMERA);
         else lift(swing(s, WHITE), s > GRAY.after - 0.5 ? swing(s, GRAY) : 0, CAMERA * ease((s - WHITE.after) / 3));
-        const turn = bay.current!.turn();
-        engine.turn = started + turn * 0.3;
-        engine.arm = Math.sin(turn) * 3;
+        engine.arm = bay.current!.turn() * 8;
         frame = requestAnimationFrame(step);
       };
       frame = requestAnimationFrame(step);
@@ -164,18 +188,23 @@ export function Hood() {
       removeEventListener("wheel", stay);
       removeEventListener("resize", shutNow);
       engine.arm = 0;
-      engine.ideas = 1; // draw whatever the dial's on
-      // Gray down, then white.
+      // Gray down, then white. Each one shakes the page a little when it hits.
       const from = pose;
       const start = performance.now();
+      const second = SETTLED + 0.1;
+      view.classList.add("shutting");
       const shut = (t: number) => {
         const k = still ? 9 : (t - start) / 1000;
-        const down = (after: number) => 1 - clamp((k - after) / 0.6) ** 2.5;
-        lift(from.white * down(0.5), from.gray * down(0), from.camera * (1 - ease(k / 1.1)));
-        if (k < 1.15) {
+        const shake = [HIT, second + HIT].reduce((sum, hit) => sum + (k > hit ? 5 * Math.exp(-(k - hit) * 14) * Math.cos((k - hit) * 70) : 0), 0);
+        lift(fall(k - second, from.white), fall(k, from.gray), from.camera * (1 - ease((k - second) / (HIT + 0.1))) + shake);
+        if (k < second + SETTLED + 0.15) {
           requestAnimationFrame(shut);
           return;
         }
+        view.classList.remove("shutting");
+        engine.open = false;
+        engine.ideas = 1; // draw whatever the dial's on
+        box.style.filter = top.style.filter = "";
         box.style.transform = base;
         box.style.transformOrigin = box.style.visibility = top.style.transform = top.style.visibility = "";
         track.style.translate = nav.style.translate = view.style.translate = "";

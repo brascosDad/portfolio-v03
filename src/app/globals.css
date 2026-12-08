@@ -112,6 +112,8 @@
   --hood: block; /* the handle that opens the page: block or none */
   --hood-ajar: 34; /* how far the handle hangs open, in degrees */
   --hood-wiggle: 2; /* seconds between wiggles */
+  --drink-espresso: #22120a;
+  --drink-crema: #7d4d27;
   --drink-matcha: #8fae3c;
   --drink-beer: #e39a12;
   --ink-ballpoint: #1f3fae;
@@ -255,7 +257,7 @@ body {
 .paper img, .paper svg { display: block; width: 100%; height: auto; pointer-events: none; }
 .desk-cup { position: absolute; transform-origin: 41% 53%; }
 .desk-cup.flying { filter: drop-shadow(0 0 1px var(--color-text-primary)) drop-shadow(1px 3px 3px rgb(0 0 0 / 0.3)); }
-.desk-coffee { fill: var(--color-text-primary); stroke: var(--color-accent); stroke-width: 1.5; }
+.desk-coffee { fill: var(--drink-espresso); stroke: var(--drink-crema); stroke-width: 2; }
 .desk-steam { position: absolute; pointer-events: none; opacity: 0; transition: opacity 1.2s; }
 .desk-toy { position: absolute; border-radius: 10px; cursor: pointer; }
 .desk-tip { position: absolute; left: 50%; bottom: 100%; white-space: nowrap; translate: -50% 4px; padding: 2px 10px; border-radius: 10px; background: var(--color-text-primary); color: var(--color-bg-primary); opacity: 0; transition: opacity 0.15s, translate 0.15s; pointer-events: none; }
@@ -278,8 +280,41 @@ body {
 .ink-line, .desk-scribble { fill: none; stroke: var(--ink, var(--color-accent)); stroke-width: var(--nib, 4.5); opacity: var(--flow, 1); filter: var(--feel, none); stroke-linecap: round; stroke-linejoin: round; }
 .desk-scribble { stroke-width: calc(var(--nib, 4.5) * 1.6px); }
 .ink-fill { fill: var(--ink, var(--color-accent)); opacity: var(--flow, 1); }
-[data-drink="matcha"] .desk-coffee { fill: var(--drink-matcha); stroke: var(--color-bg-primary); }
-[data-drink="beer"] .desk-coffee { fill: var(--drink-beer); stroke: var(--color-bg-primary); stroke-width: 8; }
+[data-drink="espresso"], .hero-design { --drink: var(--drink-espresso); }
+[data-drink="matcha"] { --drink: var(--drink-matcha); }
+[data-drink="beer"] { --drink: var(--drink-beer); }
+/* The mug and the glass are 3D models, rendered at the photo's camera angle: 11 pictures
+   side by side, empty to full. */
+.desk-vessel { display: none; position: absolute; left: -41.4%; top: -136.2%; width: 193.7%; height: 276.6%; background-size: 1100% 100%; }
+[data-drink="matcha"] .desk-vessel { display: block; background-image: url("/hero/desk/mug.webp"); }
+[data-drink="beer"] .desk-vessel { display: block; background-image: url("/hero/desk/pint.webp"); }
+:is([data-drink="matcha"], [data-drink="beer"]) :is(.desk-espresso, .desk-saucer) { display: none; }
+.desk-saucer { position: absolute; max-width: none; }
+.desk-coaster { display: none; position: absolute; border-radius: 50%; background: radial-gradient(closest-side, rgb(0 0 0 / 0.28), transparent); translate: -8% 12%; }
+:is([data-drink="matcha"], [data-drink="beer"]) .desk-coaster { display: block; }
+.hero-cafe:has(.flying) .desk-coaster { opacity: 0; }
+.desk-coaster { transition: opacity 0.2s; }
+.spout { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.spout path, .spout ellipse { fill: none; stroke-linejoin: round; }
+.spout-ring { fill: var(--color-border); stroke: rgb(0 0 0 / 0.25); stroke-width: 1.5; }
+.spout-edges { stroke: rgb(0 0 0 / 0.45); stroke-width: 1.2; }
+.spout-hole { fill: var(--color-text-primary); }
+.spout-lip { fill: none; stroke: rgb(0 0 0 / 0.4); stroke-width: 2.5; }
+/* Chrome: the same line drawn narrower and lighter, with rings like a gooseneck lamp */
+.spout-pipe path { stroke-linecap: butt; }
+.spout-pipe path:nth-child(1) { stroke: var(--color-text-primary); stroke-width: 25; }
+.spout-pipe path:nth-child(2) { stroke: var(--color-device); stroke-width: 22; }
+.spout-pipe path:nth-child(3) { stroke: var(--color-border); stroke-width: 13; translate: -1.5px -1.5px; }
+.spout-pipe path:nth-child(4) { stroke: var(--color-bg-primary); stroke-width: 5; translate: -3px -3px; }
+.spout-pipe path:nth-child(5) { stroke: rgb(0 0 0 / 0.3); stroke-width: 24; stroke-dasharray: 1.2 6; }
+.spout-tip path:nth-child(1) { stroke: var(--color-text-primary); stroke-width: 31; }
+.spout-tip path:nth-child(2) { stroke: var(--color-text-secondary); stroke-width: 27; }
+.spout-tip path:nth-child(3) { stroke: var(--color-border); stroke-width: 8; translate: -4px 0; }
+.spout-stream path { stroke: var(--drink); stroke-width: 8; stroke-linecap: round; }
+.spout-stream path:nth-child(2) { stroke: rgb(255 255 255 / 0.35); stroke-width: 2; translate: -1.5px 0; }
+.spout-stream ellipse { stroke: rgb(255 255 255 / 0.8); stroke-width: 1.5; }
+:root[style*="--desk-toys: 0"] .spout { display: none; }
+@media (max-width: 767px) { .spout { display: none; } }
 
 /* Playground: the hood. White sheet over gray sheet over engine, like the page. The
    engine is src/lib/engine-bay.ts. */
@@ -313,7 +348,9 @@ body {
 .hood-stage { z-index: 2; }
 .hood-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; }
 .hood .hero-bento { position: relative; z-index: 3; pointer-events: none; }
+.hood-stage.over { z-index: 3; pointer-events: none; } /* only casting the white sheet's shadow */
 .hood-stage.open { z-index: 5; }
+.hood-stage.shutting.shutting :is(.hood-label, .hood-shut) { opacity: 0; transition-duration: 0.15s; }
 .hood-white { z-index: 4; background: var(--color-bg-primary); pointer-events: none; }
 /* A panel gap, so you can see the gray opens too */
 .hood .hero-design { outline: 2px solid rgb(0 0 0 / 0.3); cursor: default; }

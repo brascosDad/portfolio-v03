@@ -14,18 +14,18 @@ export const PENS = [
   { id: "highlighter", name: "Highlighter" },
 ];
 
-// Coffee speeds me up, matcha calms me down, and beer does what beer does.
+// Espresso speeds me up, matcha calms me down, and beer does what beer does.
 export const DRINKS = [
-  { id: "coffee", name: "Coffee" },
+  { id: "espresso", name: "Espresso" },
   { id: "matcha", name: "Matcha" },
   { id: "beer", name: "Beer" },
 ];
 
 export const engine = {
-  turn: 0, // how far the motor has gone around, in radians
-  arm: 0, // how far it's pushed my drawing arm, in degrees
+  arm: 0, // how far the motor has pushed my drawing arm, in degrees
   ideas: 0, // drawings I owe
   pick: "surprise",
   pen: "marker",
-  drink: "coffee",
+  drink: "espresso",
+  open: false, // the hood
 };

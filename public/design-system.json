@@ -83,6 +83,8 @@
     "--hood": "block",
     "--hood-ajar": "34",
     "--hood-wiggle": "2",
+    "--drink-espresso": "#22120a",
+    "--drink-crema": "#7d4d27",
     "--drink-matcha": "#8fae3c",
     "--drink-beer": "#e39a12",
     "--ink-ballpoint": "#1f3fae",
