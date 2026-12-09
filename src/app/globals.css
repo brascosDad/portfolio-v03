@@ -364,10 +364,12 @@ body {
 .desk-coaster { transition: opacity 0.2s; }
 .spout { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
 .spout path, .spout ellipse, .spout circle:not([class]) { fill: none; stroke-linejoin: round; }
-.spout-ring { fill: var(--color-border); stroke: rgb(0 0 0 / 0.25); stroke-width: 1.5; }
-.spout-edges { stroke: rgb(0 0 0 / 0.45); stroke-width: 1.2; }
-.spout-hole { fill: var(--color-text-primary); }
-.spout-lip { fill: none; stroke: rgb(0 0 0 / 0.4); stroke-width: 2.5; }
+.iris-housing { stroke: rgb(0 0 0 / 0.18); stroke-width: 0.75; }
+.spout .iris-bevel { fill: url(#iris-bevel); }
+.spout .iris-blade-a { fill: url(#iris-blade-a); stroke: none; }
+.spout .iris-blade-b { fill: url(#iris-blade-b); stroke: none; }
+.spout .iris-edges { fill: none; stroke: rgb(255 255 255 / 0.22); stroke-width: 0.6; }
+.iris-lip { fill: none; stroke: rgb(0 0 0 / 0.35); stroke-width: 1; }
 /* Chrome: the same line drawn narrower and lighter, with rings like a gooseneck lamp */
 .spout-pipe path { stroke-linecap: butt; }
 .spout-pipe path:nth-child(1) { stroke: var(--color-text-primary); stroke-width: 25; }

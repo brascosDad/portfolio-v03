@@ -34,9 +34,10 @@ export function Spout({ ref, children, photo }: SpoutProps) {
 
   useImperativeHandle(ref, () => ({
     draw({ iris, up, bend, pour, over, to }) {
-      const { hole, edges } = irisShape(iris);
+      const { hole, edges, blades } = irisShape(iris);
       table.current?.querySelector('[data-iris="hole"]')?.setAttribute("points", hole);
       table.current?.querySelector('[data-iris="edges"]')?.setAttribute("d", edges);
+      table.current?.querySelectorAll('[data-iris="blades"] path').forEach((p, k) => p.setAttribute("d", blades[k]));
 
       // Seen straight down, like everything else I draw: the pipe coming up is just its
       // nozzle getting closer, and only the part that bends over has any length. It swings

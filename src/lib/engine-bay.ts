@@ -52,6 +52,27 @@ const circle = (x: number, y: number, r: number) => {
   return p;
 };
 
+// The female half of a coupling: a collar whose inside is cut with teeth, so the
+// motor's gear slides straight up into it and drives it.
+function socketShape(teeth: number, radius: number, rim: number) {
+  const shape = new THREE.Shape();
+  shape.absarc(0, 0, radius * 1.08 + rim, 0, Math.PI * 2, false);
+  const cut = new THREE.Path();
+  const pitch = (Math.PI * 2) / teeth;
+  const clear = 1.05; // a little play, the way a real coupling has
+  const [inner, outer] = [radius * 0.87 * clear, radius * 1.08 * clear];
+  for (let i = 0; i < teeth; i++) {
+    [[inner, -0.34], [outer, -0.16], [outer, 0.16], [inner, 0.34]].forEach(([r, o], j) => {
+      const a = (i + o) * pitch;
+      if (i || j) cut.lineTo(r * Math.cos(a), r * Math.sin(a));
+      else cut.moveTo(r * Math.cos(a), r * Math.sin(a));
+    });
+  }
+  cut.closePath();
+  shape.holes.push(cut);
+  return shape;
+}
+
 function gearShape(teeth: number, radius: number, bore: number) {
   const s = new THREE.Shape();
   const pitch = (Math.PI * 2) / teeth;
@@ -197,12 +218,11 @@ export function createBay(canvas: HTMLCanvasElement, l: BayLayout, onPick: (p: B
   const [irx, iry] = P(1095, 930);
   const [cupX, cupY] = P(945, 900);
 
-  // Motor and gearhead. The gear on my arm sits in the lid right over my elbow; the
-  // motor's gear sits beside it, teeth in teeth, so they mesh when the hood shuts.
+  // Motor and gearhead, right under my elbow. The lid carries a toothed socket over the
+  // elbow; when the hood shuts the motor's gear slides up into it and drives my arm.
   const M = 118 * unit;
-  const MESH = (82 + 66) * unit * 0.93; // between the two gears' centers
   const motorX = erx;
-  const motorY = ery - MESH;
+  const motorY = ery;
   const [mx, my] = at(motorX, motorY);
   // The motor clips onto the DIN rail, so its plate has no screws: just the rail clip,
   // showing either side, where it grips the rail
@@ -347,10 +367,9 @@ export function createBay(canvas: HTMLCanvasElement, l: BayLayout, onPick: (p: B
   rail(motorY, Math.max(30 * unit, motorX - plateHalf - 50 * unit), motorX + plateHalf + 16 * unit);
 
   // The motor for my other arm, the one that moves the drawings around. Smaller, its own
-  // rail, its gear meshing with the one over my other elbow.
+  // rail, its gear sliding into the socket over my other elbow.
   const M2 = M * 0.62;
-  const MESH2 = (52 + 44) * unit * 0.92;
-  const arm2X = elx + MESH2;
+  const arm2X = elx;
   const arm2Y = ely;
   rail(arm2Y, arm2X - M2 * 1.12 - 40 * unit, arm2X + M2 * 1.12 + 40 * unit);
   const [ax2, ay2] = at(arm2X, arm2Y);
@@ -604,18 +623,21 @@ export function createBay(canvas: HTMLCanvasElement, l: BayLayout, onPick: (p: B
 
   const lid = sheet(py(box.top));
   lid.position.x = cx;
-  const gearHole = { x: at(erx, ery)[0], y: at(erx, ery)[1] - bh / 2, r: 80 * unit };
+  const gearHole = { x: at(erx, ery)[0], y: at(erx, ery)[1] - bh / 2, r: 106 * unit };
   const tubeHole = { x: ux, y: uy - bh / 2, r: 60 * unit };
   // One clearance hole for each thing that reaches up through the hood: the gear on my
   // drawing arm, the pipe that fills the cup, and the lever on my other arm
   const servoHole = { x: at(cupX, cupY)[0], y: at(cupX, cupY)[1] - bh / 2, r: 40 * unit };
-  const arm2Hole = { x: at(elx, ely)[0], y: at(elx, ely)[1] - bh / 2, r: 54 * unit };
+  const arm2Hole = { x: at(elx, ely)[0], y: at(elx, ely)[1] - bh / 2, r: 72 * unit };
   const holes = [gearHole, tubeHole, servoHole, arm2Hole];
   const skin = roundedRect(new THREE.Shape(), -bw / 2, -bh, bw, bh, box.radius);
   holes.forEach(({ x, y, r }) => skin.holes.push(circle(x, y, r)));
   // Clean white underneath, so it looks like the table itself opened
   const lidPaint = paint(0xffffff, 0.6, 0);
-  add(lid, new THREE.ExtrudeGeometry(skin, { depth: 10, bevelEnabled: false, curveSegments: 24 }), lidPaint, 0, 0, -10);
+  // Its edge is drawn the whole way up, so the hood has its thickness from the moment
+  // it lifts, not only once you can see under it
+  const skinMesh = add(lid, new THREE.ExtrudeGeometry(skin, { depth: 14, bevelEnabled: false, curveSegments: 24 }), [lidPaint, paint(0xd4d6d9, 0.5)] as unknown as THREE.Material, 0, 0, -14);
+  skinMesh.userData.edge = true;
   // The pressed frame inside a hood: a border, two cross members and holes to save weight
   const frame = roundedRect(new THREE.Shape(), -bw / 2 + 26, -bh + 26, bw - 52, bh - 52, 24);
   const [fw, fh] = [bw - 52, bh - 52];
@@ -637,10 +659,10 @@ export function createBay(canvas: HTMLCanvasElement, l: BayLayout, onPick: (p: B
     b.rotation.z = (k / 8) * Math.PI * 2;
   }
   // The gear on my arm, waiting in its hole for the motor's
-  const armGear = add(lid, new THREE.ExtrudeGeometry(gearShape(18, 66 * unit, 12 * unit), { depth: 14, bevelEnabled: true, bevelSize: 2, bevelThickness: 2 }), orange, gearHole.x, gearHole.y, -30);
+  const armGear = add(lid, new THREE.ExtrudeGeometry(socketShape(18, 82 * unit, 12 * unit), { depth: 22, bevelEnabled: true, bevelSize: 2, bevelThickness: 2, curveSegments: 24 }), orange, gearHole.x, gearHole.y, -36);
   add(lid, new THREE.BoxGeometry(gearHole.r * 2.1, 12, 8), steel, gearHole.x, gearHole.y, -12);
   // And the one on my other arm
-  const arm2Gear = add(lid, new THREE.ExtrudeGeometry(gearShape(14, 44 * unit, 9 * unit), { depth: 12, bevelEnabled: true, bevelSize: 2, bevelThickness: 2 }), orange, arm2Hole.x, arm2Hole.y, -28);
+  const arm2Gear = add(lid, new THREE.ExtrudeGeometry(socketShape(14, 52 * unit, 10 * unit), { depth: 18, bevelEnabled: true, bevelSize: 2, bevelThickness: 2, curveSegments: 24 }), orange, arm2Hole.x, arm2Hole.y, -32);
   add(lid, new THREE.BoxGeometry(arm2Hole.r * 2.1, 10, 8), steel, arm2Hole.x, arm2Hole.y, -12);
   const latch = add(lid, new THREE.TorusGeometry(26, 6, 12, 30), steel, 0, -bh + 60, -60);
   latch.rotation.y = Math.PI / 2;
@@ -668,7 +690,8 @@ export function createBay(canvas: HTMLCanvasElement, l: BayLayout, onPick: (p: B
     h.sheet.traverse((o) => {
       if (!(o instanceof THREE.Mesh)) return;
       o.userData.seen ??= o.material;
-      o.material = flipped ? o.userData.seen : ghost;
+      const seen = o.userData.seen;
+      o.material = flipped ? seen : o.userData.edge && Array.isArray(seen) ? [ghost, seen[1]] : ghost;
     });
   };
   const ghost = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false });
@@ -768,7 +791,7 @@ export function createBay(canvas: HTMLCanvasElement, l: BayLayout, onPick: (p: B
       const drawing = (Math.sin(seconds * 5.2) * 0.16 + Math.sin(seconds * 1.7) * 0.14) * (spinning ? 0.2 : 1) + pushed;
       state.turn = reset.parked ? state.turn * Math.exp(-dt * 4) + pushed : drawing;
       gear.rotation.z = state.turn;
-      armGear.rotation.z = -state.turn * (82 / 66); // meshed: turns the other way
+      armGear.rotation.z = state.turn; // coupled: turns with the motor
       const slot = PICKS.findIndex((x) => x.id === chosen.pick) - 2;
       state.knob += (slot - state.knob) * (1 - Math.exp(-dt * 14));
       knob.rotation.z = rad(-state.knob * spread);
@@ -799,7 +822,7 @@ export function createBay(canvas: HTMLCanvasElement, l: BayLayout, onPick: (p: B
       waste.scale.y = 1 + ink.waste * 40;
       waste.position.z = F + 2 + ink.waste * 20;
       gear2.rotation.z = Math.sin(seconds * 0.9) * 0.35;
-      arm2Gear.rotation.z = -gear2.rotation.z * (52 / 44);
+      arm2Gear.rotation.z = gear2.rotation.z;
       const tap = DRINKS.findIndex((d) => d.id === chosen.drink) - 1;
       valve.rotation.z += (-tap * rad(TAP) - valve.rotation.z) * settle;
       const servoSwing = Math.sin(seconds * 0.6) * 0.15;

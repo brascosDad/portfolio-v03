@@ -1,5 +1,6 @@
 const BLADES = 8;
 export const IRIS_HOLE = 46;
+const RIM = 56; // the blades' outer edge, under the housing
 
 interface IrisProps {
   open: number; // 0 to 1
@@ -13,30 +14,65 @@ export function irisShape(open: number) {
     const a = (k / BLADES) * Math.PI * 2 + twist;
     return [reach * Math.cos(a), reach * Math.sin(a)];
   });
+  // Where each blade's edge meets the rim
+  const ends = corners.map(([x, y], k) => {
+    const a = (k / BLADES) * Math.PI * 2 + twist + Math.PI / 2 + Math.PI / BLADES;
+    const [dx, dy] = [Math.cos(a), Math.sin(a)];
+    const dot = x * dx + y * dy;
+    const far = -dot + Math.sqrt(Math.max(0, dot * dot + RIM * RIM - x * x - y * y));
+    return [x + dx * far, y + dy * far];
+  });
+  const f = (n: number) => n.toFixed(1);
   return {
-    hole: corners.map((c) => c.map((n) => n.toFixed(1)).join()).join(" "),
-    // Each blade's edge runs on to the rim
-    edges: corners.map(([x, y], k) => {
-      const a = (k / BLADES) * Math.PI * 2 + twist + Math.PI / 2 + Math.PI / BLADES;
-      const [dx, dy] = [Math.cos(a), Math.sin(a)];
-      const dot = x * dx + y * dy;
-      const far = -dot + Math.sqrt(Math.max(0, dot * dot + 56 * 56 - x * x - y * y));
-      return `M${x.toFixed(1)} ${y.toFixed(1)}L${(x + dx * far).toFixed(1)} ${(y + dy * far).toFixed(1)}`;
-    }).join(""),
+    hole: corners.map((c) => c.map(f).join()).join(" "),
+    edges: corners.map(([x, y], k) => `M${f(x)} ${f(y)}L${f(ends[k][0])} ${f(ends[k][1])}`).join(""),
+    // Each blade: from its corner out to the rim, round the rim to the next blade's
+    // edge, and back in along that edge
+    blades: corners.map(([x, y], k) => {
+      const n = (k + 1) % BLADES;
+      return `M${f(x)} ${f(y)}L${f(ends[k][0])} ${f(ends[k][1])}A${RIM} ${RIM} 0 0 1 ${f(ends[n][0])} ${f(ends[n][1])}L${f(corners[n][0])} ${f(corners[n][1])}Z`;
+    }),
   };
 }
 
-// Goes inside an <svg>, centered on 0,0.
+// Goes inside an <svg>, centered on 0,0. A machined iris: a brushed steel housing with
+// a bevel, dark anodised blades that catch the light one by one, and a hole with depth.
 export function Iris({ open }: IrisProps) {
-  const { hole, edges } = irisShape(open);
+  const { hole, edges, blades } = irisShape(open);
   return (
     <>
-      <radialGradient id="iris-blades"><stop offset="0.2" stopColor="var(--color-text-secondary)" /><stop offset="1" stopColor="var(--color-device)" /></radialGradient>
-      <circle r="66" className="spout-ring" />
-      <circle r="56" fill="url(#iris-blades)" />
-      <path data-iris="edges" d={edges} className="spout-edges" />
-      <polygon data-iris="hole" points={hole} className="spout-hole" />
-      <circle r="56" className="spout-lip" />
+      <defs>
+        <linearGradient id="iris-housing" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="var(--color-bg-primary)" />
+          <stop offset="0.45" stopColor="var(--color-border)" />
+          <stop offset="0.55" stopColor="var(--color-device)" />
+          <stop offset="1" stopColor="var(--color-border)" />
+        </linearGradient>
+        <linearGradient id="iris-bevel" x1="1" y1="1" x2="0" y2="0">
+          <stop offset="0" stopColor="var(--color-bg-primary)" />
+          <stop offset="1" stopColor="var(--color-text-secondary)" />
+        </linearGradient>
+        <linearGradient id="iris-blade-a" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="var(--color-text-secondary)" />
+          <stop offset="1" stopColor="var(--color-text-primary)" />
+        </linearGradient>
+        <linearGradient id="iris-blade-b" x1="1" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="var(--color-device)" />
+          <stop offset="1" stopColor="var(--color-text-primary)" />
+        </linearGradient>
+        <radialGradient id="iris-depth">
+          <stop offset="0.55" stopColor="var(--color-text-primary)" />
+          <stop offset="1" stopColor="var(--color-text-primary)" stopOpacity="0.6" />
+        </radialGradient>
+      </defs>
+      <circle r="68" fill="url(#iris-housing)" className="iris-housing" />
+      <circle r="60" className="iris-bevel" />
+      <g data-iris="blades">
+        {blades.map((d, k) => <path key={k} d={d} className={`iris-blade iris-blade-${k % 2 ? "a" : "b"}`} />)}
+      </g>
+      <path data-iris="edges" d={edges} className="iris-edges" />
+      <polygon data-iris="hole" points={hole} fill="url(#iris-depth)" />
+      <circle r="57" className="iris-lip" />
     </>
   );
 }
