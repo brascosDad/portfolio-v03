@@ -470,6 +470,22 @@ export function Desk({ ref, figure }: DeskProps) {
     if (!canvas) return;
     if (steam.current) puff.current = steamer(steam.current);
     arms.current = puppet(canvas, PHOTO, LIMBS, () => canvas.classList.add("ready"));
+    // If the browser takes the graphics away (it can, when another 3D scene starts),
+    // the pictures of my arms come back at once, and the bending ones are rebuilt when
+    // the graphics return. My arm should never just vanish.
+    const lost = (e: Event) => {
+      e.preventDefault();
+      canvas.classList.remove("ready");
+    };
+    const restored = () => {
+      arms.current = puppet(canvas, PHOTO, LIMBS, () => canvas.classList.add("ready"));
+    };
+    canvas.addEventListener("webglcontextlost", lost);
+    canvas.addEventListener("webglcontextrestored", restored);
+    return () => {
+      canvas.removeEventListener("webglcontextlost", lost);
+      canvas.removeEventListener("webglcontextrestored", restored);
+    };
   }, []);
 
   useEffect(() => {
