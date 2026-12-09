@@ -39,6 +39,8 @@ export function WalkthroughCard({ item }: { item: Walkthrough }) {
           {recorded && !noPoster && (
             // eslint-disable-next-line @next/next/no-img-element
             <img
+              loading="lazy"
+              decoding="async"
               ref={(el) => {
                 if (el?.complete && el.naturalWidth === 0) setNoPoster(true);
               }}

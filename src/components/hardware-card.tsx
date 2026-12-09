@@ -22,6 +22,8 @@ export function HardwareCard({ item }: HardwareCardProps) {
       <div className="absolute inset-0 bg-bg-secondary" />
       {item.image && (
         <img
+          loading="lazy"
+          decoding="async"
           src={item.image}
           alt={item.name}
           className="absolute inset-0 w-full h-full object-contain"

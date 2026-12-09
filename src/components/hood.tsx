@@ -131,6 +131,15 @@ export function Hood() {
   };
 
   useEffect(() => {
+    // Download the 3D code once the page has loaded, without building anything, so a
+    // slow connection isn't what you wait on when you pull the handle
+    const fetchLater = () => setTimeout(() => void import("@/lib/engine-bay"), 2000);
+    if (document.readyState === "complete") fetchLater();
+    else addEventListener("load", fetchLater, { once: true });
+    return () => removeEventListener("load", fetchLater);
+  }, []);
+
+  useEffect(() => {
     // Start building when the pointer comes near the handle
     const near = (e: PointerEvent) => {
       const handle = document.querySelector(".hood-pull")?.getBoundingClientRect();
@@ -280,10 +289,23 @@ export function Hood() {
 
     // The sheets start moving at once. The machinery's almost always built already; if
     // not, it's finished while the white sheet is still lifting.
-    void prepare();
-    const began = performance.now();
+    // The hood pops and sits ajar straight away. It only lifts once the machinery under
+    // it is ready, so on a slow connection you never see an empty bay; the clock just
+    // waits at "ajar" until it is.
+    let failed = false;
+    prepare().catch(() => { failed = true; });
+    let then = performance.now();
+    let s = 0;
+    let waited = 0;
     const step = (t: number) => {
-      const s = (t - began) / 1000;
+      const dt = (t - then) / 1000;
+      then = t;
+      if (failed) return setOpen(false); // no 3D here: just shut it again
+      const hold = WHITE.after - 0.05;
+      // Built, and either its graphics are ready or it's had a moment to get there
+      const ready = !!bay.current && (!building.current || waited > 1.5);
+      if (s + dt >= hold && !ready) waited += dt;
+      s = ready || s + dt < hold ? s + dt : Math.max(s, hold);
       const gray = both ? GRAY : { ...GRAY, after: WHITE.after };
       if (still) lift(both ? WHITE.open : 0, GRAY.open, CAMERA);
       else lift(both ? swing(s, WHITE) : 0, s > gray.after - 0.5 ? swing(s, gray) : 0, CAMERA * ease((s - WHITE.after) / 3));
