@@ -283,8 +283,11 @@ export function Hood() {
     addEventListener("wheel", wheel, { passive: true });
     addEventListener("touchstart", touchStart, { passive: true });
     addEventListener("touchmove", touchMove, { passive: true });
-    const wide0 = innerWidth;
-    const resized = () => { if (innerWidth !== wide0) leave(); };
+    // The bay is laid out for this window. If the window changes size (minimising and
+    // coming back can do it), shut the hood rather than show it squashed. A phone's
+    // address bar sliding a little doesn't count.
+    const [wide0, tall0] = [innerWidth, innerHeight];
+    const resized = () => { if (innerWidth !== wide0 || Math.abs(innerHeight - tall0) > 80) leave(); };
     addEventListener("resize", resized);
 
     // The sheets start moving at once. The machinery's almost always built already; if
