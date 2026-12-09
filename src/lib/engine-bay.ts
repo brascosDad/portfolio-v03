@@ -27,7 +27,7 @@ export interface BayPose {
   grayFlipped: boolean;
 }
 
-export type BayPick = { kind: "drink" | "pen" | "pick" | "gear" | "lid"; id: string };
+export type BayPick = { kind: "drink" | "pen" | "pick" | "gear" | "lid" | "manual"; id: string };
 
 const DEPTH = 230;
 const rad = (d: number) => (d * Math.PI) / 180;
@@ -189,7 +189,7 @@ export function createBay(canvas: HTMLCanvasElement, l: BayLayout, onPick: (p: B
   };
 
   // Motor and gearhead
-  const [mx, my] = at(l.elbow, bh * 0.66);
+  const [mx, my] = at(l.elbow, bh * 0.56);
   const M = 118 * unit;
   washerPlate(mx, my, M * 2.24, M * 2.24);
   const motor = new THREE.Group();
@@ -229,49 +229,24 @@ export function createBay(canvas: HTMLCanvasElement, l: BayLayout, onPick: (p: B
   disc(30 * unit, 44, 14, steel, gear);
   clickable(gearBody, { kind: "gear", id: "" });
   anchor("motor", 0, -M * 1.5, -DEPTH + 60, motor);
-  // Wires to the wall
-  [[0xb3261e, 10], [0x111111, -10], [0xe8e8e8, 30]].forEach(([c, o]) =>
-    tube([[mx - M * 0.9, my + o, -DEPTH + 70], [mx - M * 1.35, my + o * 1.5, -DEPTH + 60], [-bw / 2 + 60, my + 46 + o, -DEPTH + 50], [-bw / 2 - 4, my + 40 + o, -DEPTH + 60]], 5, paint(c, 0.6)));
-
   // Reservoirs, pump and the tube that fills my cup
   const liquid: Record<string, number> = { espresso: 0x2a150a, matcha: 0x7fa32b, beer: 0xe39a12 };
-  const [ux, uy] = at(l.iris, bh * 0.72);
-  const U = 82 * unit;
-  washerPlate(ux, uy, U * 2.6, U * 2.9);
-  add(bay, new RoundedBoxGeometry(U * 2, U * 2.3, 120, 5, 16), white, ux, uy, -DEPTH + 74);
-  add(bay, new RoundedBoxGeometry(U * 2.02, 16, 122, 3, 6), orange, ux, uy - U * 0.82, -DEPTH + 74);
-  const collar = add(bay, new THREE.TorusGeometry(44 * unit, 10, 18, 48), steel, ux, uy, -DEPTH + 138);
-  collar.castShadow = false;
-  // The pipe that comes up through the iris, seen from above: a gooseneck, its rings, and
-  // the drink down the middle
-  const pipeTop = -28;
-  for (let z = -DEPTH + 136; z < pipeTop; z += 9) {
-    const ringOf = add(bay, new THREE.CylinderGeometry(25 * unit, 25 * unit, 6.5, 40, 1), steel, ux, uy, z);
-    ringOf.rotation.x = Math.PI / 2;
-  }
-  const nozzle = add(bay, new THREE.TorusGeometry(24 * unit, 7 * unit, 18, 48), paint(0x55585c, 0.3, 0.9), ux, uy, pipeTop);
-  nozzle.castShadow = false;
-  const level = add(bay, new THREE.CylinderGeometry(18 * unit, 18 * unit, 4, 40), paint(liquid.espresso, 0.15), ux, uy, pipeTop + 3);
-  level.rotation.x = Math.PI / 2;
-  anchor("pump", ux, uy - U * 1.75, -DEPTH + 20);
-  // Three jars standing on the floor, so from above you look down into them
-  const tankAt = Math.min(ux, bw / 2 - 560 * unit);
   const surfaceArt = (id: string) => {
     const c = document.createElement("canvas");
     c.width = c.height = 256;
     const x = c.getContext("2d")!;
-    const tone: Record<string, string[]> = { espresso: ["#3b1f10", "#8a5427", "#c08a4e"], matcha: ["#8aa83a", "#a3bd57", "#c3d58b"], beer: ["#f3e6c4", "#fdf6e3", "#ffffff"] };
+    const tone: Record<string, string[]> = { espresso: ["#3b1f10", "#8a5427", "#c08a4e"], matcha: ["#7fa32b", "#a3bd57", "#c3d58b"], beer: ["#e39a12", "#f3e6c4", "#ffffff"] };
     const [mid, edge, froth] = tone[id];
     const g = x.createRadialGradient(128, 128, 10, 128, 128, 128);
     g.addColorStop(0, mid);
-    g.addColorStop(0.72, mid);
+    g.addColorStop(id === "beer" ? 0.45 : 0.72, mid);
     g.addColorStop(0.95, edge);
     x.fillStyle = g;
     x.fillRect(0, 0, 256, 256);
     x.fillStyle = froth;
     for (let i = 0; i < 260; i++) {
       const a = i * 2.39996;
-      const d = id === "beer" ? Math.sqrt(i / 260) * 124 : 92 + ((i * 53) % 34);
+      const d = id === "beer" ? 70 + Math.sqrt(i / 260) * 54 : 92 + ((i * 53) % 34);
       x.globalAlpha = 0.15 + ((i * 37) % 50) / 100;
       x.beginPath();
       x.arc(128 + Math.cos(a) * d, 128 + Math.sin(a) * d, 1.5 + ((i * 29) % 40) / 10, 0, 7);
@@ -281,12 +256,111 @@ export function createBay(canvas: HTMLCanvasElement, l: BayLayout, onPick: (p: B
     t.colorSpace = THREE.SRGBColorSpace;
     return t;
   };
+  const [ux, uy] = at(l.iris, bh * 0.64);
+  const U = 82 * unit;
+  const F = -DEPTH; // the floor
+  washerPlate(ux, uy, U * 2.6, U * 2.9);
+  add(bay, new RoundedBoxGeometry(U * 2, U * 2.3, 120, 5, 16), white, ux, uy, F + 74);
+  add(bay, new RoundedBoxGeometry(U * 2.02, 16, 122, 3, 6), orange, ux, uy - U * 0.82, F + 74);
+  const collar = add(bay, new THREE.TorusGeometry(44 * unit, 10, 18, 48), steel, ux, uy, F + 138);
+  collar.castShadow = false;
+  // The gooseneck that comes up through the iris, seen from straight above: its rings
+  // stacked, the nozzle, and the drink down the middle
+  const pipeTop = -28;
+  for (let z = F + 136; z < pipeTop; z += 9) {
+    const ringOf = add(bay, new THREE.CylinderGeometry(25 * unit, 25 * unit, 6.5, 40, 1), steel, ux, uy, z);
+    ringOf.rotation.x = Math.PI / 2;
+  }
+  const nozzle = add(bay, new THREE.TorusGeometry(24 * unit, 7 * unit, 18, 48), paint(0x55585c, 0.3, 0.9), ux, uy, pipeTop);
+  nozzle.castShadow = false;
+  const level = add(bay, new THREE.CylinderGeometry(18 * unit, 18 * unit, 4, 40), paint(liquid.espresso, 0.15), ux, uy, pipeTop + 3);
+  level.rotation.x = Math.PI / 2;
+
+  // Cables lie on the floor, held down by clips, and turn corners the way a cable does.
+  const cable = (points: [number, number][], color: number, r = 5, z = F + 8) => {
+    const pts = points.map(([x, y]) => at(x, y));
+    const smooth: [number, number, number][] = [];
+    pts.forEach(([x, y], i) => {
+      if (i === 0 || i === pts.length - 1) return smooth.push([x, y, z]);
+      const [px0, py0] = pts[i - 1];
+      const [nx0, ny0] = pts[i + 1];
+      const k = 18 * unit;
+      const lenA = Math.hypot(x - px0, y - py0) || 1;
+      const lenB = Math.hypot(nx0 - x, ny0 - y) || 1;
+      smooth.push([x - ((x - px0) / lenA) * k, y - ((y - py0) / lenA) * k, z]);
+      smooth.push([x + ((nx0 - x) / lenB) * k, y + ((ny0 - y) / lenB) * k, z]);
+    });
+    tube(smooth, r, paint(color, 0.6));
+    // A clip partway along the longest run
+    let best = 0;
+    for (let i = 1; i < pts.length; i++) if (Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]) > Math.hypot(pts[best + 1][0] - pts[best][0], pts[best + 1][1] - pts[best][1])) best = i - 1;
+    const [c0, c1] = [pts[best], pts[best + 1]];
+    const clip = add(bay, new RoundedBoxGeometry(c0[0] === c1[0] ? 24 : 10, c0[0] === c1[0] ? 10 : 24, 12, 2, 3), steel, (c0[0] + c1[0]) / 2, (c0[1] + c1[1]) / 2, z + 2);
+    clip.castShadow = false;
+  };
+  const RED = 0xb3261e, BLACK = 0x161616, GRAY_WIRE = 0x8d9196;
+
+  // Modules clip onto one DIN rail along the bottom. The rail's screwed down; they aren't.
+  const railY = bh * 0.79;
+  const [, ry] = at(0, railY);
+  add(bay, new RoundedBoxGeometry(bw - 150, 34 * unit, 8, 2, 2), steel, 0, ry, F + 6);
+  [-1, 0, 1].forEach((k) => bolt(k * (bw / 2 - 100), ry, F + 12, 6));
+  const face = paint(0xc3c6cb, 0.42, 0.6);
+  const onRail = (bx: number, w: number, h: number, tall = 38) => {
+    const [x, y] = at(bx, railY);
+    add(bay, new RoundedBoxGeometry(w, h, tall, 4, 8), paint(0x2f3135, 0.6, 0.3), x, y, F + 10 + tall / 2);
+    add(bay, new RoundedBoxGeometry(w - 14, h - 14, 4, 2, 5), face, x, y, F + 12 + tall);
+    return [x, y, F + 14 + tall] as const;
+  };
+
+  // Power: in through the left wall, to the supply
+  const psuX = Math.max(110 * unit, l.elbow - 150 * unit);
+  const [, , psuTop] = onRail(psuX, 130 * unit, 110 * unit, 46);
+  const psuLed = add(bay, new THREE.SphereGeometry(6 * unit, 16, 12), new THREE.MeshStandardMaterial({ color: 0x3a3a3a, emissive: 0x33ff66, emissiveIntensity: 0.8 }), ...at(psuX + 38 * unit, railY - 34 * unit), psuTop);
+  psuLed.castShadow = false;
+  const vents = at(psuX - 10 * unit, railY + 14 * unit);
+  for (let i = 0; i < 5; i++) add(bay, new RoundedBoxGeometry(70 * unit, 5, 3, 1, 1), dark, vents[0], vents[1] + (i - 2) * 11 * unit, psuTop);
+  cable([[-10, railY - 18 * unit], [psuX - 65 * unit, railY - 18 * unit]], BLACK, 7);
+  cable([[-10, railY - 6 * unit], [psuX - 65 * unit, railY - 6 * unit]], RED, 7);
+
+  // The controller is the brain: the drawing dial is on it, and everything that moves
+  // is wired to it.
+  const ctlX = mixTo(l.elbow + 140 * unit, l.iris - 90 * unit, 0.5);
+  const [kx, ky, ctlTop] = onRail(ctlX, 290 * unit, 150 * unit, 40);
+  cable([[psuX + 65 * unit, railY + 20 * unit], [ctlX - 145 * unit, railY + 20 * unit]], RED, 6);
+  cable([[psuX + 65 * unit, railY + 32 * unit], [ctlX - 145 * unit, railY + 32 * unit]], BLACK, 6);
+
+  // Drinks: three jars feed a selector valve, the valve feeds the pump, the pump fills
+  // my cup.
+  const tankY = bh * 0.2;
+  const valveY = bh * 0.41;
+  const [vx, vy] = at(l.iris, valveY);
+  const VW = 290 * unit;
+  const VH = 112 * unit;
+  add(bay, new RoundedBoxGeometry(VW, VH, 40, 4, 10), paint(0x2f3135, 0.6, 0.3), vx, vy, F + 30);
+  add(bay, new RoundedBoxGeometry(VW - 14, VH - 14, 4, 2, 6), face, vx, vy, F + 52);
+  [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([sx, sy]) => bolt(vx + sx * (VW / 2 - 16), vy + sy * (VH / 2 - 16), F + 56, 5));
+  const inletX = (i: number) => vx + (i - 1) * 92 * unit;
+  // Down to the pump
+  tube([[vx, vy - VH / 2 + 4, F + 30], [vx, uy + U * 1.15 - 2, F + 30]], 14 * unit, steel);
+  // The valve handle points at the jar it's drawing from
+  const valve = new THREE.Group();
+  valve.position.set(vx, vy - 24 * unit, F + 58);
+  bay.add(valve);
+  disc(16 * unit, 10, 4, steel, valve);
+  const lever = add(valve, new RoundedBoxGeometry(16 * unit, 62 * unit, 10, 2, 4), dark, 0, 30 * unit, 10);
+  const grip = add(valve, new RoundedBoxGeometry(18 * unit, 22 * unit, 14, 2, 6), orange, 0, 54 * unit, 12);
+  [lever, grip].forEach((o) => clickable(o, { kind: "drink", id: "" }));
+  DRINKS.forEach(({ id }, i) => anchor(`drink-${id}`, inletX(i), vy + 30 * unit, F + 56));
+  // Wired to the controller, so the dial can also switch it
+  cable([[l.iris - 132 * unit, valveY + 20 * unit], [ctlX + 100 * unit, valveY + 20 * unit], [ctlX + 100 * unit, railY - 80 * unit]], GRAY_WIRE, 4);
+
   const tanks = DRINKS.map(({ id }, i) => {
-    const x = tankAt + (i - 1) * 176 * unit;
-    const y = at(0, bh * 0.27)[1];
-    const [r, tall] = [66 * unit, 168];
+    const x = ux + (i - 1) * 156 * unit;
+    const y = at(0, tankY)[1];
+    const [r, tall] = [58 * unit, 168];
     const tank = new THREE.Group();
-    tank.position.set(x, y, -DEPTH);
+    tank.position.set(x, y, F);
     bay.add(tank);
     const upright = (top: number, bottom: number, h: number, z: number, m: THREE.Material, openEnded = false) => {
       const c = add(tank, new THREE.CylinderGeometry(top, bottom, h, 56, 1, openEnded), m, 0, 0, z);
@@ -299,35 +373,52 @@ export function createBay(canvas: HTMLCanvasElement, l: BayLayout, onPick: (p: B
     const glass = upright(r, r, tall, 14 + tall / 2, new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.05, transparent: true, opacity: 0.28, clearcoat: 1, side: THREE.DoubleSide, depthWrite: false }), true);
     glass.castShadow = false;
     const lip = add(tank, new THREE.TorusGeometry(r, 6, 16, 64), steel, 0, 0, tall + 14);
-    const lamp = add(tank, new THREE.SphereGeometry(10 * unit, 24, 16), new THREE.MeshStandardMaterial({ color: 0x444444, roughness: 0.3 }), 0, -r * 1.02, 34);
-    // Valve and hose at the foot
-    const spigot = add(tank, new THREE.CylinderGeometry(14 * unit, 14 * unit, 44 * unit, 24), steel, 0, -r * 1.3, 30);
+    const spigot = add(tank, new THREE.CylinderGeometry(12 * unit, 12 * unit, 36 * unit, 24), steel, 0, -r * 1.25, 24);
     spigot.castShadow = true;
     const bubbles = Array.from({ length: 10 }, (_, j) => {
       const b = add(tank, new THREE.SphereGeometry((3 + (j % 3)) * unit, 12, 8), new THREE.MeshStandardMaterial({ color: 0xffffff, transparent: true, opacity: 0.6 }), Math.cos(j * 2.4) * r * 0.2 * ((j % 4) + 1), Math.sin(j * 2.4) * r * 0.2 * ((j % 4) + 1), tall - 20);
       b.castShadow = false;
       return b;
     });
-    const hose = new THREE.MeshPhysicalMaterial({ color: 0xdddddd, roughness: 0.2, transparent: true, opacity: 0.5, clearcoat: 1 });
-    const mouth = y - r * 1.55;
-    const inlet: [number, number, number] = [ux + (i - 1) * 40 * unit, uy + U * 1.1, -DEPTH + 60];
-    const pipe = tube([[x, mouth, -DEPTH + 30], [x, mouth - 50 * unit, -DEPTH + 30], [mixTo(x, inlet[0], 0.75), inlet[1] + 70 * unit, -DEPTH + 46], [inlet[0], inlet[1] + 24 * unit, -DEPTH + 60], inlet], 11 * unit, hose);
+    // The hose is the drink's own color, the whole way to the valve
+    const hoseColor = new THREE.Color(liquid[id]).lerp(new THREE.Color(0xffffff), id === "espresso" ? 0.15 : 0);
+    const hose = new THREE.MeshPhysicalMaterial({ color: hoseColor, roughness: 0.3, clearcoat: 1 });
+    const mouth = y - r * 1.45;
+    const into = vy + VH / 2 - 4;
+    const pipe = tube([[x, mouth, F + 24], [x, mixTo(mouth, into, 0.45), F + 24], [inletX(i), mixTo(mouth, into, 0.7), F + 28], [inletX(i), into, F + 30]], 10 * unit, hose);
     [juice, surface, glass, lip, pipe].forEach((o) => clickable(o, { kind: "drink", id }));
-    anchor(`drink-${id}`, 0, r * 1.72, 60, tank);
-    return { id, lamp, hose, bubbles, surface, tall };
+    return { id, bubbles, surface, tall };
   });
 
-  // Pens in a rack on the right wall
+  // The other arm: a servo that lifts my cup, run off the controller
+  const [sx0, sy0] = at(Math.max(l.elbow + 200 * unit, l.iris - 330 * unit), bh * 0.34);
+  add(bay, new RoundedBoxGeometry(86 * unit, 46 * unit, 44, 3, 6), dark, sx0, sy0, F + 22);
+  [-1, 1].forEach((k) => add(bay, new RoundedBoxGeometry(14 * unit, 58 * unit, 6, 1, 2), dark, sx0 + k * 50 * unit, sy0, F + 6));
+  disc(12 * unit, 10, 0, steel, bay).position.set(sx0 + 20 * unit, sy0, F + 48);
+  const horn = new THREE.Group();
+  horn.position.set(sx0 + 20 * unit, sy0, F + 54);
+  bay.add(horn);
+  add(horn, new RoundedBoxGeometry(14 * unit, 64 * unit, 5, 1, 4), orange, 0, 24 * unit, 0);
+  const servoBX = (sx0 + bw / 2) / unit;
+  cable([[servoBX * unit - 20 * unit, bh * 0.34 + 23 * unit], [servoBX * unit - 20 * unit, railY - 80 * unit]], GRAY_WIRE, 4);
+
+  // Motor, wired to the controller
+  cable([[l.elbow + 60 * unit, bh * 0.56 + 118 * unit], [l.elbow + 60 * unit, railY - 96 * unit], [ctlX - 100 * unit, railY - 96 * unit], [ctlX - 100 * unit, railY - 80 * unit]], RED, 5);
+  cable([[l.elbow + 80 * unit, bh * 0.56 + 118 * unit], [l.elbow + 80 * unit, railY - 104 * unit], [ctlX - 80 * unit, railY - 104 * unit], [ctlX - 80 * unit, railY - 80 * unit]], BLACK, 5);
+  // Pump, wired to the controller
+  cable([[l.iris - 72 * unit, bh * 0.64 + 40 * unit], [ctlX + 120 * unit, bh * 0.64 + 40 * unit], [ctlX + 120 * unit, railY - 80 * unit]], RED, 5);
+
+  // Pens lie in clips in a tray, up out of the way of the hood's struts
   const inkOf = (id: string) => l.color(id === "marker" ? "--color-accent" : `--ink-${id}`);
-  const [, rackTop] = at(0, bh * 0.14);
-  const rackX = bw / 2 - 46;
-  const gap = 86 * unit;
-  add(bay, new RoundedBoxGeometry(78, gap * 4 + 24, 110, 4, 10), dark, rackX, rackTop - gap * 1.5, -DEPTH + 60);
+  const trayX = at(bw - 220 * unit, 0)[0];
+  const penY = (i: number) => at(0, bh * 0.12 + i * 66 * unit)[1];
+  add(bay, new RoundedBoxGeometry(210 * unit, 66 * unit * 4 + 10, 20, 3, 10), dark, trayX, mixTo(penY(0), penY(3), 0.5), F + 10);
   const pens = PENS.map(({ id }, i) => {
     const pen = new THREE.Group();
-    const y = rackTop - i * gap;
-    pen.position.set(rackX - 20, y, -DEPTH + 118);
+    const y = penY(i);
+    pen.position.set(trayX + 80 * unit, y, F + 40);
     bay.add(pen);
+    [-40, 50].forEach((dx) => add(bay, new RoundedBoxGeometry(12 * unit, 44 * unit, 30, 2, 3), steel, trayX + dx * unit, y, F + 30));
     const ink = paint(inkOf(id), 0.4);
     const rod = (r1: number, r2: number, from: number, to: number, material: THREE.Material, sides = 32) => {
       const g = new THREE.CylinderGeometry(r1 * unit, r2 * unit, (to - from) * unit, sides);
@@ -336,74 +427,114 @@ export function createBay(canvas: HTMLCanvasElement, l: BayLayout, onPick: (p: B
       clickable(m, { kind: "pen", id });
     };
     if (id === "marker") {
-      rod(17, 17, -20, 120, white);
-      rod(17.4, 17.4, -20, 60, ink);
-      rod(9, 16, 120, 142, white);
-      rod(7, 8, 142, 164, ink);
+      rod(15, 15, -20, 120, white);
+      rod(15.4, 15.4, -20, 60, ink);
+      rod(8, 14, 120, 142, white);
+      rod(6, 7, 142, 164, ink);
     } else if (id === "ballpoint") {
-      rod(11, 11, -20, 128, new THREE.MeshPhysicalMaterial({ color: 0xffffff, transparent: true, opacity: 0.45, roughness: 0.1, clearcoat: 1, flatShading: true }), 6);
+      rod(10, 10, -20, 128, new THREE.MeshPhysicalMaterial({ color: 0xffffff, transparent: true, opacity: 0.45, roughness: 0.1, clearcoat: 1, flatShading: true }), 6);
       rod(4, 4, -20, 128, ink);
-      rod(4, 10, 128, 152, ink);
+      rod(4, 9, 128, 152, ink);
       rod(1.5, 3, 152, 164, steel);
     } else if (id === "pencil") {
-      rod(12, 12, -20, 120, new THREE.MeshStandardMaterial({ color: 0xf0b323, roughness: 0.45, flatShading: true }), 6);
-      rod(4, 12, 120, 150, paint(l.color("--ink-wood"), 0.8));
+      rod(11, 11, -20, 120, new THREE.MeshStandardMaterial({ color: 0xf0b323, roughness: 0.45, flatShading: true }), 6);
+      rod(4, 11, 120, 150, paint(l.color("--ink-wood"), 0.8));
       rod(0.6, 4, 150, 164, dark);
     } else {
-      rod(20, 20, -20, 96, ink);
-      rod(13, 19, 96, 128, dark);
-      rod(6, 10, 128, 158, ink, 4);
+      rod(17, 17, -20, 96, ink);
+      rod(12, 16, 96, 128, dark);
+      rod(6, 9, 128, 158, ink, 4);
     }
-    anchor(`pen-${id}`, -78 * unit, -36 * unit, 0, pen);
-    return { id, pen, x: pen.position.x };
+    return { id, pen, z: pen.position.z };
   });
 
-  // The drawing selector
-  const [kx, ky] = [mixTo(mx, ux, 0.53), at(0, bh * 0.74)[1]];
-  washerPlate(kx, ky, 160 * unit, 160 * unit);
+  // Pen buttons, one per pen, on their own module
+  const penX = Math.min(bw - 215 * unit, l.iris + 265 * unit);
+  const [px0, , penTop] = onRail(penX, 372 * unit, 116 * unit, 36);
+  const buttons = PENS.map(({ id }, i) => {
+    const bx = px0 + (i - 1.5) * 86 * unit;
+    const by = at(0, railY - 16 * unit)[1];
+    add(bay, new THREE.TorusGeometry(19 * unit, 3, 10, 36), steel, bx, by, penTop + 1);
+    const cap = add(bay, new THREE.CylinderGeometry(15 * unit, 15 * unit, 14, 36), paint(inkOf(id), 0.45), bx, by, penTop + 6);
+    cap.rotation.x = Math.PI / 2;
+    clickable(cap, { kind: "pen", id });
+    const led = add(bay, new THREE.SphereGeometry(4 * unit, 12, 8), new THREE.MeshStandardMaterial({ color: 0x444444, roughness: 0.3 }), bx + 22 * unit, by + 18 * unit, penTop + 2);
+    led.castShadow = false;
+    anchor(`pen-${id}`, bx, by - 36 * unit, penTop);
+    return { id, cap, led, z: penTop + 6 };
+  });
+  cable([[ctlX + 145 * unit, railY + 30 * unit], [penX - 186 * unit, railY + 30 * unit]], GRAY_WIRE, 4);
+
+  // The drawing dial, on the controller
   const knob = new THREE.Group();
-  knob.position.set(kx, ky, -DEPTH + 14);
+  knob.position.set(kx, ky - 14 * unit, ctlTop);
   bay.add(knob);
-  const K = 50 * unit;
-  const grip = new THREE.Shape();
+  const K = 40 * unit;
+  const knurl = new THREE.Shape();
   for (let i = 0; i <= 120; i++) {
     const a = (i / 120) * Math.PI * 2;
-    const r = K + Math.cos(a * 30) * 2.4 * unit;
-    if (i) grip.lineTo(Math.cos(a) * r, Math.sin(a) * r);
-    else grip.moveTo(r, 0);
+    const r = K + Math.cos(a * 30) * 2.2 * unit;
+    if (i) knurl.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+    else knurl.moveTo(r, 0);
   }
-  const grips = add(knob, new THREE.ExtrudeGeometry(grip, { depth: 62, bevelEnabled: true, bevelSize: 4, bevelThickness: 5, bevelSegments: 3 }), paint(0x202225, 0.5, 0.4));
-  const cap = disc(K * 0.8, 6, 70, paint(0xb9bdc2, 0.32, 0.95), knob);
-  add(knob, new RoundedBoxGeometry(8 * unit, K * 0.62, 6, 2, 3), orange, 0, K * 0.42, 75);
+  const grips = add(knob, new THREE.ExtrudeGeometry(knurl, { depth: 40, bevelEnabled: true, bevelSize: 3, bevelThickness: 4, bevelSegments: 3 }), paint(0x202225, 0.5, 0.4));
+  const cap = disc(K * 0.78, 6, 46, paint(0xb9bdc2, 0.32, 0.95), knob);
+  add(knob, new RoundedBoxGeometry(7 * unit, K * 0.62, 6, 2, 3), orange, 0, K * 0.42, 50);
   [grips, cap].forEach((o) => clickable(o, { kind: "pick", id: "" }));
-  const spread = 52;
+  const spread = 40;
   PICKS.forEach(({ id }, i) => {
     const a = rad(90 - (i - 2) * spread);
-    anchor(`pick-${id}`, kx + Math.cos(a) * 138 * unit, ky + Math.sin(a) * 128 * unit, -DEPTH + 14);
+    anchor(`pick-${id}`, kx + Math.cos(a) * 92 * unit, ky - 14 * unit + Math.sin(a) * 74 * unit, ctlTop);
   });
+  const ctlLed = add(bay, new THREE.SphereGeometry(5 * unit, 12, 8), new THREE.MeshStandardMaterial({ color: 0x3a3a3a, emissive: 0x33ff66, emissiveIntensity: 0.8 }), kx + 120 * unit, ky + 62 * unit, ctlTop);
+  ctlLed.castShadow = false;
 
-  // Maker's plate
-  const plateArt = document.createElement("canvas");
-  plateArt.width = 640;
-  plateArt.height = 300;
-  const ctx = plateArt.getContext("2d")!;
-  ctx.fillStyle = "#c9ccd0";
-  ctx.fillRect(0, 0, 640, 300);
-  ctx.strokeStyle = ctx.fillStyle = "#222";
-  ctx.lineWidth = 5;
-  ctx.strokeRect(20, 20, 600, 260);
-  const face = getComputedStyle(document.body).fontFamily;
-  ctx.font = `700 62px ${face}`;
-  ctx.fillText("Ernest Son", 52, 112);
-  ctx.font = `400 34px ${face}`;
-  ctx.fillText("Mechanical engineering, then UX.", 52, 176);
-  ctx.fillText("Designed and built in Atlanta.", 52, 226);
-  const map = new THREE.CanvasTexture(plateArt);
-  map.colorSpace = THREE.SRGBColorSpace;
-  map.anisotropy = 8;
-  const [nx, ny] = at(Math.max(190, l.elbow), bh * 0.23);
-  const plate = add(bay, new THREE.BoxGeometry(270 * unit, 126 * unit, 4), [steel, steel, steel, steel, new THREE.MeshStandardMaterial({ map, roughness: 0.4, metalness: 0.5 }), steel] as unknown as THREE.Material, nx, ny, -DEPTH + 14);
-  plate.castShadow = false;
+  // The owner's manual, left in the bay. Take it out and it opens the page about how
+  // this site is made.
+  const manualArt = document.createElement("canvas");
+  manualArt.width = 480;
+  manualArt.height = 340;
+  const mc = manualArt.getContext("2d")!;
+  mc.fillStyle = "#f4f4f2";
+  mc.fillRect(0, 0, 480, 340);
+  mc.fillStyle = l.color("--color-accent");
+  mc.fillRect(0, 0, 38, 340);
+  mc.fillStyle = "#222";
+  const typeface = getComputedStyle(document.body).fontFamily;
+  mc.font = `700 46px ${typeface}`;
+  mc.fillText("Owner’s", 74, 130);
+  mc.fillText("manual", 74, 182);
+  mc.font = `400 24px ${typeface}`;
+  mc.fillStyle = "#555";
+  mc.fillText("How this page is made", 74, 238);
+  const logoDots: [number, number, number][] = [[78, 78, 46], [68, 188, 36], [0, 132, 20], [188, 68, 36], [178, 178, 46], [256, 128, 20], [128, 0, 16], [128, 256, 16]];
+  const drawLogo = (c: CanvasRenderingContext2D, x: number, y: number, size: number, color: string) => {
+    c.fillStyle = color;
+    logoDots.forEach(([dx, dy, r]) => {
+      c.beginPath();
+      c.arc(x + (dx / 256) * size, y + (dy / 256) * size, (r / 256) * size, 0, 7);
+      c.fill();
+    });
+  };
+  drawLogo(mc, 380, 270, 50, l.color("--color-accent"));
+  const manualMap = new THREE.CanvasTexture(manualArt);
+  manualMap.colorSpace = THREE.SRGBColorSpace;
+  manualMap.anisotropy = 8;
+  const [bookX, bookY] = at(Math.max(150 * unit, l.elbow - 60 * unit), bh * 0.19);
+  const book = add(bay, new THREE.BoxGeometry(200 * unit, 142 * unit, 18), [white, white, white, white, new THREE.MeshStandardMaterial({ map: manualMap, roughness: 0.6 }), white] as unknown as THREE.Material, bookX, bookY, F + 12);
+  book.rotation.z = rad(-6);
+  clickable(book, { kind: "manual", id: "" });
+  anchor("manual", bookX, bookY, F + 22);
+
+  // Stamped into the floor, bottom right: the logo, and nothing else
+  const stamp = document.createElement("canvas");
+  stamp.width = stamp.height = 256;
+  drawLogo(stamp.getContext("2d")!, 0, 0, 256, l.color("--color-accent"));
+  const stampMap = new THREE.CanvasTexture(stamp);
+  stampMap.colorSpace = THREE.SRGBColorSpace;
+  const [lx, ly] = at(bw - 70 * unit, bh - 62 * unit);
+  const mark = add(bay, new THREE.PlaneGeometry(44 * unit, 44 * unit), new THREE.MeshStandardMaterial({ map: stampMap, transparent: true, roughness: 0.6 }), lx, ly, F + 2);
+  mark.castShadow = false;
 
   // The two sheets. Until each one's past edge-on you see the real page, so these only
   // cast its shadow.
@@ -429,18 +560,24 @@ export function createBay(canvas: HTMLCanvasElement, l: BayLayout, onPick: (p: B
   lid.position.x = cx;
   const gearHole = { x: mx, y: my - bh / 2, r: 104 * unit };
   const tubeHole = { x: ux, y: uy - bh / 2, r: 60 * unit };
+  // One clearance hole for each thing that reaches up through the hood: the gear on my
+  // drawing arm, the pipe that fills the cup, and the lever on my other arm
+  const servoHole = { x: sx0 + 20 * unit, y: sy0 - bh / 2, r: 46 * unit };
+  const holes = [gearHole, tubeHole, servoHole];
   const skin = roundedRect(new THREE.Shape(), -bw / 2, -bh, bw, bh, box.radius);
-  skin.holes.push(circle(gearHole.x, gearHole.y, gearHole.r), circle(tubeHole.x, tubeHole.y, tubeHole.r));
-  const lidPaint = paint(0xe6e6e4, 0.55, 0.05);
+  holes.forEach(({ x, y, r }) => skin.holes.push(circle(x, y, r)));
+  // Clean white underneath, so it looks like the table itself opened
+  const lidPaint = paint(0xffffff, 0.6, 0);
   add(lid, new THREE.ExtrudeGeometry(skin, { depth: 10, bevelEnabled: false, curveSegments: 24 }), lidPaint, 0, 0, -10);
   // The pressed frame inside a hood: a border, two cross members and holes to save weight
   const frame = roundedRect(new THREE.Shape(), -bw / 2 + 26, -bh + 26, bw - 52, bh - 52, 24);
   const [fw, fh] = [bw - 52, bh - 52];
-  const windows: [number, number, number, number][] = [[0.03, 0.06, 0.28, 0.36], [0.36, 0.06, 0.28, 0.36], [0.69, 0.06, 0.28, 0.36]];
-  windows.forEach(([x, y, w, h]) => frame.holes.push(roundedRect(new THREE.Path(), -fw / 2 + x * fw, -26 - (y + h) * fh, w * fw, h * fh, 40 * unit)));
-  frame.holes.push(circle(gearHole.x, gearHole.y, gearHole.r), circle(tubeHole.x, tubeHole.y, tubeHole.r));
+  // Just a stiffening rim around the edge. No holes for show: every hole has a job.
+  frame.holes.push(roundedRect(new THREE.Path(), -fw / 2 + 40, -26 - fh + 40, fw - 80, fh - 80, 20));
   add(lid, new THREE.ExtrudeGeometry(frame, { depth: 16, bevelEnabled: true, bevelSize: 6, bevelThickness: 8, bevelSegments: 4, curveSegments: 20 }), paint(0xffffff, 0.5, 0), 0, 0, -34);
-  [gearHole, tubeHole].forEach(({ x, y, r }) => add(lid, new THREE.TorusGeometry(r + 4, 8, 16, 60), rubber, x, y, -42));
+  holes.forEach(({ x, y, r }) => add(lid, new THREE.TorusGeometry(r + 4, 6, 16, 60), paint(0xd9d9d9, 0.6), x, y, -12));
+  const cupLever = add(lid, new RoundedBoxGeometry(14 * unit, servoHole.r * 1.5, 8, 2, 4), orange, servoHole.x, servoHole.y, -20);
+  cupLever.castShadow = false;
   // The iris the pipe comes up through
   for (let k = 0; k < 8; k++) {
     const blade = new THREE.Shape();
@@ -575,16 +712,23 @@ export function createBay(canvas: HTMLCanvasElement, l: BayLayout, onPick: (p: B
       const slot = PICKS.findIndex((x) => x.id === chosen.pick) - 2;
       state.knob += (slot - state.knob) * (1 - Math.exp(-dt * 14));
       knob.rotation.z = rad(-state.knob * spread);
-      pens.forEach(({ id, pen, x }) => {
-        pen.position.x += (x - (id === chosen.pen ? 46 * unit : 0) - pen.position.x) * (1 - Math.exp(-dt * 10));
+      const settle = 1 - Math.exp(-dt * 10);
+      // The chosen pen lifts out of its clips; its button stays pushed in, lit
+      pens.forEach(({ id, pen, z }) => {
+        pen.position.z += (z + (id === chosen.pen ? 22 : 0) - pen.position.z) * settle;
       });
-      tanks.forEach(({ id, lamp, hose, bubbles, surface, tall }) => {
+      buttons.forEach(({ id, cap, led, z }) => {
+        const on = id === chosen.pen;
+        cap.position.z += (z - (on ? 6 : 0) - cap.position.z) * settle;
+        const m = led.material as THREE.MeshStandardMaterial;
+        m.emissive.copy(lit).multiplyScalar(on ? 0.9 : 0);
+      });
+      const tap = DRINKS.findIndex((d) => d.id === chosen.drink) - 1;
+      valve.rotation.z += (-tap * rad(34) - valve.rotation.z) * settle;
+      const servoSwing = Math.sin(seconds * 0.6) * 0.15;
+      horn.rotation.z = servoSwing;
+      tanks.forEach(({ id, bubbles, surface, tall }) => {
         const on = id === chosen.drink;
-        const m = lamp.material as THREE.MeshStandardMaterial;
-        m.color.lerp(on ? lit : new THREE.Color(0x444444), 0.15);
-        m.emissive.copy(lit).multiplyScalar(on ? 0.7 : 0);
-        hose.color.lerp(new THREE.Color(on ? liquid[id] : 0xdddddd), 0.08);
-        hose.opacity += ((on ? 1 : 0.4) - hose.opacity) * 0.08;
         if (on) surface.rotation.z += dt * 0.5; // being drawn down
         bubbles.forEach((b, j) => {
           const u = (seconds * (0.5 + (j % 4) * 0.14) + j * 0.37) % 1;

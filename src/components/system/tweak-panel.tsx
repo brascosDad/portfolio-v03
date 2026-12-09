@@ -104,6 +104,7 @@ const CHOICES = [
   { title: "This page, taken apart", token: "--site-story", options: { On: "block", Off: "none" } },
   { title: "Desk toys: coffee, drawing, papers", token: "--desk-toys", options: { On: "1", Off: "0" } },
   { title: "Hood release", token: "--hood", options: { On: "block", Off: "none" } },
+  { title: "What opens", token: "--hood-sheets", options: { "Just the gray hood": "gray", "White and gray": "both" } },
   { title: "Word toys: designer and builds", token: "--word-toys", options: { On: "1", Off: "0" } },
   { title: "Things I love doing", token: "--hero-loves", options: { On: "block", Off: "none" } },
   { title: "Guitar box", token: "--hero-music", options: { On: "block", Off: "none" } },

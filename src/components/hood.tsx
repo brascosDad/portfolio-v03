@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { DRINKS, engine, PENS, PICKS } from "@/lib/engine";
 import type { BayPick, BayPose, createBay } from "@/lib/engine-bay";
 import { clamp, ease } from "@/lib/motion";
@@ -8,7 +10,13 @@ import { HoodHandle } from "./hood-handle";
 import { IRIS } from "./spout";
 
 const NAV = 72;
-const BREAK = 14; // from the gray to the line where the white ends
+// The white land under the gray matches the land above it, so the opening sits centered
+// in its frame, the way you'd cut it.
+const land = (hero: HTMLElement) => {
+  const box = hero.querySelector(".hero-design")?.getBoundingClientRect();
+  const nav = document.querySelector("nav")?.getBoundingClientRect().bottom ?? NAV;
+  return box ? Math.max(14, Math.round(box.top - nav)) : 14;
+};
 const CAMERA = 90; // how far you step back to look in
 const LENS = 2600;
 // Degrees. The gray opens a little less, so it ends up leaning on the white.
@@ -63,13 +71,38 @@ export function Hood() {
   const pulled = useRef({ from: 0, by: 0, moved: false });
   const bay = useRef<ReturnType<typeof createBay>>(null);
 
+  const router = useRouter();
   const choose = (kind: string, id: string) => {
     if (kind === "lid") setOpen(false);
-    else setChosen((c) => {
-      const next = id || PICKS[(PICKS.findIndex((p) => p.id === c.pick) + 1) % PICKS.length].id;
+    else if (kind === "manual") router.push("/system");
+    else if (kind === "drink" || kind === "pen" || kind === "pick") setChosen((c) => {
+      // Turning the valve or the dial steps to the next one
+      const list = { drink: DRINKS, pen: PENS, pick: PICKS }[kind];
+      const next = id || list[(list.findIndex((p) => p.id === c[kind]) + 1) % list.length].id;
       return { ...c, [kind]: next };
     });
   };
+
+  useEffect(() => {
+    const hero = under.current?.closest<HTMLElement>(".hero");
+    if (!hero) return;
+    // Where the white ends, measured from the hero's top
+    const measure = () => {
+      const box = hero.querySelector(".hero-design")?.getBoundingClientRect();
+      if (box) hero.style.setProperty("--hood-at", `${Math.round(box.bottom - hero.getBoundingClientRect().top + land(hero))}px`);
+    };
+    measure();
+    // The hero settles in after it loads, so check again once it has
+    const later = [400, 1500, 3000].map((ms) => setTimeout(measure, ms));
+    const watch = new ResizeObserver(measure);
+    watch.observe(hero);
+    addEventListener("load", measure);
+    return () => {
+      later.forEach(clearTimeout);
+      watch.disconnect();
+      removeEventListener("load", measure);
+    };
+  }, []);
 
   useEffect(() => {
     Object.assign(engine, chosen);
@@ -110,7 +143,8 @@ export function Hood() {
       part.style.width = `${wide}px`;
       part.style.height = `${tall}px`;
     };
-    const foot = b.bottom + BREAK;
+    const foot = b.bottom + land(hero);
+    const both = getComputedStyle(document.documentElement).getPropertyValue("--hood-sheets").trim() === "both";
     const tall = foot - NAV;
     size(top, NAV, tall);
     size(floor, NAV, tall);
@@ -174,8 +208,9 @@ export function Hood() {
       const began = performance.now();
       const step = (t: number) => {
         const s = (t - began) / 1000;
-        if (still) lift(WHITE.open, GRAY.open, CAMERA);
-        else lift(swing(s, WHITE), s > GRAY.after - 0.5 ? swing(s, GRAY) : 0, CAMERA * ease((s - WHITE.after) / 3));
+        const gray = both ? GRAY : { ...GRAY, after: WHITE.after };
+        if (still) lift(both ? WHITE.open : 0, GRAY.open, CAMERA);
+        else lift(both ? swing(s, WHITE) : 0, s > gray.after - 0.5 ? swing(s, gray) : 0, CAMERA * ease((s - WHITE.after) / 3));
         engine.arm = bay.current!.turn() * 8;
         frame = requestAnimationFrame(step);
       };
@@ -192,12 +227,12 @@ export function Hood() {
       // Gray down, then white. Each one shakes the page a little when it hits.
       const from = pose;
       const start = performance.now();
-      const second = SETTLED + 0.1;
+      const second = from.white > 0 ? SETTLED + 0.1 : 0;
       view.classList.add("shutting");
       const shut = (t: number) => {
         const k = still ? 9 : (t - start) / 1000;
         const shake = [HIT, second + HIT].reduce((sum, hit) => sum + (k > hit ? 5 * Math.exp(-(k - hit) * 14) * Math.cos((k - hit) * 70) : 0), 0);
-        lift(fall(k - second, from.white), fall(k, from.gray), from.camera * (1 - ease((k - second) / (HIT + 0.1))) + shake);
+        lift(from.white > 0 ? fall(k - second, from.white) : 0, fall(k, from.gray), from.camera * (1 - ease((k - second) / (HIT + 0.1))) + shake);
         if (k < second + SETTLED + 0.15) {
           requestAnimationFrame(shut);
           return;
@@ -272,6 +307,7 @@ export function Hood() {
         {group("drink", "What should I drink?", DRINKS)}
         {group("pen", "What should I draw with?", PENS)}
         {group("pick", "What should I draw?", PICKS)}
+        <Link href="/system" data-at="manual" className="hood-manual"><span>Owner’s manual: how this page is made</span></Link>
         <button type="button" className="hood-shut text-small" onClick={() => setOpen(false)}>Shut the hood and watch</button>
       </div>
       <div ref={white} aria-hidden="true" className="hood-white" />

@@ -129,6 +129,7 @@
   --homedepot: three; /* Home Depot phones: three or two */
   --site-story: block; /* the page, taken apart: block or none */
   --hood: block; /* the handle that opens the page: block or none */
+  --hood-sheets: gray; /* what opens: gray (just the hood) or both (white sheet too) */
   --hood-ajar: 34; /* how far the handle hangs open, in degrees */
   --hood-wiggle: 2; /* seconds between wiggles */
   --drink-espresso: #22120a;
@@ -359,7 +360,7 @@ body {
 .hero-cafe:has(.flying) .desk-coaster { opacity: 0; }
 .desk-coaster { transition: opacity 0.2s; }
 .spout { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
-.spout path, .spout ellipse { fill: none; stroke-linejoin: round; }
+.spout path, .spout ellipse, .spout circle:not([class]) { fill: none; stroke-linejoin: round; }
 .spout-ring { fill: var(--color-border); stroke: rgb(0 0 0 / 0.25); stroke-width: 1.5; }
 .spout-edges { stroke: rgb(0 0 0 / 0.45); stroke-width: 1.2; }
 .spout-hole { fill: var(--color-text-primary); }
@@ -376,7 +377,7 @@ body {
 .spout-tip path:nth-child(3) { stroke: var(--color-border); stroke-width: 8; translate: -4px 0; }
 .spout-stream path { stroke: var(--drink); stroke-width: 8; stroke-linecap: round; }
 .spout-stream path:nth-child(2) { stroke: rgb(255 255 255 / 0.35); stroke-width: 2; translate: -1.5px 0; }
-.spout-stream ellipse { stroke: rgb(255 255 255 / 0.8); stroke-width: 1.5; }
+.spout-stream circle { stroke: rgb(255 255 255 / 0.8); stroke-width: 1.5; }
 :root[style*="--desk-toys: 0"] .spout { display: none; }
 @media (max-width: 767px) { .spout { display: none; } }
 
@@ -390,8 +391,8 @@ body {
 .hood-break, .hood-pull { display: none; }
 .hood-under, .hood-stage, .hood-white { position: absolute; visibility: hidden; }
 @media (min-width: 768px) and (min-height: 720px) {
-  .hood-break { display: var(--hood); position: absolute; top: calc(100% + 13px); left: 50%; width: 100vw; translate: -50% 0; height: 1px; background: var(--color-border); }
-  .hood-pull { display: var(--hood); position: absolute; top: calc(100% + 14px); right: 90px; cursor: grab; touch-action: none; }
+  .hood-break { display: var(--hood); position: absolute; top: calc(var(--hood-at, calc(100% + 14px)) - 1px); left: 50%; width: 100vw; translate: -50% 0; height: 1px; background: var(--color-border); }
+  .hood-pull { display: var(--hood); position: absolute; top: var(--hood-at, calc(100% + 14px)); right: 90px; cursor: grab; touch-action: none; }
 }
 .hood-pull:active { cursor: grabbing; }
 /* A hole in the paper, orange underneath, under a flap left ajar so you'll lift it */
@@ -422,11 +423,18 @@ body {
 .hood .hero-design { outline: 2px solid rgb(0 0 0 / 0.3); cursor: default; }
 .hood .hero-design::after { box-shadow: none; }
 .hood-label, .hood-shut { opacity: 0; transition: opacity 0.4s; }
+.hood-stage:not(.open) .hood-manual { visibility: hidden; }
 .hood-stage.open :is(.hood-label, .hood-shut) { opacity: 1; }
-.hood-label { position: absolute; left: 0; top: 0; width: 0; height: 0; cursor: pointer; color: var(--color-bg-primary); }
-.hood-label span { position: absolute; translate: -50% -50%; padding: 5px 10px; border-radius: var(--radius-md); white-space: nowrap; }
-.hood-label:hover span { background: rgb(255 255 255 / 0.15); }
-.hood-label[aria-checked="true"] span { background: var(--color-bg-primary); color: var(--color-text-primary); }
+/* Stamped into the metal next to the thing you turn or press, like a real panel. */
+.hood-label { position: absolute; left: 0; top: 0; width: 0; height: 0; cursor: pointer; color: rgb(0 0 0 / 0.62); }
+.hood-label span { position: absolute; translate: -50% -50%; padding: 2px 4px; font-size: 10px; line-height: 1.1; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; text-align: center; white-space: nowrap; text-shadow: 0 1px 0 rgb(255 255 255 / 0.55), 0 -1px 0 rgb(0 0 0 / 0.25); }
+.hood-label:hover span, .hood-label:focus-visible span { color: rgb(0 0 0 / 0.85); }
+[data-at^="pen-"] span { white-space: normal; width: 64px; }
+.hood-label[aria-checked="true"] span { color: var(--color-accent); text-shadow: 0 1px 0 rgb(255 255 255 / 0.4); }
+.hood-manual { position: absolute; left: 0; top: 0; width: 0; height: 0; opacity: 0; }
+.hood-manual span { position: absolute; translate: -50% -50%; display: block; width: 170px; height: 120px; overflow: hidden; color: transparent; border-radius: 6px; }
+.hood-manual:focus-visible { opacity: 1; }
+.hood-manual:focus-visible span { outline: 2px solid var(--color-accent); outline-offset: 2px; }
 .hood-shut { position: absolute; left: 50%; bottom: var(--shut); translate: -50% 0; padding: 12px 24px; border-radius: var(--radius-sm); background: var(--color-accent); color: var(--color-bg-primary); cursor: pointer; }
 
 .part-cup { position: relative; display: block; width: 62px; height: 52px; margin: 70px 30px 0; }
