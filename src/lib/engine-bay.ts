@@ -795,6 +795,11 @@ export function createBay(canvas: HTMLCanvasElement, l: BayLayout, onPick: (p: B
       (level.material as THREE.MeshStandardMaterial).color.lerp(new THREE.Color(liquid[chosen.drink]), 0.08);
       renderer.render(scene, camera);
     },
+    // Gets the graphics card ready without holding up the page: the browser compiles the
+    // shaders in the background.
+    warm() {
+      return renderer.compileAsync(scene, camera);
+    },
     dispose() {
       canvas.removeEventListener("pointerdown", down);
       canvas.removeEventListener("pointermove", move);

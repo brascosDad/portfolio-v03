@@ -97,9 +97,10 @@ export function Hood() {
     picked.current = (pick: BayPick) => choose(pick.kind, pick.id);
   });
 
-  // The machinery is built ahead of time, while you're reading the page, so pulling the
-  // handle opens the hood straight away. It's kept between openings, and only rebuilt
-  // if the page has changed size.
+  // The machinery is built when your pointer heads for the handle, so pulling it opens
+  // the hood straight away. Its graphics are prepared in the background so the page
+  // never freezes. It's kept between openings, and only rebuilt if the page has
+  // changed size.
   const prepare = () => {
     const hero = document.querySelector<HTMLElement>(".hero");
     const box = hero?.querySelector<HTMLElement>(".hero-design");
@@ -124,19 +125,26 @@ export function Hood() {
       bay.current?.dispose();
       bay.current = createBay(art, { ...layout, color: (t) => styles.getPropertyValue(t).trim() }, (pick) => picked.current(pick));
       bay.current.choose({ pick: engine.pick, pen: engine.pen, drink: engine.drink });
-      // Draw it once now, hidden, so the graphics card has it ready
-      bay.current.render({ white: 0, gray: 0, camera: 0, whiteFlipped: false, grayFlipped: false }, performance.now() / 1000);
+      return bay.current.warm();
     }).finally(() => { building.current = null; });
     return building.current;
   };
 
   useEffect(() => {
-    // Only on screens that show the handle, once the page has settled
-    if (getComputedStyle(document.documentElement).getPropertyValue("--hood").trim() === "none" || !matchMedia("(min-width: 1024px)").matches) return;
-    const idle = (fn: () => void) => ("requestIdleCallback" in window ? requestIdleCallback(fn, { timeout: 4000 }) : setTimeout(fn, 1500));
-    const later = setTimeout(() => idle(() => void prepare()), 2500);
+    // Start building when the pointer comes near the handle
+    const near = (e: PointerEvent) => {
+      const handle = document.querySelector(".hood-pull")?.getBoundingClientRect();
+      if (!handle || !handle.width) return;
+      const dx = Math.max(handle.left - e.clientX, 0, e.clientX - handle.right);
+      const dy = Math.max(handle.top - e.clientY, 0, e.clientY - handle.bottom);
+      if (Math.hypot(dx, dy) < 260) {
+        removeEventListener("pointermove", near);
+        void prepare();
+      }
+    };
+    addEventListener("pointermove", near, { passive: true });
     return () => {
-      clearTimeout(later);
+      removeEventListener("pointermove", near);
       bay.current?.dispose();
       bay.current = null;
     };
@@ -238,9 +246,24 @@ export function Hood() {
     lift(0, 0, 0);
 
     // Start scrolling and the hood just shuts, at once, so the page scrolls as normal.
+    // A trackpad keeps sending scroll for a moment after your fingers lift, so that
+    // tail, and the odd brush of the trackpad, don't count: only a real scroll after
+    // it has opened does.
+    const opened = performance.now();
+    let scrolled = 0;
     const leave = () => {
       quick.current = true;
       setOpen(false);
+    };
+    const wheel = (e: WheelEvent) => {
+      if (performance.now() - opened < 1200) return;
+      scrolled += Math.abs(e.deltaY);
+      if (scrolled > 80) leave();
+    };
+    let touchedAt = 0;
+    const touchStart = (e: TouchEvent) => { touchedAt = e.touches[0]?.clientY ?? 0; };
+    const touchMove = (e: TouchEvent) => {
+      if (Math.abs((e.touches[0]?.clientY ?? 0) - touchedAt) > 40) leave();
     };
     const keys = (e: KeyboardEvent) => {
       if (e.key === "Escape") setOpen(false);
@@ -248,9 +271,12 @@ export function Hood() {
     };
     quick.current = false;
     addEventListener("keydown", keys);
-    addEventListener("wheel", leave, { passive: true });
-    addEventListener("touchmove", leave, { passive: true });
-    addEventListener("resize", leave);
+    addEventListener("wheel", wheel, { passive: true });
+    addEventListener("touchstart", touchStart, { passive: true });
+    addEventListener("touchmove", touchMove, { passive: true });
+    const wide0 = innerWidth;
+    const resized = () => { if (innerWidth !== wide0) leave(); };
+    addEventListener("resize", resized);
 
     // The sheets start moving at once. The machinery's almost always built already; if
     // not, it's finished while the white sheet is still lifting.
@@ -270,9 +296,10 @@ export function Hood() {
       gone = true;
       cancelAnimationFrame(frame);
       removeEventListener("keydown", keys);
-      removeEventListener("wheel", leave);
-      removeEventListener("touchmove", leave);
-      removeEventListener("resize", leave);
+      removeEventListener("wheel", wheel);
+      removeEventListener("touchstart", touchStart);
+      removeEventListener("touchmove", touchMove);
+      removeEventListener("resize", resized);
       engine.arm = 0;
       // Gray down, then white. Each one shakes the page a little when it hits.
       const from = pose;
@@ -314,6 +341,7 @@ export function Hood() {
   };
   const pull = {
     onPointerEnter: () => void prepare(), // in case it isn't built yet
+    onFocus: () => void prepare(),
     onPointerDown: (e: React.PointerEvent<HTMLButtonElement>) => {
       e.currentTarget.setPointerCapture(e.pointerId);
       pulled.current = { from: e.clientY, by: 0, moved: false };
