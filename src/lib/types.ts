@@ -56,6 +56,8 @@ export interface BentoMediaItem {
   componentId?: string;
   // Opens onto the project's own color instead of gray. One per card.
   color?: "homedepot" | "yonas" | "akqa" | "cardlytics" | "autotrader";
+  // Shows a screen recording inside the device it ran on
+  frame?: "laptop" | "desktop";
 }
 
 export interface SolutionImage {

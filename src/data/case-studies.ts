@@ -275,11 +275,10 @@ export const caseStudies: CaseStudy[] = [
       "Data scientists were manually seeking out sources of truth when checking transaction data. Users waited up to three weeks for their data cleaning work to be verified.",
     outcome:
       "Increased task efficiency by 75%. Decreased backlog items by 45%.",
-    bentoLayout: "hero-pair",
+    bentoLayout: "hero-split",
+    // Just the main flow: the validation tool on the desktop it was built for
     bentoMedia: [
-      { type: "component", componentId: "validation-tool", alt: "The validation tool", color: "cardlytics" },
-      { type: "component", componentId: "performance", alt: "Performance", color: "cardlytics" },
-      { type: "component", componentId: "impact", alt: "Impact", color: "cardlytics" },
+      { type: "video", src: "/videos/CDLX-TQ-animation.mov", alt: "The validation tool: working through the queue", frame: "laptop", scale: 1.04 },
     ],
     problemPoints: [
       "Data scientists were manually seeking out sources of truth when checking transaction data",
@@ -349,7 +348,7 @@ export const caseStudies: CaseStudy[] = [
       "Increased filter engagement by 8%. Decreased bounce rate by 3%. Increased conversions by 10%.",
     bentoLayout: "hero-triple",
     bentoMedia: [
-      { type: "video", src: "/videos/AT-SRP-filters.mov", alt: "SRP filters walkthrough", loopDelay: 1000 },
+      { type: "video", src: "/videos/AT-SRP-filters.mov", alt: "SRP filters walkthrough", loopDelay: 1000, frame: "desktop" },
       { type: "image", src: "/images/autotrader/at-mobile-1.png", alt: "Search results", color: "autotrader" },
       { type: "image", src: "/images/autotrader/at-mobile-2.png", alt: "Search filters" },
       { type: "image", src: "/images/autotrader/at-mobile-3.png", alt: "Home screen" },

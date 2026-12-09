@@ -6,6 +6,7 @@ import dynamic from "next/dynamic";
 import { clsx } from "clsx";
 import type { CaseStudy, BentoMediaItem } from "@/lib/types";
 import { Outcomes } from "./outcomes";
+import { DeviceFrame } from "./device-frame";
 import { LazyVideo } from "./lazy-video";
 import { PlaceholderImage } from "./placeholder-image";
 import { ReelPoster } from "./yonas-media/reel/ReelPoster";
@@ -158,6 +159,14 @@ function DelayedVideo({ media, className, style }: { media: BentoMediaItem; clas
 }
 
 function BentoCell({ media }: { media: BentoMediaItem }) {
+  if (media.type === "video" && media.src && media.frame) {
+    return (
+      <DeviceFrame kind={media.frame}>
+        <DelayedVideo media={media} className="block w-full" style={media.scale ? { scale: String(media.scale) } : undefined} />
+      </DeviceFrame>
+    );
+  }
+
   if (media.type === "video" && media.src) {
     const hasTransform = media.scale || media.translateY;
     return (
@@ -310,7 +319,7 @@ export function WorkCard({ study }: WorkCardProps) {
         {layout !== "side-by-side" && layout !== "phones" && (
           <div
             data-color={media[0].color}
-            className={clsx("md:col-span-2 cutout", media[0].color ? "aspect-[10/7]" : "px-20 pt-10 md:px-30 md:pt-20 pb-0")}
+            className={clsx("md:col-span-2 cutout", media[0].color ? "aspect-[10/7]" : media[0].frame ? "px-20 py-30 md:px-80 md:py-60" : "px-20 pt-10 md:px-30 md:pt-20 pb-0")}
           >
             <BentoCell media={media[0]} />
           </div>

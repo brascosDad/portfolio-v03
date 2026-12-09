@@ -16,6 +16,9 @@
 
   /* ── Colors: Device frames (product mockups) ─ */
   --color-device: #8A8A8C;
+  --color-device-bezel: #0E0E10; /* a laptop or monitor's black glass */
+  --color-device-body: #C8CACE; /* its aluminium */
+  --color-device-shade: #9EA1A6;
 
   /* ── Colors: Projects (one cutout per case study card) ─ */
   --color-project-yonas: #FCD400;
@@ -127,7 +130,6 @@
   --yonas: tool; /* Yonas card: tool or reel */
   --cardlytics: closeup; /* Cardlytics card: closeup or original */
   --homedepot: three; /* Home Depot phones: three or two */
-  --site-story: block; /* the page, taken apart: block or none */
   --hood: block; /* the handle that opens the page: block or none */
   --hood-size: 0.8; /* the handle: 0.65 small, 0.8 medium, 1 large */
   --hood-sheets: both; /* what opens: both (white sheet, then the gray) or gray (just the hood) */
@@ -569,3 +571,19 @@ body {
     transform-origin: top left;
   }
 }
+
+/* Devices around screen recordings */
+.device { width: 100%; margin-inline: auto; }
+.device-laptop { max-width: 980px; }
+.device-desktop { max-width: 900px; }
+.device-screen { position: relative; background: var(--color-device-bezel); padding: 2.2%; border-radius: 18px 18px 8px 8px; }
+.device-glass { overflow: hidden; border-radius: 3px; }
+.device-screen video, .device-screen img { display: block; width: 100%; }
+.device-laptop .device-screen { padding-bottom: 3.2%; }
+.device-laptop .device-screen::before { content: ""; position: absolute; top: 0.9%; left: 50%; width: 6px; height: 6px; translate: -50% 0; border-radius: 50%; background: var(--color-device-shade); opacity: 0.5; }
+.device-base { position: relative; height: clamp(10px, 2.2vw, 22px); margin-inline: -7%; border-radius: 2px 2px 14px 14px; background: linear-gradient(var(--color-device-body), var(--color-device-shade)); }
+.device-base::after { content: ""; position: absolute; top: 0; left: 50%; width: 16%; height: 40%; translate: -50% 0; border-radius: 0 0 8px 8px; background: var(--color-device-shade); }
+.device-desktop .device-screen { border-radius: 14px; padding: 1.6%; }
+.device-stand { display: flex; flex-direction: column; align-items: center; }
+.device-stand span { width: 14%; height: clamp(24px, 6vw, 64px); background: linear-gradient(90deg, var(--color-device-shade), var(--color-device-body) 40%, var(--color-device-shade)); clip-path: polygon(8% 0, 92% 0, 100% 100%, 0 100%); }
+.device-stand i { width: 32%; height: clamp(6px, 1vw, 10px); border-radius: 4px 4px 6px 6px; background: linear-gradient(var(--color-device-body), var(--color-device-shade)); }

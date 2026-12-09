@@ -101,7 +101,6 @@ const CHOICES = [
   { title: "Home Depot phones", token: "--homedepot", options: { Three: "three", Two: "two" } },
   { title: "Yonas main visual", token: "--yonas", options: { "Working tool": "tool", Reel: "reel" } },
   { title: "Cardlytics", token: "--cardlytics", options: { "Close-ups": "closeup", Original: "original" } },
-  { title: "This page, taken apart", token: "--site-story", options: { On: "block", Off: "none" } },
   { title: "Desk toys: coffee, drawing, papers", token: "--desk-toys", options: { On: "1", Off: "0" } },
   { title: "Hood release", token: "--hood", options: { On: "block", Off: "none" } },
   { title: "Hood handle size", token: "--hood-size", options: { Small: "0.65", Medium: "0.8", Large: "1" } },
