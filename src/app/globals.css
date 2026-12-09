@@ -129,7 +129,7 @@
   --homedepot: three; /* Home Depot phones: three or two */
   --site-story: block; /* the page, taken apart: block or none */
   --hood: block; /* the handle that opens the page: block or none */
-  --hood-sheets: gray; /* what opens: gray (just the hood) or both (white sheet too) */
+  --hood-sheets: both; /* what opens: both (white sheet, then the gray) or gray (just the hood) */
   --hood-ajar: 34; /* how far the handle hangs open, in degrees */
   --hood-wiggle: 2; /* seconds between wiggles */
   --drink-espresso: #22120a;

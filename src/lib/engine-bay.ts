@@ -291,69 +291,112 @@ export function createBay(canvas: HTMLCanvasElement, l: BayLayout, onPick: (p: B
       smooth.push([x + ((nx0 - x) / lenB) * k, y + ((ny0 - y) / lenB) * k, z]);
     });
     tube(smooth, r, paint(color, 0.6));
+    // Plugged in at both ends, so you can see where it goes
+    [smooth[0], smooth[smooth.length - 1]].forEach(([x, y]) => add(bay, new RoundedBoxGeometry(r * 2.6, r * 2.6, 10, 2, 2), dark, x, y, z + 2));
     // A clip partway along the longest run
     let best = 0;
     for (let i = 1; i < pts.length; i++) if (Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]) > Math.hypot(pts[best + 1][0] - pts[best][0], pts[best + 1][1] - pts[best][1])) best = i - 1;
     const [c0, c1] = [pts[best], pts[best + 1]];
+    if (Math.hypot(c1[0] - c0[0], c1[1] - c0[1]) < 90 * unit) return; // too short to need one
     const clip = add(bay, new RoundedBoxGeometry(c0[0] === c1[0] ? 24 : 10, c0[0] === c1[0] ? 10 : 24, 12, 2, 3), steel, (c0[0] + c1[0]) / 2, (c0[1] + c1[1]) / 2, z + 2);
     clip.castShadow = false;
   };
   const RED = 0xb3261e, BLACK = 0x161616, GRAY_WIRE = 0x8d9196;
 
-  // Modules clip onto one DIN rail along the bottom. The rail's screwed down; they aren't.
-  const railY = bh * 0.79;
-  const [, ry] = at(0, railY);
-  add(bay, new RoundedBoxGeometry(bw - 150, 34 * unit, 8, 2, 2), steel, 0, ry, F + 6);
-  [-1, 0, 1].forEach((k) => bolt(k * (bw / 2 - 100), ry, F + 12, 6));
+  // Everything that's powered clips onto a DIN rail. The rails are screwed down; the
+  // parts aren't.
   const face = paint(0xc3c6cb, 0.42, 0.6);
-  const onRail = (bx: number, w: number, h: number, tall = 38) => {
-    const [x, y] = at(bx, railY);
+  const rail = (y: number, from: number, to: number) => {
+    const [x0, ry0] = at(from, y);
+    const [x1] = at(to, y);
+    add(bay, new RoundedBoxGeometry(x1 - x0, 34 * unit, 8, 2, 2), steel, (x0 + x1) / 2, ry0, F + 6);
+    [x0 + 14, x1 - 14].forEach((x) => bolt(x, ry0, F + 12, 6));
+  };
+  const onRail = (bx: number, railAt: number, w: number, h: number, tall = 38) => {
+    const [x, y] = at(bx, railAt);
     add(bay, new RoundedBoxGeometry(w, h, tall, 4, 8), paint(0x2f3135, 0.6, 0.3), x, y, F + 10 + tall / 2);
     add(bay, new RoundedBoxGeometry(w - 14, h - 14, 4, 2, 5), face, x, y, F + 12 + tall);
     return [x, y, F + 14 + tall] as const;
   };
 
+  // Upper rail: the motor that drives my drawing arm, and the servo for my other arm
+  const motorY = bh * 0.56;
+  const servoX = l.elbow + M * 1.12 + 90 * unit;
+  rail(motorY, Math.max(40 * unit, l.elbow - M * 1.12 - 40 * unit), servoX + 70 * unit);
+  const [sx0, sy0] = at(servoX, motorY);
+  add(bay, new RoundedBoxGeometry(86 * unit, 52 * unit, 44, 3, 6), dark, sx0, sy0, F + 30);
+  add(bay, new RoundedBoxGeometry(100 * unit, 20 * unit, 8, 2, 3), dark, sx0, sy0, F + 12); // its rail clip
+  disc(12 * unit, 10, 0, steel, bay).position.set(sx0, sy0 + 8 * unit, F + 56);
+  const horn = new THREE.Group();
+  horn.position.set(sx0, sy0 + 8 * unit, F + 62);
+  bay.add(horn);
+  add(horn, new RoundedBoxGeometry(14 * unit, 64 * unit, 5, 1, 4), orange, 0, 24 * unit, 0);
+
+  // Lower rail: power, the controller, the pen buttons
+  const railY = bh * 0.79;
+  rail(railY, 60 * unit, bw - 60 * unit);
+
   // Power: in through the left wall, to the supply
   const psuX = Math.max(110 * unit, l.elbow - 150 * unit);
-  const [, , psuTop] = onRail(psuX, 130 * unit, 110 * unit, 46);
+  const [, , psuTop] = onRail(psuX, railY, 130 * unit, 110 * unit, 46);
   const psuLed = add(bay, new THREE.SphereGeometry(6 * unit, 16, 12), new THREE.MeshStandardMaterial({ color: 0x3a3a3a, emissive: 0x33ff66, emissiveIntensity: 0.8 }), ...at(psuX + 38 * unit, railY - 34 * unit), psuTop);
   psuLed.castShadow = false;
   const vents = at(psuX - 10 * unit, railY + 14 * unit);
   for (let i = 0; i < 5; i++) add(bay, new RoundedBoxGeometry(70 * unit, 5, 3, 1, 1), dark, vents[0], vents[1] + (i - 2) * 11 * unit, psuTop);
-  cable([[-10, railY - 18 * unit], [psuX - 65 * unit, railY - 18 * unit]], BLACK, 7);
-  cable([[-10, railY - 6 * unit], [psuX - 65 * unit, railY - 6 * unit]], RED, 7);
+  cable([[14, railY - 20 * unit], [psuX - 72 * unit, railY - 20 * unit]], BLACK, 6);
+  cable([[14, railY - 4 * unit], [psuX - 72 * unit, railY - 4 * unit]], RED, 6);
 
-  // The controller is the brain: the drawing dial is on it, and everything that moves
-  // is wired to it.
-  const ctlX = mixTo(l.elbow + 140 * unit, l.iris - 90 * unit, 0.5);
-  const [kx, ky, ctlTop] = onRail(ctlX, 290 * unit, 150 * unit, 40);
-  cable([[psuX + 65 * unit, railY + 20 * unit], [ctlX - 145 * unit, railY + 20 * unit]], RED, 6);
-  cable([[psuX + 65 * unit, railY + 32 * unit], [ctlX - 145 * unit, railY + 32 * unit]], BLACK, 6);
+  // The controller is the brain: the drawing dial's on it, and every moving part is
+  // wired to it. Big enough that the five drawings sit evenly round the dial.
+  const CW = 316 * unit;
+  const CH = 172 * unit;
+  const ctlX = l.elbow + M * 1.12 + 6 * unit + CW / 2;
+  const [kx, ky, ctlTop] = onRail(ctlX, railY, CW, CH, 40);
+  const dialY = ky - 30 * unit;
+  cable([[psuX + 72 * unit, railY + 22 * unit], [ctlX - CW / 2 - 6, railY + 22 * unit]], RED, 5);
+  cable([[psuX + 72 * unit, railY + 36 * unit], [ctlX - CW / 2 - 6, railY + 36 * unit]], BLACK, 5);
+  const ctlTopY = railY - CH / 2 - 6; // just above its top edge
+  // To the motor
+  const motorRight = l.elbow + M * 1.12 + 8;
+  cable([[ctlX - CW / 2 + 30 * unit, ctlTopY], [ctlX - CW / 2 + 30 * unit, motorY + 70 * unit], [motorRight, motorY + 70 * unit]], RED, 5);
+  cable([[ctlX - CW / 2 + 50 * unit, ctlTopY], [ctlX - CW / 2 + 50 * unit, motorY + 88 * unit], [motorRight, motorY + 88 * unit]], BLACK, 5);
+  // To the servo
+  cable([[servoX, ctlTopY], [servoX, motorY + 34 * unit]], GRAY_WIRE, 4);
+  // To the pump
+  const pumpLeft = l.iris - U - 8;
+  cable([[ctlX + CW / 2 - 30 * unit, ctlTopY], [ctlX + CW / 2 - 30 * unit, bh * 0.64 + 50 * unit], [pumpLeft, bh * 0.64 + 50 * unit]], RED, 5);
 
   // Drinks: three jars feed a selector valve, the valve feeds the pump, the pump fills
-  // my cup.
+  // my cup. The valve's turned by hand; its handle points at the drink's name.
   const tankY = bh * 0.2;
   const valveY = bh * 0.41;
   const [vx, vy] = at(l.iris, valveY);
   const VW = 290 * unit;
-  const VH = 112 * unit;
+  const VH = 172 * unit;
   add(bay, new RoundedBoxGeometry(VW, VH, 40, 4, 10), paint(0x2f3135, 0.6, 0.3), vx, vy, F + 30);
   add(bay, new RoundedBoxGeometry(VW - 14, VH - 14, 4, 2, 6), face, vx, vy, F + 52);
   [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([sx, sy]) => bolt(vx + sx * (VW / 2 - 16), vy + sy * (VH / 2 - 16), F + 56, 5));
   const inletX = (i: number) => vx + (i - 1) * 92 * unit;
-  // Down to the pump
   tube([[vx, vy - VH / 2 + 4, F + 30], [vx, uy + U * 1.15 - 2, F + 30]], 14 * unit, steel);
-  // The valve handle points at the jar it's drawing from
+  const TAP = 50; // degrees between drinks
+  const pivotY = vy - VH / 2 + 34 * unit;
   const valve = new THREE.Group();
-  valve.position.set(vx, vy - 24 * unit, F + 58);
+  valve.position.set(vx, pivotY, F + 58);
   bay.add(valve);
   disc(16 * unit, 10, 4, steel, valve);
-  const lever = add(valve, new RoundedBoxGeometry(16 * unit, 62 * unit, 10, 2, 4), dark, 0, 30 * unit, 10);
-  const grip = add(valve, new RoundedBoxGeometry(18 * unit, 22 * unit, 14, 2, 6), orange, 0, 54 * unit, 12);
+  // A handle you grab near the hub, and a pointer that reaches the name
+  const lever = add(valve, new RoundedBoxGeometry(20 * unit, 40 * unit, 14, 2, 6), dark, 0, 22 * unit, 12);
+  const pointer = new THREE.Shape();
+  pointer.moveTo(-5 * unit, 40 * unit);
+  pointer.lineTo(5 * unit, 40 * unit);
+  pointer.lineTo(0, 70 * unit);
+  pointer.closePath();
+  const grip = add(valve, new THREE.ExtrudeGeometry(pointer, { depth: 4, bevelEnabled: false }), orange, 0, 0, 16);
   [lever, grip].forEach((o) => clickable(o, { kind: "drink", id: "" }));
-  DRINKS.forEach(({ id }, i) => anchor(`drink-${id}`, inletX(i), vy + 30 * unit, F + 56));
-  // Wired to the controller, so the dial can also switch it
-  cable([[l.iris - 132 * unit, valveY + 20 * unit], [ctlX + 100 * unit, valveY + 20 * unit], [ctlX + 100 * unit, railY - 80 * unit]], GRAY_WIRE, 4);
+  DRINKS.forEach(({ id }, i) => {
+    const a = rad(90 - (i - 1) * TAP);
+    anchor(`drink-${id}`, vx + Math.cos(a) * 100 * unit, pivotY + Math.sin(a) * 92 * unit, F + 56);
+  });
 
   const tanks = DRINKS.map(({ id }, i) => {
     const x = ux + (i - 1) * 156 * unit;
@@ -390,70 +433,19 @@ export function createBay(canvas: HTMLCanvasElement, l: BayLayout, onPick: (p: B
     return { id, bubbles, surface, tall };
   });
 
-  // The other arm: a servo that lifts my cup, run off the controller
-  const [sx0, sy0] = at(Math.max(l.elbow + 200 * unit, l.iris - 330 * unit), bh * 0.34);
-  add(bay, new RoundedBoxGeometry(86 * unit, 46 * unit, 44, 3, 6), dark, sx0, sy0, F + 22);
-  [-1, 1].forEach((k) => add(bay, new RoundedBoxGeometry(14 * unit, 58 * unit, 6, 1, 2), dark, sx0 + k * 50 * unit, sy0, F + 6));
-  disc(12 * unit, 10, 0, steel, bay).position.set(sx0 + 20 * unit, sy0, F + 48);
-  const horn = new THREE.Group();
-  horn.position.set(sx0 + 20 * unit, sy0, F + 54);
-  bay.add(horn);
-  add(horn, new RoundedBoxGeometry(14 * unit, 64 * unit, 5, 1, 4), orange, 0, 24 * unit, 0);
-  const servoBX = (sx0 + bw / 2) / unit;
-  cable([[servoBX * unit - 20 * unit, bh * 0.34 + 23 * unit], [servoBX * unit - 20 * unit, railY - 80 * unit]], GRAY_WIRE, 4);
-
-  // Motor, wired to the controller
-  cable([[l.elbow + 60 * unit, bh * 0.56 + 118 * unit], [l.elbow + 60 * unit, railY - 96 * unit], [ctlX - 100 * unit, railY - 96 * unit], [ctlX - 100 * unit, railY - 80 * unit]], RED, 5);
-  cable([[l.elbow + 80 * unit, bh * 0.56 + 118 * unit], [l.elbow + 80 * unit, railY - 104 * unit], [ctlX - 80 * unit, railY - 104 * unit], [ctlX - 80 * unit, railY - 80 * unit]], BLACK, 5);
-  // Pump, wired to the controller
-  cable([[l.iris - 72 * unit, bh * 0.64 + 40 * unit], [ctlX + 120 * unit, bh * 0.64 + 40 * unit], [ctlX + 120 * unit, railY - 80 * unit]], RED, 5);
-
-  // Pens lie in clips in a tray, up out of the way of the hood's struts
+  // Pens stand right above their buttons. Push one and it clicks down, then rises up
+  // out of its holder.
   const inkOf = (id: string) => l.color(id === "marker" ? "--color-accent" : `--ink-${id}`);
-  const trayX = at(bw - 220 * unit, 0)[0];
-  const penY = (i: number) => at(0, bh * 0.12 + i * 66 * unit)[1];
-  add(bay, new RoundedBoxGeometry(210 * unit, 66 * unit * 4 + 10, 20, 3, 10), dark, trayX, mixTo(penY(0), penY(3), 0.5), F + 10);
-  const pens = PENS.map(({ id }, i) => {
-    const pen = new THREE.Group();
-    const y = penY(i);
-    pen.position.set(trayX + 80 * unit, y, F + 40);
-    bay.add(pen);
-    [-40, 50].forEach((dx) => add(bay, new RoundedBoxGeometry(12 * unit, 44 * unit, 30, 2, 3), steel, trayX + dx * unit, y, F + 30));
-    const ink = paint(inkOf(id), 0.4);
-    const rod = (r1: number, r2: number, from: number, to: number, material: THREE.Material, sides = 32) => {
-      const g = new THREE.CylinderGeometry(r1 * unit, r2 * unit, (to - from) * unit, sides);
-      const m = add(pen, g, material, -((from + to) / 2) * unit, 0, 0);
-      m.rotation.z = Math.PI / 2;
-      clickable(m, { kind: "pen", id });
-    };
-    if (id === "marker") {
-      rod(15, 15, -20, 120, white);
-      rod(15.4, 15.4, -20, 60, ink);
-      rod(8, 14, 120, 142, white);
-      rod(6, 7, 142, 164, ink);
-    } else if (id === "ballpoint") {
-      rod(10, 10, -20, 128, new THREE.MeshPhysicalMaterial({ color: 0xffffff, transparent: true, opacity: 0.45, roughness: 0.1, clearcoat: 1, flatShading: true }), 6);
-      rod(4, 4, -20, 128, ink);
-      rod(4, 9, 128, 152, ink);
-      rod(1.5, 3, 152, 164, steel);
-    } else if (id === "pencil") {
-      rod(11, 11, -20, 120, new THREE.MeshStandardMaterial({ color: 0xf0b323, roughness: 0.45, flatShading: true }), 6);
-      rod(4, 11, 120, 150, paint(l.color("--ink-wood"), 0.8));
-      rod(0.6, 4, 150, 164, dark);
-    } else {
-      rod(17, 17, -20, 96, ink);
-      rod(12, 16, 96, 128, dark);
-      rod(6, 9, 128, 158, ink, 4);
-    }
-    return { id, pen, z: pen.position.z };
-  });
-
-  // Pen buttons, one per pen, on their own module
-  const penX = Math.min(bw - 215 * unit, l.iris + 265 * unit);
-  const [px0, , penTop] = onRail(penX, 372 * unit, 116 * unit, 36);
+  const PB = 86 * unit; // button spacing
+  const penX = Math.min(bw - 70 * unit - PB * 2.25, l.iris + U + 40 * unit + PB * 2.25);
+  const [px0, , penTop] = onRail(penX, railY, PB * 4 + 56 * unit, 116 * unit, 36);
+  const buttonY = railY - 16 * unit;
+  const holderBottom = railY - 58 * unit - 14 * unit;
+  const [, holderY] = at(0, holderBottom - 96 * unit);
+  add(bay, new RoundedBoxGeometry(PB * 4, 190 * unit, 16, 3, 10), dark, px0, holderY, F + 10);
   const buttons = PENS.map(({ id }, i) => {
-    const bx = px0 + (i - 1.5) * 86 * unit;
-    const by = at(0, railY - 16 * unit)[1];
+    const bx = px0 + (i - 1.5) * PB;
+    const by = at(0, buttonY)[1];
     add(bay, new THREE.TorusGeometry(19 * unit, 3, 10, 36), steel, bx, by, penTop + 1);
     const cap = add(bay, new THREE.CylinderGeometry(15 * unit, 15 * unit, 14, 36), paint(inkOf(id), 0.45), bx, by, penTop + 6);
     cap.rotation.x = Math.PI / 2;
@@ -463,13 +455,53 @@ export function createBay(canvas: HTMLCanvasElement, l: BayLayout, onPick: (p: B
     anchor(`pen-${id}`, bx, by - 36 * unit, penTop);
     return { id, cap, led, z: penTop + 6 };
   });
-  cable([[ctlX + 145 * unit, railY + 30 * unit], [penX - 186 * unit, railY + 30 * unit]], GRAY_WIRE, 4);
+  const pens = PENS.map(({ id }, i) => {
+    const bx = px0 + (i - 1.5) * PB;
+    // Two clips hold each pen
+    [0.25, 0.75].forEach((k) => add(bay, new RoundedBoxGeometry(40 * unit, 10 * unit, 26, 2, 3), steel, bx, holderY + (k - 0.5) * 150 * unit, F + 28));
+    const pen = new THREE.Group();
+    const y = holderY - 88 * unit; // the back end, just above the buttons
+    pen.position.set(bx, y, F + 40);
+    pen.rotation.order = "ZYX"; // so it can spin on its own axis
+    pen.rotation.z = Math.PI / 2; // tip up
+    bay.add(pen);
+    const ink = paint(inkOf(id), 0.4);
+    const rod = (r1: number, r2: number, from: number, to: number, material: THREE.Material, sides = 32) => {
+      const g = new THREE.CylinderGeometry(r1 * unit, r2 * unit, (to - from) * unit, sides);
+      const m = add(pen, g, material, -((from + to) / 2) * unit, 0, 0);
+      m.rotation.z = Math.PI / 2;
+      clickable(m, { kind: "pen", id });
+    };
+    // Measured from the back end, toward the tip
+    const R = (r1: number, r2: number, from: number, to: number, material: THREE.Material, sides = 32) => rod(r1, r2, -to, -from, material, sides);
+    if (id === "marker") {
+      R(14, 14, 0, 120, white);
+      R(14.4, 14.4, 0, 60, ink);
+      R(14, 8, 120, 142, white);
+      R(7, 6, 142, 164, ink);
+    } else if (id === "ballpoint") {
+      R(10, 10, 0, 128, new THREE.MeshPhysicalMaterial({ color: 0xffffff, transparent: true, opacity: 0.45, roughness: 0.1, clearcoat: 1, flatShading: true }), 6);
+      R(4, 4, 0, 128, ink);
+      R(9, 4, 128, 152, ink);
+      R(3, 1.5, 152, 164, steel);
+    } else if (id === "pencil") {
+      R(11, 11, 0, 120, new THREE.MeshStandardMaterial({ color: 0xf0b323, roughness: 0.45, flatShading: true }), 6);
+      R(11, 4, 120, 150, paint(l.color("--ink-wood"), 0.8));
+      R(4, 0.6, 150, 164, dark);
+    } else {
+      R(16, 16, 0, 96, ink);
+      R(16, 12, 96, 128, dark);
+      R(9, 6, 128, 158, ink, 4);
+    }
+    return { id, pen, y, since: -10, was: false };
+  });
+  cable([[ctlX + CW / 2 + 6, railY + 30 * unit], [px0 - PB * 2 - 34 * unit, railY + 30 * unit]], GRAY_WIRE, 4);
 
   // The drawing dial, on the controller
   const knob = new THREE.Group();
-  knob.position.set(kx, ky - 14 * unit, ctlTop);
+  knob.position.set(kx, dialY, ctlTop);
   bay.add(knob);
-  const K = 40 * unit;
+  const K = 34 * unit;
   const knurl = new THREE.Shape();
   for (let i = 0; i <= 120; i++) {
     const a = (i / 120) * Math.PI * 2;
@@ -481,12 +513,14 @@ export function createBay(canvas: HTMLCanvasElement, l: BayLayout, onPick: (p: B
   const cap = disc(K * 0.78, 6, 46, paint(0xb9bdc2, 0.32, 0.95), knob);
   add(knob, new RoundedBoxGeometry(7 * unit, K * 0.62, 6, 2, 3), orange, 0, K * 0.42, 50);
   [grips, cap].forEach((o) => clickable(o, { kind: "pick", id: "" }));
-  const spread = 40;
+  // Five stops, 45 degrees apart, the same distance out: left, up-left, up, up-right, right
+  const spread = 45;
   PICKS.forEach(({ id }, i) => {
     const a = rad(90 - (i - 2) * spread);
-    anchor(`pick-${id}`, kx + Math.cos(a) * 92 * unit, ky - 14 * unit + Math.sin(a) * 74 * unit, ctlTop);
+    add(bay, new RoundedBoxGeometry(3 * unit, 10 * unit, 2, 1, 1), dark, kx + Math.cos(a) * 46 * unit, dialY + Math.sin(a) * 46 * unit, ctlTop).rotation.z = a - Math.PI / 2;
+    anchor(`pick-${id}`, kx + Math.cos(a) * 104 * unit, dialY + Math.sin(a) * 68 * unit, ctlTop);
   });
-  const ctlLed = add(bay, new THREE.SphereGeometry(5 * unit, 12, 8), new THREE.MeshStandardMaterial({ color: 0x3a3a3a, emissive: 0x33ff66, emissiveIntensity: 0.8 }), kx + 120 * unit, ky + 62 * unit, ctlTop);
+  const ctlLed = add(bay, new THREE.SphereGeometry(5 * unit, 12, 8), new THREE.MeshStandardMaterial({ color: 0x3a3a3a, emissive: 0x33ff66, emissiveIntensity: 0.8 }), kx + CW / 2 - 22 * unit, ky + CH / 2 - 22 * unit, ctlTop);
   ctlLed.castShadow = false;
 
   // The owner's manual, left in the bay. Take it out and it opens the page about how
@@ -562,7 +596,7 @@ export function createBay(canvas: HTMLCanvasElement, l: BayLayout, onPick: (p: B
   const tubeHole = { x: ux, y: uy - bh / 2, r: 60 * unit };
   // One clearance hole for each thing that reaches up through the hood: the gear on my
   // drawing arm, the pipe that fills the cup, and the lever on my other arm
-  const servoHole = { x: sx0 + 20 * unit, y: sy0 - bh / 2, r: 46 * unit };
+  const servoHole = { x: sx0, y: sy0 + 8 * unit - bh / 2, r: 46 * unit };
   const holes = [gearHole, tubeHole, servoHole];
   const skin = roundedRect(new THREE.Shape(), -bw / 2, -bh, bw, bh, box.radius);
   holes.forEach(({ x, y, r }) => skin.holes.push(circle(x, y, r)));
@@ -713,9 +747,24 @@ export function createBay(canvas: HTMLCanvasElement, l: BayLayout, onPick: (p: B
       state.knob += (slot - state.knob) * (1 - Math.exp(-dt * 14));
       knob.rotation.z = rad(-state.knob * spread);
       const settle = 1 - Math.exp(-dt * 10);
-      // The chosen pen lifts out of its clips; its button stays pushed in, lit
-      pens.forEach(({ id, pen, z }) => {
-        pen.position.z += (z + (id === chosen.pen ? 22 : 0) - pen.position.z) * settle;
+      // The chosen pen clicks down, then rises out of its clips with a spin and settles.
+      // The one it replaced slides back down.
+      pens.forEach((p) => {
+        const on = p.id === chosen.pen;
+        if (on && !p.was) p.since = seconds;
+        p.was = on;
+        const u = seconds - p.since;
+        let lift = 0;
+        if (on) {
+          const v = Math.max(0, u - 0.14);
+          lift = u < 0.14 ? -10 * Math.sin((Math.PI * u) / 0.14) : 34 * (1 - Math.exp(-7 * v) * Math.cos(12 * v));
+          p.pen.rotation.x = Math.PI * 2 * (1 - Math.exp(-5 * v));
+          p.pen.position.y = p.y + lift * unit;
+        } else {
+          p.pen.position.y += (p.y - p.pen.position.y) * settle;
+          p.pen.rotation.x += (0 - p.pen.rotation.x) * settle;
+        }
+        p.pen.position.z = F + 40 + (on ? Math.max(0, lift) * 0.4 : 0);
       });
       buttons.forEach(({ id, cap, led, z }) => {
         const on = id === chosen.pen;
@@ -724,7 +773,7 @@ export function createBay(canvas: HTMLCanvasElement, l: BayLayout, onPick: (p: B
         m.emissive.copy(lit).multiplyScalar(on ? 0.9 : 0);
       });
       const tap = DRINKS.findIndex((d) => d.id === chosen.drink) - 1;
-      valve.rotation.z += (-tap * rad(34) - valve.rotation.z) * settle;
+      valve.rotation.z += (-tap * rad(TAP) - valve.rotation.z) * settle;
       const servoSwing = Math.sin(seconds * 0.6) * 0.15;
       horn.rotation.z = servoSwing;
       tanks.forEach(({ id, bubbles, surface, tall }) => {

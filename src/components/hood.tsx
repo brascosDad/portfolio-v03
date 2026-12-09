@@ -70,6 +70,7 @@ export function Hood() {
   const paddle = useRef<HTMLSpanElement>(null);
   const pulled = useRef({ from: 0, by: 0, moved: false });
   const bay = useRef<ReturnType<typeof createBay>>(null);
+  const quick = useRef(false);
 
   const router = useRouter();
   const choose = (kind: string, id: string) => {
@@ -187,12 +188,20 @@ export function Hood() {
     };
     lift(0, 0, 0);
 
-    const keys = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); };
-    const stay = (e: Event) => e.preventDefault();
-    const shutNow = () => setOpen(false);
+    // Start scrolling and the hood just shuts, at once, so the page scrolls as normal.
+    const leave = () => {
+      quick.current = true;
+      setOpen(false);
+    };
+    const keys = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+      else if (["ArrowDown", "ArrowUp", "PageDown", "PageUp", " ", "End", "Home"].includes(e.key)) leave();
+    };
+    quick.current = false;
     addEventListener("keydown", keys);
-    addEventListener("wheel", stay, { passive: false });
-    addEventListener("resize", shutNow);
+    addEventListener("wheel", leave, { passive: true });
+    addEventListener("touchmove", leave, { passive: true });
+    addEventListener("resize", leave);
 
     import("@/lib/engine-bay").then(({ createBay }) => {
       if (gone) return;
@@ -221,8 +230,9 @@ export function Hood() {
       gone = true;
       cancelAnimationFrame(frame);
       removeEventListener("keydown", keys);
-      removeEventListener("wheel", stay);
-      removeEventListener("resize", shutNow);
+      removeEventListener("wheel", leave);
+      removeEventListener("touchmove", leave);
+      removeEventListener("resize", leave);
       engine.arm = 0;
       // Gray down, then white. Each one shakes the page a little when it hits.
       const from = pose;
@@ -230,7 +240,7 @@ export function Hood() {
       const second = from.white > 0 ? SETTLED + 0.1 : 0;
       view.classList.add("shutting");
       const shut = (t: number) => {
-        const k = still ? 9 : (t - start) / 1000;
+        const k = still || quick.current ? 9 : (t - start) / 1000;
         const shake = [HIT, second + HIT].reduce((sum, hit) => sum + (k > hit ? 5 * Math.exp(-(k - hit) * 14) * Math.cos((k - hit) * 70) : 0), 0);
         lift(from.white > 0 ? fall(k - second, from.white) : 0, fall(k, from.gray), from.camera * (1 - ease((k - second) / (HIT + 0.1))) + shake);
         if (k < second + SETTLED + 0.15) {
