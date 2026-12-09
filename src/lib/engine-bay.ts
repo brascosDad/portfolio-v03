@@ -409,7 +409,7 @@ export function createBay(canvas: HTMLCanvasElement, l: BayLayout, onPick: (p: B
     // Its line, up into the bottom of the motor's plate
     const into = l.elbow + (i - 1.5) * 16 * unit;
     const lineMat = new THREE.MeshPhysicalMaterial({ color: empty.clone(), roughness: 0.25, clearcoat: 1 });
-    tube([...([[inkX(i), cartY - 20 * unit], [inkX(i), motorY + plateHalf + 26 * unit + i * 6 * unit], [into, motorY + plateHalf + 26 * unit + i * 6 * unit], [into, motorY + plateHalf - 4]] as [number, number][]).map(([x, y]) => [...at(x, y), F + 10] as [number, number, number])], 5 * unit, lineMat);
+    tube([...([[inkX(i), cartY - 20 * unit], [inkX(i), motorY + plateHalf + 26 * unit + i * 6 * unit], [into, motorY + plateHalf + 26 * unit + i * 6 * unit], [into, motorY + plateHalf - 4]] as [number, number][]).map(([x, y]) => [...at(x, y), F + 10] as [number, number, number])], 7 * unit, lineMat);
     // Its button, on the panel
     const [bx, by] = at(inkX(i), railY - 14 * unit);
     add(bay, new THREE.TorusGeometry(19 * unit, 3, 10, 36), steel, bx, by, panelTop + 1);
