@@ -35,38 +35,27 @@ export function irisShape(open: number) {
   };
 }
 
-// Goes inside an <svg>, centered on 0,0. A machined iris: a brushed steel housing with
-// a bevel, dark anodised blades that catch the light one by one, and a hole with depth.
+// Goes inside an <svg>, centered on 0,0. A discreet iris set flush in the desk: no
+// bezel, pale blades barely a shade off the desk, and a hole with depth when it opens.
 export function Iris({ open }: IrisProps) {
   const { hole, edges, blades } = irisShape(open);
   return (
     <>
       <defs>
-        <linearGradient id="iris-housing" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="var(--color-bg-primary)" />
-          <stop offset="0.45" stopColor="var(--color-border)" />
-          <stop offset="0.55" stopColor="var(--color-device)" />
-          <stop offset="1" stopColor="var(--color-border)" />
-        </linearGradient>
-        <linearGradient id="iris-bevel" x1="1" y1="1" x2="0" y2="0">
-          <stop offset="0" stopColor="var(--color-bg-primary)" />
-          <stop offset="1" stopColor="var(--color-text-secondary)" />
-        </linearGradient>
         <linearGradient id="iris-blade-a" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="var(--color-text-secondary)" />
-          <stop offset="1" stopColor="var(--color-text-primary)" />
+          <stop offset="0" stopColor="var(--color-bg-primary)" />
+          <stop offset="1" stopColor="var(--color-bg-secondary)" />
         </linearGradient>
         <linearGradient id="iris-blade-b" x1="1" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="var(--color-device)" />
-          <stop offset="1" stopColor="var(--color-text-primary)" />
+          <stop offset="0" stopColor="var(--color-bg-secondary)" />
+          <stop offset="1" stopColor="var(--color-border)" />
         </linearGradient>
         <radialGradient id="iris-depth">
           <stop offset="0.55" stopColor="var(--color-text-primary)" />
           <stop offset="1" stopColor="var(--color-text-primary)" stopOpacity="0.6" />
         </radialGradient>
       </defs>
-      <circle r="68" fill="url(#iris-housing)" className="iris-housing" />
-      <circle r="60" className="iris-bevel" />
+      <circle r="58" className="iris-housing" />
       <g data-iris="blades">
         {blades.map((d, k) => <path key={k} d={d} className={`iris-blade iris-blade-${k % 2 ? "a" : "b"}`} />)}
       </g>

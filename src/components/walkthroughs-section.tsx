@@ -14,7 +14,7 @@ export function WalkthroughsSection() {
       <h2 className="text-eyebrow uppercase text-text-secondary">
         Walkthroughs
       </h2>
-      <div className="mt-20 grid grid-cols-1 gap-40 md:grid-cols-2 md:gap-30">
+      <div className="mt-(--section-title-gap) grid grid-cols-1 gap-40 md:grid-cols-2 md:gap-30">
         {walkthroughs.map((item) => (
           <WalkthroughCard key={item.id} item={item} />
         ))}

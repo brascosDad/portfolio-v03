@@ -31,4 +31,5 @@ export const engine = {
   pen: "marker",
   drink: "espresso",
   open: false, // the hood
+  sip: false, // the cup servo was pressed: take a sip once the hood shuts
 };

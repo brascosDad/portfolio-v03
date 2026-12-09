@@ -7,7 +7,7 @@ export function HardwareSection() {
       <h2 className="text-eyebrow uppercase text-text-secondary">
         Beyond the Screen
       </h2>
-      <div className="mt-0 pt-20 grid gap-20 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="mt-(--section-title-gap) grid gap-20 sm:grid-cols-2 lg:grid-cols-3">
         {hardware.map((item) => (
           <HardwareCard key={item.name} item={item} />
         ))}

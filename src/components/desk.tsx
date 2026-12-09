@@ -444,6 +444,10 @@ export function Desk({ ref, figure }: DeskProps) {
       const buzzing = after && g.drink === "espresso";
       if (figure.current) figure.current.style.rotate = after && g.drink === "beer" ? `${Math.sin(now * 2.2) * 1.6 * clamp((BUZZ - now + g.buzzed) / 2)}deg` : "";
 
+      if (engine.sip && !engine.open && !g.sip && g.level > 0.95) {
+        engine.sip = false;
+        drink();
+      }
       if (!g.sip && !after && !g.fill && g.level < 0.05 && !engine.open) g.fill = now + 0.6;
       if (g.fill) {
         const t = now - g.fill;

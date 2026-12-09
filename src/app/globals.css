@@ -121,6 +121,7 @@
   --hero-top: 120px; /* most space under the header; shrinks to 32px on short windows */
   --hero-below: 200px; /* space before the next section */
   --desk-toys: 1; /* coffee you can drink, a hand that draws: 1 or 0 */
+  --section-title-gap: 20px; /* from a section title (CASE STUDIES, WALKTHROUGHS) to what's under it */
   --desk-pile: 0; /* finished drawings: 0 slide off the page, 1 pile above the greeting */
   --card-color: 0; /* project color on case study cards: 0 gray, 1 soft glow, 2 solid */
   --texture: none; /* on the gray: none, or a file in public/textures */
@@ -365,12 +366,11 @@ body {
 .desk-coaster { transition: opacity 0.2s; }
 .spout { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
 .spout path, .spout ellipse, .spout circle:not([class]) { fill: none; stroke-linejoin: round; }
-.iris-housing { stroke: rgb(0 0 0 / 0.18); stroke-width: 0.75; }
-.spout .iris-bevel { fill: url(#iris-bevel); }
+.iris-housing { fill: var(--color-bg-primary); stroke: rgb(0 0 0 / 0.07); stroke-width: 0.6; }
 .spout .iris-blade-a { fill: url(#iris-blade-a); stroke: none; }
 .spout .iris-blade-b { fill: url(#iris-blade-b); stroke: none; }
-.spout .iris-edges { fill: none; stroke: rgb(255 255 255 / 0.22); stroke-width: 0.6; }
-.iris-lip { fill: none; stroke: rgb(0 0 0 / 0.35); stroke-width: 1; }
+.spout .iris-edges { fill: none; stroke: rgb(0 0 0 / 0.08); stroke-width: 0.5; }
+.iris-lip { fill: none; stroke: rgb(0 0 0 / 0.06); stroke-width: 0.6; }
 /* Chrome: the same line drawn narrower and lighter, with rings like a gooseneck lamp */
 .spout-pipe path { stroke-linecap: butt; }
 .spout-pipe path:nth-child(1) { stroke: var(--color-text-primary); stroke-width: 25; }
@@ -398,9 +398,9 @@ body {
 .hood-under, .hood-stage, .hood-white { position: absolute; visibility: hidden; }
 @media (min-width: 768px) and (min-height: 720px) {
   .hood-break { display: var(--hood); position: absolute; top: calc(100% + var(--hood-land, 14px) - 1px); left: 50%; width: 100vw; translate: -50% 0; height: 1px; background: var(--color-border); }
-  .hood-pull { display: var(--hood); position: absolute; top: calc(100% + var(--hood-land, 14px)); right: 90px; cursor: grab; touch-action: none; }
+  .hood-pull { display: var(--hood); position: absolute; top: calc(100% + var(--hood-land, 14px)); right: var(--hood-right, 0px); cursor: grab; touch-action: none; } /* flush with the cutout's right edge */
 }
-.hood-pull { scale: var(--hood-size); transform-origin: 50% 0; }
+.hood-pull { scale: var(--hood-size); transform-origin: 100% 0; }
 .hood-pull:active { cursor: grabbing; }
 /* A hole in the paper, orange underneath, under a flap left ajar so you'll lift it */
 .hood-well { position: absolute; inset: 0; border-radius: 0 0 var(--radius-md) var(--radius-md); background: var(--color-accent); }
@@ -424,25 +424,29 @@ body {
 .hood .hero-bento { position: relative; z-index: 3; pointer-events: none; }
 .hood-stage.over { z-index: 3; pointer-events: none; } /* only casting the white sheet's shadow */
 .hood-stage.open { z-index: 5; }
-.hood-stage.shutting.shutting :is(.hood-label, .hood-shut) { opacity: 0; transition-duration: 0.15s; }
+.hood-stage.shutting.shutting :is(.hood-label, .hood-shut, .hood-title) { opacity: 0; transition-duration: 0.15s; }
 .hood-white { z-index: 4; background: var(--color-bg-primary); pointer-events: none; }
 /* A panel gap, so you can see the gray opens too */
 .hood .hero-design { outline: 2px solid rgb(0 0 0 / 0.3); cursor: default; }
 .hood .hero-design::after { box-shadow: none; }
-.hood-label, .hood-shut { opacity: 0; transition: opacity 0.4s; }
+.hood-label, .hood-shut, .hood-title { opacity: 0; transition: opacity 0.4s; }
 .hood-stage:not(.open) .hood-manual { visibility: hidden; }
-.hood-stage.open :is(.hood-label, .hood-shut) { opacity: 1; }
+.hood-stage.open :is(.hood-label, .hood-shut, .hood-title) { opacity: 1; }
+/* What each part of the panel changes, stamped along its top edge */
+.hood-title { position: absolute; left: 0; top: 0; translate: -50% -50%; pointer-events: none; white-space: nowrap; font-size: 11px; line-height: 1; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: rgb(0 0 0 / 0.45); text-shadow: 0 1px 0 rgb(255 255 255 / 0.55), 0 -1px 0 rgb(0 0 0 / 0.2); }
 /* Stamped into the metal next to the thing you turn or press, like a real panel. */
 .hood-label { position: absolute; left: 0; top: 0; width: 0; height: 0; cursor: pointer; color: rgb(0 0 0 / 0.62); }
 .hood-label span { position: absolute; translate: -50% -50%; padding: 2px 4px; font-size: 10px; line-height: 1.1; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; text-align: center; white-space: nowrap; text-shadow: 0 1px 0 rgb(255 255 255 / 0.55), 0 -1px 0 rgb(0 0 0 / 0.25); }
 .hood-label:hover span, .hood-label:focus-visible span { color: rgb(0 0 0 / 0.85); }
 [data-at^="pen-"] span { white-space: normal; width: 64px; }
+.hood-label[data-at="sip"] span { color: rgb(255 255 255 / 0.7); text-shadow: 0 -1px 0 rgb(0 0 0 / 0.6); }
+.hood-label[data-at="sip"]:hover span { color: var(--color-bg-primary); }
 .hood-label[aria-checked="true"] span { color: var(--color-accent); text-shadow: 0 1px 0 rgb(255 255 255 / 0.4); }
 .hood-manual { position: absolute; left: 0; top: 0; width: 0; height: 0; opacity: 0; }
 .hood-manual span { position: absolute; translate: -50% -50%; display: block; width: 170px; height: 120px; overflow: hidden; color: transparent; border-radius: 6px; }
 .hood-manual:focus-visible { opacity: 1; }
 .hood-manual:focus-visible span { outline: 2px solid var(--color-accent); outline-offset: 2px; }
-.hood-shut { position: absolute; left: 50%; top: 14px; translate: -50% 0; /* centered, above the lid, clear of the machinery */ padding: 12px 24px; border-radius: var(--radius-sm); background: var(--color-accent); color: var(--color-bg-primary); cursor: pointer; }
+.hood-shut { position: absolute; left: 50%; bottom: 24px; translate: -50% 0; /* centered at the bottom, where your eye ends up */ padding: 12px 24px; border-radius: var(--radius-sm); background: var(--color-accent); color: var(--color-bg-primary); cursor: pointer; }
 
 .part-cup { position: relative; display: block; width: 62px; height: 52px; margin: 70px 30px 0; }
 
@@ -611,11 +615,12 @@ body {
 
 /* "builds", underlined by hand once, in the ink under the hood. */
 .underline-word { position: relative; white-space: nowrap; }
-.underline-word svg { position: absolute; left: -3%; bottom: -0.16em; width: 106%; height: 0.32em; overflow: visible; pointer-events: none; }
+.underline-word svg { position: absolute; left: -3%; bottom: -0.16em; width: 106%; height: 0.3em; overflow: visible; pointer-events: none; }
 .underline-word path {
-  fill: none; stroke: var(--ink, var(--color-accent)); stroke-width: calc(var(--nib, 4.5) * 1.1px); opacity: var(--flow, 1); filter: var(--feel, none);
-  stroke-linecap: round; vector-effect: non-scaling-stroke;
+  fill: none; stroke: var(--ink, var(--color-accent)); stroke-width: calc(var(--nib, 4.5) * 0.45); opacity: var(--flow, 1); filter: var(--feel, none);
+  stroke-linecap: round;
   stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 0.55s cubic-bezier(0.55, 0, 0.35, 1);
 }
-.underline-word[data-pen="highlighter"] path { opacity: 0.45; stroke-width: 0.5em; translate: 0 -0.22em; }
+.underline-word[data-pen="highlighter"] path { opacity: 0.45; stroke-width: 9; translate: 0 -0.22em; }
+.underline-word:not(.drawn) path { visibility: hidden; }
 .underline-word.drawn path { stroke-dashoffset: 0; }

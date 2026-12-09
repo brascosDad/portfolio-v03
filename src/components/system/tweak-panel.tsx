@@ -102,6 +102,7 @@ const CHOICES = [
   { title: "Yonas main visual", token: "--yonas", options: { "Working tool": "tool", Reel: "reel" } },
   { title: "Cardlytics", token: "--cardlytics", options: { "Close-ups": "closeup", Original: "original" } },
   { title: "Desk toys: coffee, drawing, papers", token: "--desk-toys", options: { On: "1", Off: "0" } },
+  { title: "Space under section titles", token: "--section-title-gap", options: { "12": "12px", "20": "20px", "32": "32px", "48": "48px", "64": "64px" } },
   { title: "Finished drawings", token: "--desk-pile", options: { "Slide off": "0", "Pile up": "1" } },
   { title: "Hood release", token: "--hood", options: { On: "block", Off: "none" } },
   { title: "Hood handle size", token: "--hood-size", options: { Small: "0.65", Medium: "0.8", Large: "1" } },

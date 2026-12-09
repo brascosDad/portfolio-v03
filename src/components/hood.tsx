@@ -85,6 +85,10 @@ export function Hood() {
   const choose = (kind: string, id: string) => {
     if (kind === "lid") setOpen(false);
     else if (kind === "manual") router.push("/system");
+    else if (kind === "sip") {
+      engine.sip = true;
+      bay.current?.sip();
+    }
     else if (kind === "drink" || kind === "pen" || kind === "pick") setChosen((c) => {
       // Turning the valve or the dial steps to the next one
       const list = { drink: DRINKS, pen: PENS, pick: PICKS }[kind];
@@ -165,7 +169,14 @@ export function Hood() {
     if (!hero) return;
     // Set before anything moves.
     // Again whenever the layout changes size. Moving or scaling it on screen doesn't count.
-    const measure = () => hero.style.setProperty("--hood-land", `${land()}px`);
+    const measure = () => {
+      hero.style.setProperty("--hood-land", `${land()}px`);
+      // The latch lines up with the cutout's right edge, wherever the cutout sits
+      const box = hero.querySelector<HTMLElement>(".hero-design");
+      const pull = hero.querySelector<HTMLElement>(".hood-pull");
+      const frame = pull?.offsetParent;
+      if (box && frame) hero.style.setProperty("--hood-right", `${frame.getBoundingClientRect().right - box.getBoundingClientRect().right}px`);
+    };
     measure();
     const watch = new ResizeObserver(measure);
     [hero, hero.querySelector(".hero-design")].forEach((el) => el && watch.observe(el));
@@ -366,8 +377,10 @@ export function Hood() {
     else paddle.current?.style.setProperty("--pull", String(degrees));
   };
   const pull = {
-    onPointerEnter: () => void prepare(), // in case it isn't built yet
-    onFocus: () => void prepare(),
+    // In case it isn't built yet. Never while it's open: the page is zoomed then, and
+    // measuring it would rebuild the bay at the wrong size.
+    onPointerEnter: () => { if (!engine.open) void prepare(); },
+    onFocus: () => { if (!engine.open) void prepare(); },
     onPointerDown: (e: React.PointerEvent<HTMLButtonElement>) => {
       e.currentTarget.setPointerCapture(e.pointerId);
       pulled.current = { from: e.clientY, by: 0, moved: false };
@@ -406,6 +419,10 @@ export function Hood() {
       <div ref={under} aria-hidden="true" className="hood-under" />
       <div ref={stage} inert={!open} className="hood-stage">
         <canvas ref={canvas} aria-hidden="true" />
+        <span data-at="title-pen" className="hood-title">Pen and ink</span>
+        <span data-at="title-pick" className="hood-title">What I draw</span>
+        <span data-at="title-drink" className="hood-title">Drink</span>
+        <button type="button" data-at="sip" className="hood-label text-small" onClick={() => choose("sip", "")}><span>Lift cup</span></button>
         {group("drink", "What should I drink?", DRINKS)}
         {group("pen", "What should I draw with?", PENS)}
         {group("pick", "What should I draw?", PICKS)}

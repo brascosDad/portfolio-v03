@@ -28,7 +28,7 @@ export interface BayPose {
   grayFlipped: boolean;
 }
 
-export type BayPick = { kind: "drink" | "pen" | "pick" | "gear" | "lid" | "manual"; id: string };
+export type BayPick = { kind: "drink" | "pen" | "pick" | "gear" | "lid" | "manual" | "sip"; id: string };
 
 const DEPTH = 230;
 const rad = (d: number) => (d * Math.PI) / 180;
@@ -153,6 +153,33 @@ export function createBay(canvas: HTMLCanvasElement, l: BayLayout, onPick: (p: B
   const tube = (points: [number, number, number][], r: number, material: THREE.Material) =>
     add(bay, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points.map((p) => new THREE.Vector3(...p)), false, "centripetal"), 60, r, 14), material);
 
+  // A riveted tag with stamped letters, like the ones on real motors
+  const tag = (text: string, x: number, y: number, z: number, w: number) => {
+    const c = document.createElement("canvas");
+    c.width = 512;
+    c.height = 96;
+    const t = c.getContext("2d")!;
+    t.fillStyle = "#c4c7cc";
+    t.fillRect(0, 0, 512, 96);
+    t.font = `700 46px ${getComputedStyle(document.body).fontFamily}`;
+    t.textAlign = "center";
+    t.textBaseline = "middle";
+    t.fillStyle = "rgba(255,255,255,0.6)";
+    t.fillText(text, 256, 52);
+    t.fillStyle = "#3b3e43";
+    t.fillText(text, 256, 49);
+    [26, 486].forEach((cx) => {
+      t.fillStyle = "#8d9096";
+      t.beginPath();
+      t.arc(cx, 48, 9, 0, 7);
+      t.fill();
+    });
+    const map = new THREE.CanvasTexture(c);
+    map.colorSpace = THREE.SRGBColorSpace;
+    map.anisotropy = 8;
+    return add(bay, new RoundedBoxGeometry(w, w * 0.1875, 3, 1, 1), [steel, steel, steel, steel, new THREE.MeshStandardMaterial({ map, roughness: 0.45, metalness: 0.5 }), steel] as unknown as THREE.Material, x, y, z);
+  };
+
   // Shadows land on the real page around the opening.
   const ground = new THREE.Shape();
   ground.moveTo(-l.width, -l.height * 1.5);
@@ -228,6 +255,7 @@ export function createBay(canvas: HTMLCanvasElement, l: BayLayout, onPick: (p: B
   // showing either side, where it grips the rail
   washerPlate(mx, my, M * 2.24, M * 2.24, false);
   [-1, 1].forEach((k) => add(bay, new RoundedBoxGeometry(14 * unit, 44 * unit, 12, 2, 3), dark, mx + k * (M * 1.12 + 6 * unit), my, -DEPTH + 12));
+  tag("DRAWING ARM", mx, my - M * 1.12 - 22 * unit, -DEPTH + 10, 150 * unit);
   const motor = new THREE.Group();
   motor.position.set(mx, my, 0);
   bay.add(motor);
@@ -256,14 +284,14 @@ export function createBay(canvas: HTMLCanvasElement, l: BayLayout, onPick: (p: B
     return d;
   };
   disc(M * 0.62, 12, -DEPTH + 138, paint(0x9b9fa5, 0.35, 0.9));
-  disc(15 * unit, 90, -DEPTH + 180, steel); // shaft
+  disc(15 * unit, 30, -DEPTH + 150, steel); // shaft, hollow: it ends under the gear
   const gear = new THREE.Group();
   gear.position.z = -DEPTH + 165;
   motor.add(gear);
   const gearBody = add(gear, new THREE.ExtrudeGeometry(gearShape(18, 82 * unit, 15 * unit), { depth: 26, bevelEnabled: true, bevelSize: 2, bevelThickness: 2, bevelSegments: 2 }), orange);
   // The shaft's hollow: the ink comes up through the middle of it, into my arm
   add(gear, new THREE.TorusGeometry(27 * unit, 6 * unit, 16, 40), steel, 0, 0, 32);
-  const inkCore = disc(24 * unit, 40, 12, new THREE.MeshPhysicalMaterial({ color: 0x222222, roughness: 0.15, clearcoat: 1 }), gear);
+  const inkCore = disc(21 * unit, 40, 16, new THREE.MeshPhysicalMaterial({ color: 0x222222, roughness: 0.15, clearcoat: 1 }), gear);
   clickable(gearBody, { kind: "gear", id: "" });
   anchor("motor", 0, -M * 1.5, -DEPTH + 60, motor);
   // Reservoirs, pump and the tube that fills my cup
@@ -374,6 +402,7 @@ export function createBay(canvas: HTMLCanvasElement, l: BayLayout, onPick: (p: B
   rail(arm2Y, arm2X - M2 * 1.12 - 40 * unit, arm2X + M2 * 1.12 + 40 * unit);
   const [ax2, ay2] = at(arm2X, arm2Y);
   washerPlate(ax2, ay2, M2 * 2.24, M2 * 2.24, false);
+  tag("PAPER ARM", ax2, ay2 - M2 * 1.12 - 20 * unit, F + 10, 120 * unit);
   const motor2 = new THREE.Group();
   motor2.position.set(ax2, ay2, 0);
   bay.add(motor2);
@@ -412,6 +441,9 @@ export function createBay(canvas: HTMLCanvasElement, l: BayLayout, onPick: (p: B
   cable([[psuX + 56 * unit, railY + 24 * unit], [left - 6, railY + 24 * unit]], RED, 5);
   cable([[psuX + 56 * unit, railY + 38 * unit], [left - 6, railY + 38 * unit]], BLACK, 5);
   const panelEdge = railY + PANEL_H / 2 + 6; // just below the panel's bottom edge
+  // What each section changes, stamped along the top of the panel
+  const titleY = at(0, railY - PANEL_H / 2 + 24 * unit)[1];
+  ([["pen", INK_W / 2], ["pick", INK_W + DIAL_W / 2], ["drink", INK_W + DIAL_W + DRINK_W / 2]] as const).forEach(([id, x]) => anchor(`title-${id}`, at(left + x, 0)[0], titleY, panelTop));
   // A red and a blue to everything that moves, from the panel
   const pair = (x: number, path: (x: number) => [number, number][]) => {
     cable(path(x), RED, 4.5);
@@ -424,13 +456,13 @@ export function createBay(canvas: HTMLCanvasElement, l: BayLayout, onPick: (p: B
   const inkOf = (id: string) => l.color(id === "marker" ? "--color-accent" : `--ink-${id}`);
   const IB = 76 * unit;
   const inkX = (i: number) => left + 60 * unit + i * IB;
-  const empty = new THREE.Color(0xd7dade);
+  const empty = new THREE.Color(0x2b2e33); // empty tubing: smoky and dark
   const plateTop = motorY - plateHalf - 4;
   const inks = PENS.map(({ id }, i) => {
     const color = new THREE.Color(inkOf(id));
     const into = motorX + (i - 1.5) * 16 * unit;
     const across = mixTo(panelEdge, plateTop, 0.4) + i * 7 * unit;
-    const lineMat = new THREE.MeshPhysicalMaterial({ color: empty.clone(), roughness: 0.25, clearcoat: 1 });
+    const lineMat = new THREE.MeshPhysicalMaterial({ color: empty.clone(), roughness: 0.18, clearcoat: 1, clearcoatRoughness: 0.1 });
     tube(([[inkX(i), panelEdge], [inkX(i), across], [into, across], [into, plateTop]] as [number, number][]).map(([x, y]) => [...at(x, y), F + 10] as [number, number, number]), 7 * unit, lineMat);
     const [bx, by] = at(inkX(i), railY - 26 * unit);
     add(bay, new THREE.TorusGeometry(19 * unit, 3, 10, 36), steel, bx, by, panelTop + 1);
@@ -452,11 +484,15 @@ export function createBay(canvas: HTMLCanvasElement, l: BayLayout, onPick: (p: B
   add(bay, new THREE.TorusGeometry(30 * unit, 5, 12, 40), steel, jx, jy, F + 80);
   const waste = add(bay, new THREE.CylinderGeometry(26 * unit, 26 * unit, 1, 40), paint(0x4a4e55, 0.3), jx, jy, F + 2);
   waste.rotation.x = Math.PI / 2;
-  const flushMat = new THREE.MeshPhysicalMaterial({ color: empty.clone(), roughness: 0.25, clearcoat: 1 });
+  const flushMat = new THREE.MeshPhysicalMaterial({ color: empty.clone(), roughness: 0.18, clearcoat: 1, clearcoatRoughness: 0.1 });
   tube([[...at(motorX + plateHalf - 4, jarY), F + 30], [...at(jarX - 30 * unit, jarY), F + 30]], 5 * unit, flushMat);
 
   // Power and data down to each motor, from the panel right above it
-  pair(Math.max(left + 8 * unit, motorX - plateHalf + 16 * unit), (x) => [[x, panelEdge], [x, plateTop]]);
+  // The drawing motor's pair comes down left of every ink line, then steps over to the
+  // motor, so they never cross
+  const onPlate = motorX - plateHalf + 16 * unit;
+  const drop = Math.min(left + 8 * unit, onPlate);
+  pair(drop, (x) => [[x, panelEdge], [x, plateTop - 30 * unit], [onPlate + (x - drop), plateTop - 30 * unit], [onPlate + (x - drop), plateTop]]);
   pair(arm2X - 24 * unit, (x) => [[x, panelEdge], [x, arm2Y - M2 * 1.12 - 4]]);
 
   // The drawing dial, in the middle of the panel
@@ -473,9 +509,10 @@ export function createBay(canvas: HTMLCanvasElement, l: BayLayout, onPick: (p: B
     if (i) knurl.lineTo(Math.cos(a) * r, Math.sin(a) * r);
     else knurl.moveTo(r, 0);
   }
-  const grips = add(knob, new THREE.ExtrudeGeometry(knurl, { depth: 40, bevelEnabled: true, bevelSize: 3, bevelThickness: 4, bevelSegments: 3 }), paint(0x202225, 0.5, 0.4));
-  const cap = disc(K * 0.78, 6, 46, paint(0xb9bdc2, 0.32, 0.95), knob);
-  add(knob, new RoundedBoxGeometry(7 * unit, K * 0.62, 6, 2, 3), orange, 0, K * 0.42, 50);
+  disc(K * 1.22, 5, 3, steel, knob); // skirt
+  const grips = add(knob, new THREE.ExtrudeGeometry(knurl, { depth: 22, bevelEnabled: true, bevelSize: 2, bevelThickness: 3, bevelSegments: 3 }), paint(0x202225, 0.5, 0.4), 0, 0, 5);
+  const cap = disc(K * 0.8, 4, 32, paint(0xb9bdc2, 0.32, 0.95), knob);
+  add(knob, new RoundedBoxGeometry(6 * unit, K * 0.7, 4, 2, 3), orange, 0, K * 0.4, 35);
   [grips, cap].forEach((o) => clickable(o, { kind: "pick", id: "" }));
   const spread = 45;
   PICKS.forEach(({ id }, i) => {
@@ -510,13 +547,16 @@ export function createBay(canvas: HTMLCanvasElement, l: BayLayout, onPick: (p: B
   const servoY = cupY;
   rail(servoY, servoX - 60 * unit, servoX + 50 * unit);
   const [sx0, sy0] = at(servoX, servoY);
-  add(bay, new RoundedBoxGeometry(86 * unit, 52 * unit, 44, 3, 6), dark, sx0, sy0, F + 30);
+  const servoBody = add(bay, new RoundedBoxGeometry(86 * unit, 52 * unit, 44, 3, 6), dark, sx0, sy0, F + 30);
   add(bay, new RoundedBoxGeometry(100 * unit, 20 * unit, 8, 2, 3), dark, sx0, sy0, F + 12);
   disc(12 * unit, 10, 0, steel, bay).position.set(sx0 + 20 * unit, sy0, F + 56);
   const horn = new THREE.Group();
   horn.position.set(sx0 + 20 * unit, sy0, F + 62);
   bay.add(horn);
-  add(horn, new RoundedBoxGeometry(64 * unit, 14 * unit, 5, 1, 4), orange, 30 * unit, 0, 0);
+  const hornArm = add(horn, new RoundedBoxGeometry(64 * unit, 14 * unit, 5, 1, 4), orange, 30 * unit, 0, 0);
+  // Press it and the horn lifts the cup lever: when the hood shuts, I take a sip
+  [hornArm, servoBody].forEach((o) => clickable(o, { kind: "sip", id: "" }));
+  anchor("sip", sx0, sy0 - 52 * unit, F + 40);
   // Its power and data come down from the drink end of the panel, clear of the jars
   const dx0 = Math.min(left + INK_W + DIAL_W + 18 * unit, irx + 44 * unit - 120 * unit);
   pair(dx0, (x) => [[x, panelEdge], [x, servoY - 60 * unit - (x - dx0)], [servoX - 30 * unit + (x - dx0), servoY - 60 * unit - (x - dx0)], [servoX - 30 * unit + (x - dx0), servoY - 26 * unit - 4]]);
@@ -524,7 +564,7 @@ export function createBay(canvas: HTMLCanvasElement, l: BayLayout, onPick: (p: B
   // Drinks: three jars feed the pump straight, each line full of its own drink. The
   // pump takes whichever the selector's on, and that's what rises at its top.
   const tankY = iry - U * 1.15 - 120 * unit;
-  const tankX = (i: number) => irx + 44 * unit + i * 128 * unit;
+  const tankX = (i: number) => irx + 44 * unit + i * 156 * unit; // rims clear of each other
   // The pump's power and data come round the right of the jars
   const pumpRun = tankX(2) + 80 * unit;
   pair(pumpRun, (x) => [[x, panelEdge], [x, iry + 20 * unit + (x - pumpRun)], [irx + U + 6, iry + 20 * unit + (x - pumpRun)]]);
@@ -553,12 +593,15 @@ export function createBay(canvas: HTMLCanvasElement, l: BayLayout, onPick: (p: B
       b.castShadow = false;
       return b;
     });
-    const hoseColor = new THREE.Color(liquid[id]).lerp(new THREE.Color(0xffffff), id === "espresso" ? 0.15 : 0);
-    const hose = new THREE.MeshPhysicalMaterial({ color: hoseColor, roughness: 0.3, clearcoat: 1 });
+    // A drink seen through tubing is darker than the drink
+    const hoseColor = new THREE.Color(liquid[id]).lerp(new THREE.Color(0x000000), id === "espresso" ? 0 : 0.35);
+    const hose = new THREE.MeshPhysicalMaterial({ color: hoseColor, roughness: 0.15, clearcoat: 1, clearcoatRoughness: 0.08 });
     const mouth = y - r * 1.45;
     const pumpTop = uy + U * 1.15 - 4;
-    const inlet = ux + (i - 1) * 28 * unit;
-    const pipe = tube([[x, mouth, F + 24], [x, mixTo(mouth, pumpTop, 0.5), F + 24], [inlet, mixTo(mouth, pumpTop, 0.75), F + 28], [inlet, pumpTop, F + 30]], 9 * unit, hose);
+    // Each hose drops, turns at its own height and comes into its own inlet, so none touch
+    const inlet = ux + (i - 1) * 34 * unit;
+    const turn = mixTo(mouth, pumpTop, 0.3 + i * 0.2);
+    const pipe = tube([[x, mouth, F + 24], [x, turn, F + 24], [inlet, turn - 18 * unit, F + 26], [inlet, pumpTop, F + 30]], 9 * unit, hose);
     [juice, surface, glass, lip, pipe].forEach((o) => clickable(o, { kind: "drink", id }));
     return { id, bubbles, surface, tall };
   });
@@ -594,9 +637,14 @@ export function createBay(canvas: HTMLCanvasElement, l: BayLayout, onPick: (p: B
   const manualMap = new THREE.CanvasTexture(manualArt);
   manualMap.colorSpace = THREE.SRGBColorSpace;
   manualMap.anisotropy = 8;
-  const [bookX, bookY] = at(110 * unit, bh - 90 * unit);
+  // Above the drinks if there's room under the panel, else in the bottom corner
+  const jarTop = tankY - 58 * unit * 1.25;
+  const room = jarTop - panelEdge;
+  const above = room > 125 * unit;
+  const [bookX, bookY] = above ? at(tankX(1), panelEdge + room / 2 - 6 * unit) : at(110 * unit, bh - 90 * unit);
   const book = add(bay, new THREE.BoxGeometry(160 * unit, 114 * unit, 16), [white, white, white, white, new THREE.MeshStandardMaterial({ map: manualMap, roughness: 0.6 }), white] as unknown as THREE.Material, bookX, bookY, F + 12);
-  book.rotation.z = rad(-6);
+  if (above) book.scale.setScalar(0.85);
+  book.rotation.z = rad(-4);
   clickable(book, { kind: "manual", id: "" });
   anchor("manual", bookX, bookY, F + 22);
 
@@ -738,6 +786,7 @@ export function createBay(canvas: HTMLCanvasElement, l: BayLayout, onPick: (p: B
   canvas.addEventListener("pointercancel", up);
 
   const state = { turn: 0, knob: 0 };
+  const kick = { at: -100, asked: false }; // when the servo was last pressed
   const ink = { now: "", from: "", since: -10, waste: 0 };
   const drink = { now: "", from: "", since: -10 };
   // Change what I'm drawing and the drawing motor stops, turns back to its start and
@@ -753,6 +802,9 @@ export function createBay(canvas: HTMLCanvasElement, l: BayLayout, onPick: (p: B
       Object.assign(chosen, next);
     },
     turn: () => state.turn,
+    sip() {
+      kick.asked = true;
+    },
     where() {
       const r: Record<string, { x: number; y: number }> = {};
       Object.entries(anchors).forEach(([id, o]) => {
@@ -825,8 +877,9 @@ export function createBay(canvas: HTMLCanvasElement, l: BayLayout, onPick: (p: B
       arm2Gear.rotation.z = gear2.rotation.z;
       const tap = DRINKS.findIndex((d) => d.id === chosen.drink) - 1;
       valve.rotation.z += (-tap * rad(TAP) - valve.rotation.z) * settle;
-      const servoSwing = Math.sin(seconds * 0.6) * 0.15;
-      horn.rotation.z = servoSwing;
+      if (kick.asked) [kick.at, kick.asked] = [seconds, false];
+      const k = seconds - kick.at;
+      horn.rotation.z = k < 1.6 ? Math.sin((Math.PI * k) / 1.6) * 0.9 : 0;
       tanks.forEach(({ id, bubbles, surface, tall }) => {
         const on = id === chosen.drink;
         if (on) surface.rotation.z += dt * 0.5; // being drawn down

@@ -137,8 +137,8 @@ export function Underline() {
   return (
     <span className={drawn ? "underline-word drawn" : "underline-word"} data-pen={pen}>
       builds
-      <svg viewBox="0 0 100 12" preserveAspectRatio="none" aria-hidden="true">
-        <path d="M3 8.5 C 22 6.5, 48 5.2, 72 5.6 S 94 6.6, 97 5" pathLength={1} />
+      <svg viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M3 7 C 22 5.4, 48 4.3, 72 4.6 S 94 5.4, 97 4" pathLength={1} />
       </svg>
     </span>
   );

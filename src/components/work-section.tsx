@@ -7,7 +7,7 @@ export function WorkSection() {
       <h2 className="text-eyebrow uppercase text-text-secondary">
         Case Studies
       </h2>
-      <div className="mt-20 flex flex-col gap-(--case-gap)">
+      <div className="mt-(--section-title-gap) flex flex-col gap-(--case-gap)">
         {caseStudies.map((study) => (
           <WorkCard key={study.slug} study={study} />
         ))}
