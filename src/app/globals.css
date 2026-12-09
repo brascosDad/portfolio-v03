@@ -157,6 +157,10 @@
   --outcome-2: 4;
   --outcome-3: 7;
   --card-title-gap: 10px; /* case study card: company to title */
+  --card-meta-size: var(--text-small); /* company and years: small or body */
+  --card-meta-weight: 400; /* 400 or 700 */
+  --card-meta-space: 0.4em; /* between the company and the years */
+  --card-meta-place: above; /* above, below or beside the title */
   --card-badges-gap: 20px; /* title to badges */
   --card-media-gap: 40px; /* badges to pictures */
   --section-gap: 200px; /* between the big sections */
@@ -624,3 +628,22 @@ body {
 .underline-word[data-pen="highlighter"] path { opacity: 0.45; stroke-width: 9; translate: 0 -0.22em; }
 .underline-word:not(.drawn) path { visibility: hidden; }
 .underline-word.drawn path { stroke-dashoffset: 0; }
+
+/* Case study card heading: company and years, then the title */
+.card-head { display: flex; flex-direction: column; gap: var(--card-title-gap); }
+.card-head[data-place="below"] .card-meta { order: 2; }
+@media (min-width: 768px) {
+  .card-head[data-place="beside"] { flex-direction: row-reverse; justify-content: space-between; align-items: baseline; gap: 24px; }
+  .card-head[data-place="beside"] .card-meta { flex: none; }
+}
+.card-meta { font-size: var(--card-meta-size); line-height: 1.45; font-weight: var(--card-meta-weight); }
+.card-meta-year { margin-left: var(--card-meta-space); }
+
+/* Beyond the Screen: details on hover or focus; on touch screens, as it scrolls in */
+.hardware-veil { opacity: 0; transition: opacity 0.4s ease; }
+.hardware-words { opacity: 0; translate: 0 10px; transition: opacity 0.35s ease 0.08s, translate 0.35s ease 0.08s; }
+.hardware-card img { transition: scale 0.5s ease; }
+.hardware-card:is(:hover, :focus-visible) :is(.hardware-veil, .hardware-words) { opacity: 1; translate: 0 0; }
+@media (hover: none) {
+  .hardware-card[data-seen] :is(.hardware-veil, .hardware-words) { opacity: 1; translate: 0 0; }
+}

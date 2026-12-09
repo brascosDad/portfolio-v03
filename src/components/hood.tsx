@@ -419,8 +419,8 @@ export function Hood() {
       <div ref={under} aria-hidden="true" className="hood-under" />
       <div ref={stage} inert={!open} className="hood-stage">
         <canvas ref={canvas} aria-hidden="true" />
-        <span data-at="title-pen" className="hood-title">Pen and ink</span>
-        <span data-at="title-pick" className="hood-title">What I draw</span>
+        <span data-at="title-pen" className="hood-title">Pen</span>
+        <span data-at="title-pick" className="hood-title">Drawing</span>
         <span data-at="title-drink" className="hood-title">Drink</span>
         <button type="button" data-at="sip" className="hood-label text-small" onClick={() => choose("sip", "")}><span>Lift cup</span></button>
         {group("drink", "What should I drink?", DRINKS)}

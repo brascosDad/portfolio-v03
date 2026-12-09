@@ -346,10 +346,9 @@ export const caseStudies: CaseStudy[] = [
       "Users were not engaging with search filters. 65% of users ignored filters entirely and 45% bounced from the results page.",
     outcome:
       "Increased filter engagement by 8%. Decreased bounce rate by 3%. Increased conversions by 10%.",
-    bentoLayout: "hero-triple",
+    bentoLayout: "hero-split",
     bentoMedia: [
       { type: "video", src: "/videos/AT-SRP-screen.mp4", alt: "SRP filters walkthrough", loopDelay: 1000, frame: "desktop" },
-      { type: "image", src: "/images/autotrader/at-mobile-1-screen.webp", frame: "phone", alt: "Search results", color: "autotrader" },
       { type: "image", src: "/images/autotrader/at-mobile-2-screen.webp", frame: "phone", alt: "Search filters" },
       { type: "image", src: "/images/autotrader/at-mobile-3-screen.webp", frame: "phone", alt: "Home screen" },
     ],

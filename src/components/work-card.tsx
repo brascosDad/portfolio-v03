@@ -266,17 +266,20 @@ export function WorkCard({ study }: WorkCardProps) {
     { type: "placeholder" as const, alt: "Detail" },
   ];
   const media = original ? CARDLYTICS_ORIGINAL : two ? all.slice(1).reverse() : all;
+  const place = useChoice("--card-meta-place", "above");
 
   return (
     <div className="group pt-10">
-      <p className="text-body text-text-primary">
-        <span className="font-bold">{study.meta.company}</span>
-        <span className="text-text-muted">, {study.meta.year}</span>
-      </p>
-
-      <h3 className="mt-(--card-title-gap) text-h2 text-text-primary">
-        {study.title.split(/\s[—\u2014]\s/)[1] || study.title}
-      </h3>
+      {/* Company and years, quiet, so the title does the talking. Where they sit is a token. */}
+      <div className="card-head" data-place={place}>
+        <p className="card-meta text-text-muted">
+          <span>{study.meta.company}</span>
+          <span className="card-meta-year">{study.meta.year}</span>
+        </p>
+        <h3 className="card-title text-h2 text-text-primary">
+          {study.title.split(/\s[—\u2014]\s/)[1] || study.title}
+        </h3>
+      </div>
 
       {/* AI tool badges (optional) — colorful gradient stroke reads as "AI" */}
       {study.aiTools && study.aiTools.length > 0 && (

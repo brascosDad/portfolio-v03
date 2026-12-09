@@ -1,7 +1,6 @@
 "use client";
 
 import { useRef } from "react";
-import { clsx } from "clsx";
 import { useInView } from "motion/react";
 import type { HardwareEntry } from "@/lib/types";
 
@@ -14,9 +13,13 @@ export function HardwareCard({ item }: HardwareCardProps) {
   const inView = useInView(ref, { margin: "0px 0px -75% 0px", once: false });
 
   return (
+    // Hover (or focus) and the picture fades back as the details come in. On touch
+    // screens, with no hover, they come in as the card scrolls into view.
     <div
       ref={ref}
-      className="cutout aspect-[3/4]"
+      tabIndex={0}
+      data-seen={inView || undefined}
+      className="hardware-card cutout aspect-[3/4]"
     >
       {/* Product image */}
       <div className="absolute inset-0 bg-bg-secondary" />
@@ -32,19 +35,10 @@ export function HardwareCard({ item }: HardwareCardProps) {
       )}
 
       {/* Light overlay */}
-      <div
-        className={clsx("absolute inset-0 bg-bg-primary/50 transition-opacity duration-500", !inView && "opacity-0")}
-      />
+      <div className="hardware-veil absolute inset-0 bg-bg-primary/70" />
 
       {/* Text block */}
-      <div
-        className="absolute inset-0 flex flex-col justify-end p-20"
-        style={{
-          opacity: inView ? 1 : 0,
-          transform: inView ? "translateY(0)" : "translateY(10px)",
-          transition: "opacity 0.42s ease 0.16s, transform 0.42s ease 0.16s",
-        }}
-      >
+      <div className="hardware-words absolute inset-0 flex flex-col justify-end p-20">
         <p className="ml-10 text-body font-bold text-text-primary">
           {item.name}
         </p>

@@ -1,7 +1,6 @@
 import { Hero } from "@/components/hero";
 import { WalkthroughsSection } from "@/components/walkthroughs-section";
 import { WorkSection } from "@/components/work-section";
-import { Marquee } from "@/components/marquee";
 import { HardwareSection } from "@/components/hardware-section";
 import { Footer } from "@/components/footer";
 
@@ -13,7 +12,6 @@ export default function HomePage() {
         <Hero />
         <WalkthroughsSection />
         <div className="mt-(--section-gap)"><WorkSection /></div>
-        <div className="mt-(--section-gap)"><Marquee /></div>
         <div className="mt-(--section-gap)"><HardwareSection /></div>
         <div className="mt-(--footer-gap)"><Footer /></div>
       </div>

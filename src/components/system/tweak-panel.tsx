@@ -9,109 +9,35 @@ import { setToken, TokenSlider, type TokenControl } from "./token-slider";
 // don't cover new work.
 const KEY = "tweaks-4";
 
+// Only what's being decided right now. Everything else is settled in globals.css.
 const GROUPS: { title: string; controls: TokenControl[] }[] = [
   {
-    title: "Gray texture",
+    title: "Case study cards",
     controls: [
-      { token: "--texture-strength", label: "Strength", min: 0.1, max: 1, step: 0.05 },
-      { token: "--texture-size", label: "Size", min: 100, max: 512, step: 8, unit: "px" },
-    ],
-  },
-  {
-    title: "Case study glow",
-    controls: [
-      { token: "--card-glow", label: "Strength", min: 0.2, max: 1, step: 0.05 },
-      { token: "--card-grain", label: "Grain", min: 0, max: 1, step: 0.05 },
-    ],
-  },
-  {
-    title: "Photo of me",
-    controls: [
-      { token: "--photo-size", label: "Size", min: 0.4, max: 1.8, step: 0.02 },
-      { token: "--photo-x", label: "Left and right", min: 0, max: 80, step: 1 },
-      { token: "--photo-y", label: "Up and down", min: -80, max: 40, step: 1 },
-    ],
-  },
-  {
-    title: "Position (grid columns)",
-    controls: [
-      { token: "--greeting-column", label: "Hero words", min: 5, max: 10, step: 1 },
-      { token: "--wheelhouse-column", label: "Wheelhouse", min: 1, max: 8, step: 1 },
-      { token: "--outcome-1", label: "First outcome", min: 1, max: 10, step: 1 },
-      { token: "--outcome-2", label: "Second outcome", min: 1, max: 10, step: 1 },
-      { token: "--outcome-3", label: "Third outcome", min: 1, max: 10, step: 1 },
-    ],
-  },
-  {
-    title: "Pattern size and darkness",
-    controls: [
-      { token: "--pattern-size", label: "Size", min: 12, max: 600, step: 2, unit: "px" },
-      { token: "--pattern-strength", label: "Darkness", min: 0, max: 0.2, step: 0.005 },
-    ],
-  },
-  {
-    title: "Orange waves",
-    controls: [
-      { token: "--wave-count", label: "How many", min: 0, max: 24, step: 1 },
-      { token: "--wave-drift", label: "Drift on their own (hero)", min: 0, max: 40, step: 1 },
-      { token: "--wave-weight", label: "Thickness", min: 0.4, max: 6, step: 0.1, unit: "px" },
-      { token: "--wave-strength", label: "Strength", min: 0, max: 1, step: 0.01 },
-      { token: "--wave-fade", label: "Fade with distance", min: 0, max: 5, step: 0.1 },
-      { token: "--wave-speed", label: "Scroll speed", min: 0, max: 2.5, step: 0.01 },
-    ],
-  },
-  {
-    title: "Outcome cards",
-    controls: [
-      { token: "--raised-y", label: "Height off the page", min: 0, max: 30, step: 1, unit: "px" },
-      { token: "--raised-opacity", label: "Shadow", min: 0, max: 0.4, step: 0.01 },
-    ],
-  },
-  {
-    title: "Hood handle",
-    controls: [
-      { token: "--hood-ajar", label: "How far it hangs open", min: 0, max: 60, step: 1 },
-      { token: "--hood-wiggle", label: "Seconds between wiggles", min: 1, max: 12, step: 0.5 },
+      { token: "--card-title-gap", label: "Company to title", min: 0, max: 60, step: 2, unit: "px" },
+      { token: "--card-badges-gap", label: "Title to badges", min: 0, max: 60, step: 2, unit: "px" },
+      { token: "--card-media-gap", label: "Badges to pictures", min: 0, max: 100, step: 4, unit: "px" },
     ],
   },
   {
     title: "Spacing",
     controls: [
-      { token: "--hero-below", label: "Hero to walkthroughs", min: 100, max: 320, step: 10, unit: "px" },
+      { token: "--section-title-gap", label: "Section title to what's under it", min: 0, max: 80, step: 2, unit: "px" },
       { token: "--section-gap", label: "Between sections", min: 40, max: 320, step: 10, unit: "px" },
       { token: "--case-gap", label: "Between case studies", min: 40, max: 320, step: 10, unit: "px" },
-      { token: "--card-title-gap", label: "Company to title", min: 0, max: 60, step: 10, unit: "px" },
-      { token: "--card-badges-gap", label: "Title to badges", min: 0, max: 60, step: 10, unit: "px" },
-      { token: "--card-media-gap", label: "Badges to pictures", min: 0, max: 100, step: 10, unit: "px" },
-      { token: "--footer-gap", label: "Above Let's work together", min: 0, max: 320, step: 10, unit: "px" },
-    ],
-  },
-  {
-    title: "Hero",
-    controls: [
-      { token: "--hero-height", label: "Height", min: 720, max: 1400, step: 10, unit: "px" },
-      { token: "--hero-top", label: "Space under the header", min: 0, max: 120, step: 4, unit: "px" },
     ],
   },
 ];
 
 const CHOICES = [
-  { title: "Gray texture", token: "--texture", options: { Smooth: "none", Paper: "url(/textures/paper.webp)", Brushed: "url(/textures/brushed.webp)" } },
+  { title: "Card: company and years", token: "--card-meta-place", options: { Above: "above", Below: "below", Beside: "beside" } },
+  { title: "Card: company and years size", token: "--card-meta-size", options: { Small: "var(--text-small)", Body: "var(--text-body)" } },
+  { title: "Card: company and years weight", token: "--card-meta-weight", options: { Regular: "400", Bold: "700" } },
+  { title: "Card: space between company and years", token: "--card-meta-space", options: { Tight: "0.25em", Normal: "0.4em", Wide: "1em" } },
   { title: "Case study backgrounds", token: "--card-color", options: { Gray: "0", "Soft glow": "1", "Solid color": "2" } },
-  { title: "Home Depot phones", token: "--homedepot", options: { Three: "three", Two: "two" } },
-  { title: "Yonas main visual", token: "--yonas", options: { "Working tool": "tool", Reel: "reel" } },
-  { title: "Cardlytics", token: "--cardlytics", options: { "Close-ups": "closeup", Original: "original" } },
-  { title: "Desk toys: coffee, drawing, papers", token: "--desk-toys", options: { On: "1", Off: "0" } },
-  { title: "Space under section titles", token: "--section-title-gap", options: { "12": "12px", "20": "20px", "32": "32px", "48": "48px", "64": "64px" } },
-  { title: "Finished drawings", token: "--desk-pile", options: { "Slide off": "0", "Pile up": "1" } },
-  { title: "Hood release", token: "--hood", options: { On: "block", Off: "none" } },
-  { title: "Hood handle size", token: "--hood-size", options: { Small: "0.65", Medium: "0.8", Large: "1" } },
-  { title: "What opens", token: "--hood-sheets", options: { "White, then gray": "both", "Just the gray hood": "gray" } },
   { title: "Designer and builds", token: "--word-toys", options: { "Underlined by hand": "2", Plain: "0", "Typefaces and blocks": "1" } },
-  { title: "Things I love doing", token: "--hero-loves", options: { On: "block", Off: "none" } },
-  { title: "Guitar box", token: "--hero-music", options: { On: "block", Off: "none" } },
-  { title: "Wheelhouse color", token: "--wheelhouse-color", options: { Orange: "var(--color-accent)", "Text color": "var(--color-text-primary)" } },
-  { title: "Logo pattern", token: "--pattern-on", options: { On: "1", Off: "0" } },
+  { title: "Finished drawings", token: "--desk-pile", options: { "Slide off": "0", "Pile up": "1" } },
+  { title: "Hood handle size", token: "--hood-size", options: { Small: "0.65", Medium: "0.8", Large: "1" } },
 ];
 
 const TOKENS = [...GROUPS.flatMap((g) => g.controls.map((c) => c.token)), ...CHOICES.map((c) => c.token)];
