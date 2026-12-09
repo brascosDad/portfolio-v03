@@ -76,6 +76,9 @@ export function Hood() {
   const paddle = useRef<HTMLSpanElement>(null);
   const pulled = useRef({ from: 0, by: 0, moved: false });
   const bay = useRef<ReturnType<typeof createBay>>(null);
+  const bayKey = useRef("");
+  const building = useRef<Promise<unknown> | null>(null);
+  const picked = useRef<(p: BayPick) => void>(() => {});
   const quick = useRef(false);
 
   const router = useRouter();
@@ -89,6 +92,55 @@ export function Hood() {
       return { ...c, [kind]: next };
     });
   };
+
+  useEffect(() => {
+    picked.current = (pick: BayPick) => choose(pick.kind, pick.id);
+  });
+
+  // The machinery is built ahead of time, while you're reading the page, so pulling the
+  // handle opens the hood straight away. It's kept between openings, and only rebuilt
+  // if the page has changed size.
+  const prepare = () => {
+    const hero = document.querySelector<HTMLElement>(".hero");
+    const box = hero?.querySelector<HTMLElement>(".hero-design");
+    const photo = hero?.querySelector<HTMLElement>(".hero-cafe");
+    const art = canvas.current;
+    if (!hero || !box || !photo || !art) return building.current ?? Promise.resolve();
+    const b = box.getBoundingClientRect();
+    const p = photo.getBoundingClientRect();
+    const layout = {
+      width: document.documentElement.clientWidth, height: innerHeight, nav: NAV, foot: b.bottom + land(), lens: LENS,
+      box: { left: b.left, top: b.top, width: b.width, height: b.height, radius: 20 },
+      elbow: p.left - b.left + (ELBOW / PHOTO) * p.width,
+      iris: p.left - b.left + (IRIS.x / PHOTO) * p.width,
+    };
+    const key = JSON.stringify(layout, (_, v) => (typeof v === "number" ? Math.round(v) : v));
+    if (bay.current && bayKey.current === key) return Promise.resolve();
+    if (building.current && bayKey.current === key) return building.current;
+    bayKey.current = key;
+    building.current = import("@/lib/engine-bay").then(({ createBay }) => {
+      if (bayKey.current !== key) return;
+      const styles = getComputedStyle(document.documentElement);
+      bay.current?.dispose();
+      bay.current = createBay(art, { ...layout, color: (t) => styles.getPropertyValue(t).trim() }, (pick) => picked.current(pick));
+      bay.current.choose({ pick: engine.pick, pen: engine.pen, drink: engine.drink });
+      // Draw it once now, hidden, so the graphics card has it ready
+      bay.current.render({ white: 0, gray: 0, camera: 0, whiteFlipped: false, grayFlipped: false }, performance.now() / 1000);
+    }).finally(() => { building.current = null; });
+    return building.current;
+  };
+
+  useEffect(() => {
+    // Only on screens that show the handle, once the page has settled
+    if (getComputedStyle(document.documentElement).getPropertyValue("--hood").trim() === "none" || !matchMedia("(min-width: 1024px)").matches) return;
+    const idle = (fn: () => void) => ("requestIdleCallback" in window ? requestIdleCallback(fn, { timeout: 4000 }) : setTimeout(fn, 1500));
+    const later = setTimeout(() => idle(() => void prepare()), 2500);
+    return () => {
+      clearTimeout(later);
+      bay.current?.dispose();
+      bay.current = null;
+    };
+  }, []);
 
   useEffect(() => {
     const hero = under.current?.closest<HTMLElement>(".hero");
@@ -200,28 +252,19 @@ export function Hood() {
     addEventListener("touchmove", leave, { passive: true });
     addEventListener("resize", leave);
 
-    import("@/lib/engine-bay").then(({ createBay }) => {
-      if (gone) return;
-      const styles = getComputedStyle(document.documentElement);
-      bay.current = createBay(art, {
-        width: wide, height: innerHeight, nav: NAV, foot, lens: LENS,
-        box: { left: b.left, top: b.top, width: b.width, height: b.height, radius: r },
-        elbow: p.left - b.left + (ELBOW / PHOTO) * p.width,
-        iris: p.left - b.left + (IRIS.x / PHOTO) * p.width,
-        color: (t) => styles.getPropertyValue(t).trim(),
-      }, (pick: BayPick) => choose(pick.kind, pick.id));
-      bay.current.choose({ pick: engine.pick, pen: engine.pen, drink: engine.drink });
-      const began = performance.now();
-      const step = (t: number) => {
-        const s = (t - began) / 1000;
-        const gray = both ? GRAY : { ...GRAY, after: WHITE.after };
-        if (still) lift(both ? WHITE.open : 0, GRAY.open, CAMERA);
-        else lift(both ? swing(s, WHITE) : 0, s > gray.after - 0.5 ? swing(s, gray) : 0, CAMERA * ease((s - WHITE.after) / 3));
-        engine.arm = bay.current!.turn() * 8;
-        frame = requestAnimationFrame(step);
-      };
+    // The sheets start moving at once. The machinery's almost always built already; if
+    // not, it's finished while the white sheet is still lifting.
+    void prepare();
+    const began = performance.now();
+    const step = (t: number) => {
+      const s = (t - began) / 1000;
+      const gray = both ? GRAY : { ...GRAY, after: WHITE.after };
+      if (still) lift(both ? WHITE.open : 0, GRAY.open, CAMERA);
+      else lift(both ? swing(s, WHITE) : 0, s > gray.after - 0.5 ? swing(s, gray) : 0, CAMERA * ease((s - WHITE.after) / 3));
+      engine.arm = (bay.current?.turn() ?? 0) * 8;
       frame = requestAnimationFrame(step);
-    });
+    };
+    frame = requestAnimationFrame(step);
 
     return () => {
       gone = true;
@@ -253,8 +296,6 @@ export function Hood() {
         track.style.translate = nav.style.translate = view.style.translate = "";
         track.classList.remove("hood");
         rest.forEach((c) => { c.inert = false; });
-        bay.current?.dispose();
-        bay.current = null;
       };
       requestAnimationFrame(shut);
     };
@@ -272,7 +313,7 @@ export function Hood() {
     else paddle.current?.style.setProperty("--pull", String(degrees));
   };
   const pull = {
-    onPointerEnter: () => void import("@/lib/engine-bay"), // start loading early
+    onPointerEnter: () => void prepare(), // in case it isn't built yet
     onPointerDown: (e: React.PointerEvent<HTMLButtonElement>) => {
       e.currentTarget.setPointerCapture(e.pointerId);
       pulled.current = { from: e.clientY, by: 0, moved: false };

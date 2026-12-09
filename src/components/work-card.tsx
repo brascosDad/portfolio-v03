@@ -6,6 +6,7 @@ import dynamic from "next/dynamic";
 import { clsx } from "clsx";
 import type { CaseStudy, BentoMediaItem } from "@/lib/types";
 import { Outcomes } from "./outcomes";
+import { LazyVideo } from "./lazy-video";
 import { PlaceholderImage } from "./placeholder-image";
 import { ReelPoster } from "./yonas-media/reel/ReelPoster";
 import { useChoice } from "@/lib/use-choice";
@@ -145,18 +146,14 @@ function DelayedVideo({ media, className, style }: { media: BentoMediaItem; clas
   }, [media.loopDelay]);
 
   return (
-    <video
+    <LazyVideo
       ref={videoRef}
-      autoPlay
+      src={media.src || ""}
       loop={!media.loopDelay}
-      muted
-      playsInline
       className={className}
       style={style}
       onEnded={media.loopDelay ? handleEnded : undefined}
-    >
-      <source src={media.src || ""} />
-    </video>
+    />
   );
 }
 
@@ -179,6 +176,8 @@ function BentoCell({ media }: { media: BentoMediaItem }) {
   if (media.type === "image" && media.src) {
     return (
       <img
+        loading="lazy"
+        decoding="async"
         src={media.src}
         alt={media.alt || ""}
         className="mx-auto object-contain rounded-lg w-1/2"
@@ -329,30 +328,23 @@ export function WorkCard({ study }: WorkCardProps) {
             {item.color && <span className="grain" />}
             {item.type === "component" && <BentoCell media={item} />}
             {item.type === "video" && (
-              <video autoPlay loop muted playsInline className="w-full h-full object-contain rounded-lg">
-                <source src={item.src || ""} />
-              </video>
+              <LazyVideo src={item.src || ""} className="w-full h-full object-contain rounded-lg" />
             )}
-            {item.type === "image" && <img src={item.src || ""} alt={item.alt || ""} className="mx-auto object-contain rounded-lg h-full" />}
+            {item.type === "image" && <img src={item.src || ""} alt={item.alt || ""} loading="lazy" decoding="async" className="mx-auto object-contain rounded-lg h-full" />}
           </div>
         ))}
 
         {layout === "hero-hero" && media[1] && (
           <div className="md:col-span-2 cutout px-20 py-20 md:px-30 md:py-30 aspect-[3/1] flex items-center justify-center">
-            <video
-              autoPlay
-              loop
-              muted
-              playsInline
+            <LazyVideo
+              src={media[1].src || ""}
               className="object-contain"
               style={{
                 transform: `scale(${media[1].scale ?? 1}) translateY(${media[1].translateY ?? 0}px)`,
                 maxHeight: "100%",
                 maxWidth: "100%",
               }}
-            >
-              <source src={media[1].src || ""} />
-            </video>
+            />
           </div>
         )}
 
@@ -367,6 +359,8 @@ export function WorkCard({ study }: WorkCardProps) {
                   className="cutout py-30 px-20 flex items-center justify-center h-[350px]"
                 >
                   <img
+                    loading="lazy"
+                    decoding="async"
                     src={item.src || ""}
                     alt={item.alt || ""}
                     className="h-full object-contain"
@@ -380,6 +374,8 @@ export function WorkCard({ study }: WorkCardProps) {
               <div className="flex items-center justify-center gap-20 h-[500px]">
                 {media.slice(1).map((item, i) => (
                   <img
+                    loading="lazy"
+                    decoding="async"
                     key={i}
                     src={item.src || ""}
                     alt={item.alt || ""}

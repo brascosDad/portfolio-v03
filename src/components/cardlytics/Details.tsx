@@ -1,6 +1,7 @@
 "use client";
 
 import { useFrames } from "../yonas-media/reel/YonasDetails";
+import { LazyVideo } from "../lazy-video";
 
 // Recreated from the animation I made for Cardlytics.
 const INK = "#16202B";
@@ -53,9 +54,7 @@ export function Impact() {
 export function ValidationTool() {
   return (
     <div style={{ background: INK }} className="absolute inset-0 overflow-hidden">
-      <video autoPlay loop muted playsInline aria-label="The validation tool" style={{ position: "absolute", width: "124%", maxWidth: "none", left: "-12%", top: "-2%", filter: "none" }}>
-        <source src="/videos/CDLX-TQ-animation.mov" />
-      </video>
+      <LazyVideo src="/videos/CDLX-TQ-animation.mov" aria-label="The validation tool" style={{ position: "absolute", width: "124%", maxWidth: "none", left: "-12%", top: "-2%", filter: "none" }} />
     </div>
   );
 }
