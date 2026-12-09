@@ -11,6 +11,13 @@ const KEY = "tweaks-4";
 
 const GROUPS: { title: string; controls: TokenControl[] }[] = [
   {
+    title: "Gray texture",
+    controls: [
+      { token: "--texture-strength", label: "Strength", min: 0.1, max: 1, step: 0.05 },
+      { token: "--texture-size", label: "Size", min: 100, max: 512, step: 8, unit: "px" },
+    ],
+  },
+  {
     title: "Case study glow",
     controls: [
       { token: "--card-glow", label: "Strength", min: 0.2, max: 1, step: 0.05 },
@@ -89,6 +96,7 @@ const GROUPS: { title: string; controls: TokenControl[] }[] = [
 ];
 
 const CHOICES = [
+  { title: "Gray texture", token: "--texture", options: { Smooth: "none", Paper: "url(/textures/paper.webp)", Brushed: "url(/textures/brushed.webp)" } },
   { title: "Case study backgrounds", token: "--card-color", options: { Gray: "0", "Soft glow": "1", "Solid color": "2" } },
   { title: "Home Depot phones", token: "--homedepot", options: { Three: "three", Two: "two" } },
   { title: "Yonas main visual", token: "--yonas", options: { "Working tool": "tool", Reel: "reel" } },
@@ -153,7 +161,7 @@ export function TweakPanel() {
           {CHOICES.map((choice) => (
             <fieldset key={choice.token} className="mb-20">
               <legend className="mb-5 text-eyebrow uppercase text-text-muted">{choice.title}</legend>
-              <div className="flex gap-10">
+              <div className="flex flex-wrap gap-10">
                 {Object.entries(choice.options).map(([name, value]) => (
                   <button key={name} type="button" className={button} onClick={() => { setToken(choice.token, value); save(); }}>
                     {name}

@@ -119,6 +119,9 @@
   --hero-below: 200px; /* space before the next section */
   --desk-toys: 1; /* coffee you can drink, a hand that draws: 1 or 0 */
   --card-color: 0; /* project color on case study cards: 0 gray, 1 soft glow, 2 solid */
+  --texture: none; /* on the gray: none, or a file in public/textures */
+  --texture-strength: 1;
+  --texture-size: 256px;
   --card-glow: 1; /* how strong the glow is */
   --card-grain: 0.25; /* film grain in the glow */
   --yonas: tool; /* Yonas card: tool or reel */
@@ -180,7 +183,9 @@
   isolation: isolate;
   overflow: hidden;
   border-radius: var(--radius-md);
-  background-color: var(--color-bg-secondary);
+  --cutout-base: var(--color-bg-secondary);
+  --cutout-wash: color-mix(in srgb, var(--cutout-base) calc((1 - var(--texture-strength)) * 100%), transparent);
+  background: linear-gradient(var(--cutout-wash) 0 100%), var(--texture) 0 0 / var(--texture-size) var(--cutout-base);
   &::before {
     content: "";
     position: absolute;
@@ -210,7 +215,7 @@
 .cutout[data-color="cardlytics"] { --project: var(--color-project-cardlytics); }
 .cutout[data-color="autotrader"] { --project: var(--color-project-autotrader); }
 .cutout[data-color] {
-  background-color: color-mix(in srgb, var(--project) calc(max(0, var(--card-color) - 1) * 100%), var(--color-bg-secondary));
+  --cutout-base: color-mix(in srgb, var(--project) calc(max(0, var(--card-color) - 1) * 100%), var(--color-bg-secondary));
 }
 .cutout[data-color]::before {
   inset: -10%;
@@ -232,7 +237,7 @@
   pointer-events: none;
 }
 /* Cardlytics is a dark product, so its panels are always its color */
-.cutout[data-color="cardlytics"] { background-color: var(--project); }
+.cutout[data-color="cardlytics"] { --cutout-base: var(--project); --texture: none; }
 .cutout[data-color="cardlytics"]::before { display: none; }
 
 /* Those videos have a plain gray background of their own, so a pattern around
