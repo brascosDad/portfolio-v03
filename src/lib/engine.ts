@@ -21,6 +21,9 @@ export const DRINKS = [
   { id: "beer", name: "Beer" },
 ];
 
+// Fired by the desk when my hand finishes a drawing.
+export const DESK_DRAWN = "desk:drawn";
+
 export const engine = {
   arm: 0, // how far the motor has pushed my drawing arm, in degrees
   ideas: 0, // drawings I owe

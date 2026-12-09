@@ -106,7 +106,7 @@ const CHOICES = [
   { title: "Hood release", token: "--hood", options: { On: "block", Off: "none" } },
   { title: "Hood handle size", token: "--hood-size", options: { Small: "0.65", Medium: "0.8", Large: "1" } },
   { title: "What opens", token: "--hood-sheets", options: { "White, then gray": "both", "Just the gray hood": "gray" } },
-  { title: "Word toys: designer and builds", token: "--word-toys", options: { On: "1", Off: "0" } },
+  { title: "Designer and builds", token: "--word-toys", options: { "Underlined by hand": "2", Plain: "0", "Typefaces and blocks": "1" } },
   { title: "Things I love doing", token: "--hero-loves", options: { On: "block", Off: "none" } },
   { title: "Guitar box", token: "--hero-music", options: { On: "block", Off: "none" } },
   { title: "Wheelhouse color", token: "--wheelhouse-color", options: { Orange: "var(--color-accent)", "Text color": "var(--color-text-primary)" } },

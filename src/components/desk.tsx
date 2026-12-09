@@ -2,7 +2,7 @@
 
 import { useEffect, useImperativeHandle, useRef } from "react";
 import { drawnSoFar, fromPath, inkLength, toPath, type Point } from "@/lib/ink";
-import { engine } from "@/lib/engine";
+import { DESK_DRAWN, engine } from "@/lib/engine";
 import { clamp, ease, mix } from "@/lib/motion";
 import { bend, puppet, type Joint } from "@/lib/puppet";
 import { IRIS, Spout, TALL, type SpoutHandle } from "./spout";
@@ -253,6 +253,7 @@ export function Desk({ ref, figure }: DeskProps) {
     if (!g.drawing || !sheet.current || !done) return;
     ink(sheet.current, g.drawing.art, 1);
     g.drawing = null;
+    dispatchEvent(new Event(DESK_DRAWN));
     sheet.current.style.opacity = "0";
     const at = spot(SHEET.x, SHEET.y);
     const small = (SHEET.w * at.k) / (PAPER * g.h);

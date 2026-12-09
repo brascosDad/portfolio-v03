@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { readToken, TOKENS_CHANGED } from "@/lib/tokens";
+import { DESK_DRAWN, engine } from "@/lib/engine";
 
 const FONTS = ["playfair-display", "bebas-neue", "pacifico", "monoton", "special-elite", "bungee-shade", "permanent-marker", "silkscreen", "unifrakturcook"];
 
@@ -109,29 +110,65 @@ export function Typefaces() {
   );
 }
 
+// "builds", underlined once by hand in whatever ink is loaded under the hood, right
+// after my hand finishes its first drawing.
+export function Underline() {
+  const [drawn, setDrawn] = useState(false);
+  const [pen, setPen] = useState("marker");
+
+  useEffect(() => {
+    let done = false;
+    const draw = () => {
+      if (done) return;
+      done = true;
+      setPen(engine.pen);
+      setDrawn(true);
+    };
+    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    // If the desk isn't drawing (toys off, a slow machine), it still gets its line.
+    const t = setTimeout(draw, still ? 0 : 9000);
+    addEventListener(DESK_DRAWN, draw);
+    return () => {
+      clearTimeout(t);
+      removeEventListener(DESK_DRAWN, draw);
+    };
+  }, []);
+
+  return (
+    <span className={drawn ? "underline-word drawn" : "underline-word"} data-pen={pen}>
+      builds
+      <svg viewBox="0 0 100 12" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M3 8.5 C 22 6.5, 48 5.2, 72 5.6 S 94 6.6, 97 5" pathLength={1} />
+      </svg>
+    </span>
+  );
+}
+
 interface WordToysProps {
   text: string;
 }
 
-// The greeting, with two words that do what they say: "designer" tries on
-// typefaces and "builds" is built out of blocks. Click the blocks to knock them over.
+// The greeting. --word-toys: 0 plain, 1 "designer" tries on typefaces and "builds" is
+// blocks you can knock over, 2 plain with "builds" underlined by hand.
 export function WordToys({ text }: WordToysProps) {
-  const [on, setOn] = useState(true);
+  const [mode, setMode] = useState(2);
 
   useEffect(() => {
-    const read = () => setOn(readToken("--word-toys") === 1);
+    const read = () => setMode(readToken("--word-toys"));
     read();
     addEventListener(TOKENS_CHANGED, read);
     return () => removeEventListener(TOKENS_CHANGED, read);
   }, []);
 
-  if (!on) return text;
+  if (mode === 0) return text;
   return (
     <>
       <span className="sr-only">{text}</span>
       <span aria-hidden="true">
         {text.split(/(designer|builds)/).map((part, i) =>
-          part === "designer" ? <Typefaces key={i} /> : part === "builds" ? <Blocks key={i} /> : part,
+          mode === 2
+            ? part === "builds" ? <Underline key={i} /> : part
+            : part === "designer" ? <Typefaces key={i} /> : part === "builds" ? <Blocks key={i} /> : part,
         )}
       </span>
     </>

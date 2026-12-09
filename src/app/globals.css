@@ -144,7 +144,7 @@
   --ink-pencil: #5c5c5c;
   --ink-highlighter: #ffd21f;
   --ink-wood: #e3bd8b;
-  --word-toys: 1; /* "designer" changes typeface, "builds" is blocks: 1 or 0 */
+  --word-toys: 2; /* designer and builds: 0 plain, 1 typefaces and blocks, 2 "builds" underlined by hand */
   --hero-loves: none; /* "Things I love doing" */
   --hero-music: none; /* the guitar window */
   --photo-size: 0.96; /* 1 = as tall as its window */
@@ -608,3 +608,14 @@ body {
 .device-phone .device-screen::before, .device-phone .device-screen::after { content: ""; position: absolute; width: 1.1cqi; border-radius: 0.6cqi; background: var(--color-device-shade); }
 .device-phone .device-screen::before { left: -2.4cqi; top: 26%; height: 18%; box-shadow: 0 -12cqi 0 var(--color-device-shade); }
 .device-phone .device-screen::after { right: -2.4cqi; top: 30%; height: 24%; }
+
+/* "builds", underlined by hand once, in the ink under the hood. */
+.underline-word { position: relative; white-space: nowrap; }
+.underline-word svg { position: absolute; left: -3%; bottom: -0.16em; width: 106%; height: 0.32em; overflow: visible; pointer-events: none; }
+.underline-word path {
+  fill: none; stroke: var(--ink, var(--color-accent)); stroke-width: calc(var(--nib, 4.5) * 1.1px); opacity: var(--flow, 1); filter: var(--feel, none);
+  stroke-linecap: round; vector-effect: non-scaling-stroke;
+  stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 0.55s cubic-bezier(0.55, 0, 0.35, 1);
+}
+.underline-word[data-pen="highlighter"] path { opacity: 0.45; stroke-width: 0.5em; translate: 0 -0.22em; }
+.underline-word.drawn path { stroke-dashoffset: 0; }
