@@ -103,9 +103,17 @@ export function puppet(canvas: HTMLCanvasElement, photo: { w: number; h: number 
     parts[n].load(src);
   };
   const draw = (degrees: number[][]) => {
-    if (waiting) return;
     const scale = Math.min(2, devicePixelRatio || 1);
     const [w, h] = [Math.round(canvas.clientWidth * scale), Math.round(canvas.clientHeight * scale)];
+    if (waiting) {
+      // Resizing wipes the canvas. If that happens while a picture is still loading,
+      // the still photos of my arms stand in until it can be drawn again.
+      if (shown && (canvas.width !== w || canvas.height !== h)) {
+        shown = false;
+        canvas.classList.remove("ready");
+      }
+      return;
+    }
     if (!w || !h) return;
     if (canvas.width !== w || canvas.height !== h) {
       canvas.width = w;
