@@ -114,6 +114,7 @@ export function Hood() {
       box: { left: b.left, top: b.top, width: b.width, height: b.height, radius: 20 },
       elbow: p.left - b.left + (ELBOW / PHOTO) * p.width,
       iris: p.left - b.left + (IRIS.x / PHOTO) * p.width,
+      photo: { left: p.left - b.left, top: p.top - b.top, scale: p.width / PHOTO },
     };
     const key = JSON.stringify(layout, (_, v) => (typeof v === "number" ? Math.round(v) : v));
     if (bay.current && bayKey.current === key) return Promise.resolve();
