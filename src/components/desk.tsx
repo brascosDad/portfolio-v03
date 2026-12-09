@@ -118,7 +118,7 @@ export function Desk({ ref, figure }: DeskProps) {
   const sheet = useRef<HTMLDivElement>(null);
   const scribble = useRef<SVGPathElement>(null);
   const s = useRef({
-    on: true, still: false,
+    on: true, still: false, away: true,
     w: 0, h: 0, then: 0,
     pile: { x: 0, y: 0 },
     papers: [] as Paper[], made: 0, art: {} as Record<string, Art>,
@@ -197,7 +197,14 @@ export function Desk({ ref, figure }: DeskProps) {
     g.papers.forEach((p) => {
       if (p.held || g.carry?.paper === p) return;
       if (p.wait > 0) p.wait -= dt;
-      else if (p.pile) {
+      else if (p.pile && g.away) {
+        // Done with it: it slides off the right edge, picking up speed, and is gone.
+        p.vx = Math.min(p.vx + dt * 2600, 2200);
+        p.x += p.vx * (g.still ? 1 : dt);
+        p.y -= p.vx * dt * 0.08;
+        p.turn = mix(p.turn, p.pile.turn + 8, 1 - Math.exp(-dt * 3));
+        p.size = mix(p.size, 1, 1 - Math.exp(-dt * 7));
+      } else if (p.pile) {
         const u = g.still ? 1 : 1 - Math.exp(-dt * 7);
         p.x = mix(p.x, g.pile.x + p.pile.x * g.h, u);
         p.y = mix(p.y, g.pile.y + p.pile.y * g.h, u);
@@ -216,6 +223,11 @@ export function Desk({ ref, figure }: DeskProps) {
         if ((p.y < half && p.vy < 0) || (p.y > g.h - half && p.vy > 0)) p.vy *= -0.7;
       }
       place(p);
+    });
+    if (g.away) g.papers = g.papers.filter((p) => {
+      const gone = !!p.pile && !p.held && p.x - p.el.offsetWidth / 2 > g.w;
+      if (gone) p.el.remove();
+      return !gone;
     });
   };
 
@@ -374,6 +386,7 @@ export function Desk({ ref, figure }: DeskProps) {
       if (!box) return;
       const g = s.current;
       g.on = readToken("--desk-toys") === 1;
+      g.away = readToken("--desk-pile") === 0;
       g.still = matchMedia("(prefers-reduced-motion: reduce)").matches;
       const { clientWidth: w, clientHeight: h } = box;
       if (g.w && g.h) g.papers.forEach((p) => {
@@ -390,7 +403,7 @@ export function Desk({ ref, figure }: DeskProps) {
         g.sip = g.queue = g.made = 0;
         g.drawing = g.carry = null;
         if (sheet.current) sheet.current.style.opacity = "0";
-      } else if (!g.papers.length && !g.made && h) {
+      } else if (!g.papers.length && !g.made && h && !g.away) {
         SKETCHES.forEach((src) => add(`<img src="/hero/desk/${src}.webp" alt="" draggable="false">`, {}));
         g.made = 1;
       }
@@ -398,7 +411,7 @@ export function Desk({ ref, figure }: DeskProps) {
       pose(performance.now() / 1000);
       // Sheets on the pile stay on it while the window changes size.
       g.papers.forEach((p) => {
-        if (p.pile && !p.held && !p.wait && g.carry?.paper !== p && p.size > 0.99) {
+        if (p.pile && !g.away && !p.held && !p.wait && g.carry?.paper !== p && p.size > 0.99) {
           p.x = g.pile.x + p.pile.x * h;
           p.y = g.pile.y + p.pile.y * h;
           p.turn = p.pile.turn;

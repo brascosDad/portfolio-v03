@@ -121,6 +121,7 @@
   --hero-top: 120px; /* most space under the header; shrinks to 32px on short windows */
   --hero-below: 200px; /* space before the next section */
   --desk-toys: 1; /* coffee you can drink, a hand that draws: 1 or 0 */
+  --desk-pile: 0; /* finished drawings: 0 slide off the page, 1 pile above the greeting */
   --card-color: 0; /* project color on case study cards: 0 gray, 1 soft glow, 2 solid */
   --texture: none; /* on the gray: none, or a file in public/textures */
   --texture-strength: 1;
