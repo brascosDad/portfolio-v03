@@ -44,8 +44,8 @@ function YonasBentoView() {
   // SSR and below-lg viewports get the static snapshot so there's no
   // wasted animation work on mobile and no layout shift on swap.
   return (
-    <div className="mb-20 md:mb-30">
-      <DeviceFrame kind="desktop">
+    <div>
+      <DeviceFrame kind="desktop" crop>
         {isLg === true && reel ? <YonasReel /> : isLg === true ? <YonasPrototype /> : <YonasStatic />}
       </DeviceFrame>
     </div>
@@ -177,7 +177,7 @@ function BentoCell({ media }: { media: BentoMediaItem }) {
 
   if (media.type === "video" && media.src && media.frame) {
     return (
-      <DeviceFrame kind={media.frame as "laptop" | "desktop" | "phone"}>
+      <DeviceFrame kind={media.frame as "laptop" | "desktop" | "phone"} crop={media.frame === "desktop"}>
         <DelayedVideo media={media} className="block w-full" style={media.scale ? { scale: String(media.scale) } : undefined} />
       </DeviceFrame>
     );
@@ -338,7 +338,7 @@ export function WorkCard({ study }: WorkCardProps) {
         {layout !== "side-by-side" && layout !== "phones" && (
           <div
             data-color={media[0].color}
-            className={clsx("md:col-span-2 cutout", media[0].color ? "aspect-[10/7]" : media[0].frame ? "px-20 py-30 md:px-80 md:py-60" : "px-20 pt-10 md:px-30 md:pt-20 pb-0")}
+            className={clsx("md:col-span-2 cutout", media[0].color ? "aspect-[10/7]" : media[0].frame === "desktop" || media[0].componentId === "yonas-reel" ? "px-20 pt-30 md:px-40 md:pt-50" : media[0].frame ? "px-20 py-30 md:px-60 md:py-50" : "px-20 pt-10 md:px-30 md:pt-20 pb-0")}
           >
             <BentoCell media={media[0]} />
           </div>

@@ -223,7 +223,7 @@ export const caseStudies: CaseStudy[] = [
       "Steps to access miles: 5 to 1",
     ],
     bentoMedia: [
-      { type: "video", src: "/videos/AKQA-cancel-flow.mov", alt: "Cancel flow walkthrough", frame: "baked" },
+      { type: "video", src: "/videos/AKQA-cancel-screen.mp4", alt: "Cancel flow walkthrough", frame: "laptop" },
       { type: "image", src: "/images/akqa/cs-specialist-mobile-screen.webp", frame: "phone", alt: "CS specialist mobile view", color: "akqa" },
       { type: "video", src: "/videos/AKQA-data-viz-animation.mov", alt: "Data viz animation" },
     ],
@@ -278,7 +278,7 @@ export const caseStudies: CaseStudy[] = [
     bentoLayout: "hero-split",
     // Just the main flow: the validation tool on the desktop it was built for
     bentoMedia: [
-      { type: "video", src: "/videos/CDLX-TQ-screen.mp4", alt: "The validation tool: working through the queue", frame: "laptop" },
+      { type: "video", src: "/videos/CDLX-TQ-screen-v2.mp4", alt: "The validation tool: working through the queue", frame: "laptop" },
     ],
     problemPoints: [
       "Data scientists were manually seeking out sources of truth when checking transaction data",
@@ -348,7 +348,7 @@ export const caseStudies: CaseStudy[] = [
       "Increased filter engagement by 8%. Decreased bounce rate by 3%. Increased conversions by 10%.",
     bentoLayout: "hero-split",
     bentoMedia: [
-      { type: "video", src: "/videos/AT-SRP-screen.mp4", alt: "SRP filters walkthrough", loopDelay: 1000, frame: "desktop" },
+      { type: "video", src: "/videos/AT-SRP-screen-v2.mp4", alt: "SRP filters walkthrough", loopDelay: 1000, frame: "desktop" },
       { type: "image", src: "/images/autotrader/at-mobile-2-screen.webp", frame: "phone", alt: "Search filters" },
       { type: "image", src: "/images/autotrader/at-mobile-3-screen.webp", frame: "phone", alt: "Home screen" },
     ],
