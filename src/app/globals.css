@@ -129,6 +129,7 @@
   --homedepot: three; /* Home Depot phones: three or two */
   --site-story: block; /* the page, taken apart: block or none */
   --hood: block; /* the handle that opens the page: block or none */
+  --hood-size: 0.8; /* the handle: 0.65 small, 0.8 medium, 1 large */
   --hood-sheets: both; /* what opens: both (white sheet, then the gray) or gray (just the hood) */
   --hood-ajar: 34; /* how far the handle hangs open, in degrees */
   --hood-wiggle: 2; /* seconds between wiggles */
@@ -394,6 +395,7 @@ body {
   .hood-break { display: var(--hood); position: absolute; top: calc(100% + var(--hood-land, 14px) - 1px); left: 50%; width: 100vw; translate: -50% 0; height: 1px; background: var(--color-border); }
   .hood-pull { display: var(--hood); position: absolute; top: calc(100% + var(--hood-land, 14px)); right: 90px; cursor: grab; touch-action: none; }
 }
+.hood-pull { scale: var(--hood-size); transform-origin: 50% 0; }
 .hood-pull:active { cursor: grabbing; }
 /* A hole in the paper, orange underneath, under a flap left ajar so you'll lift it */
 .hood-well { position: absolute; inset: 0; border-radius: 0 0 var(--radius-md) var(--radius-md); background: var(--color-accent); }
