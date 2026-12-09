@@ -16,15 +16,15 @@ export function PrototypesShowcase() {
             <ApplyFlowPrototype />
           </div>
           <Caption className="mt-10 w-full" label="Apply flow.">
-            Tested whether surfacing job recency, company research signals, and remaining openings alongside the application increased candidate confidence. Prior research showed candidates couldn&rsquo;t tell if jobs were current or already filled.
+            Shows how new a job is, and how many spots are left.
           </Caption>
         </div>
         <div className="flex flex-col items-center w-full max-w-[360px]">
           <div onClick={handleHomeDepotInteraction}>
             <ProfileBuilderPrototype />
           </div>
-          <Caption className="mt-10 w-full">
-            AI-assisted profile builder — strongest signal of the study
+          <Caption className="mt-10 w-full" label="Profile builder.">
+            The strongest result of the study.
           </Caption>
         </div>
       </div>

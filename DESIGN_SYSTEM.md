@@ -212,3 +212,7 @@ States:
 The hero's parts are shared components, shown live on `/system` ("The hero, taken apart"): `HoodHandle`, `Iris`, `Blocks`, `Typefaces`, `Window`. Use the hood for the hero and one Home Depot moment only. Other case studies get at most one thing to do.
 
 Home-page case study cards are visual: three or four visuals, then the outcome. Anything to read or play with goes on the case study page.
+
+## Project colors
+
+One cutout per case study card can open onto the project's own color: set `color` on its media item. The tokens are `--color-project-*`; Home Depot uses the accent.

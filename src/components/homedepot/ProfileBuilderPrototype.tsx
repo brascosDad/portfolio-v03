@@ -421,20 +421,24 @@ const PULSE_KEYFRAMES = `
 `;
 
 // ── Main component ─────────────────────────────────────────────────────────────
-export function ProfileBuilderPrototype() {
-  const [currentScreen, setCurrentScreen] = useState<ScreenIndex>(0);
+interface ProfileBuilderPrototypeProps {
+  written?: boolean; // start where AI has written the description
+}
+
+export function ProfileBuilderPrototype({ written = false }: ProfileBuilderPrototypeProps) {
+  const [currentScreen, setCurrentScreen] = useState<ScreenIndex>(written ? 2 : 0);
   const [prevScreen, setPrevScreen] = useState<ScreenIndex | null>(null);
   const [slideDirection, setSlideDirection] = useState<"left" | "right">(
     "left"
   );
   const [isTransitioning, setIsTransitioning] = useState(false);
 
-  const [selectedTrades, setSelectedTrades] = useState<Trade[]>([]);
-  const [experienceLevels, setExperienceLevels] = useState<Record<string, string>>({});
+  const [selectedTrades, setSelectedTrades] = useState<Trade[]>(written ? ["Electrical", "Carpentry"] : []);
+  const [experienceLevels, setExperienceLevels] = useState<Record<string, string>>(written ? { Electrical: "Experienced", Carpentry: "Intermediate" } : {});
   const [currentTradeIdx, setCurrentTradeIdx] = useState(0);
-  const [userText, setUserText] = useState("");
+  const [userText, setUserText] = useState(written ? generatePrimaryAiText(["Electrical", "Carpentry"], "", "") : "");
   const [acceptedText, setAcceptedText] = useState("");
-  const [aiGenCount, setAiGenCount] = useState(0);
+  const [aiGenCount, setAiGenCount] = useState(written ? 1 : 0);
   const [aiLoading, setAiLoading] = useState(false);
   const [pulseActive, setPulseActive] = useState(true);
 
@@ -867,7 +871,7 @@ export function ProfileBuilderPrototype() {
               disabled={aiLoading}
               style={{
                 width: "100%",
-                minHeight: 160,
+                minHeight: 220,
                 border: "1px solid #949494",
                 borderRadius: 12,
                 padding: 16,

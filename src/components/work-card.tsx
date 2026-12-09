@@ -21,6 +21,11 @@ const YonasPrototype = dynamic(
   () => import("./yonas-media/reel").then((m) => m.YonasPrototype),
   { ssr: false, loading: () => <ReelPoster /> },
 );
+const VenueSearch = dynamic(() => import("./yonas-media/reel/YonasDetails").then((m) => m.VenueSearch));
+const TourDates = dynamic(() => import("./yonas-media/reel/YonasDetails").then((m) => m.TourDates));
+const ValidationTool = dynamic(() => import("./cardlytics/Details").then((m) => m.ValidationTool));
+const Performance = dynamic(() => import("./cardlytics/Details").then((m) => m.Performance));
+const Impact = dynamic(() => import("./cardlytics/Details").then((m) => m.Impact));
 const YonasStatic = dynamic(
   () => import("./yonas-media/reel").then((m) => m.YonasStatic),
   { ssr: false, loading: () => <ReelPoster /> },
@@ -37,12 +42,24 @@ function YonasBentoView() {
   );
 }
 
+const AiProfilePrototype = () => <ProfileBuilderPrototype written />;
+
 const componentMap: Record<string, React.ComponentType> = {
+  "ai-profile": AiProfilePrototype,
   "apply-flow": ApplyFlowPrototype,
   "profile-builder": ProfileBuilderPrototype,
 };
 
-const PHONE_FRAMED_COMPONENTS = new Set(["apply-flow", "profile-builder"]);
+// Close-ups that size themselves
+const detailMap: Record<string, React.ComponentType> = {
+  "venue-search": VenueSearch,
+  "tour-dates": TourDates,
+  "validation-tool": ValidationTool,
+  performance: Performance,
+  impact: Impact,
+};
+
+const PHONE_FRAMED_COMPONENTS = new Set(["apply-flow", "profile-builder", "ai-profile"]);
 
 const PHONE_W = 390 + 16;
 const PHONE_H = 780 + 16;
@@ -167,6 +184,9 @@ function BentoCell({ media }: { media: BentoMediaItem }) {
       );
     }
 
+    const Detail = detailMap[media.componentId];
+    if (Detail) return <Detail />;
+
     const Component = componentMap[media.componentId];
     if (!Component) return <PlaceholderImage label={media.alt || "Component"} aspect="video" />;
 
@@ -241,6 +261,18 @@ export function WorkCard({ study }: WorkCardProps) {
 
       {/* Bento media grid — each cell has its own bg, white gaps between */}
       <div className="mt-(--card-media-gap) grid grid-cols-1 md:grid-cols-2 gap-30">
+        {layout === "phones" && (
+          <div data-color={media[0].color} className="cutout md:col-span-2">
+            <div className="flex snap-x gap-20 overflow-x-auto p-30 md:gap-30 md:overflow-visible md:p-40">
+              {media.map((item) => (
+                <div key={item.componentId} className="w-[82%] shrink-0 snap-center md:w-auto md:min-w-0 md:flex-1 md:shrink">
+                  <BentoCell media={item} />
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
         {layout === "side-by-side" && media.map((item, i) => {
           const isPhoneFrame =
             item.type === "component" &&
@@ -261,27 +293,31 @@ export function WorkCard({ study }: WorkCardProps) {
           );
         })}
 
-        {layout !== "side-by-side" && (
-          <div className="md:col-span-2 cutout px-20 pt-10 md:px-30 md:pt-20 pb-0">
+        {layout !== "side-by-side" && layout !== "phones" && (
+          <div
+            data-color={media[0].color}
+            className={clsx("md:col-span-2 cutout", media[0].color ? "aspect-[10/7]" : "px-20 pt-10 md:px-30 md:pt-20 pb-0")}
+          >
             <BentoCell media={media[0]} />
           </div>
         )}
 
         {(layout === "hero-split" || layout === "hero-pair") && media.slice(1).map((item) => (
           <div
-            key={item.src}
+            key={item.src ?? item.componentId}
+            data-color={item.color}
             className={clsx(
-              "cutout px-20 py-20 md:px-40 md:py-30 overflow-hidden",
-              layout === "hero-pair" ? "aspect-[4/3]" : "h-[350px] md:h-[700px]",
+              "cutout px-20 py-20 md:px-40 md:py-30",
+              layout === "hero-pair" ? "flex min-h-[430px] items-center justify-center" : "h-[350px] md:h-[700px]",
             )}
           >
-            {item.type === "video" ? (
+            {item.type === "component" && <BentoCell media={item} />}
+            {item.type === "video" && (
               <video autoPlay loop muted playsInline className="w-full h-full object-contain rounded-lg">
                 <source src={item.src || ""} />
               </video>
-            ) : (
-              <img src={item.src || ""} alt={item.alt || ""} className="mx-auto object-contain rounded-lg h-full" />
             )}
+            {item.type === "image" && <img src={item.src || ""} alt={item.alt || ""} className="mx-auto object-contain rounded-lg h-full" />}
           </div>
         ))}
 
@@ -311,6 +347,7 @@ export function WorkCard({ study }: WorkCardProps) {
               {media.slice(1).map((item, i) => (
                 <div
                   key={i}
+                  data-color={item.color}
                   className="cutout py-30 px-20 flex items-center justify-center h-[350px]"
                 >
                   <img
@@ -322,7 +359,7 @@ export function WorkCard({ study }: WorkCardProps) {
               ))}
             </div>
             {/* Tablet/desktop: grouped in one cell, three-up */}
-            <div className="hidden md:block md:col-span-2 cutout py-40 px-30 overflow-hidden">
+            <div data-color={media[1].color} className="hidden md:block md:col-span-2 cutout py-40 px-30 overflow-hidden">
               <div className="flex items-center justify-center gap-20 h-[500px]">
                 {media.slice(1).map((item, i) => (
                   <img

@@ -210,8 +210,8 @@ export function CaseStudyPage({ study }: CaseStudyPageProps) {
           const heroMedia = study.bentoMedia?.[0];
           const heroMediaLabel =
             heroMedia?.type === "component" && heroMedia.componentId === "yonas-reel"
-              ? "Pan the calendar, toggle artists, click any date to explore."
-              : "One Tool, One Flow — interaction demo";
+              ? "Go ahead, click around."
+              : "The final design.";
 
           const renderSections = (sections: typeof study.sections, baseIndex: number) => {
             if (mediaIdx === undefined || !heroMedia) {
@@ -306,8 +306,8 @@ export function CaseStudyPage({ study }: CaseStudyPageProps) {
               media={study.bentoMedia[0]}
               label={
                 study.bentoMedia[0].type === "component" && study.bentoMedia[0].componentId === "yonas-reel"
-                  ? "Pan the calendar, toggle artists, click any date to explore."
-                  : "One Tool, One Flow — interaction demo"
+                  ? "Go ahead, click around."
+                  : "The final design."
               }
             />
           </div>

@@ -34,8 +34,8 @@ export function JourneyMaps() {
           </span>
         </button>
 
-        <Caption label="Current-state journey map — Ben." className="mt-10">
-          Booking inquiry response flow, documented before any design work began. Five stages, peak frustration at stage two.
+        <Caption label="Ben’s booking process." className="mt-10">
+          Before any design work.
         </Caption>
       </div>
 

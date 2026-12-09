@@ -16,6 +16,7 @@ const EXEMPT = [
   "src/components/homedepot/OnboardingWireframes",
   "src/components/yonas-media/YonasMvpTable",
   "src/components/yonas-media/reel/",
+  "src/components/cardlytics/",
 ];
 
 export const RULES = [

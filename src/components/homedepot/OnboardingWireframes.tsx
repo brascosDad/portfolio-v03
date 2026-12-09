@@ -429,9 +429,6 @@ export function OnboardingWireframes() {
           </Caption>
         </div>
       </div>
-        <p className="mt-30 font-sans text-small text-text-muted">
-          Competing prototype pairs were also developed and tested for profile building and job application. Details available on request.
-        </p>
       </div>
     </section>
   );

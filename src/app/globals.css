@@ -17,6 +17,12 @@
   /* ── Colors: Device frames (product mockups) ─ */
   --color-device: #8A8A8C;
 
+  /* ── Colors: Projects (one cutout per case study card) ─ */
+  --color-project-yonas: #FCD400;
+  --color-project-akqa: #3D379B;
+  --color-project-cardlytics: #16202B;
+  --color-project-autotrader: #0F2F63;
+
   /* ── Colors: Border ────────────────────────── */
   --color-border: #E5E5E5;
 
@@ -188,6 +194,14 @@
     pointer-events: none;
   }
 }
+
+/* A cutout that opens onto a project's color */
+.cutout[data-color]::before { display: none; }
+.cutout[data-color="homedepot"] { background-color: var(--color-accent); }
+.cutout[data-color="yonas"] { background-color: var(--color-project-yonas); }
+.cutout[data-color="akqa"] { background-color: var(--color-project-akqa); }
+.cutout[data-color="cardlytics"] { background-color: var(--color-project-cardlytics); }
+.cutout[data-color="autotrader"] { background-color: var(--color-project-autotrader); }
 
 /* Those videos have a plain gray background of their own, so a pattern around
    them would stop short at the video's edge. */
@@ -365,6 +379,14 @@ body {
     pointer-events: none;
   }
 }
+
+/* A cutout that opens onto a project's color */
+.cutout[data-color]::before { display: none; }
+.cutout[data-color="homedepot"] { background-color: var(--color-accent); }
+.cutout[data-color="yonas"] { background-color: var(--color-project-yonas); }
+.cutout[data-color="akqa"] { background-color: var(--color-project-akqa); }
+.cutout[data-color="cardlytics"] { background-color: var(--color-project-cardlytics); }
+.cutout[data-color="autotrader"] { background-color: var(--color-project-autotrader); }
 
 /* Those videos have a plain gray background of their own, so a pattern around
    them would stop short at the video's edge. */

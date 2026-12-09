@@ -15,7 +15,7 @@ export const caseStudies: CaseStudy[] = [
       projectType: "B2B2C \u00b7 Mobile, Web",
       year: "2025\u20132026",
     },
-    brief: "Path to Pro is a job marketplace for skilled trades. Its candidate experience hadn’t been touched in two years, and the research about it hadn’t been acted on.\n\nI was the only designer, working closely with a product manager and a researcher. The question was where to start.",
+    brief: "Path to Pro helps skilled tradespeople find jobs. The candidate side hadn’t changed in two years. As the only designer, I had to find where to start.",
     problem: "Candidate experience was inherited and untested \u2014 no one knew what was working or where job seekers were dropping off",
     outcome: "Three opportunity areas \u2014 each with tested, evidence-backed direction \u2014 moved into the FY26 product roadmap. Work that would typically take months was completed in under three weeks, using an AI-assisted workflow that compressed the cycle without cutting corners on rigor.",
     problemPoints: [
@@ -27,35 +27,36 @@ export const caseStudies: CaseStudy[] = [
       "Application confidence improved from 1 to 4 (out of 5)",
     ],
     resultPoints: [
-      "Onboarding time on task reduced by 65%",
-      "Candidate confidence in the job application flow improved from 1 (not confident) to 4 (very confident) out of 5",
-      "All 3 directions moved into the FY26 roadmap",
+      "65% less time on onboarding",
+      "Application confidence: 1 to 4 out of 5",
+      "All three ideas on the FY26 roadmap",
     ],
     aiTools: ["NotebookLM", "Gemini", "Figma Make"],
-    bentoLayout: "side-by-side",
+    bentoLayout: "phones",
     bentoMedia: [
-      { type: "component", componentId: "apply-flow", alt: "Apply flow", scale: 0.8 },
-      { type: "component", componentId: "profile-builder", alt: "Profile builder", scale: 0.8 },
+      { type: "component", componentId: "profile-builder", alt: "Choosing your trades", color: "homedepot" },
+      { type: "component", componentId: "ai-profile", alt: "AI writes your profile" },
+      { type: "component", componentId: "apply-flow", alt: "Finding a job" },
     ],
     sections: [
       {
         heading: "Earlier on Pro Network",
-        body: "Before this project, I simplified the landing page: a stronger call to action, quick search, and clearer candidate cards. The data science team compared revenue before and after, and measured a $6M lift.",
+        body: "I simplified the landing page, and the data science team measured a $6M lift in revenue.",
       },
       {
         heading: "Reading the Landscape",
-        body: "We didn’t know how competitors served candidates, so I compared them with us, from navigation to job quality. I used NotebookLM to ask questions of all the existing research.",
+        body: "I compared us with three competitors, and used NotebookLM to question our existing research.",
         customComponent: "competitive-grid",
       },
       {
         heading: "Where the Work Was",
-        body: "We knew candidates were struggling, but not <em>where</em>. I ran a design sprint to find out. Research, product and engineering reviewed the evidence and dot-voted on the biggest risks. Three areas rose to the top.",
+        body: "We knew candidates were struggling, but not <em>where</em>. In a design sprint, three areas rose to the top.",
         customComponent: "sprint-structure",
       },
       {
         heading: "Finding a Strong Signal",
-        body: "Development slowed around Thanksgiving, so the product manager and I used the time to test those three areas.",
-        bodyExtra: "I planned the research with Gemini, built competing prototypes in Figma Make, and put them in front of real tradespeople. It took two and a half weeks instead of a month or more.\n\nOur bar was 80% of people getting excited without being asked. Prompted answers only tell you what people will tolerate.\n\nOne lesson: we asked for years of experience right beside each skill, and people missed it. Splitting it into two steps fixed it immediately.\n\nThe winner was an AI-assisted profile builder. Every single participant got excited, unprompted, and it shaped the FY26 roadmap.",
+        body: "I tested those three areas with real tradespeople, using prototypes I built in Figma Make. It took two and a half weeks instead of a month or more.",
+        bodyExtra: "Our bar was high: 80% of people had to get excited without being asked.\n\nEvery single person got excited about the AI profile builder. It shaped the FY26 roadmap.",
         inlineComponent: { id: "onboarding-wireframes", afterParagraph: 1 },
         customComponent: "prototypes",
       },
@@ -65,7 +66,7 @@ export const caseStudies: CaseStudy[] = [
         customComponent: "years-hood",
       },
     ],
-    ctaText: "This work is on The Home Depot’s FY26 roadmap. I’m happy to walk you through the findings and prototypes.",
+    ctaText: "Want to see the findings? I’ll walk you through them.",
     ctaButtonLabel: "Let\u2019s talk",
     ctaButtonHref: "mailto:ernestleeson@gmail.com",
     nextSlug: "work/yonas-media",
@@ -86,7 +87,7 @@ export const caseStudies: CaseStudy[] = [
       projectType: "Enterprise",
       year: "2026",
     },
-    brief: "I went looking for a real company with a real problem I could solve end to end: define it, design it, build it.\n\nYonas Media manages about 15 touring artists. Booking ran on 15 spreadsheets, a separate database of 9,000 venues, and word of mouth. Ben, the owner, needed every artist, date and venue in one place.",
+    brief: "Yonas Media booked about 15 touring artists from 15 spreadsheets. I put every artist, date and venue in one place.",
     problem: "15 spreadsheets, a disconnected CRM, and email handoffs \u2014 no single person could see the full booking picture",
     outcome: "Booking inquiry time: 13 min \u2192 1 min 10 sec. Contract entry time: 1 min 15 sec \u2192 ~5 sec. Live and in active daily use.",
     problemPoints: [
@@ -100,30 +101,30 @@ export const caseStudies: CaseStudy[] = [
       "90% of the team uses it every day",
     ],
     aiTools: ["Claude Code", "Claude"],
-    bentoLayout: "hero-split" as const,
+    bentoLayout: "hero-pair" as const,
     bentoMedia: [
       { type: "component" as const, componentId: "yonas-reel", alt: "Yonas Media — the working booking tool" },
-      { type: "image" as const, src: "/images/yonas-media/sketch-calendar-first.png", alt: "An early sketch of the calendar" },
-      { type: "image" as const, src: "/images/yonas-media/visual-direction-3.png", alt: "The visual direction we chose" },
+      { type: "component" as const, componentId: "tour-dates", alt: "Choosing tour dates", color: "yonas" as const },
+      { type: "component" as const, componentId: "venue-search", alt: "Venue search" },
     ],
     mediaInsertIndex: 4,
     sections: [
       {
         heading: "The Hidden Cost",
-        body: "Before writing code, we timed the work. One booking inquiry took Ben 13 minutes, and he gets 10 to 15 a day. Then Kylie spent 1:15 retyping each confirmed show for its contract. Those were the numbers to beat.",
+        body: "One booking question took Ben 13 minutes, and he gets 10 to 15 a day. Kylie spent 1:15 retyping each show for its contract.",
         customComponent: "journey-maps",
         customComponentLayout: "side-by-side",
       },
       {
         heading: "Built Around How They Think",
-        body: "I worked with Ben and Kylie, listening for how they think, not just what they asked for. That led to two ideas: start with the date, and make venues searchable.",
+        body: "Ben thinks in dates, so the date comes first. Kylie kept retyping venues, so one search fills them in.",
         imageCarousel: [
           {
             src: "/images/yonas-media/sketch-calendar-first.png",
             alt: "Calendar-first layout direction",
             caption: {
               label: "Calendar-first layout.",
-              body: "Ben thinks in calendars, not lists. This sketch put artists on a month view.",
+              body: "Artists on a month view.",
             },
           },
           {
@@ -131,7 +132,7 @@ export const caseStudies: CaseStudy[] = [
             alt: "Date-first filter view",
             caption: {
               label: "Date-first filter.",
-              body: "Every inquiry starts with a date, so the date comes first.",
+              body: "Every question starts with a date.",
             },
           },
           {
@@ -139,14 +140,14 @@ export const caseStudies: CaseStudy[] = [
             alt: "Venue name autocomplete directions",
             caption: {
               label: "Venue autocomplete.",
-              body: "Kylie typed venue, city, state and country by hand, and they came out wrong. One search fills in all of it.",
+              body: "One search fills in the city, state and country.",
             },
           },
         ],
       },
       {
         heading: "Finding the Visual Language",
-        body: "A quick moodboard with the team showed what they use, what they admire, and how this should feel: confident and practical.",
+        body: "We tried three looks.",
         imageCarousel: [
           {
             src: "/images/yonas-media/visual-direction-1.png",
@@ -154,7 +155,7 @@ export const caseStudies: CaseStudy[] = [
             selected: false,
             caption: {
               label: "Neo-Swiss.",
-              body: "Inspired by Linear and Vercel. Precise, but too stark to look at all day.",
+              body: "Precise, but too stark.",
             },
           },
           {
@@ -163,7 +164,7 @@ export const caseStudies: CaseStudy[] = [
             selected: false,
             caption: {
               label: "Cyber-Tactical.",
-              body: "Inspired by Discord, Twitch and Palantir. High energy, but too dark for daytime.",
+              body: "High energy, but too dark.",
             },
           },
           {
@@ -172,7 +173,7 @@ export const caseStudies: CaseStudy[] = [
             selected: true,
             caption: {
               label: "Refined Industrial.",
-              body: "Inspired by Basecamp and Stripe. Light, with one accent color. We kept lightening it until it felt right.",
+              body: "Light, with one accent color. The winner.",
             },
           },
         ],
@@ -180,17 +181,17 @@ export const caseStudies: CaseStudy[] = [
       },
       {
         heading: "Built to Be Used",
-        body: "I designed it and built it, so feedback took minutes instead of days. The team used a beta while I was still building. It had to be reliable before it was perfect.",
-        bodyExtra: "The old sheets had eight to ten columns, and the team was attached to them. I pushed back, because the scrolling slowed them down. Only the columns they use every day stayed.",
+        body: "The team used it while I was still building, so feedback took minutes instead of days.",
+        bodyExtra: "The old sheets had eight to ten columns. I kept only the ones they use every day.",
         customComponent: "yonas-mvp-table",
       },
       {
         heading: "A New Baseline",
-        body: "Two weeks after launch, we timed the same tasks again.",
-        bodyExtra: "We also learned they needed date ranges, not single dates. Routing a tour rarely comes down to one day.",
+        body: "Two weeks after launch, we timed it again.",
+        bodyExtra: "We also learned they needed date ranges, not single dates.",
       },
     ],
-    ctaText: "It’s live, used every day, and in its second round of work. Want to see what’s next?",
+    ctaText: "It’s live and used every day. Want to see what’s next?",
     ctaButtonLabel: "Let\u2019s talk",
     nextSlug: "work/akqaqt",
     nextTitle: "AKQA",
@@ -208,7 +209,7 @@ export const caseStudies: CaseStudy[] = [
       projectType: "Service Design, Desktop",
       year: "2022",
     },
-    brief: "Delta asked AKQA to shorten customer calls. Specialists were juggling several tools while they talked.",
+    brief: "Delta wanted shorter customer calls. Specialists were juggling several tools while they talked.",
     problem:
       "Average call length was too high. Users were navigating multiple tools while on calls with customers and repeating tasks while trying to resolve customer problems.",
     outcome:
@@ -223,31 +224,31 @@ export const caseStudies: CaseStudy[] = [
     ],
     bentoMedia: [
       { type: "video", src: "/videos/AKQA-cancel-flow.mov", alt: "Cancel flow walkthrough", scale: 1.08, translateY: 30 },
-      { type: "image", src: "/images/akqa/cs-specialist-mobile.png", alt: "CS specialist mobile view" },
+      { type: "image", src: "/images/akqa/cs-specialist-mobile.png", alt: "CS specialist mobile view", color: "akqa" },
       { type: "video", src: "/videos/AKQA-data-viz-animation.mov", alt: "Data viz animation" },
     ],
     sections: [
       {
         heading: "In the Field",
-        body: "I went to the Dallas hub, watched specialists on live calls, and mapped every tool switch and repeated lookup.",
+        body: "In Dallas, I watched live calls and mapped every tool switch.",
         imageLabel: "Task analysis / research artifacts",
         imageSrc: "/images/akqa/task-analysis.png",
       },
       {
         heading: "Laying the Groundwork",
-        body: "I ran a UX Strategy Blueprint session to match what specialists needed with what the business needed. When it was time to choose a direction, it pointed the way.",
+        body: "One session matched what specialists needed with what the business needed.",
         imageLabel: "UX Strategy Blueprint",
         imageSrc: "/images/akqa/ux-strategy-blueprint.png",
       },
       {
         heading: "Two Directions",
-        body: "Specialists’ most repeated task was removing passengers from a flight, and it meant leaving their main tool. “Single” showed everything at once. “Flo” showed the right thing at the right moment.",
+        body: "Show everything at once, or the right thing at the right moment?",
         imageLabel: "Early concept wireframes",
         imageSrc: "/images/akqa/early-concepts.png",
       },
       {
         heading: "Specialists Set Us Straight",
-        body: "Specialists told us a busy screen wasn’t the problem. Irrelevant information was. Flo won, and we refined it around what they said.",
+        body: "Specialists didn’t mind a busy screen. They minded irrelevant information. The right thing at the right moment won.",
         imageLabel: "Annotated wireframes + feedback",
         imageSrc: "/images/akqa/annotated-feedback.png",
       },
@@ -269,16 +270,16 @@ export const caseStudies: CaseStudy[] = [
       projectType: "Service Design, Desktop",
       year: "2020",
     },
-    brief: "Data scientists hunted for sources of truth by hand, then waited up to three weeks to learn if their work was right.",
+    brief: "Data scientists checked their data by hand, then waited up to three weeks to learn if they were right.",
     problem:
       "Data scientists were manually seeking out sources of truth when checking transaction data. Users waited up to three weeks for their data cleaning work to be verified.",
     outcome:
       "Increased task efficiency by 75%. Decreased backlog items by 45%.",
     bentoLayout: "hero-pair",
     bentoMedia: [
-      { type: "video", src: "/videos/CDLX-TQ-animation.mov", alt: "TQ animation", scale: 0.83, translateY: -55 },
-      { type: "image", src: "/images/cdlx/journey-map.png", alt: "Journey map made with the data scientists" },
-      { type: "video", src: "/videos/CDLX-analytics-animation.mov", alt: "Analytics animation" },
+      { type: "component", componentId: "validation-tool", alt: "The validation tool", color: "cardlytics" },
+      { type: "component", componentId: "performance", alt: "Performance", color: "cardlytics" },
+      { type: "component", componentId: "impact", alt: "Impact", color: "cardlytics" },
     ],
     problemPoints: [
       "Data scientists were manually seeking out sources of truth when checking transaction data",
@@ -295,31 +296,31 @@ export const caseStudies: CaseStudy[] = [
     sections: [
       {
         heading: "Choosing the Right Problem",
-        body: "I ran a prioritization exercise with design, product and engineering, weighing impact against effort, and users against the business.",
+        body: "Design, product and engineering ranked problems by impact and effort.",
         imageLabel: "Impact / effort prioritization matrix",
         imageSrc: "/images/cdlx/impact-effort-matrix.png",
       },
       {
         heading: "Into the Work",
-        body: "I interviewed data scientists, then watched them work. We built the journey map together, so everyone agreed on what was broken and how it felt.",
+        body: "I watched data scientists work, and we mapped what was broken together.",
         imageLabel: "Journey map \u2014 Rate the Data Scientist",
         imageSrc: "/images/cdlx/journey-map.png",
       },
       {
         heading: "Drawing Clear Lines",
-        body: "Several tools shared the same pain points. In a card sort, data scientists decided what belonged where, which ended the debates about overlap.",
+        body: "Data scientists sorted what belonged in which tool, which ended the debates.",
         imageLabel: "Card sorting \u2014 Bin / Rabbit Queue / Turtle Queue",
         imageSrc: "/images/cdlx/card-sort.png",
       },
       {
         heading: "Two Approaches",
-        body: "One concept suggested matches with a confidence score. The other walked people through each decision. We tested both.",
+        body: "Suggest a match, or walk people through each decision? We tested both.",
         imageLabel: "Use case concept screens",
         imageSrc: "/images/cdlx/use-case-concepts.png",
       },
     ],
     solutionHeading: "One Source of Truth",
-    solutionBody: "One place to search, review and approve. Matches come with a confidence score, and approved ones go straight to the purchase graph. It replaced lookups that took hours a day.",
+    solutionBody: "Search, review and approve in one place. Every match comes with a confidence score.",
     solutionImages: [
       { src: "/images/cdlx/final-design-screen.png", label: "Validation tool \u2014 queue view" },
     ],
@@ -349,7 +350,7 @@ export const caseStudies: CaseStudy[] = [
     bentoLayout: "hero-triple",
     bentoMedia: [
       { type: "video", src: "/videos/AT-SRP-filters.mov", alt: "SRP filters walkthrough", loopDelay: 1000 },
-      { type: "image", src: "/images/autotrader/at-mobile-1.png", alt: "Search results" },
+      { type: "image", src: "/images/autotrader/at-mobile-1.png", alt: "Search results", color: "autotrader" },
       { type: "image", src: "/images/autotrader/at-mobile-2.png", alt: "Search filters" },
       { type: "image", src: "/images/autotrader/at-mobile-3.png", alt: "Home screen" },
     ],
@@ -370,19 +371,19 @@ export const caseStudies: CaseStudy[] = [
     sections: [
       {
         heading: "Prioritizing the Right Problem",
-        body: "Our squad used a bullseye diagram to sort priorities. Filters were one of the biggest problems we could realistically fix.",
+        body: "Of the problems we could realistically fix, filters were one of the biggest.",
         imageLabel: "Bullseye / squad strategy diagram",
         imageSrc: "/images/autotrader/bullseye-diagram.png",
       },
       {
         heading: "What the Data Told Us",
-        body: "People who picked a make and a model were the most likely to convert. But the filters that worked were buried among ones that didn’t.",
+        body: "People who picked a make and a model were the most likely to convert. But the filters that worked were buried.",
         imageLabel: "Analytics / search results page with filter UI",
         videoSrc: "/videos/AT-filter-scroll.mov",
       },
       {
         heading: "What Users Told Us",
-        body: "Testing agreed. People felt overwhelmed the moment they arrived. They didn’t know where to start, so most didn’t.",
+        body: "People felt overwhelmed the moment they arrived.",
         quotes: [
           "I\u2019m not sure which filters to use..",
           "What\u2019s a \u2018drive type\u2019?",
@@ -391,7 +392,7 @@ export const caseStudies: CaseStudy[] = [
       },
       {
         heading: "Two Directions",
-        body: "How do you surface the right filters without overwhelming people? I sketched two directions, built a weighted decision matrix for the squad, and we tested both.",
+        body: "I sketched two ways to surface the right filters, and we tested both.",
         imageLabel: "Lo-fi concept screens",
         images: [
           { src: "/images/autotrader/concept-a.png", label: "Direction A" },
@@ -400,13 +401,13 @@ export const caseStudies: CaseStudy[] = [
       },
       {
         heading: "Built to Last",
-        body: "I stayed past the handoff: set principles for engineering, filled gaps, and stuck around until it was live and working.",
+        body: "I stayed until it was live and working.",
         imageLabel: "Component spec / delivery documentation",
         imageSrc: "/images/autotrader/component-spec.png",
       },
     ],
     solutionHeading: "Final Design",
-    solutionBody: "Suggested filters at the top of the page, based on how you got there, starting with make and model. In testing, 80% of people used them first, and 75% moved on to the sidebar without confusion.",
+    solutionBody: "Suggested filters, starting with make and model. In testing, 80% of people used them first.",
     solutionImages: [
       { src: "/images/autotrader/final-design.png", label: "Suggested filters \u2014 final design" },
     ],

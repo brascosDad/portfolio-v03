@@ -54,6 +54,8 @@ export interface BentoMediaItem {
   translateY?: number;
   loopDelay?: number;
   componentId?: string;
+  // Opens onto the project's own color instead of gray. One per card.
+  color?: "homedepot" | "yonas" | "akqa" | "cardlytics" | "autotrader";
 }
 
 export interface SolutionImage {
@@ -102,7 +104,7 @@ export interface CaseStudy {
   // When set, bentoMedia[0] renders between sections at this index
   // instead of after all sections.
   mediaInsertIndex?: number;
-  bentoLayout?: "hero-split" | "hero-pair" | "hero-hero" | "hero-triple" | "side-by-side";
+  bentoLayout?: "phones" | "hero-split" | "hero-pair" | "hero-hero" | "hero-triple" | "side-by-side";
   bentoMedia?: BentoMediaItem[];
   aiTools?: string[];
   nextSlug?: string;
