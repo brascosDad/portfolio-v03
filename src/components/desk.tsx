@@ -74,6 +74,7 @@ const VESSELS: Record<string, { tall: number; empty: number; full: number; hold:
   beer: { tall: 195, empty: 14, full: 186, hold: 62 },
 };
 const FRAMES = 11; // pictures of the mug and the glass, empty to full
+const PEEK = 1.6; // seconds the iris stays cracked open when you check the drink
 const FILL = { iris: 0.5, up: 0.35, bend: 0.85, pour: 1.9, stop: 3.9, back: 4.2, down: 4.7, shut: 5.6, done: 6.2 };
 const BUZZ = 6; // seconds a drink lasts
 const MOST = 12; // sheets on the pile
@@ -114,6 +115,7 @@ export function Desk({ ref, figure }: DeskProps) {
   const steam = useRef<HTMLCanvasElement>(null);
   const vessel = useRef<HTMLDivElement>(null);
   const spout = useRef<SpoutHandle>(null);
+  const note = useRef<HTMLSpanElement>(null);
   const puff = useRef<ReturnType<typeof steamer>>(null);
   const sheet = useRef<HTMLDivElement>(null);
   const scribble = useRef<SVGPathElement>(null);
@@ -125,7 +127,7 @@ export function Desk({ ref, figure }: DeskProps) {
     queue: 0, next: 0,
     drawing: null as null | { art: Art; began: number; seconds: number }, tip: 50,
     carry: null as null | { paper: Paper | null; began: number; from: number },
-    sip: 0, level: 0, buzzed: 0, drink: "espresso", fill: 0, pen: "marker",
+    sip: 0, level: 0, buzzed: 0, drink: "espresso", fill: 0, pen: "marker", peek: 0,
   });
 
   // The photo's pixels to the window's, without getBoundingClientRect: that's wrong
@@ -357,8 +359,11 @@ export function Desk({ ref, figure }: DeskProps) {
     const ramp = (from: number, to: number) => ease((t - from) / (to - from));
     const rim = IRIS.y - v.tall * TALL;
     const surface = IRIS.y - mix(v.empty, v.full, l) * TALL;
+    // Click the iris while there's still a drink and it opens a crack to check, then shuts
+    const p = g.peek ? now - g.peek : 99;
+    const peeking = p < PEEK ? ease(p / 0.35) * 0.45 * (1 - ease((p - PEEK + 0.4) / 0.4)) : 0;
     spout.current?.draw({
-      iris: ramp(0, FILL.iris) - ramp(FILL.shut, FILL.done),
+      iris: Math.max(peeking, ramp(0, FILL.iris) - ramp(FILL.shut, FILL.done)),
       up: ramp(FILL.up, FILL.up + 1) - ramp(FILL.down, FILL.down + 1),
       bend: ramp(FILL.bend, FILL.bend + 0.9) - ramp(FILL.back, FILL.back + 0.9),
       pour: clamp((t - FILL.pour) / (FILL.stop - FILL.pour)),
@@ -589,6 +594,24 @@ export function Desk({ ref, figure }: DeskProps) {
     finish(true, now);
     g.sip = now;
   };
+  // Click the iris: it fills an empty cup, and otherwise peeks and says how much is left
+  const check = () => {
+    const g = s.current;
+    const now = performance.now() / 1000;
+    if (g.fill || g.sip) return;
+    if (g.level < 0.05) {
+      g.fill = now;
+      return;
+    }
+    g.peek = now;
+    const left = g.level > 0.85 ? "Still full" : g.level > 0.6 ? "Still ¾ full" : g.level > 0.35 ? "Still half full" : "Still ¼ full";
+    const el = note.current;
+    if (!el) return;
+    el.textContent = `${left}. I refill it when it's empty.`;
+    el.classList.add("shown");
+    clearTimeout(Number(el.dataset.t));
+    el.dataset.t = String(setTimeout(() => el.classList.remove("shown"), 2200));
+  };
   const idea = () => {
     const g = s.current;
     if (!g.still) {
@@ -630,6 +653,9 @@ export function Desk({ ref, figure }: DeskProps) {
         <canvas ref={steam} aria-hidden="true" className="desk-steam" style={share(844, 590, 200, 310)} />
         <button type="button" onClick={idea} aria-label="Draw a new idea" className="desk-toy" style={share(490, 690, 365, 195)}>
           <span className="desk-tip text-small">Draw</span>
+        </button>
+        <button type="button" onClick={check} aria-label="Check the drink" className="desk-toy desk-iris" style={share(IRIS.x - 55, IRIS.y - 55, 110, 110)}>
+          <span ref={note} aria-live="polite" className="desk-tip desk-note text-small" />
         </button>
         <button type="button" onClick={drink} aria-label="Drink" className="desk-toy" style={share(862, 800, 160, 180)}>
           <span className="desk-tip text-small">Drink</span>
