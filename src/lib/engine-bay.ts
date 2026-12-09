@@ -167,9 +167,9 @@ export function createBay(canvas: HTMLCanvasElement, l: BayLayout, onPick: (p: B
     b.rotation.x = Math.PI / 2;
     b.rotation.y = x;
   };
-  const washerPlate = (x: number, y: number, w: number, h: number) => {
+  const washerPlate = (x: number, y: number, w: number, h: number, bolted = true) => {
     add(bay, new RoundedBoxGeometry(w, h, 14, 3, 6), paint(0x3b3e42, 0.6, 0.35), x, y, -DEPTH + 7);
-    [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([sx, sy]) => bolt(x + sx * (w / 2 - 16), y + sy * (h / 2 - 16), -DEPTH + 18));
+    if (bolted) [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([sx, sy]) => bolt(x + sx * (w / 2 - 16), y + sy * (h / 2 - 16), -DEPTH + 18));
   };
   // Pressed ribs in the floor
   for (let i = -3; i <= 3; i++) add(bay, new RoundedBoxGeometry(10, bh * 0.86, 10, 2, 4), charcoal, (i * bw) / 7.4, 0, -DEPTH + 3);
@@ -189,9 +189,12 @@ export function createBay(canvas: HTMLCanvasElement, l: BayLayout, onPick: (p: B
   };
 
   // Motor and gearhead
-  const [mx, my] = at(l.elbow, bh * 0.56);
+  const [mx, my] = at(l.elbow, bh * 0.5);
   const M = 118 * unit;
-  washerPlate(mx, my, M * 2.24, M * 2.24);
+  // The motor clips onto the DIN rail, so its plate has no screws: just the rail clip,
+  // showing either side, where it grips the rail
+  washerPlate(mx, my, M * 2.24, M * 2.24, false);
+  [-1, 1].forEach((k) => add(bay, new RoundedBoxGeometry(14 * unit, 44 * unit, 12, 2, 3), dark, mx + k * (M * 1.12 + 6 * unit), my, -DEPTH + 12));
   const motor = new THREE.Group();
   motor.position.set(mx, my, 0);
   bay.add(motor);
@@ -220,7 +223,6 @@ export function createBay(canvas: HTMLCanvasElement, l: BayLayout, onPick: (p: B
     return d;
   };
   disc(M * 0.62, 12, -DEPTH + 138, paint(0x9b9fa5, 0.35, 0.9));
-  [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([sx, sy]) => bolt(sx * M * 0.76, sy * M * 0.76, -DEPTH + 138, 10 * unit, motor));
   disc(15 * unit, 90, -DEPTH + 180, steel); // shaft
   const gear = new THREE.Group();
   gear.position.z = -DEPTH + 165;
@@ -320,9 +322,10 @@ export function createBay(canvas: HTMLCanvasElement, l: BayLayout, onPick: (p: B
   };
 
   // Upper rail: the motor that drives my drawing arm, and the servo for my other arm
-  const motorY = bh * 0.56;
+  const motorY = bh * 0.5;
   const servoX = l.elbow + M * 1.12 + 90 * unit;
-  rail(motorY, Math.max(40 * unit, l.elbow - M * 1.12 - 40 * unit), servoX + 70 * unit);
+  // Long enough that its screws sit out in the open, clear of what's on it
+  rail(motorY, Math.max(30 * unit, l.elbow - M * 1.12 - 70 * unit), servoX + 80 * unit);
   const [sx0, sy0] = at(servoX, motorY);
   add(bay, new RoundedBoxGeometry(86 * unit, 52 * unit, 44, 3, 6), dark, sx0, sy0, F + 30);
   add(bay, new RoundedBoxGeometry(100 * unit, 20 * unit, 8, 2, 3), dark, sx0, sy0, F + 12); // its rail clip
@@ -356,10 +359,13 @@ export function createBay(canvas: HTMLCanvasElement, l: BayLayout, onPick: (p: B
   cable([[psuX + 72 * unit, railY + 22 * unit], [ctlX - CW / 2 - 6, railY + 22 * unit]], RED, 5);
   cable([[psuX + 72 * unit, railY + 36 * unit], [ctlX - CW / 2 - 6, railY + 36 * unit]], BLACK, 5);
   const ctlTopY = railY - CH / 2 - 6; // just above its top edge
-  // To the motor
-  const motorRight = l.elbow + M * 1.12 + 8;
-  cable([[ctlX - CW / 2 + 30 * unit, ctlTopY], [ctlX - CW / 2 + 30 * unit, motorY + 70 * unit], [motorRight, motorY + 70 * unit]], RED, 5);
-  cable([[ctlX - CW / 2 + 50 * unit, ctlTopY], [ctlX - CW / 2 + 50 * unit, motorY + 88 * unit], [motorRight, motorY + 88 * unit]], BLACK, 5);
+  // To the motor: up from the controller, then into the bottom of the motor's plate,
+  // clear of its corners
+  const plateBottom = motorY + M * 1.12 + 4;
+  const cx0 = ctlX - CW / 2 + 34 * unit;
+  [[RED, 0], [BLACK, 16 * unit]].forEach(([color, d]) =>
+    cable([[cx0 + d, ctlTopY], [cx0 + d, plateBottom + 34 * unit - d], [l.elbow + 30 * unit + d, plateBottom + 34 * unit - d], [l.elbow + 30 * unit + d, plateBottom]], color, 5),
+  );
   // To the servo
   cable([[servoX, ctlTopY], [servoX, motorY + 34 * unit]], GRAY_WIRE, 4);
   // To the pump

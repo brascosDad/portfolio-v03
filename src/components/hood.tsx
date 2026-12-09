@@ -12,10 +12,16 @@ import { IRIS } from "./spout";
 const NAV = 72;
 // The white land under the gray matches the land above it, so the opening sits centered
 // in its frame, the way you'd cut it.
-const land = (hero: HTMLElement) => {
-  const box = hero.querySelector(".hero-design")?.getBoundingClientRect();
+// The gray box sits on the bottom of the hero and grows up from it. Work its top out from
+// layout sizes (offsetHeight), not where it is on screen, so its grow-in on page load
+// can't move the line or the handle.
+const land = () => {
+  const hero = document.querySelector<HTMLElement>(".hero");
+  const box = hero?.querySelector<HTMLElement>(".hero-design");
+  if (!hero || !box) return 14;
   const nav = document.querySelector("nav")?.getBoundingClientRect().bottom ?? NAV;
-  return box ? Math.max(14, Math.round(box.top - nav)) : 14;
+  const top = hero.getBoundingClientRect().top + hero.offsetHeight - box.offsetHeight;
+  return Math.max(14, Math.round(top - nav));
 };
 const CAMERA = 90; // how far you step back to look in
 const LENS = 2600;
@@ -87,22 +93,13 @@ export function Hood() {
   useEffect(() => {
     const hero = under.current?.closest<HTMLElement>(".hero");
     if (!hero) return;
-    // Where the white ends, measured from the hero's top
-    const measure = () => {
-      const box = hero.querySelector(".hero-design")?.getBoundingClientRect();
-      if (box) hero.style.setProperty("--hood-at", `${Math.round(box.bottom - hero.getBoundingClientRect().top + land(hero))}px`);
-    };
+    // Set before anything moves.
+    // Again whenever the layout changes size. Moving or scaling it on screen doesn't count.
+    const measure = () => hero.style.setProperty("--hood-land", `${land()}px`);
     measure();
-    // The hero settles in after it loads, so check again once it has
-    const later = [400, 1500, 3000].map((ms) => setTimeout(measure, ms));
     const watch = new ResizeObserver(measure);
-    watch.observe(hero);
-    addEventListener("load", measure);
-    return () => {
-      later.forEach(clearTimeout);
-      watch.disconnect();
-      removeEventListener("load", measure);
-    };
+    [hero, hero.querySelector(".hero-design")].forEach((el) => el && watch.observe(el));
+    return () => watch.disconnect();
   }, []);
 
   useEffect(() => {
@@ -144,7 +141,7 @@ export function Hood() {
       part.style.width = `${wide}px`;
       part.style.height = `${tall}px`;
     };
-    const foot = b.bottom + land(hero);
+    const foot = b.bottom + land();
     const both = getComputedStyle(document.documentElement).getPropertyValue("--hood-sheets").trim() === "both";
     const tall = foot - NAV;
     size(top, NAV, tall);

@@ -391,8 +391,8 @@ body {
 .hood-break, .hood-pull { display: none; }
 .hood-under, .hood-stage, .hood-white { position: absolute; visibility: hidden; }
 @media (min-width: 768px) and (min-height: 720px) {
-  .hood-break { display: var(--hood); position: absolute; top: calc(var(--hood-at, calc(100% + 14px)) - 1px); left: 50%; width: 100vw; translate: -50% 0; height: 1px; background: var(--color-border); }
-  .hood-pull { display: var(--hood); position: absolute; top: var(--hood-at, calc(100% + 14px)); right: 90px; cursor: grab; touch-action: none; }
+  .hood-break { display: var(--hood); position: absolute; top: calc(100% + var(--hood-land, 14px) - 1px); left: 50%; width: 100vw; translate: -50% 0; height: 1px; background: var(--color-border); }
+  .hood-pull { display: var(--hood); position: absolute; top: calc(100% + var(--hood-land, 14px)); right: 90px; cursor: grab; touch-action: none; }
 }
 .hood-pull:active { cursor: grabbing; }
 /* A hole in the paper, orange underneath, under a flap left ajar so you'll lift it */
