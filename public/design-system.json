@@ -87,7 +87,7 @@
     "--hero-top": "120px",
     "--hero-below": "200px",
     "--desk-toys": "1",
-    "--card-color": "1",
+    "--card-color": "0",
     "--card-glow": "1",
     "--card-grain": "0.25",
     "--yonas": "tool",

@@ -217,4 +217,4 @@ Home-page case study cards are visual: three or four visuals, then the outcome. 
 
 One cutout per case study card can open onto the project's own color: set `color` on its media item. The tokens are `--color-project-*`; Home Depot uses the accent.
 
-`--card-color` sets how strong it is: `0` gray, `1` a soft, grainy glow (default), `2` solid.
+`--card-color` sets how strong it is: `0` gray (default), `1` a soft, grainy glow, `2` solid.

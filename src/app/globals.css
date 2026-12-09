@@ -118,7 +118,7 @@
   --hero-top: 120px; /* most space under the header; shrinks to 32px on short windows */
   --hero-below: 200px; /* space before the next section */
   --desk-toys: 1; /* coffee you can drink, a hand that draws: 1 or 0 */
-  --card-color: 1; /* project color on case study cards: 0 gray, 1 soft glow, 2 solid */
+  --card-color: 0; /* project color on case study cards: 0 gray, 1 soft glow, 2 solid */
   --card-glow: 1; /* how strong the glow is */
   --card-grain: 0.25; /* film grain in the glow */
   --yonas: tool; /* Yonas card: tool or reel */
