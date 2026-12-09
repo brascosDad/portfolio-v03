@@ -223,8 +223,8 @@ export const caseStudies: CaseStudy[] = [
       "Steps to access miles: 5 to 1",
     ],
     bentoMedia: [
-      { type: "video", src: "/videos/AKQA-cancel-flow.mov", alt: "Cancel flow walkthrough", scale: 1.08, translateY: 30 },
-      { type: "image", src: "/images/akqa/cs-specialist-mobile.png", alt: "CS specialist mobile view", color: "akqa" },
+      { type: "video", src: "/videos/AKQA-cancel-flow.mov", alt: "Cancel flow walkthrough", frame: "baked" },
+      { type: "image", src: "/images/akqa/cs-specialist-mobile-screen.webp", frame: "phone", alt: "CS specialist mobile view", color: "akqa" },
       { type: "video", src: "/videos/AKQA-data-viz-animation.mov", alt: "Data viz animation" },
     ],
     sections: [
@@ -278,7 +278,7 @@ export const caseStudies: CaseStudy[] = [
     bentoLayout: "hero-split",
     // Just the main flow: the validation tool on the desktop it was built for
     bentoMedia: [
-      { type: "video", src: "/videos/CDLX-TQ-animation.mov", alt: "The validation tool: working through the queue", frame: "laptop", scale: 1.04 },
+      { type: "video", src: "/videos/CDLX-TQ-screen.mp4", alt: "The validation tool: working through the queue", frame: "laptop" },
     ],
     problemPoints: [
       "Data scientists were manually seeking out sources of truth when checking transaction data",
@@ -348,10 +348,10 @@ export const caseStudies: CaseStudy[] = [
       "Increased filter engagement by 8%. Decreased bounce rate by 3%. Increased conversions by 10%.",
     bentoLayout: "hero-triple",
     bentoMedia: [
-      { type: "video", src: "/videos/AT-SRP-filters.mov", alt: "SRP filters walkthrough", loopDelay: 1000, frame: "desktop" },
-      { type: "image", src: "/images/autotrader/at-mobile-1.png", alt: "Search results", color: "autotrader" },
-      { type: "image", src: "/images/autotrader/at-mobile-2.png", alt: "Search filters" },
-      { type: "image", src: "/images/autotrader/at-mobile-3.png", alt: "Home screen" },
+      { type: "video", src: "/videos/AT-SRP-screen.mp4", alt: "SRP filters walkthrough", loopDelay: 1000, frame: "desktop" },
+      { type: "image", src: "/images/autotrader/at-mobile-1-screen.webp", frame: "phone", alt: "Search results", color: "autotrader" },
+      { type: "image", src: "/images/autotrader/at-mobile-2-screen.webp", frame: "phone", alt: "Search filters" },
+      { type: "image", src: "/images/autotrader/at-mobile-3-screen.webp", frame: "phone", alt: "Home screen" },
     ],
     problemPoints: [
       "Users were not using filters to refine search results",

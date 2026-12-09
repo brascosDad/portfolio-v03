@@ -44,8 +44,10 @@ function YonasBentoView() {
   // SSR and below-lg viewports get the static snapshot so there's no
   // wasted animation work on mobile and no layout shift on swap.
   return (
-    <div className="mb-20 overflow-hidden rounded-md border-[15px] border-device bg-device md:mb-30">
-      {isLg === true && reel ? <YonasReel /> : isLg === true ? <YonasPrototype /> : <YonasStatic />}
+    <div className="mb-20 md:mb-30">
+      <DeviceFrame kind="desktop">
+        {isLg === true && reel ? <YonasReel /> : isLg === true ? <YonasPrototype /> : <YonasStatic />}
+      </DeviceFrame>
     </div>
   );
 }
@@ -69,29 +71,39 @@ const detailMap: Record<string, React.ComponentType> = {
 
 const PHONE_FRAMED_COMPONENTS = new Set(["apply-flow", "profile-builder", "ai-profile"]);
 
-const PHONE_W = 390 + 16;
-const PHONE_H = 780 + 16;
+const PHONE_W = 417 + 12; // the phone, plus its rim
+const PHONE_H = 780 + 27 + 12;
 
 const CARDLYTICS_ORIGINAL: BentoMediaItem[] = [
   { type: "video", src: "/videos/CDLX-TQ-animation.mov", alt: "The validation tool", scale: 0.83, translateY: -55 },
   { type: "video", src: "/videos/CDLX-analytics-animation.mov", alt: "Analytics", scale: 0.85 },
 ];
 
+// A screenshot: in its phone when it's from one, as a plain picture otherwise
+function Shot({ item, className, width }: { item: BentoMediaItem; className?: string; width?: number }) {
+  if (item.frame === "phone") {
+    return (
+      <div className="mx-auto shrink-0" style={{ width }}>
+        <DeviceFrame kind="phone">
+          <img loading="lazy" decoding="async" src={item.src || ""} alt={item.alt || ""} />
+        </DeviceFrame>
+      </div>
+    );
+  }
+  return <img loading="lazy" decoding="async" src={item.src || ""} alt={item.alt || ""} className={className} />;
+}
+
 interface WorkCardProps {
   study: CaseStudy;
 }
 
+// The live prototypes are built at 390 × 780; the phone is sized so its screen is exactly
+// that (bezel 3.2% of the phone's width on each side).
 function PhoneFrame({ children }: { children: React.ReactNode }) {
   return (
-    <div className="relative rounded-phone bg-text-primary p-10">
-      <div
-        className="relative rounded-phone-screen overflow-hidden bg-white"
-        style={{ width: 390, height: 780 }}
-      >
-        <div className="absolute top-[10px] left-1/2 -translate-x-1/2 w-[120px] h-[32px] bg-black rounded-full z-10" />
-        {children}
-      </div>
-    </div>
+    <DeviceFrame kind="phone" island width={417}>
+      <div className="relative bg-bg-primary" style={{ width: 390, height: 780 }}>{children}</div>
+    </DeviceFrame>
   );
 }
 
@@ -159,9 +171,13 @@ function DelayedVideo({ media, className, style }: { media: BentoMediaItem; clas
 }
 
 function BentoCell({ media }: { media: BentoMediaItem }) {
+  if (media.type === "video" && media.src && media.frame === "baked") {
+    return <DelayedVideo media={media} className="mx-auto block w-full max-w-[1000px] mix-blend-multiply" />;
+  }
+
   if (media.type === "video" && media.src && media.frame) {
     return (
-      <DeviceFrame kind={media.frame}>
+      <DeviceFrame kind={media.frame as "laptop" | "desktop" | "phone"}>
         <DelayedVideo media={media} className="block w-full" style={media.scale ? { scale: String(media.scale) } : undefined} />
       </DeviceFrame>
     );
@@ -331,7 +347,7 @@ export function WorkCard({ study }: WorkCardProps) {
             data-color={item.color}
             className={clsx(
               "cutout px-20 py-20 md:px-40 md:py-30",
-              layout === "hero-pair" ? "flex min-h-[430px] items-center justify-center" : "h-[350px] md:h-[700px]",
+              layout === "hero-pair" ? "flex min-h-[430px] items-center justify-center" : "flex h-[350px] items-center justify-center md:h-[700px]",
             )}
           >
             {item.color && <span className="grain" />}
@@ -339,7 +355,7 @@ export function WorkCard({ study }: WorkCardProps) {
             {item.type === "video" && (
               <LazyVideo src={item.src || ""} className="w-full h-full object-contain rounded-lg" />
             )}
-            {item.type === "image" && <img src={item.src || ""} alt={item.alt || ""} loading="lazy" decoding="async" className="mx-auto object-contain rounded-lg h-full" />}
+            {item.type === "image" && <Shot item={item} width={280} className="mx-auto object-contain rounded-lg h-full" />}
           </div>
         ))}
 
@@ -367,29 +383,16 @@ export function WorkCard({ study }: WorkCardProps) {
                   data-color={item.color}
                   className="cutout py-30 px-20 flex items-center justify-center h-[350px]"
                 >
-                  <img
-                    loading="lazy"
-                    decoding="async"
-                    src={item.src || ""}
-                    alt={item.alt || ""}
-                    className="h-full object-contain"
-                  />
+                  <Shot item={item} width={140} className="h-full object-contain" />
                 </div>
               ))}
             </div>
             {/* Tablet/desktop: grouped in one cell, three-up */}
             <div data-color={media[1].color} className="hidden md:block md:col-span-2 cutout py-40 px-30 overflow-hidden">
               <span className="grain" />
-              <div className="flex items-center justify-center gap-20 h-[500px]">
+              <div className="flex items-center justify-center gap-40 h-[540px]">
                 {media.slice(1).map((item, i) => (
-                  <img
-                    loading="lazy"
-                    decoding="async"
-                    key={i}
-                    src={item.src || ""}
-                    alt={item.alt || ""}
-                    className="h-full min-w-0 object-contain"
-                  />
+                  <Shot key={i} item={item} width={228} className="h-full min-w-0 object-contain" />
                 ))}
               </div>
             </div>
