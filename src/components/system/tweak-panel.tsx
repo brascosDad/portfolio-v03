@@ -11,6 +11,13 @@ const KEY = "tweaks-4";
 
 const GROUPS: { title: string; controls: TokenControl[] }[] = [
   {
+    title: "Case study glow",
+    controls: [
+      { token: "--card-glow", label: "Strength", min: 0.2, max: 1, step: 0.05 },
+      { token: "--card-grain", label: "Grain", min: 0, max: 1, step: 0.05 },
+    ],
+  },
+  {
     title: "Photo of me",
     controls: [
       { token: "--photo-size", label: "Size", min: 0.4, max: 1.8, step: 0.02 },
@@ -82,6 +89,11 @@ const GROUPS: { title: string; controls: TokenControl[] }[] = [
 ];
 
 const CHOICES = [
+  { title: "Case study backgrounds", token: "--card-color", options: { Gray: "0", "Soft glow": "1", "Solid color": "2" } },
+  { title: "Home Depot phones", token: "--homedepot", options: { Three: "three", Two: "two" } },
+  { title: "Yonas main visual", token: "--yonas", options: { "Working tool": "tool", Reel: "reel" } },
+  { title: "Cardlytics", token: "--cardlytics", options: { "Close-ups": "closeup", Original: "original" } },
+  { title: "This page, taken apart", token: "--site-story", options: { On: "block", Off: "none" } },
   { title: "Desk toys: coffee, drawing, papers", token: "--desk-toys", options: { On: "1", Off: "0" } },
   { title: "Hood release", token: "--hood", options: { On: "block", Off: "none" } },
   { title: "Word toys: designer and builds", token: "--word-toys", options: { On: "1", Off: "0" } },

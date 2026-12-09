@@ -8,6 +8,7 @@ import type { CaseStudy, BentoMediaItem } from "@/lib/types";
 import { Outcomes } from "./outcomes";
 import { PlaceholderImage } from "./placeholder-image";
 import { ReelPoster } from "./yonas-media/reel/ReelPoster";
+import { useChoice } from "@/lib/use-choice";
 import { useIsLg } from "@/lib/use-is-lg";
 import { trackPrototypeInteraction } from "@/lib/analytics";
 
@@ -16,6 +17,10 @@ const ApplyFlowPrototype = dynamic(
 );
 const ProfileBuilderPrototype = dynamic(
   () => import("./homedepot/ProfileBuilderPrototype").then((m) => m.ProfileBuilderPrototype),
+);
+const YonasReel = dynamic(
+  () => import("./yonas-media/reel").then((m) => m.YonasReel),
+  { ssr: false, loading: () => <ReelPoster /> },
 );
 const YonasPrototype = dynamic(
   () => import("./yonas-media/reel").then((m) => m.YonasPrototype),
@@ -33,11 +38,12 @@ const YonasStatic = dynamic(
 
 function YonasBentoView() {
   const isLg = useIsLg();
+  const reel = useChoice("--yonas", "tool") === "reel";
   // SSR and below-lg viewports get the static snapshot so there's no
   // wasted animation work on mobile and no layout shift on swap.
   return (
     <div className="mb-20 overflow-hidden rounded-md border-[15px] border-device bg-device md:mb-30">
-      {isLg === true ? <YonasPrototype /> : <YonasStatic />}
+      {isLg === true && reel ? <YonasReel /> : isLg === true ? <YonasPrototype /> : <YonasStatic />}
     </div>
   );
 }
@@ -63,6 +69,11 @@ const PHONE_FRAMED_COMPONENTS = new Set(["apply-flow", "profile-builder", "ai-pr
 
 const PHONE_W = 390 + 16;
 const PHONE_H = 780 + 16;
+
+const CARDLYTICS_ORIGINAL: BentoMediaItem[] = [
+  { type: "video", src: "/videos/CDLX-TQ-animation.mov", alt: "The validation tool", scale: 0.83, translateY: -55 },
+  { type: "video", src: "/videos/CDLX-analytics-animation.mov", alt: "Analytics", scale: 0.85 },
+];
 
 interface WorkCardProps {
   study: CaseStudy;
@@ -222,12 +233,15 @@ function BentoCell({ media }: { media: BentoMediaItem }) {
 }
 
 export function WorkCard({ study }: WorkCardProps) {
-  const layout = study.bentoLayout || "hero-split";
-  const media = study.bentoMedia || [
+  const original = useChoice("--cardlytics", "closeup") === "original" && study.slug === "work/cdlxqt";
+  const two = useChoice("--homedepot", "three") === "two" && study.slug === "work/homedepot";
+  const layout = original ? "hero-hero" : two ? "side-by-side" : study.bentoLayout || "hero-split";
+  const all = study.bentoMedia || [
     { type: "placeholder" as const, alt: study.meta.company },
     { type: "placeholder" as const, alt: "Detail" },
     { type: "placeholder" as const, alt: "Detail" },
   ];
+  const media = original ? CARDLYTICS_ORIGINAL : two ? all.slice(1).reverse() : all;
 
   return (
     <div className="group pt-10">
@@ -263,6 +277,7 @@ export function WorkCard({ study }: WorkCardProps) {
       <div className="mt-(--card-media-gap) grid grid-cols-1 md:grid-cols-2 gap-30">
         {layout === "phones" && (
           <div data-color={media[0].color} className="cutout md:col-span-2">
+            <span className="grain" />
             <div className="flex snap-x gap-20 overflow-x-auto p-30 md:gap-30 md:overflow-visible md:p-40">
               {media.map((item) => (
                 <div key={item.componentId} className="w-[82%] shrink-0 snap-center md:w-auto md:min-w-0 md:flex-1 md:shrink">
@@ -311,6 +326,7 @@ export function WorkCard({ study }: WorkCardProps) {
               layout === "hero-pair" ? "flex min-h-[430px] items-center justify-center" : "h-[350px] md:h-[700px]",
             )}
           >
+            {item.color && <span className="grain" />}
             {item.type === "component" && <BentoCell media={item} />}
             {item.type === "video" && (
               <video autoPlay loop muted playsInline className="w-full h-full object-contain rounded-lg">
@@ -360,6 +376,7 @@ export function WorkCard({ study }: WorkCardProps) {
             </div>
             {/* Tablet/desktop: grouped in one cell, three-up */}
             <div data-color={media[1].color} className="hidden md:block md:col-span-2 cutout py-40 px-30 overflow-hidden">
+              <span className="grain" />
               <div className="flex items-center justify-center gap-20 h-[500px]">
                 {media.slice(1).map((item, i) => (
                   <img

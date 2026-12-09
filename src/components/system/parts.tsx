@@ -67,11 +67,15 @@ const PARTS: { name: string; does: string; used: string; part: React.ReactNode }
   { name: "Raised", does: "A sheet lying on top.", used: "Everywhere", part: <span className="raised block h-[90px] w-[150px]" /> },
 ];
 
+interface PartsProps {
+  show?: number;
+}
+
 // The hero, taken apart. These are the live components, not pictures of them.
-export function Parts() {
+export function Parts({ show }: PartsProps) {
   return (
     <ol className="grid gap-20 sm:grid-cols-2 lg:grid-cols-3">
-      {PARTS.map(({ name, does, used, part }, i) => (
+      {PARTS.slice(0, show).map(({ name, does, used, part }, i) => (
         <li key={name} className="border-t border-text-primary pt-10">
           <p className="flex justify-between text-small text-text-muted"><span>Part {String(i + 1).padStart(2, "0")}</span><span>{used}</span></p>
           <div className="flex h-[180px] items-center justify-center">{part}</div>
