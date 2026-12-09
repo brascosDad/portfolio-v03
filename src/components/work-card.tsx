@@ -29,6 +29,7 @@ const YonasPrototype = dynamic(
   { ssr: false, loading: () => <ReelPoster /> },
 );
 const VenueSearch = dynamic(() => import("./yonas-media/reel/YonasDetails").then((m) => m.VenueSearch));
+const MilesCard = dynamic(() => import("./akqa/MilesCard").then((m) => m.MilesCard));
 const TourDates = dynamic(() => import("./yonas-media/reel/YonasDetails").then((m) => m.TourDates));
 const ValidationTool = dynamic(() => import("./cardlytics/Details").then((m) => m.ValidationTool));
 const Performance = dynamic(() => import("./cardlytics/Details").then((m) => m.Performance));
@@ -64,6 +65,7 @@ const componentMap: Record<string, React.ComponentType> = {
 const detailMap: Record<string, React.ComponentType> = {
   "venue-search": VenueSearch,
   "tour-dates": TourDates,
+  "akqa-miles": MilesCard,
   "validation-tool": ValidationTool,
   performance: Performance,
   impact: Impact,

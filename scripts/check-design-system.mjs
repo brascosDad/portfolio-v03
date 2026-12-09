@@ -17,6 +17,7 @@ const EXEMPT = [
   "src/components/yonas-media/YonasMvpTable",
   "src/components/yonas-media/reel/",
   "src/components/cardlytics/",
+  "src/components/akqa/",
 ];
 
 export const RULES = [

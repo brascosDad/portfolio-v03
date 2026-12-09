@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { span, useClock } from "../../use-clock";
 import { COLORS, FONTS } from "./tokens";
 
 // Counts 0..last, waits, starts again. Stands on the last frame for anyone who asked for less motion.
@@ -14,66 +15,135 @@ export function useFrames(last: number, ms: number, hold: number) {
   return frame;
 }
 
-const card: React.CSSProperties = { width: 400, maxWidth: "100%", background: COLORS.surfaceLowest, padding: 24, fontFamily: FONTS.body, color: COLORS.onSurface };
+const card: React.CSSProperties = { width: 400, maxWidth: "100%", background: COLORS.surfaceLowest, padding: 24, fontFamily: FONTS.body, color: COLORS.onSurface, position: "relative" };
 const label: React.CSSProperties = { fontFamily: FONTS.display, fontSize: 11, fontWeight: 600, letterSpacing: "0.1em", textTransform: "uppercase", color: COLORS.onSurfaceVariant };
+const PREVIEW = "rgba(252, 212, 0, 0.3)";
+
+function Cursor({ left, top, pressed }: { left: string; top: number; pressed: number }) {
+  return (
+    <div style={{ position: "absolute", left, top, transition: "left .16s cubic-bezier(.3,.7,.3,1), top .16s cubic-bezier(.3,.7,.3,1)", pointerEvents: "none", zIndex: 2 }}>
+      <span style={{ position: "absolute", left: -14, top: -14, width: 28, height: 28, borderRadius: "50%", border: `2px solid ${COLORS.onSurface}`, opacity: pressed * 0.5, transform: `scale(${1.4 - pressed * 0.6})` }} />
+      <svg width="16" height="20" viewBox="0 0 16 20" style={{ position: "absolute", left: -2, top: -2, transform: `scale(${1 - pressed * 0.12})`, transformOrigin: "2px 2px" }} aria-hidden>
+        <path d="M2 2 L2 16 L6 12.5 L8.8 18 L11.2 17 L8.5 11.5 L13.5 11.5 Z" fill={COLORS.onSurface} stroke={COLORS.surfaceLowest} strokeWidth="1.5" strokeLinejoin="round" />
+      </svg>
+    </div>
+  );
+}
+
+// How hard a click is still pressing, 0 to 1, for clicks at the given times
+const press = (t: number, clicks: number[]) => clicks.reduce((p, at) => Math.max(p, t >= at && t < at + 0.28 ? 1 - (t - at) / 0.28 : 0), 0);
 
 const TYPED = "Blue";
 const VENUES = [["The Blue Note", "Los Angeles", "CA"], ["Bluebird Theater", "Denver", "CO"], ["The Blue Heron", "Memphis", "TN"]];
+const FIELDS = [["City", "Los Angeles"], ["State", "CA"], ["Country", "US"]];
+const PICK = 1.95;
+const FILL = (i: number) => 2.45 + i * 0.24;
 
-// One search fills in the rest.
+// One search fills in the rest. The view follows the work: in close on the typing, down
+// to the fields as they fill, then back to the whole form.
 export function VenueSearch() {
-  const f = useFrames(9, 280, 2600);
-  const picked = f >= 8;
-  const on = f >= 6;
-  const fields = [["City", VENUES[0][1]], ["State", VENUES[0][2]], ["Country", "US"]];
+  const [ref, t] = useClock(7.2, 4.6);
+  const typed = TYPED.slice(0, Math.max(0, Math.min(4, Math.floor((t - 0.35) / 0.16) + 1)));
+  const listed = t > 0.95 && t < PICK + 0.05;
+  const picked = t >= PICK;
+  const down = span(t, 2.1, 2.6) - span(t, 3.7, 4.3);
+  const out = span(t, 3.7, 4.3);
+  // In close (and a little to the right) while typing, across to the fields, then out
+  const scale = 1.16 - 0.16 * out;
+  const tx = -30 * down * (1 - out);
+  const ty = -88 * down;
+  const cursorRow = t < 1.35 ? 2 : 0;
   return (
-    <div style={card} aria-label="Venue search that fills in the city, state and country" role="img">
-      <div style={label}>Venue</div>
-      <div style={{ marginTop: 8, border: `2px solid ${COLORS.onSurface}`, padding: "12px 14px", fontSize: 18, fontWeight: 500, minHeight: 52 }}>
-        {picked ? VENUES[0][0] : TYPED.slice(0, f)}{!picked && <span style={{ borderLeft: `2px solid ${COLORS.onSurface}`, marginLeft: 1 }} />}
-      </div>
-      <div style={{ height: 162, position: "relative" }}>
-        <div style={{ opacity: !picked && f >= 2 ? 1 : 0, transition: "opacity .2s" }}>
-          {VENUES.map(([name, city, state], i) => (
-            <div key={name} style={{ display: "flex", justifyContent: "space-between", gap: 10, padding: "13px 14px", fontSize: 15, background: i === 0 && on ? COLORS.secondaryContainer : COLORS.surfaceLow, marginTop: 4 }}>
-              <span style={{ fontWeight: 600 }}>{name}</span><span style={{ color: i === 0 && on ? COLORS.onSurface : COLORS.onSurfaceVariant }}>{city}, {state}</span>
-            </div>
-          ))}
+    <div ref={ref} style={{ ...card, height: 250, overflow: "hidden", padding: 0 }} aria-label="Pick a venue and its city, state and country fill themselves in" role="img">
+      <div style={{ position: "absolute", inset: 0, padding: 24, transformOrigin: "0 0", transform: `translate(${tx}px, ${ty}px) scale(${scale})` }}>
+        <div style={label}>Venue</div>
+        <div style={{ marginTop: 8, border: `2px solid ${COLORS.onSurface}`, padding: "11px 14px", fontSize: 18, fontWeight: 500, height: 50, whiteSpace: "nowrap" }}>
+          {picked ? VENUES[0][0] : typed}
+          {!picked && <span style={{ borderLeft: `2px solid ${COLORS.onSurface}`, marginLeft: 1, opacity: Math.floor(t * 3) % 2 ? 0.2 : 1 }} />}
         </div>
-        <div style={{ position: "absolute", inset: "22px 0 auto", display: "grid", gridTemplateColumns: "2fr 1fr 1fr", gap: 10, opacity: picked ? 1 : 0, transform: picked ? "none" : "translateY(10px)", transition: "opacity .3s, transform .3s" }}>
-          {fields.map(([name, value]) => (
-            <div key={name}>
-              <div style={label}>{name}</div>
-              <div style={{ marginTop: 8, background: COLORS.secondaryContainer, padding: "12px 14px", fontSize: 16, fontWeight: 600, whiteSpace: "nowrap" }}>{value}</div>
-            </div>
-          ))}
+        <div style={{ position: "relative", height: picked ? 0 : 150, transition: "height .35s cubic-bezier(.3,.7,.3,1)" }}>
+          <div style={{ opacity: listed ? 1 : 0, transform: listed ? "none" : "translateY(-6px)", transition: "opacity .15s, transform .15s" }}>
+            {VENUES.map(([name, city, state], i) => {
+              const at = name.indexOf("Blue");
+              const lit = i === 0 && t > 1.45;
+              return (
+                <div key={name} style={{ display: "flex", justifyContent: "space-between", gap: 10, padding: "12px 14px", fontSize: 15, background: lit ? COLORS.secondaryContainer : COLORS.surfaceLow, marginTop: 4, transition: "background .12s" }}>
+                  <span>{name.slice(0, at)}<b>{name.slice(at, at + typed.length)}</b>{name.slice(at + typed.length)}</span>
+                  <span style={{ color: COLORS.onSurfaceVariant }}>{city}, {state}</span>
+                </div>
+              );
+            })}
+          </div>
+          {listed && <Cursor left={`${cursorRow === 0 ? 40 : 70}%`} top={cursorRow === 0 ? 26 : 120} pressed={press(t, [PICK - 0.15])} />}
         </div>
+        <div style={{ marginTop: 28, display: "grid", gridTemplateColumns: "2fr 1fr 1fr", gap: 10 }}>
+          {FIELDS.map(([name, value], i) => {
+            const k = t - FILL(i);
+            const on = k >= 0;
+            const flash = on ? Math.max(0, 1 - k / 0.7) : 0;
+            return (
+              <div key={name}>
+                <div style={label}>{name}</div>
+                <div style={{ marginTop: 8, height: 46, overflow: "hidden", position: "relative", background: on ? `rgba(252, 212, 0, ${0.22 + flash * 0.78})` : COLORS.surfaceLow, border: `1px solid ${on ? "transparent" : COLORS.outlineVariant}`, padding: "11px 14px", fontSize: 16, fontWeight: 600, whiteSpace: "nowrap" }}>
+                  <span style={{ display: "inline-block", transform: `translateY(${on ? Math.max(0, 1 - k / 0.18) * 24 : 24}px)`, opacity: on ? 1 : 0 }}>{value}</span>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+        <div style={{ ...label, marginTop: 18, letterSpacing: "0.06em", opacity: out }}>Pick the venue. The rest fills in.</div>
       </div>
     </div>
   );
 }
 
-const START = 5;
+// Tour dates come in ranges. A short one fills with a quick wave. A long one runs into
+// next month: the calendar turns the page, and only then does a summary appear, because
+// the start is no longer on screen.
+const MONTHS = [{ name: "March 2027", short: "Mar", offset: 1, days: 31 }, { name: "April 2027", short: "Apr", offset: 4, days: 30 }];
+type Step = { at: number; m: number; d: number; click?: boolean };
+const SHORT: Step[] = [{ at: 0, m: 0, d: 4 }, { at: 0.3, m: 0, d: 5 }, { at: 0.5, m: 0, d: 5, click: true }, { at: 0.7, m: 0, d: 6 }, { at: 0.85, m: 0, d: 7 }, { at: 1.0, m: 0, d: 8 }, { at: 1.2, m: 0, d: 8, click: true }];
+const LONG: Step[] = [{ at: 3.0, m: 0, d: 15 }, { at: 3.25, m: 0, d: 22 }, { at: 3.45, m: 0, d: 22, click: true }, { at: 3.65, m: 0, d: 25 }, { at: 3.8, m: 0, d: 28 }, { at: 3.95, m: 0, d: 31 }, { at: 4.25, m: 1, d: 1 }, { at: 4.45, m: 1, d: 5 }, { at: 4.6, m: 1, d: 8 }, { at: 4.75, m: 1, d: 12 }, { at: 5.0, m: 1, d: 12, click: true }];
+const ord = (m: number, d: number) => m * 31 + d;
+const WAVE = 0.022; // seconds between days as a range fills
 
-// Dates come first, and they come in ranges.
 export function TourDates() {
-  const f = useFrames(8, 170, 2600);
-  const days = [null, ...Array.from({ length: 31 }, (_, i) => i + 1), null, null, null];
+  const [ref, t] = useClock(8.4, 2.4);
+  const steps = t < 2.8 ? SHORT : LONG;
+  const now = [...steps].reverse().find((s) => s.at <= t) ?? steps[0];
+  const clicks = steps.filter((s) => s.click && s.at <= t);
+  const [from, to] = clicks;
+  const month = MONTHS[now.m];
+  const end = to ? ord(to.m, to.d) : from ? ord(now.m, now.d) : -1;
+  const start = from ? ord(from.m, from.d) : -1;
+  const turned = steps === LONG ? t - 4.25 : -1;
+  const flip = turned >= 0 && turned < 0.22 ? (1 - turned / 0.22) * 90 : 0;
+  const away = from && from.m !== now.m;
+  const nights = to ? end - start : 0;
+  const cells = [...Array(month.offset).fill(null), ...Array.from({ length: month.days }, (_, i) => i + 1)];
+  const col = (month.offset + now.d - 1) % 7;
+  const row = Math.floor((month.offset + now.d - 1) / 7);
   return (
-    <div style={card} aria-label="Choosing a range of tour dates" role="img">
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline" }}>
-        <span style={{ fontFamily: FONTS.display, fontSize: 22, fontWeight: 700 }}>March 2027</span>
-        <span style={{ fontSize: 14, fontWeight: 600 }}>Mar {START} → {START + f}</span>
+    <div ref={ref} style={card} aria-label="Choosing tour dates: a short range, then one that runs into the next month" role="img">
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", height: 30, perspective: 400 }}>
+        <span style={{ fontFamily: FONTS.display, fontSize: 22, fontWeight: 700, display: "inline-block", transform: `rotateX(${flip}deg)`, transformOrigin: "50% 0" }}>{month.name}</span>
+        <span style={{ fontSize: 13, fontWeight: 600, padding: "4px 10px", background: to ? COLORS.secondaryContainer : PREVIEW, opacity: away ? 1 : 0, transform: away ? "none" : "translateY(-4px)", transition: "opacity .2s, transform .2s, background .2s" }}>
+          {from && `${MONTHS[from.m].short} ${from.d} – ${to ? `${MONTHS[to.m].short} ${to.d} · ${nights + 1} days` : "…"}`}
+        </span>
       </div>
-      <div style={{ marginTop: 16, display: "grid", gridTemplateColumns: "repeat(7, 1fr)", gap: 3, textAlign: "center", fontSize: 15 }}>
-        {["S", "M", "T", "W", "T", "F", "S"].map((d, i) => <span key={i} style={{ ...label, letterSpacing: 0, paddingBottom: 4 }}>{d}</span>)}
-        {days.map((day, i) => {
-          const end = day === START || day === START + f;
-          const inside = day !== null && day > START && day < START + f;
+      <div style={{ position: "relative", marginTop: 16, display: "grid", gridTemplateColumns: "repeat(7, 1fr)", gap: 3, textAlign: "center", fontSize: 15 }}>
+        {["S", "M", "T", "W", "T", "F", "S"].map((d, i) => <span key={i} style={{ ...label, letterSpacing: 0, paddingBottom: 4, height: 22 }}>{d}</span>)}
+        {cells.map((day, i) => {
+          // Blank days before the 1st carry the range in from last month
+          const o = day === null ? (now.m ? ord(now.m, 0) : -99) : ord(now.m, day);
+          const inside = start >= 0 && o >= start && o <= end && !(day === null && start > ord(now.m, 0));
+          const tip = day !== null && (o === start || (o === end && from));
+          const filled = to && inside && t >= to.at + Math.max(0, o - start) * WAVE * (end - start > 12 ? 0.6 : 1);
           return (
-            <span key={i} style={{ height: 40, lineHeight: "40px", fontWeight: end ? 700 : 400, background: end ? COLORS.secondaryContainer : inside ? "rgba(252, 212, 0, 0.35)" : "transparent", transition: "background .2s" }}>{day}</span>
+            <span key={i} style={{ height: 40, lineHeight: "40px", fontWeight: tip ? 700 : 400, background: tip ? COLORS.secondaryContainer : filled ? COLORS.secondaryContainer : inside ? PREVIEW : "transparent", transform: filled && t - to!.at < 0.6 ? `scale(${1 + Math.max(0, 0.08 - (t - to!.at - Math.max(0, o - start) * WAVE) * 0.4)})` : "none", transition: "background .12s" }}>{day}</span>
           );
         })}
+        <Cursor left={`${((col + 0.5) / 7) * 100}%`} top={22 + 3 + row * 43 + 22} pressed={press(t, steps.filter((s) => s.click).map((s) => s.at))} />
       </div>
     </div>
   );

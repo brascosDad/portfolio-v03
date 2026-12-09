@@ -225,7 +225,7 @@ export const caseStudies: CaseStudy[] = [
     bentoMedia: [
       { type: "video", src: "/videos/AKQA-cancel-screen.mp4", alt: "Cancel flow walkthrough", frame: "laptop" },
       { type: "image", src: "/images/akqa/cs-specialist-mobile-screen.webp", frame: "phone", alt: "CS specialist mobile view", color: "akqa" },
-      { type: "video", src: "/videos/AKQA-data-viz-animation.mov", alt: "Data viz animation" },
+      { type: "component", componentId: "akqa-miles", alt: "Miles, counted up by kind" },
     ],
     sections: [
       {
