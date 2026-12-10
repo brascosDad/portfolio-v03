@@ -7,6 +7,7 @@ import { clsx } from "clsx";
 import type { CaseStudy, BentoMediaItem } from "@/lib/types";
 import { Outcomes } from "./outcomes";
 import { InteractiveCue } from "./interactive-cue";
+import { LeftoverTasksDemo } from "./yonas-media/reel/LeftoverTasks";
 import { PhoneFrame, ResponsivePhone } from "./phone-frame";
 import { DeviceFrame } from "./device-frame";
 import { LazyVideo } from "./lazy-video";
@@ -57,6 +58,11 @@ function YonasBentoView() {
   );
 }
 
+// Under the Yonas monitor: Leftover Tasks playing itself (default), or the calendar
+function YonasDetail() {
+  return useChoice("--yonas-detail", "tasks") === "calendar" ? <TourDates /> : <LeftoverTasksDemo />;
+}
+
 const AiProfilePrototype = () => <ProfileBuilderPrototype written />;
 
 const componentMap: Record<string, React.ComponentType> = {
@@ -68,7 +74,7 @@ const componentMap: Record<string, React.ComponentType> = {
 // Close-ups that size themselves
 const detailMap: Record<string, React.ComponentType> = {
   "venue-search": VenueSearch,
-  "tour-dates": TourDates,
+  "tour-dates": YonasDetail,
   "akqa-miles": MilesCard,
   "validation-queue": ValidationQueue,
   "cancel-flow": CancelFlow,
@@ -264,7 +270,7 @@ export function WorkCard({ study }: WorkCardProps) {
         {layout === "phones" && (
           <div data-color={media[0].color} className="cutout md:col-span-2">
             <span className="grain" />
-            <InteractiveCue hint="All three phones work" />
+            <InteractiveCue />
             <div className="flex snap-x gap-20 overflow-x-auto p-30 pt-80 md:gap-30 md:overflow-visible md:p-40 md:pt-100">
               {media.map((item) => (
                 <div key={item.componentId} className="w-[82%] shrink-0 snap-center md:w-auto md:min-w-0 md:flex-1 md:shrink">
@@ -298,7 +304,7 @@ export function WorkCard({ study }: WorkCardProps) {
         {layout !== "side-by-side" && layout !== "phones" && (
           <div
             data-color={media[0].color}
-            className={clsx("md:col-span-2 cutout", media[0].color ? "aspect-[10/7]" : media[0].frame === "desktop" || media[0].componentId === "yonas-reel" ? "px-20 pt-30 md:px-40 md:pt-50" : media[0].frame ? "px-20 py-30 md:px-60 md:py-50" : "px-20 pt-10 md:px-30 md:pt-20 pb-0")}
+            className={clsx("md:col-span-2 cutout", media[0].color ? "aspect-[10/7]" : media[0].componentId === "yonas-reel" ? "px-10 pt-20 md:px-20 md:pt-30" : media[0].frame === "desktop" ? "px-20 pt-30 md:px-40 md:pt-50" : media[0].frame ? "px-20 py-30 md:px-60 md:py-50" : "px-20 pt-10 md:px-30 md:pt-20 pb-0")}
           >
             <BentoCell media={media[0]} />
           </div>

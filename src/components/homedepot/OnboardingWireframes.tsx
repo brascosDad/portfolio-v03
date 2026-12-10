@@ -429,7 +429,7 @@ export function OnboardingWireframes() {
     <section className="my-40">
       <div className="mb-20 text-eyebrow uppercase text-text-secondary">Early competing prototypes: onboarding</div>
       <div className="cutout px-20 pt-80 pb-40 md:px-40 md:pt-100 md:pb-50">
-        <InteractiveCue hint="Tap a phone to step through" />
+        <InteractiveCue />
         <div className="relative flex flex-col items-center gap-60 md:flex-row md:items-start md:justify-center md:gap-60">
           {FLOWS.map((flow) => <FlowPhone key={flow.name} flow={flow} />)}
         </div>

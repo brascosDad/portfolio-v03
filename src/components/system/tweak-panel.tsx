@@ -36,6 +36,7 @@ const CHOICES = [
   { title: "Card: space between company and years", token: "--card-meta-space", options: { Tight: "0.25em", Normal: "0.4em", Wide: "1em" } },
   { title: "Home Depot: what didn’t ship", token: "--didnt-ship", options: { "Pick a concept": "concepts", Redacted: "redacted", Plain: "plain", Hood: "hood" } },
   { title: "Interactive pieces: how they say so", token: "--interactive-cue", options: { "White pill": "pill", "Orange ink": "ink", "Old pulse": "pulse", Nothing: "none" } },
+  { title: "Yonas: under the monitor", token: "--yonas-detail", options: { "Leftover tasks": "tasks", Calendar: "calendar" } },
   { title: "Yonas sketches", token: "--sketches", options: { "Side by side": "row", Carousel: "carousel" } },
   { title: "Cardlytics tool", token: "--cardlytics-theme", options: { Light: "light", "Dark, as it was": "dark" } },
   { title: "Autotrader: what the data told us", token: "--at-data", options: { Rebuilt: "rebuilt", "Rebuilt, make and model marked": "marked", "Old video": "video" } },

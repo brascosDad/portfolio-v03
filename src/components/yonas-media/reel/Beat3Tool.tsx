@@ -15,6 +15,7 @@ import {
   formatDateKeyLong,
   formatDateKeyShort,
 } from "./data";
+import { LeftoverTasks } from "./LeftoverTasks";
 import { COLORS, FONTS, TIMING } from "./tokens";
 
 export type BuildPiece = "nav" | "sidebar" | "head" | "metrics" | "table";
@@ -117,7 +118,7 @@ export function Beat3Tool(props: Beat3ToolProps) {
           />
         </div>
         <div style={pieceStyle(props.placedPieces.has("metrics"))}>
-          <MetricsRow />
+          <MetricsRow interactiveMode={props.interactiveMode} />
         </div>
         <div style={{ flex: 1, minHeight: 0, ...pieceStyle(props.placedPieces.has("table")) }}>
           <BookingsTable
@@ -283,28 +284,6 @@ function SidebarCalendar({
 
   return (
     <div style={{ marginBottom: 24 }}>
-      <div
-        style={{
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-          marginBottom: 10,
-          paddingLeft: 18,
-        }}
-      >
-        <span
-          style={{
-            fontFamily: FONTS.display,
-            fontSize: 11,
-            fontWeight: 600,
-            letterSpacing: "0.1em",
-            textTransform: "uppercase",
-            color: COLORS.onSurfaceVariant,
-          }}
-        >
-          Calendar
-        </span>
-      </div>
       <div
         ref={cardRef}
         onMouseLeave={handleCardMouseLeave}
@@ -657,19 +636,16 @@ function PageHead({
   );
 }
 
-function MetricsRow() {
+function MetricsRow({ interactiveMode }: { interactiveMode: boolean }) {
   return (
     <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr 1fr", gap: 16 }}>
       <DailyTasksCard />
-      <MetricCard
-        label="Leftover tasks"
-        value="3"
-        bg={COLORS.secondaryContainer}
-        labelColor={COLORS.onSecondaryContainer}
-        valueColor={COLORS.onSecondaryContainer}
-        iconColor="#705d00"
-        icon={<WarningTriangleIcon />}
-      />
+      {/* Opens over the table below it, so nothing on the page moves */}
+      <div style={{ position: "relative", minHeight: 140 }}>
+        <div style={{ position: "absolute", left: 0, right: 0, top: 0, zIndex: 5 }}>
+          <LeftoverTasks interactive={interactiveMode} />
+        </div>
+      </div>
       <MetricCard
         label="Today's gigs"
         value="5"

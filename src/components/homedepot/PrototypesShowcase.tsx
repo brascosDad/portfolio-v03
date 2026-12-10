@@ -14,7 +14,7 @@ export function PrototypesShowcase() {
   return (
     <div className="cutout px-20 pt-80 pb-40 md:px-40 md:pt-100 md:pb-50" data-color="homedepot">
       <span className="grain" />
-      <InteractiveCue hint="Both phones work" />
+      <InteractiveCue />
       <div className="relative flex flex-col items-start justify-center gap-40 lg:flex-row lg:gap-60">
         <div className="mx-auto flex w-full max-w-[340px] flex-col items-center">
           <ResponsivePhone>

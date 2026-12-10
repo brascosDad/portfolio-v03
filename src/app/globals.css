@@ -125,6 +125,7 @@
   --section-title-gap: 30px; /* from a section title (CASE STUDIES, WALKTHROUGHS) to the first thing you see under it */
   --didnt-ship: concepts; /* Home Depot, what didn't ship: concepts, hood, redacted or plain */
   --interactive-cue: pill; /* on anything you can play with: pill, ink, pulse (the old ring) or none */
+  --yonas-detail: tasks; /* under the Yonas monitor: tasks (Leftover Tasks) or calendar */
   --sketches: row; /* sketch sets on case pages: row (side by side) or carousel */
   --at-data: rebuilt; /* Autotrader, what the data told us: rebuilt, marked or video */
   --desk-pile: 0; /* finished drawings: 0 slide off the page, 1 pile above the greeting */
@@ -617,7 +618,7 @@ body {
 .device-laptop { max-width: 980px; }
 .device-desktop { max-width: 920px; }
 /* Bigger, with the stand running off the bottom of the card: just its neck shows */
-.device-desktop.device-cropped { max-width: 1120px; }
+.device-desktop.device-cropped { max-width: 1320px; }
 .device-cropped .device-stand { height: 2.5cqi; overflow: hidden; justify-content: flex-start; }
 .device-phone { max-width: 300px; }
 .device-glass { position: relative; overflow: hidden; background: var(--color-text-primary); border: 0 solid var(--color-device-bezel); }
@@ -701,8 +702,29 @@ body {
 }
 .interactive-cue[data-style="pill"] { background: var(--color-bg-primary); box-shadow: var(--shadow-raised); }
 .interactive-cue[data-style="ink"] { color: var(--color-accent); padding-left: 0; }
-.interactive-cue[data-style="ink"] .interactive-cue-hint { color: var(--color-accent); }
-.interactive-cue-hint { color: var(--color-text-muted); }
+/* The tap: the finger turns 90 degrees to face the word and pokes it; the pill gives a
+   little, stretching away from the poke, and springs back. Once, when it comes on screen. */
+.interactive-cue-hand { transform-origin: 50% 70%; }
+.interactive-cue-tap { animation: cue-pill 1.3s cubic-bezier(0.3, 0.7, 0.3, 1) 0.2s both; transform-origin: 0 50%; }
+.interactive-cue-tap .interactive-cue-hand { animation: cue-hand 1.3s cubic-bezier(0.3, 0.7, 0.3, 1) 0.2s both; }
+@keyframes cue-hand {
+  0% { rotate: 0deg; translate: 0 0; }
+  30% { rotate: 90deg; translate: 0 0; }
+  42% { rotate: 90deg; translate: 3px 0; }
+  52% { rotate: 90deg; translate: 0 0; }
+  80% { rotate: 90deg; }
+  100% { rotate: 0deg; }
+}
+@keyframes cue-pill {
+  0%, 38% { scale: 1 1; }
+  46% { scale: 1.07 0.94; }
+  58% { scale: 0.98 1.02; }
+  70% { scale: 1.015 0.99; }
+  82%, 100% { scale: 1 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .interactive-cue-tap, .interactive-cue-tap .interactive-cue-hand { animation: none; }
+}
 .interactive-cue-used { opacity: 0; translate: 0 -6px; }
 @media (min-width: 768px) { .interactive-cue { top: 30px; left: 30px; } }
 

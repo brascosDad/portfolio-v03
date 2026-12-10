@@ -102,7 +102,7 @@ function Concepts() {
 
   return (
     <div className="cutout px-20 pt-80 pb-40 md:px-40 md:pt-100 md:pb-50">
-      <InteractiveCue hint="Pick the screen that helps you hire" />
+      <InteractiveCue />
       <h4 className="relative text-h2 text-text-primary">You need an electrician. Which screen helps you choose?</h4>
       <p className="relative mt-10 text-body text-text-muted">Same two people on both. Tap them, then pick a screen.</p>
       <div className="relative mt-40 flex flex-col items-center gap-60 md:flex-row md:items-start md:justify-center">

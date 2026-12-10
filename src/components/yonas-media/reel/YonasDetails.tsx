@@ -41,7 +41,7 @@ const FILL = (i: number) => 2.45 + i * 0.24;
 
 // One search fills in the rest. Just the interface: type, pick, and the fields fill.
 export function VenueSearch() {
-  const [ref, t] = useClock(7.2, 4.6);
+  const [ref, t] = useClock(7.2, 6.5);
   const typed = TYPED.slice(0, Math.max(0, Math.min(4, Math.floor((t - 0.35) / 0.16) + 1)));
   const listed = t > 0.95 && t < PICK + 0.05;
   const picked = t >= PICK;
@@ -74,11 +74,14 @@ export function VenueSearch() {
           {FIELDS.map(([name, value], i) => {
             const k = t - FILL(i);
             const on = k >= 0;
-            const flash = on ? Math.max(0, 1 - k / 0.7) : 0;
+            // Light yellow says "this field just changed": up fast, held 2 seconds, then
+            // back to its plain white default, now with a value in it
+            const changed = !on ? 0 : k < 0.15 ? k / 0.15 : k < 2.15 ? 1 : Math.max(0, 1 - (k - 2.15) / 0.6);
+            const wash = `rgba(252, 212, 0, ${(0.42 * changed).toFixed(3)})`;
             return (
               <div key={name}>
                 <div style={label}>{name}</div>
-                <div style={{ marginTop: 8, height: 46, overflow: "hidden", position: "relative", background: on ? `rgba(252, 212, 0, ${0.22 + flash * 0.78})` : COLORS.surfaceLow, border: `1px solid ${on ? "transparent" : COLORS.outlineVariant}`, padding: "11px 14px", fontSize: 16, fontWeight: 600, whiteSpace: "nowrap" }}>
+                <div style={{ marginTop: 8, height: 46, overflow: "hidden", position: "relative", background: `linear-gradient(${wash}, ${wash}), ${on ? COLORS.surfaceLowest : COLORS.surfaceLow}`, border: `1px solid ${COLORS.outlineVariant}`, padding: "11px 14px", fontSize: 16, fontWeight: 600, whiteSpace: "nowrap" }}>
                   <span style={{ display: "inline-block", transform: `translateY(${on ? Math.max(0, 1 - k / 0.18) * 24 : 24}px)`, opacity: on ? 1 : 0 }}>{value}</span>
                 </div>
               </div>
