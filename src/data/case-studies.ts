@@ -384,8 +384,7 @@ export const caseStudies: CaseStudy[] = [
       {
         heading: "Built to Last",
         body: "I stayed until it was live, and left every component ready for the design system.",
-        imageLabel: "Component spec / delivery documentation",
-        imageSrc: "/images/autotrader/component-spec.png",
+        customComponent: "filter-tile-spec",
       },
     ],
     solutionHeading: "Final Design",

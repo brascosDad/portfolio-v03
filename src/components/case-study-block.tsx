@@ -26,6 +26,7 @@ function renderBody(text: string) {
   });
 }
 
+const FilterTileSpec = dynamic(() => import("./autotrader/FilterTileSpec").then((m) => m.FilterTileSpec));
 const CompetitiveGrid = dynamic(
   () => import("./homedepot/CompetitiveGrid").then((m) => m.CompetitiveGrid),
 );
@@ -50,6 +51,7 @@ const YonasMvpTable = dynamic(
 
 const customComponentMap: Record<string, React.ComponentType> = {
   "competitive-grid": CompetitiveGrid,
+  "filter-tile-spec": FilterTileSpec,
   "sprint-structure": SprintStructure,
   "prototypes": PrototypesShowcase,
   "years-hood": YearsHood,

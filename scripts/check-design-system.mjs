@@ -18,6 +18,7 @@ const EXEMPT = [
   "src/components/yonas-media/reel/",
   "src/components/cardlytics/",
   "src/components/akqa/",
+  "src/components/autotrader/",
 ];
 
 export const RULES = [
