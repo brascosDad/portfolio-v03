@@ -185,8 +185,8 @@ function NavBar() {
       style={{
         borderTop: `1px solid ${FIELD_BORDER}`,
         display: "flex",
-        padding: "6px 0",
-        marginTop: "10px",
+        padding: "6px 0 14px",
+        marginTop: "auto",
       }}
     >
       {items.map((item, i) => (
@@ -294,8 +294,8 @@ const FLOWS: Flow[] = [
   {
     name: "A. Ultra-short",
     says: "One screen to collect everything. Fastest path to jobs.",
-    risk: "results may feel generic without detailed profile data.",
-    benefit: "near-zero drop-off before the candidate sees value.",
+    risk: "Results may feel generic without detailed profile data.",
+    benefit: "Near-zero drop-off before the candidate sees value.",
     screens: [
       <>
         <ScreenHeader title="Get started" subtext="Tell us a bit about yourself." />
@@ -311,8 +311,8 @@ const FLOWS: Flow[] = [
   {
     name: "B. Standard",
     says: "Four focused screens. Builds a stronger profile before results.",
-    risk: "higher drop-off before results.",
-    benefit: "richer profile from day one, better job matching.",
+    risk: "Higher drop-off before results.",
+    benefit: "A richer profile from day one, and better job matching.",
     screens: [
       <>
         <ProgressDots total={4} filled={1} />
@@ -400,10 +400,12 @@ function FlowPhone({ flow }: { flow: Flow }) {
                       transformOrigin: "0 0",
                       transition: "transform .45s cubic-bezier(.3,.7,.3,1)",
                       background: "white",
+                      display: "flex",
+                      flexDirection: "column",
                     }}
                   >
                     <StatusBar />
-                    <div style={{ padding: "16px 12px 10px", display: "flex", flexDirection: "column" }}>{screen}</div>
+                    <div style={{ padding: "16px 12px 0", display: "flex", flexDirection: "column", flex: 1 }}>{screen}</div>
                   </div>
                 ))}
               </div>
@@ -417,10 +419,22 @@ function FlowPhone({ flow }: { flow: Flow }) {
         ))}
         <span className="ml-5 tabular-nums">{at + 1} of {last + 1}</span>
       </button>
-      <p className="mt-20 text-small text-text-muted">
-        <span className="block"><strong className="text-text-primary">Risk:</strong> {flow.risk}</span>
-        <span className="mt-5 block"><strong className="text-text-primary">Benefit:</strong> {flow.benefit}</span>
-      </p>
+      <dl className="raised mt-20 grid grid-cols-1 gap-15 p-15 text-small">
+        <div className="flex gap-10">
+          <dt className="flex shrink-0 items-start gap-5 font-bold text-text-primary">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true" className="text-accent"><path d="M12 3.5 22 20.5H2L12 3.5Z" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" /><path d="M12 10v4.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /><circle cx="12" cy="17.3" r="1.2" fill="currentColor" /></svg>
+            Risk
+          </dt>
+          <dd className="text-text-muted">{flow.risk}</dd>
+        </div>
+        <div className="flex gap-10 border-t border-text-primary/10 pt-15">
+          <dt className="flex shrink-0 items-start gap-5 font-bold text-text-primary">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9.5" stroke="currentColor" strokeWidth="2" /><path d="m7.5 12.3 3 3 6-6.3" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
+            Benefit
+          </dt>
+          <dd className="text-text-muted">{flow.benefit}</dd>
+        </div>
+      </dl>
     </figure>
   );
 }

@@ -13,7 +13,7 @@ const PIECES = [
   { name: "akqa-refund", path: "/", find: "[aria-label^='Removing John Smith']" },
   { name: "cardlytics-tool", path: "/", find: "[aria-label^='The validation tool']" },
   { name: "autotrader-search", path: "/", find: "[aria-label^='Autotrader search']" },
-  { name: "concept-picker", path: "/work/homedepot", find: "text=Which screen helps you choose" },
+  { name: "concept-picker", path: "/work/homedepot", find: ".cutout:has-text('Which screen helps you choose')" },
 ];
 
 for (const piece of PIECES) {
