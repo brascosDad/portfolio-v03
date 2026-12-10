@@ -492,7 +492,7 @@ export function createBay(canvas: HTMLCanvasElement, l: BayLayout, onPick: (p: B
   // motor, so they never cross
   const onPlate = motorX - plateHalf + 16 * unit;
   const drop = Math.min(left + 8 * unit, onPlate);
-  pair(drop, (x) => [[x, panelEdge], [x, plateTop - 30 * unit], [onPlate + (x - drop), plateTop - 30 * unit], [onPlate + (x - drop), plateTop]]);
+  pair(drop, (x) => [[x, panelEdge], [x, plateTop - 30 * unit - (x - drop)], [onPlate + (x - drop), plateTop - 30 * unit - (x - drop)], [onPlate + (x - drop), plateTop]]);
   pair(arm2X - 24 * unit, (x) => [[x, panelEdge], [x, arm2Y - M2 * 1.12 - 4]]);
 
   // The drawing dial, in the middle of the panel
@@ -558,16 +558,28 @@ export function createBay(canvas: HTMLCanvasElement, l: BayLayout, onPick: (p: B
   [hornArm, servoBody].forEach((o) => clickable(o, { kind: "sip", id: "" }));
   anchor("sip", sx0, sy0 - 52 * unit, F + 40);
   // Its power and data come down from the drink end of the panel, clear of the jars
-  const dx0 = Math.min(left + INK_W + DIAL_W + 18 * unit, irx + 44 * unit - 120 * unit);
-  pair(dx0, (x) => [[x, panelEdge], [x, servoY - 60 * unit - (x - dx0)], [servoX - 30 * unit + (x - dx0), servoY - 60 * unit - (x - dx0)], [servoX - 30 * unit + (x - dx0), servoY - 26 * unit - 4]]);
+  // The three drink jars stand in a row right over the pump, so each hose drops nearly
+  // straight in. The row slides left if the bay's right wall is close, so nothing hangs
+  // past the opening.
+  const JAR = 156 * unit;
+  const tankY = iry - U * 1.15 - 120 * unit;
+  const rowX = Math.min(irx, bw - 110 * unit - JAR - 72 * unit); // room on the right for the pump's cables
+  const tankX = (i: number) => rowX + (i - 1) * JAR;
+  // The cup servo is part of the drink module: a short jumper from the pump's side into the
+  // servo's underside carries its power and data, clear of the jars and the cup lever.
+  const servoIn = servoX - 8 * unit;
+  const jumperY = servoY + 52 * unit;
+  pair(servoIn, (x) => [[irx - U - 6, jumperY - (x - servoIn)], [x, jumperY - (x - servoIn)], [x, servoY + 26 * unit + 4]]);
 
   // Drinks: three jars feed the pump straight, each line full of its own drink. The
   // pump takes whichever the selector's on, and that's what rises at its top.
-  const tankY = iry - U * 1.15 - 120 * unit;
-  const tankX = (i: number) => irx + 44 * unit + i * 156 * unit; // rims clear of each other
   // The pump's power and data come round the right of the jars
-  const pumpRun = tankX(2) + 80 * unit;
-  pair(pumpRun, (x) => [[x, panelEdge], [x, iry + 20 * unit + (x - pumpRun)], [irx + U + 6, iry + 20 * unit + (x - pumpRun)]]);
+  // Right of the jars if there's room, else down between the servo's cables and the jars
+  const roomRight = tankX(2) + 72 * unit + 70 * unit < bw - 30 * unit;
+  const pumpRun = roomRight ? tankX(2) + 72 * unit + 30 * unit : tankX(0) - 72 * unit - 50 * unit;
+  pair(pumpRun, (x) => roomRight
+    ? [[x, panelEdge], [x, iry + 20 * unit + (x - pumpRun)], [irx + U + 6, iry + 20 * unit + (x - pumpRun)]]
+    : [[x, panelEdge], [x, iry + 20 * unit + (x - pumpRun)], [irx - U - 6, iry + 20 * unit + (x - pumpRun)]]);
   const tanks = DRINKS.map(({ id }, i) => {
     const x = at(tankX(i), 0)[0];
     const y = at(0, tankY)[1];
@@ -600,8 +612,9 @@ export function createBay(canvas: HTMLCanvasElement, l: BayLayout, onPick: (p: B
     const pumpTop = uy + U * 1.15 - 4;
     // Each hose drops, turns at its own height and comes into its own inlet, so none touch
     const inlet = ux + (i - 1) * 34 * unit;
-    const turn = mixTo(mouth, pumpTop, 0.3 + i * 0.2);
-    const pipe = tube([[x, mouth, F + 24], [x, turn, F + 24], [inlet, turn - 18 * unit, F + 26], [inlet, pumpTop, F + 30]], 9 * unit, hose);
+    // Down from the spigot, an easy bend over to its inlet, and down into the pump
+    const mid = mixTo(mouth, pumpTop, 0.5);
+    const pipe = tube([[x, mouth, F + 24], [x, mixTo(mouth, mid, 0.6), F + 24], [mixTo(x, inlet, 0.5), mid, F + 26], [inlet, mixTo(mid, pumpTop, 0.4), F + 28], [inlet, pumpTop, F + 30]], 9 * unit, hose);
     [juice, surface, glass, lip, pipe].forEach((o) => clickable(o, { kind: "drink", id }));
     return { id, bubbles, surface, tall };
   });
