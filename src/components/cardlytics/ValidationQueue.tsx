@@ -54,9 +54,16 @@ const LOOP = RUN * 3;
 const CHOICE = [0, 1, 2];
 const T = {
   split: 0.4, scrollOut: 2.0, scrollBack: 3.5, pick: 5.0, review: 6.0, open: 6.3,
-  hover: 8.6, look: 0.7, choose: 10.9, submit: 12.0, merge: 12.2, joined: 12.9, under: 13.4, back: 14.2, fadeOut: 16.4,
+  hover: 8.6, look: 0.7, choose: 10.9, submit: 12.0, merge: 12.2, joined: 13.1, under: 13.6, back: 14.4, fadeOut: 16.4,
 };
 const ease = (x: number) => 1 - (1 - x) ** 3;
+// Two colors partway to each other
+const blend = (a: string, b: string, k: number) => {
+  const n = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+  const [x, y] = [n(a), n(b)];
+  return `rgb(${x.map((v, i) => Math.round(v + (y[i] - v) * k)).join(", ")})`;
+};
+const AVATAR = { x: W - 18 - 28, y: 5 };
 const matchX = (k: number) => X0 + COL + GAP + PAD + k * (COL + GAP);
 
 function Column({ title, sub, values, x, bg, cellBg, lit, style, keyText, split, ring }: { title: string; sub?: string; values: string[]; x: number; bg: string; cellBg: string; lit?: boolean[]; style?: React.CSSProperties; keyText?: string; split?: (i: number) => number; ring?: string }) {
@@ -88,9 +95,17 @@ function Screen({ t, keyMode }: { t: number; keyMode: string }) {
   const backAgain = r >= T.back;
   const out = span(r, T.open, T.open + 0.45);
   const slide = ease(span(r, T.open, T.open + 0.55));
-  const merge = ease(span(r, T.merge, T.joined));
+  // It slides most of the way, overlapping record 3 by about two thirds, then the two
+  // squeeze the rest of the way together while their colors run into one
+  const approach = ease(span(r, T.merge, T.merge + 0.45));
+  const squeeze = ease(span(r, T.merge + 0.45, T.joined));
+  const flyX = matchX(choice) + (X0 + 70 - matchX(choice)) * approach - 70 * squeeze;
   const joined = r >= T.joined;
-  const under = ease(span(r, T.under, T.back - 0.1));
+  // As they meet, the blue record and the gray match run together into one color
+  const mixing = span(r, T.merge + 0.35, T.joined);
+  // Then the pair is sent: it flies up into the avatar, quickening as it goes
+  const under = span(r, T.under, T.back - 0.15) ** 2;
+  const sent = r >= T.back - 0.15;
   const returns = ease(span(r, T.back, T.back + 0.6));
   const fade = r < 0.35 ? span(r, 0, 0.35) : 1 - span(r, T.fadeOut, RUN - 0.1);
   const showKey = keyMode !== "off";
@@ -132,7 +147,7 @@ function Screen({ t, keyMode }: { t: number; keyMode: string }) {
           Search for Category, Brand, or Key
         </div>
         {/* Submitted */}
-        <div style={{ position: "absolute", left: 700, top: 226, transform: "translateX(-50%)", padding: "8px 16px", borderRadius: 4, background: C.lit, color: C.litText, fontSize: 15, fontWeight: 600, whiteSpace: "nowrap", opacity: span(r, T.joined, T.joined + 0.3) * (1 - span(r, T.fadeOut - 0.6, T.fadeOut)) }}>
+        <div style={{ position: "absolute", left: 700, top: 226, transform: "translateX(-50%)", padding: "8px 16px", borderRadius: 4, background: C.lit, color: C.litText, fontSize: 15, fontWeight: 600, whiteSpace: "nowrap", opacity: span(r, T.back - 0.15, T.back + 0.15) * (1 - span(r, T.fadeOut - 0.6, T.fadeOut)) }}>
           Submitted for approval: record 3 matches the {m.score}
         </div>
         {/* Row labels */}
@@ -157,10 +172,9 @@ function Screen({ t, keyMode }: { t: number; keyMode: string }) {
                 keyText={showKey ? keyOf(v) : undefined}
                 split={backAgain ? undefined : split}
                 x={isPick ? x * (1 - slide) : x + (backAgain ? 0 : gone * 40)}
-                bg={isPick && picked ? C.pick : C.col}
-                cellBg={isPick && picked ? C.pickCell : C.cell}
-                ring={isPick && joined ? C.litText : undefined}
-                style={{ opacity: isPick ? 1 - under : 1 - gone, transform: isPick ? `translateY(${under * 620}px)` : "none", transition: "background .2s" }}
+                bg={isPick && picked ? blend(C.pick, C.match, mixing * 0.5) : C.col}
+                cellBg={isPick && picked ? blend(C.pickCell, C.cell, mixing * 0.5) : C.cell}
+                style={{ opacity: isPick ? (joined ? 0 : 1) : 1 - gone, transition: "background .2s" }}
               />
             );
           })}
@@ -170,7 +184,7 @@ function Screen({ t, keyMode }: { t: number; keyMode: string }) {
         </div>
         {/* The matches */}
         {reviewing && (
-          <div style={{ position: "absolute", left: panelX, top: 270, width: 3 * (COL + GAP) - GAP + PAD * 2, height: 70 + 565 + PAD, background: C.panel, overflow: "hidden", opacity: span(r, T.open + 0.25, T.open + 0.55) * (1 - under) }}>
+          <div style={{ position: "absolute", left: panelX, top: 270, width: 3 * (COL + GAP) - GAP + PAD * 2, height: 70 + 565 + PAD, background: C.panel, overflow: "hidden", opacity: span(r, T.open + 0.25, T.open + 0.55) * (1 - span(r, T.under, T.under + 0.4)) }}>
             <div style={{ position: "absolute", left: PAD, top: 14, fontSize: 21, fontWeight: 600 }}>Matches</div>
             {MATCHES.map((mm, k) => {
               if (k === choice && r >= T.merge) return null; // it's on its way to record 3
@@ -191,19 +205,23 @@ function Screen({ t, keyMode }: { t: number; keyMode: string }) {
             Submit for approval
           </div>
         )}
-        {/* The chosen match travels over and lands on record 3: one record now */}
-        {r >= T.merge && r < T.back && (
+        {/* The chosen match slides straight over onto record 3, their colors run together
+            until they're one record, and then it's sent: up into the avatar */}
+        {r >= T.merge && !sent && (
           <Column
-            title={`3 = ${m.score}`}
+            title={joined ? `3 = ${m.score}` : m.score}
             values={m.v}
             keyText={showKey ? keyOf(m.v) : undefined}
-            x={matchX(choice) + (X0 - matchX(choice)) * merge}
-            bg={C.match}
-            cellBg={C.cell}
+            x={flyX}
+            bg={blend(C.match, C.pick, mixing * 0.5)}
+            cellBg={blend(C.cell, C.pickCell, mixing * 0.5)}
             lit={litFor(m.v, 0)}
-            ring={joined ? C.litText : C.button}
-            style={{ zIndex: 3, opacity: 1 - under, transform: `translate(${(1 - merge) * 0}px, ${under * 620 + merge * 10 * (1 - span(r, T.joined, T.joined + 0.3))}px)` }}
+            style={{ zIndex: 3, transformOrigin: "0 0", transform: `translate(${(AVATAR.x - X0) * under}px, ${(AVATAR.y - TOP) * under}px) scale(${1 - under * 0.94})`, opacity: (r < T.joined ? 0.72 + 0.28 * mixing : 1) * (1 - span(r, T.back - 0.35, T.back - 0.15)) }}
           />
+        )}
+        {/* A dot on the avatar: it's waiting on approval */}
+        {r >= T.back - 0.15 && (
+          <span style={{ position: "absolute", left: AVATAR.x + 20, top: AVATAR.y - 3, width: 12, height: 12, borderRadius: 6, background: C.button, border: `2px solid ${C.bg}`, zIndex: 4, transform: `scale(${Math.min(1, span(r, T.back - 0.15, T.back + 0.1) * 1.3)})` }} />
         )}
         {/* Cursor */}
         <svg width="22" height="28" viewBox="0 0 16 20" style={{ position: "absolute", left: at.x, top: at.y, zIndex: 5, transition: "left .5s cubic-bezier(.3,.7,.3,1), top .5s cubic-bezier(.3,.7,.3,1)", transform: `scale(${1 - pressed * 0.15})` }} aria-hidden>
