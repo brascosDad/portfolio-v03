@@ -376,15 +376,6 @@ export const caseStudies: CaseStudy[] = [
         videoSrc: "/videos/AT-filter-scroll.mov",
       },
       {
-        heading: "What Users Told Us",
-        body: "People felt overwhelmed the moment they arrived.",
-        quotes: [
-          "I\u2019m not sure which filters to use..",
-          "What\u2019s a \u2018drive type\u2019?",
-        ],
-        portraitSrc: "/images/autotrader/ernest-portrait.png",
-      },
-      {
         heading: "Two Directions",
         body: "I sketched two ways to surface the right filters, and we tested both.",
         imageLabel: "Lo-fi concept screens",
@@ -395,7 +386,7 @@ export const caseStudies: CaseStudy[] = [
       },
       {
         heading: "Built to Last",
-        body: "I stayed until it was live and working.",
+        body: "I stayed until it was live, and left every component ready for the design system.",
         imageLabel: "Component spec / delivery documentation",
         imageSrc: "/images/autotrader/component-spec.png",
       },

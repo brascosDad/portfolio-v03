@@ -141,19 +141,6 @@ export function CaseStudyBlock({ section, index }: CaseStudyBlockProps) {
       </>
     );
 
-    if (section.customComponentLayout === "side-by-side") {
-      return (
-        <div className="grid gap-30 md:grid-cols-2 md:items-center md:gap-60">
-          <div className={isReversed ? "md:order-2" : ""}>
-            {textColumn("")}
-          </div>
-          <div className={isReversed ? "md:order-1" : ""}>
-            {CustomComponent && <CustomComponent />}
-          </div>
-        </div>
-      );
-    }
-
     return (
       <div>
         {textColumn("max-w-[65ch]")}
@@ -231,13 +218,13 @@ export function CaseStudyBlock({ section, index }: CaseStudyBlockProps) {
     // Video block
     if (section.videoSrc) {
       return (
-        <div className="cutout flex items-center justify-center px-20 py-20">
+        <div className="cutout flex items-center justify-center px-20 py-30 md:py-40">
           <video
             ref={videoRef}
             autoPlay
             muted
             playsInline
-            className="object-contain w-[50%]"
+            className="h-[420px] w-auto max-w-full object-contain md:h-[560px]"
             onEnded={handleEnded}
           >
             <source src={section.videoSrc} />
@@ -251,7 +238,7 @@ export function CaseStudyBlock({ section, index }: CaseStudyBlockProps) {
       return (
         <AutoCarousel
           images={section.imageCarousel}
-          aspectClass="aspect-[4/5]"
+          aspectClass="aspect-[4/5] md:aspect-[16/9]"
           fit={section.imageCarouselFit ?? "cover"}
         />
       );
@@ -260,7 +247,7 @@ export function CaseStudyBlock({ section, index }: CaseStudyBlockProps) {
     // Multiple images grid
     if (section.images && section.images.length > 0) {
       return (
-        <div className="grid grid-cols-2 gap-10">
+        <div className="grid gap-10 md:grid-cols-2">
           {section.images.map((img) => (
             <button
               key={img.src}
@@ -303,18 +290,17 @@ export function CaseStudyBlock({ section, index }: CaseStudyBlockProps) {
     );
   };
 
+  // One column: the words, short now, then the picture at full width
   return (
     <>
-      <div className="grid gap-30 md:grid-cols-2 md:items-center md:gap-60">
-        <div className={isReversed ? "md:order-2" : ""}>
-          <h3 className="text-h2 text-text-primary">
-            {section.heading}
-          </h3>
-          <p className="mt-10 text-body text-text-muted">
-            {renderBody(section.body)}
-          </p>
-        </div>
-        <div className={isReversed ? "md:order-1" : ""}>
+      <div>
+        <h3 className="text-h2 text-text-primary">
+          {section.heading}
+        </h3>
+        <p className="mt-10 max-w-[65ch] text-body text-text-muted">
+          {renderBody(section.body)}
+        </p>
+        <div className="mt-30">
           {renderMedia()}
         </div>
       </div>
