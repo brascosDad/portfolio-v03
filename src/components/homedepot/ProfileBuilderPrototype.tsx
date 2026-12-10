@@ -668,6 +668,7 @@ export function ProfileBuilderPrototype({ written = false }: ProfileBuilderProto
           <button
             type="button"
             onClick={handleBack}
+            aria-label="Back"
             className="cursor-pointer"
             style={{
               background: "none",
@@ -799,6 +800,7 @@ export function ProfileBuilderPrototype({ written = false }: ProfileBuilderProto
           <button
             type="button"
             onClick={() => { setCurrentTradeIdx(selectedTrades.length - 1); navigateTo(1, "right"); }}
+            aria-label="Back"
             className="cursor-pointer"
             style={{
               background: "none",

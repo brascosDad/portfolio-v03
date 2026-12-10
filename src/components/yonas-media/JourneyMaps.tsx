@@ -17,7 +17,6 @@ export function JourneyMaps() {
       <div>
         <button
           type="button"
-          aria-label="Open journey map at full size"
           onClick={() => setLightboxOpen(true)}
           className="w-full aspect-[4/3] md:aspect-[16/9] cutout cursor-zoom-in block"
         >

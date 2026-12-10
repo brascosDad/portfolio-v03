@@ -41,21 +41,9 @@ export function TaskCard({ open, origin, done, hover, onOpen, onToggle, onHover,
   const ease = "cubic-bezier(.3,.7,.3,1)";
   return (
     <div
-      role={interactive && !open ? "button" : undefined}
-      tabIndex={interactive && !open ? 0 : undefined}
-      aria-label={interactive && !open ? `Leftover tasks: ${left}. Show them.` : undefined}
-      onClick={(e) => {
-        if (open || !interactive) return;
-        const r = e.currentTarget.getBoundingClientRect();
-        onOpen?.([(e.clientX - r.left) / r.width || 0.5, (e.clientY - r.top) / r.height || 0.5]);
-      }}
+      data-task-card
       onKeyDown={(e) => {
-        if (!interactive) return;
-        if (!open && (e.key === "Enter" || e.key === " ")) {
-          e.preventDefault();
-          onOpen?.([0.5, 0.5]);
-        }
-        if (open && e.key === "Escape") onClose?.();
+        if (interactive && open && e.key === "Escape") onClose?.();
       }}
       style={{
         position: "relative",
@@ -65,7 +53,6 @@ export function TaskCard({ open, origin, done, hover, onOpen, onToggle, onHover,
         border: "1px solid rgba(0, 0, 0, 0.07)",
         boxShadow: "0 1px 2px rgba(0, 0, 0, 0.05), 0 8px 20px -6px rgba(0, 0, 0, 0.10)",
         height: 140 * k,
-        cursor: interactive && !open ? "pointer" : "default",
         fontFamily: FONTS.body,
         color: COLORS.onSurface,
       }}
@@ -116,8 +103,20 @@ export function TaskCard({ open, origin, done, hover, onOpen, onToggle, onHover,
         <span style={{ display: "block", fontFamily: FONTS.display, fontSize: 10 * k, fontWeight: 500, letterSpacing: "0.12em", textTransform: "uppercase", color: COLORS.onSecondaryContainer, marginBottom: 8 * k }}>Leftover tasks</span>
         <span style={{ display: "block", fontFamily: FONTS.display, fontSize: 38 * k, fontWeight: 700, letterSpacing: "-0.02em", color: COLORS.onSecondaryContainer, lineHeight: 1 }}>{left}</span>
       </div>
+      {/* Closed, the whole card is one button */}
+      {interactive && !open && (
+        <button
+          type="button"
+          aria-label={`Leftover tasks ${left}`}
+          onClick={(e) => {
+            const r = e.currentTarget.getBoundingClientRect();
+            onOpen?.([(e.clientX - r.left) / r.width || 0.5, (e.clientY - r.top) / r.height || 0.5]);
+          }}
+          style={{ position: "absolute", inset: 0, zIndex: 2, border: 0, padding: 0, background: "transparent", cursor: "pointer" }}
+        />
+      )}
       {/* Open: the tasks, each with when it's due */}
-      <div aria-hidden={!open} style={{ position: "absolute", left: 14 * k, right: 14 * k, top: 12 * k, opacity: open ? 1 : 0, transform: open ? "none" : "translateY(10px)", transition: `opacity ${open ? ".3s" : ".15s"} ${open ? ".45s" : "0s"}, transform .4s ${ease} ${open ? ".4s" : "0s"}`, pointerEvents: open ? "auto" : "none" }}>
+      <div inert={!open} style={{ position: "absolute", left: 14 * k, right: 14 * k, top: 12 * k, opacity: open ? 1 : 0, transform: open ? "none" : "translateY(10px)", transition: `opacity ${open ? ".3s" : ".15s"} ${open ? ".45s" : "0s"}, transform .4s ${ease} ${open ? ".4s" : "0s"}`, pointerEvents: open ? "auto" : "none" }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: `0 ${6 * k}px ${6 * k}px` }}>
           <span style={{ fontFamily: FONTS.display, fontSize: 10 * k, fontWeight: 600, letterSpacing: "0.12em", textTransform: "uppercase", color: COLORS.onSecondaryContainer }}>{left} left to do</span>
           {interactive && (
@@ -153,6 +152,11 @@ export function TaskCard({ open, origin, done, hover, onOpen, onToggle, onHover,
             </div>
           );
         })}
+        {/* The rest of the list lives on its own page */}
+        <span style={{ display: "flex", justifyContent: "flex-end", alignItems: "center", gap: 4 * k, padding: `${4 * k}px ${6 * k}px 0`, fontSize: 11 * k, fontWeight: 600, color: COLORS.onSecondaryContainer, cursor: interactive ? "pointer" : "default" }}>
+          Full task list
+          <svg width={10 * k} height={10 * k} viewBox="0 0 10 10" aria-hidden><path d="m3.5 2 3 3-3 3" stroke="currentColor" strokeWidth="1.6" fill="none" strokeLinecap="round" strokeLinejoin="round" /></svg>
+        </span>
       </div>
     </div>
   );

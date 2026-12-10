@@ -382,7 +382,8 @@ function FlowPhone({ flow }: { flow: Flow }) {
       </figcaption>
       <div ref={box}>
         <ResponsivePhone>
-          <div role="button" tabIndex={0} onClick={tap} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); tap(); } }} className="block cursor-pointer text-left" aria-label={`${flow.name}: screen ${at + 1} of ${last + 1}. Tap for the next screen.`}>
+          {/* Tap the phone to step on; the button under it does the same by keyboard */}
+          <div onClick={tap} className="block cursor-pointer text-left">
             <PhoneFrame>
               <div style={{ position: "absolute", inset: 0, overflow: "hidden", background: "white", ...fontStack }}>
                 {flow.screens.map((screen, i) => (
@@ -410,12 +411,12 @@ function FlowPhone({ flow }: { flow: Flow }) {
           </div>
         </ResponsivePhone>
       </div>
-      <div className="mt-15 flex items-center justify-center gap-10 text-small text-text-muted" aria-hidden="true">
+      <button type="button" onClick={tap} aria-label={`${flow.name}, ${at + 1} of ${last + 1}, next screen`} className="mx-auto mt-15 flex cursor-pointer items-center justify-center gap-10 rounded-full px-10 py-5 text-small text-text-muted">
         {flow.screens.map((_, i) => (
-          <span key={i} className={i === at ? "h-[8px] w-[20px] rounded-full bg-text-primary transition-all" : "h-[8px] w-[8px] rounded-full bg-text-primary opacity-25 transition-all"} />
+          <span key={i} aria-hidden="true" className={i === at ? "h-[8px] w-[20px] rounded-full bg-text-primary transition-all" : "h-[8px] w-[8px] rounded-full bg-text-primary opacity-25 transition-all"} />
         ))}
         <span className="ml-5 tabular-nums">{at + 1} of {last + 1}</span>
-      </div>
+      </button>
       <p className="mt-20 text-small text-text-muted">
         <span className="block"><strong className="text-text-primary">Risk:</strong> {flow.risk}</span>
         <span className="mt-5 block"><strong className="text-text-primary">Benefit:</strong> {flow.benefit}</span>

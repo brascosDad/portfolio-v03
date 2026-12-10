@@ -24,7 +24,8 @@ const ROWS: { name: string; dots: number[]; why?: string }[] = [
 const WORDS = ["None", "Limited", "Moderate", "Strong"];
 
 function Dots({ filled }: { filled: number }) {
-  if (!filled) return <span className="text-small font-bold text-accent">None</span>;
+  // Ink, not orange: orange text this small doesn't pass contrast on white
+  if (!filled) return <span className="text-small font-bold text-text-primary">None</span>;
   return (
     <span role="img" aria-label={WORDS[filled]} className="flex gap-5">
       {[1, 2, 3].map((i) => (

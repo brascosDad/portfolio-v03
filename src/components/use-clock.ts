@@ -25,7 +25,8 @@ export function useClock(length: number, rest: number) {
         frame = 0;
         return;
       }
-      setT(((now - start) / 1000) % length);
+      // A frame can be stamped a hair before the start; never hand out a negative time
+      setT(Math.max(0, (now - start) / 1000) % length);
       frame = requestAnimationFrame(tick);
     };
     if (ref.current) watch.observe(ref.current);

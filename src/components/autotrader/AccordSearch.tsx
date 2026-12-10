@@ -68,7 +68,7 @@ function Card({ i, car, set, opacity }: { i: number; car: (typeof BEFORE)[number
     <div style={{ position: "absolute", left: CX[i], top: 463, width: 301, height: 442, border: `1px solid ${C.line}`, borderRadius: 6, background: C.page, overflow: "hidden", opacity }}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={`${IMG}/${set}-${i}.webp`} alt="" style={{ display: "block", width: 299, height: 224 }} />
-      <div style={{ padding: "16px 7px 0" }}>
+      <div style={{ padding: "16px 7px 0", lineHeight: 1.2 }}>
         <div style={{ fontSize: 17, fontWeight: 700, color: C.ink }}>{car.name}</div>
         <div style={{ marginTop: 4, fontSize: 16, color: C.soft }}>{car.trim}</div>
         <div style={{ marginTop: 16, fontSize: 16, fontWeight: 700, color: car.deal ? C.green : C.ink }}>{car.price}</div>
@@ -118,11 +118,14 @@ function Screen({ t }: { t: number }) {
         <div style={{ position: "absolute", left: 78, top: 422, display: "flex", alignItems: "center", gap: 12, fontSize: 22, fontWeight: 600 }}>
           <svg width="22" height="16" viewBox="0 0 22 16" aria-hidden><path d="M1 2h20M4 8h14M8 14h6" stroke={C.ink} strokeWidth="2" strokeLinecap="round" /></svg>Filters
         </div>
-        <div style={{ position: "absolute", left: 76, top: 463, width: 302, height: 160, border: `1px solid ${C.soft}`, borderRadius: 2 }} />
+        {/* The same light stroke as every other panel in the sidebar */}
+        <div style={{ position: "absolute", left: 76, top: 463, width: 302, height: 160, border: `1px solid ${C.line}`, borderRadius: 2 }} />
         <Chip label="HONDA" style={{ left: 84 }} />
         <Chip label="ACCORD" style={{ left: 210, opacity: span(t, T.drop, T.drop + 0.08), transform: `translateY(${(1 - dropped) * -56}px)` }} />
-        <div style={{ position: "absolute", left: 84, top: 575, width: 286, height: 40, border: `1px solid ${C.soft}`, borderRadius: 2, display: "flex", alignItems: "center", justifyContent: "center", gap: 10, fontSize: 17, fontWeight: 600 }}>
-          <svg width="22" height="20" viewBox="0 0 24 22" aria-hidden><path d="M12 20s-8-5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 9c0 6-8 11-8 11z" stroke={C.ink} strokeWidth="1.8" fill="none" strokeLinejoin="round" /></svg>Save Search
+        <div style={{ position: "absolute", left: 84, top: 575, width: 286, height: 40, border: `1px solid ${C.soft}`, borderRadius: 2, display: "flex", alignItems: "center", justifyContent: "center", gap: 10, fontSize: 17, fontWeight: 600, lineHeight: 1 }}>
+          {/* Heart and words share one center line */}
+          <svg width="20" height="18" viewBox="2 2 20 19" style={{ display: "block" }} aria-hidden><path d="M12 20s-8-5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 9c0 6-8 11-8 11z" stroke={C.ink} strokeWidth="1.8" fill="none" strokeLinejoin="round" /></svg>
+          <span style={{ display: "block" }}>Save Search</span>
         </div>
         {/* The sidebar scrolls on to Trim the same way */}
         <div style={{ position: "absolute", left: 70, top: 636, width: 316, height: H - 636, overflow: "hidden" }}>

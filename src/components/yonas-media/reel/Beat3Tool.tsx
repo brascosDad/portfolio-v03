@@ -383,6 +383,8 @@ function SidebarCalendar({
                 }}
                 type="button"
                 disabled={day === null}
+                aria-hidden={day === null || undefined}
+                tabIndex={day === null ? -1 : undefined}
                 onClick={() => {
                   if (day === null) return;
                   onAnyInteraction();
@@ -993,7 +995,7 @@ function BookingsTable({
       )}
 
       {hasSelection && (
-        <div style={{ overflowY: "auto" }}>
+        <div style={{ overflowY: "auto" }} tabIndex={0} role="group" aria-label="Bookings">
           {rows.map((row, i) => (
             <BookingRow key={`${row.artistId}-${i}`} row={row} />
           ))}
