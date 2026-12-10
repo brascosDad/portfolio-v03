@@ -675,3 +675,4 @@ body {
 
 /* Reading measure: body copy wraps at about 65 characters */
 .case-study p.text-body { max-width: 65ch; }
+.about-cafe { filter: drop-shadow(1px 4px 5px rgb(0 0 0 / 0.25)); } /* lifted off the paper, like the hero */

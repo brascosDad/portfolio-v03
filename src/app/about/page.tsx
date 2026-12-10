@@ -93,12 +93,13 @@ export default function AboutPage() {
           </p>
         </Story>
         <Window className="flex min-h-[320px] items-center justify-center p-20 md:col-span-5">
+          {/* The same café photo as the hero, at rest: no torn edge, no squiggle */}
           <Image
-            src="/photos/ErnInProof.png"
-            alt="Ernest sketching in a notebook, with an orange line drawn from his pen"
-            width={512}
-            height={511}
-            className="h-auto w-full max-w-[440px]"
+            src="/about/cafe.webp"
+            alt="Ernest at a café table, drawing in a notebook, a coffee beside him"
+            width={1023}
+            height={1100}
+            className="h-auto w-full max-w-[420px] about-cafe"
           />
         </Window>
 
