@@ -19,6 +19,7 @@
   --color-device-bezel: #0E0E10; /* a laptop or monitor's black glass */
   --color-device-body: #C8CACE; /* its aluminium */
   --color-device-shade: #9EA1A6;
+  --color-alu-hi: #EDEEF0; /* aluminium where the light catches it */
 
   /* ── Colors: Projects (one cutout per case study card) ─ */
   --color-project-yonas: #FCD400;
@@ -595,33 +596,31 @@ body {
 .device-desktop.device-cropped { max-width: 1120px; }
 .device-cropped .device-stand { height: 2.5cqi; overflow: hidden; justify-content: flex-start; }
 .device-phone { max-width: 300px; }
-.device-glass { position: relative; overflow: hidden; background: var(--color-text-primary); }
+.device-glass { position: relative; overflow: hidden; background: var(--color-text-primary); border: 0 solid var(--color-device-bezel); }
 .device-glass video, .device-glass img { display: block; width: 100%; height: auto; }
-/* A sheen across the glass, faint */
-.device-glass::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(115deg, rgb(255 255 255 / 0.07), transparent 38%); }
+/* Every device: a thin brushed-aluminium edge lit from the top left, black glass, a soft
+   glare across the whole front, and a long soft shadow on the page */
+.device-screen { position: relative; background: linear-gradient(145deg, var(--color-alu-hi), var(--color-device-shade) 60%, var(--color-device-body)); box-shadow: 0 4cqi 7cqi -4cqi rgb(20 24 32 / 0.55), 0 0.2cqi 0.4cqi rgb(20 24 32 / 0.2); }
+.device-screen::after { content: ""; position: absolute; inset: 0; z-index: 2; border-radius: inherit; pointer-events: none; background: linear-gradient(115deg, rgb(255 255 255 / 0.1) 0%, rgb(255 255 255 / 0.03) 35%, transparent 36%); }
 
-/* Laptop: black glass lid with a thin aluminium edge, camera, hinge, and a base with
-   the thumb notch */
-.device-laptop .device-screen { position: relative; padding: 2.4cqi 2.4cqi 3.4cqi; border-radius: 2.4cqi 2.4cqi 0.6cqi 0.6cqi; background: var(--color-device-bezel); box-shadow: 0 0 0 0.25cqi var(--color-device-shade), 0 0 0 0.4cqi var(--color-device-body); }
-.device-laptop .device-glass { border-radius: 0.5cqi; }
-.device-laptop .device-screen::before { content: ""; position: absolute; top: 0.9cqi; left: 50%; width: 0.7cqi; height: 0.7cqi; translate: -50% 0; border-radius: 50%; background: radial-gradient(circle at 35% 35%, var(--color-device-shade), var(--color-device-bezel) 70%); }
-.device-laptop .device-base { position: relative; height: 2.6cqi; margin-inline: -6cqi; border-radius: 0.3cqi 0.3cqi 2cqi 2cqi; background: linear-gradient(var(--color-bg-primary) 0, var(--color-device-body) 18%, var(--color-device-shade) 85%, var(--color-device) 100%); box-shadow: 0 1.4cqi 2cqi -1cqi rgb(0 0 0 / 0.35); }
-.device-laptop .device-base::before { content: ""; position: absolute; top: 0; left: 50%; width: 15cqi; height: 1cqi; translate: -50% 0; border-radius: 0 0 1cqi 1cqi; background: linear-gradient(var(--color-device-shade), var(--color-device-body)); }
+.device-laptop .device-screen { padding: 0.25cqi; border-radius: 2.6cqi 2.6cqi 0.8cqi 0.8cqi; box-shadow: 0 0.2cqi 0.4cqi rgb(20 24 32 / 0.2); }
+.device-laptop .device-glass { border-width: 2.2cqi 2.2cqi 3.2cqi; border-radius: 2.35cqi 2.35cqi 0.55cqi 0.55cqi; }
+.device-laptop .device-screen::before { content: ""; position: absolute; z-index: 3; top: 0.95cqi; left: 50%; width: 0.7cqi; height: 0.7cqi; translate: -50% 0; border-radius: 50%; background: radial-gradient(circle at 35% 35%, var(--color-device-shade), var(--color-device-bezel) 70%); }
+.device-laptop .device-base { position: relative; height: 2.4cqi; margin-inline: -6cqi; border-radius: 0.2cqi 0.2cqi 2.2cqi 2.2cqi; background: linear-gradient(var(--color-alu-hi) 0, var(--color-device-body) 30%, var(--color-device-shade) 80%, var(--color-device) 100%); box-shadow: 0 3cqi 4cqi -2cqi rgb(20 24 32 / 0.5), 0 0.2cqi 0.3cqi rgb(20 24 32 / 0.25); }
+.device-laptop .device-base::before { content: ""; position: absolute; top: 0; left: 50%; width: 15cqi; height: 0.9cqi; translate: -50% 0; border-radius: 0 0 1cqi 1cqi; background: linear-gradient(var(--color-device-shade), var(--color-device-body)); box-shadow: inset 0 0.3cqi 0.4cqi rgb(20 24 32 / 0.25); }
 
-/* Desktop monitor: even black bezel, aluminium shell edge, a stand with a neck and foot */
-.device-desktop .device-screen { position: relative; padding: 1.5cqi; border-radius: 1.6cqi; background: var(--color-device-bezel); box-shadow: 0 0 0 0.35cqi var(--color-device-body), 0 1.5cqi 3cqi -1.5cqi rgb(0 0 0 / 0.35); }
-.device-desktop .device-glass { border-radius: 0.4cqi; }
-.device-stand { display: flex; flex-direction: column; align-items: center; }
-.device-stand span { width: 13cqi; height: 8cqi; background: linear-gradient(90deg, var(--color-device-shade), var(--color-bg-primary) 45%, var(--color-device-body) 60%, var(--color-device-shade)); clip-path: polygon(10% 0, 90% 0, 100% 100%, 0 100%); }
-.device-stand i { width: 30cqi; height: 1.3cqi; border-radius: 0.4cqi 0.4cqi 0.8cqi 0.8cqi; background: linear-gradient(var(--color-bg-primary), var(--color-device-body) 40%, var(--color-device-shade)); box-shadow: 0 1cqi 1.6cqi -0.8cqi rgb(0 0 0 / 0.4); }
+.device-desktop .device-screen { padding: 0.3cqi; border-radius: 1.9cqi; }
+.device-desktop .device-glass { border-width: 1.6cqi; border-radius: 1.6cqi; }
+.device-stand { position: relative; display: flex; flex-direction: column; align-items: center; }
+.device-stand span { position: relative; width: 14cqi; height: 9cqi; background: linear-gradient(90deg, var(--color-device-shade), var(--color-alu-hi) 30%, var(--color-device-body) 55%, var(--color-alu-hi) 75%, var(--color-device-shade)); clip-path: polygon(8% 0, 92% 0, 100% 100%, 0 100%); }
+.device-stand span::before { content: ""; position: absolute; inset: 0; background: linear-gradient(rgb(20 24 32 / 0.3), transparent 25%); }
+.device-stand i { width: 32cqi; height: 1.4cqi; border-radius: 0.4cqi 0.4cqi 1cqi 1cqi; background: linear-gradient(var(--color-alu-hi), var(--color-device-body) 40%, var(--color-device-shade)); box-shadow: 0 1.4cqi 1.8cqi -0.8cqi rgb(20 24 32 / 0.45); }
 
-/* Phone: titanium rim, black bezel, rounded screen, Dynamic Island, side buttons */
-.device-phone .device-screen { position: relative; padding: 3.2cqi; border-radius: 15cqi; background: var(--color-device-bezel); box-shadow: 0 0 0 0.9cqi var(--color-device-shade), 0 0 0 1.4cqi var(--color-device-body), 0 3cqi 5cqi -2cqi rgb(0 0 0 / 0.35); }
-.device-phone .device-glass { border-radius: 12cqi; }
-.device-phone .device-island { position: absolute; z-index: 1; top: 5.6cqi; left: 50%; width: 30cqi; height: 9cqi; translate: -50% 0; border-radius: 9cqi; background: var(--color-device-bezel); }
-.device-phone .device-screen::before, .device-phone .device-screen::after { content: ""; position: absolute; width: 1.1cqi; border-radius: 0.6cqi; background: var(--color-device-shade); }
-.device-phone .device-screen::before { left: -2.4cqi; top: 26%; height: 18%; box-shadow: 0 -12cqi 0 var(--color-device-shade); }
-.device-phone .device-screen::after { right: -2.4cqi; top: 30%; height: 24%; }
+.device-phone .device-screen { padding: 1.2cqi; border-radius: 17cqi; background: linear-gradient(135deg, var(--color-alu-hi), var(--color-device-shade) 55%, var(--color-device-body)); }
+.device-phone .device-glass { border-width: 3.2cqi; border-radius: 15.8cqi; }
+.device-phone .device-island { position: absolute; z-index: 1; top: 6.2cqi; left: 50%; width: 30cqi; height: 9cqi; translate: -50% 0; border-radius: 9cqi; background: var(--color-device-bezel); }
+.device-phone .device-screen::before { content: ""; position: absolute; left: -0.8cqi; top: 24%; width: 1.2cqi; height: 9%; border-radius: 0.6cqi; background: var(--color-device-shade); box-shadow: 0 13cqi 0 var(--color-device-shade); }
+.device-phone .device-side { position: absolute; right: -0.8cqi; top: 30%; width: 1.2cqi; height: 16%; border-radius: 0.6cqi; background: var(--color-device-shade); }
 
 /* "builds", underlined by hand once, in the ink under the hood. */
 .underline-word { position: relative; white-space: nowrap; }

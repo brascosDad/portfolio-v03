@@ -73,8 +73,8 @@ const detailMap: Record<string, React.ComponentType> = {
 
 const PHONE_FRAMED_COMPONENTS = new Set(["apply-flow", "profile-builder", "ai-profile"]);
 
-const PHONE_W = 417 + 12; // the phone, plus its rim
-const PHONE_H = 780 + 27 + 12;
+const PHONE_W = 428 + 12; // the phone, plus its rim
+const PHONE_H = 780 + 38 + 12;
 
 const CARDLYTICS_ORIGINAL: BentoMediaItem[] = [
   { type: "video", src: "/videos/CDLX-TQ-animation.mov", alt: "The validation tool", scale: 0.83, translateY: -55 },
@@ -103,7 +103,7 @@ interface WorkCardProps {
 // that (bezel 3.2% of the phone's width on each side).
 function PhoneFrame({ children }: { children: React.ReactNode }) {
   return (
-    <DeviceFrame kind="phone" island width={417}>
+    <DeviceFrame kind="phone" island width={428}>
       <div className="relative bg-bg-primary" style={{ width: 390, height: 780 }}>{children}</div>
     </DeviceFrame>
   );

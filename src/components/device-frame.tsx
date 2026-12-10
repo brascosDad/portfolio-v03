@@ -17,6 +17,7 @@ export function DeviceFrame({ kind, island = false, width, crop = false, childre
     <div className={`device device-${kind}${crop ? " device-cropped" : ""}`} style={width ? { width, maxWidth: width } : undefined}>
       <div className="device-screen">
         {kind === "phone" && island && <span className="device-island" />}
+        {kind === "phone" && <span className="device-side" />}
         <div className="device-glass">{children}</div>
       </div>
       {kind === "laptop" && <div className="device-base" />}
