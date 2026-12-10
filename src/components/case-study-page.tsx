@@ -15,6 +15,7 @@ import { caseStudySlugToAnalyticsId, trackPrototypeInteraction, trackScrollDepth
 // Coded versions of a final design, sharp at any size
 const SOLUTIONS: Record<string, React.ComponentType> = {
   "validation-queue": dynamic(() => import("./cardlytics/ValidationQueue").then((m) => m.ValidationQueue)),
+  "cancel-flow": dynamic(() => import("./akqa/CancelFlow").then((m) => m.CancelFlow)),
 };
 
 const YonasPrototype = dynamic(
@@ -41,6 +42,15 @@ function MediaBlock({ media, label }: { media: BentoMediaItem; label?: string })
       }, media.loopDelay);
     }
   }, [media.loopDelay]);
+
+  const Solution = media.type === "component" && media.componentId ? SOLUTIONS[media.componentId] : undefined;
+  if (Solution) {
+    return (
+      <div className="cutout px-20 py-30 md:px-60 md:py-50">
+        <Solution />
+      </div>
+    );
+  }
 
   if (media.type === "component" && media.componentId === "yonas-reel") {
     // Below the `lg` breakpoint the interactive prototype is replaced

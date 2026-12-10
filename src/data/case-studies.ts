@@ -219,7 +219,7 @@ export const caseStudies: CaseStudy[] = [
       "Steps to access miles: 5 to 1",
     ],
     bentoMedia: [
-      { type: "video", src: "/videos/AKQA-cancel-screen.mp4", alt: "Cancel flow walkthrough", frame: "laptop" },
+      { type: "component", componentId: "cancel-flow", alt: "Cancel flow walkthrough", frame: "laptop" },
       { type: "component", componentId: "akqa-miles", alt: "Miles, counted up by kind" },
     ],
     sections: [
