@@ -101,6 +101,8 @@ export interface CaseStudy {
   solutionHeading?: string;
   solutionBody?: string;
   solutionImages?: SolutionImage[];
+  /** A live, coded version of the final design, in place of the images */
+  solutionComponent?: string;
   metrics?: Metric[];
   solutionInsertIndex?: number;
   // When set, bentoMedia[0] renders between sections at this index

@@ -273,7 +273,7 @@ export const caseStudies: CaseStudy[] = [
     bentoLayout: "hero-split",
     // Just the main flow: the validation tool on the desktop it was built for
     bentoMedia: [
-      { type: "video", src: "/videos/CDLX-TQ-screen-v2.mp4", alt: "The validation tool: working through the queue", frame: "laptop" },
+      { type: "component", componentId: "validation-queue", alt: "The validation tool: working through the queue", frame: "laptop" },
     ],
     problemPoints: [
       "Data scientists were manually seeking out sources of truth when checking transaction data",
@@ -315,9 +315,7 @@ export const caseStudies: CaseStudy[] = [
     ],
     solutionHeading: "One Source of Truth",
     solutionBody: "Search, review and approve in one place. Every match comes with a confidence score.",
-    solutionImages: [
-      { src: "/images/cdlx/final-design-screen.png", label: "Validation tool \u2014 queue view" },
-    ],
+    solutionComponent: "validation-queue",
     nextSlug: "work/atqt",
     nextTitle: "Autotrader",
   },

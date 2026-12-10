@@ -12,6 +12,11 @@ import { useIsLg } from "@/lib/use-is-lg";
 import { Caption } from "./caption";
 import { caseStudySlugToAnalyticsId, trackPrototypeInteraction, trackScrollDepth } from "@/lib/analytics";
 
+// Coded versions of a final design, sharp at any size
+const SOLUTIONS: Record<string, React.ComponentType> = {
+  "validation-queue": dynamic(() => import("./cardlytics/ValidationQueue").then((m) => m.ValidationQueue)),
+};
+
 const YonasPrototype = dynamic(
   () => import("./yonas-media/reel").then((m) => m.YonasPrototype),
   { ssr: false, loading: () => <ReelPoster /> },
@@ -270,6 +275,11 @@ export function CaseStudyPage({ study }: CaseStudyPageProps) {
                   <p className="mt-10 text-body text-text-muted">
                     {study.solutionBody}
                   </p>
+                  {study.solutionComponent && SOLUTIONS[study.solutionComponent] && (
+                    <div className="mt-30 cutout px-20 py-30 md:px-60 md:py-50">
+                      {(() => { const Solution = SOLUTIONS[study.solutionComponent!]; return <Solution />; })()}
+                    </div>
+                  )}
                   {study.solutionImages && study.solutionImages.length > 0 && (
                     <div className={`mt-30 grid gap-20 ${study.solutionImages.length > 1 ? "md:grid-cols-2" : "grid-cols-1"}`}>
                       {study.solutionImages.map((img) => (
