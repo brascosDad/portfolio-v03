@@ -1,10 +1,15 @@
+"use client";
+
+import { useState } from "react";
 import { clsx } from "clsx";
 import { Caption } from "../caption";
 
-const PLATFORMS = ["Path to Pro", "Platform A", "Platform B", "Platform C"];
+// Competitors' columns carry a stand-in label, blurred, so they read as deliberately hidden.
+const PLATFORMS = ["Path to Pro", "Competitor A", "Competitor B", "Competitor C"];
 
-// Dots are out of 3, ours first.
-const ROWS = [
+// Dots are out of 3, ours first. `why` is the reason behind our own score, shown when
+// you hover or focus it. Rows without one just show the dots.
+const ROWS: { name: string; dots: number[]; why?: string }[] = [
   { name: "Navigation ease", dots: [2, 3, 3, 1] },
   { name: "Mobile experience", dots: [3, 2, 3, 2] },
   { name: "Custom profile", dots: [3, 1, 2, 2] },
@@ -30,6 +35,7 @@ function Dots({ filled }: { filled: number }) {
 }
 
 export function CompetitiveGrid() {
+  const [open, setOpen] = useState<string | null>(null);
   return (
     <div>
       <div className="cutout p-20 md:p-30">
@@ -38,22 +44,52 @@ export function CompetitiveGrid() {
             <thead>
               <tr>
                 <th className="pr-20 pb-10 font-bold"><span className="sr-only">What we compared</span></th>
-                {PLATFORMS.map((p) => <th key={p} className="pr-20 pb-10 align-bottom font-bold">{p}</th>)}
+                {PLATFORMS.map((p, i) => (
+                  <th key={p} className={clsx("px-10 pb-10 align-bottom font-bold", i === 0 && "rounded-t-sm bg-bg-primary")}>
+                    {i === 0 ? p : <span className="inline-block select-none blur-[5px]">{p}</span>}
+                  </th>
+                ))}
               </tr>
             </thead>
             <tbody>
-              {ROWS.map(({ name, dots }) => (
+              {ROWS.map(({ name, dots, why }, r) => (
                 <tr key={name} className="border-t border-text-primary/15">
                   <th scope="row" className="py-10 pr-20 align-top font-normal">
                     <span className="block font-bold">{name}</span>
                   </th>
-                  {dots.map((d, i) => <td key={i} className="py-10 pr-20"><Dots filled={d} /></td>)}
+                  {dots.map((d, i) => (
+                    <td key={i} className={clsx("relative px-10 py-10", i === 0 && "bg-bg-primary", i === 0 && r === ROWS.length - 1 && "rounded-b-sm")}>
+                      {i === 0 && why ? (
+                        <button
+                          type="button"
+                          className="cursor-help"
+                          aria-describedby={open === name ? `why-${r}` : undefined}
+                          onPointerEnter={() => setOpen(name)}
+                          onPointerLeave={() => setOpen(null)}
+                          onFocus={() => setOpen(name)}
+                          onBlur={() => setOpen(null)}
+                        >
+                          <Dots filled={d} />
+                        </button>
+                      ) : (
+                        <Dots filled={d} />
+                      )}
+                      {i === 0 && why && open === name && (
+                        <span id={`why-${r}`} role="tooltip" className="absolute left-0 top-full z-10 mt-5 w-[260px] rounded-sm bg-text-primary px-15 py-10 text-small text-bg-primary">
+                          {why}
+                        </span>
+                      )}
+                    </td>
+                  ))}
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
-        <p className="mt-20 text-small text-text-muted">More dots are better. Competitors’ names are hidden.</p>
+        <div className="mt-20 flex flex-wrap gap-x-20 gap-y-10 text-small text-text-muted" aria-hidden="true">
+          {[3, 2, 1].map((n) => <span key={n} className="flex items-center gap-10"><Dots filled={n} />{WORDS[n]}</span>)}
+          <span className="flex items-center gap-10"><span className="font-bold text-accent">None</span>Not offered</span>
+        </div>
       </div>
       <Caption className="mt-20" label="Two gaps nobody filled.">
         AI help with profiles, and a way to check that a job is real.

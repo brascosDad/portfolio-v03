@@ -156,7 +156,7 @@ export function CaseStudyBlock({ section, index }: CaseStudyBlockProps) {
 
     return (
       <div>
-        {textColumn("max-w-[720px]")}
+        {textColumn("max-w-[65ch]")}
         {CustomComponent && (
           <div className="mt-30">
             <CustomComponent />
@@ -183,13 +183,13 @@ export function CaseStudyBlock({ section, index }: CaseStudyBlockProps) {
         <h3 className="text-h2 text-text-primary">
           {section.heading}
         </h3>
-        <p className="mt-10 max-w-[720px] text-body text-text-muted">
+        <p className="mt-10 max-w-[65ch] text-body text-text-muted">
           {renderBody(section.body)}
         </p>
         {extraParagraphs.map((para, i) => (
           <p
             key={i}
-            className="mt-15 max-w-[720px] text-body text-text-muted"
+            className="mt-15 max-w-[65ch] text-body text-text-muted"
           >
             {renderBody(para)}
           </p>

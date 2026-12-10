@@ -150,7 +150,7 @@ export function CaseStudyPage({ study }: CaseStudyPageProps) {
   const displayTitle = study.title.split(/\s[—\u2014]\s/)[1] || study.title;
 
   return (
-    <div className="relative">
+    <div className="case-study relative">
       {/* Scroll-depth sentinels — absolutely positioned at 50% and 90%
           of this wrapper's total height. IntersectionObserver fires
           once when each enters the viewport. */}

@@ -40,10 +40,6 @@ export const caseStudies: CaseStudy[] = [
     ],
     sections: [
       {
-        heading: "Earlier on Pro Network",
-        body: "I simplified the landing page, and the data science team measured a $6M lift in revenue.",
-      },
-      {
         heading: "Reading the Landscape",
         body: "I compared us with three competitors, and used NotebookLM to question our existing research.",
         customComponent: "competitive-grid",

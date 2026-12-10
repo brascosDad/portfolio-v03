@@ -652,3 +652,6 @@ body {
 @media (hover: none) {
   .hardware-card[data-seen] :is(.hardware-veil, .hardware-words) { opacity: 1; translate: 0 0; }
 }
+
+/* Reading measure: body copy wraps at about 65 characters */
+.case-study p.text-body { max-width: 65ch; }
