@@ -138,6 +138,7 @@
   --yonas: tool; /* Yonas card: tool or reel */
   --cardlytics: closeup; /* Cardlytics card: closeup or original */
   --cardlytics-theme: light; /* the validation tool: light, or dark as it was */
+  --cardlytics-key: split; /* the match key: split (splits into the fields), key (shown, still) or off */
   --homedepot: three; /* Home Depot phones: three or two */
   --hood: block; /* the handle that opens the page: block or none */
   --hood-size: 0.8; /* the handle: 0.65 small, 0.8 medium, 1 large */

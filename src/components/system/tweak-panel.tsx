@@ -38,6 +38,7 @@ const CHOICES = [
   { title: "Interactive pieces: how they say so", token: "--interactive-cue", options: { "White pill": "pill", "Orange ink": "ink", "Old pulse": "pulse", Nothing: "none" } },
   { title: "Yonas: under the monitor", token: "--yonas-detail", options: { "Leftover tasks": "tasks", Calendar: "calendar" } },
   { title: "Yonas sketches", token: "--sketches", options: { "Side by side": "row", Carousel: "carousel" } },
+  { title: "Cardlytics match key", token: "--cardlytics-key", options: { "Splits into fields": "split", "Shown, still": "key", Off: "off" } },
   { title: "Cardlytics tool", token: "--cardlytics-theme", options: { Light: "light", "Dark, as it was": "dark" } },
   { title: "Autotrader: what the data told us", token: "--at-data", options: { Rebuilt: "rebuilt", "Rebuilt, make and model marked": "marked", "Old video": "video" } },
   { title: "Case study backgrounds", token: "--card-color", options: { Gray: "0", "Soft glow": "1", "Solid color": "2" } },
