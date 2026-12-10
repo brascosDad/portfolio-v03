@@ -350,7 +350,14 @@ export function WorkCard({ study }: WorkCardProps) {
           </div>
         )}
 
-        {(layout === "hero-split" || layout === "hero-pair") && media.slice(1).map((item) => (
+        {/* Phones that belong together share one cell, side by side */}
+        {layout === "hero-split" && media.length > 2 && media.slice(1).every((m) => m.frame === "phone") && (
+          <div className="cutout flex items-center justify-center gap-30 px-20 py-30 md:col-span-2 md:gap-60 md:py-50">
+            {media.slice(1).map((item) => <div key={item.src} className="w-[45%] max-w-[300px]"><Shot item={item} /></div>)}
+          </div>
+        )}
+
+        {(layout === "hero-split" || layout === "hero-pair") && !(layout === "hero-split" && media.length > 2 && media.slice(1).every((m) => m.frame === "phone")) && media.slice(1).map((item) => (
           <div
             key={item.src ?? item.componentId}
             data-color={item.color}

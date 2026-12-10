@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Hanken_Grotesk, Roboto, Alfa_Slab_One, Space_Grotesk, Inter } from "next/font/google";
+import { Hanken_Grotesk, Roboto, Alfa_Slab_One, Space_Grotesk, Inter, Montserrat } from "next/font/google";
 import Script from "next/script";
 import "./globals.css";
 import { Nav } from "@/components/nav";
@@ -35,6 +35,13 @@ const inter = Inter({
   variable: "--font-inter",
 });
 
+// The Cardlytics tool's own typeface, for its rebuilt screen
+const montserrat = Montserrat({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-montserrat",
+});
+
 export const metadata: Metadata = {
   title: "Ernest Son — Lead Product Designer",
   description:
@@ -50,7 +57,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className={`${hankenGrotesk.variable} ${roboto.variable} ${alfaSlabOne.variable} ${spaceGrotesk.variable} ${inter.variable}`}>
+    <html lang="en" className={`${hankenGrotesk.variable} ${roboto.variable} ${alfaSlabOne.variable} ${spaceGrotesk.variable} ${inter.variable} ${montserrat.variable}`}>
       <body>
         <Script
           src={`https://www.googletagmanager.com/gtag/js?id=${GA4_MEASUREMENT_ID}`}

@@ -39,23 +39,16 @@ const FIELDS = [["City", "Los Angeles"], ["State", "CA"], ["Country", "US"]];
 const PICK = 1.95;
 const FILL = (i: number) => 2.45 + i * 0.24;
 
-// One search fills in the rest. The view follows the work: in close on the typing, down
-// to the fields as they fill, then back to the whole form.
+// One search fills in the rest. Just the interface: type, pick, and the fields fill.
 export function VenueSearch() {
   const [ref, t] = useClock(7.2, 4.6);
   const typed = TYPED.slice(0, Math.max(0, Math.min(4, Math.floor((t - 0.35) / 0.16) + 1)));
   const listed = t > 0.95 && t < PICK + 0.05;
   const picked = t >= PICK;
-  const down = span(t, 2.1, 2.6) - span(t, 3.7, 4.3);
-  const out = span(t, 3.7, 4.3);
-  // In close (and a little to the right) while typing, across to the fields, then out
-  const scale = 1.16 - 0.16 * out;
-  const tx = -30 * down * (1 - out);
-  const ty = -88 * down;
   const cursorRow = t < 1.35 ? 2 : 0;
   return (
-    <div ref={ref} style={{ ...card, height: 250, overflow: "hidden", padding: 0 }} aria-label="Pick a venue and its city, state and country fill themselves in" role="img">
-      <div style={{ position: "absolute", inset: 0, padding: 24, transformOrigin: "0 0", transform: `translate(${tx}px, ${ty}px) scale(${scale})` }}>
+    <div ref={ref} style={{ ...card, width: "100%", minHeight: 300, padding: 32 }} aria-label="Pick a venue and its city, state and country fill themselves in" role="img">
+      <div>
         <div style={label}>Venue</div>
         <div style={{ marginTop: 8, border: `2px solid ${COLORS.onSurface}`, padding: "11px 14px", fontSize: 18, fontWeight: 500, height: 50, whiteSpace: "nowrap" }}>
           {picked ? VENUES[0][0] : typed}
@@ -91,7 +84,6 @@ export function VenueSearch() {
             );
           })}
         </div>
-        <div style={{ ...label, marginTop: 18, letterSpacing: "0.06em", opacity: out }}>Pick the venue. The rest fills in.</div>
       </div>
     </div>
   );

@@ -10,7 +10,7 @@ import { DeviceFrame } from "../device-frame";
 const C = {
   bg: "#161e2a", panel: "#252d39", col: "#333b45", cell: "#4a525c", text: "#e4e6ea", soft: "#9aa1ab", label: "#c9ccd2",
   pick: "#3d5272", pickCell: "#5b6f8c", button: "#3d5272", match: "#3a424c", lit: "#4d6a5a",
-  font: "var(--font-inter), 'Helvetica Neue', sans-serif",
+  font: "var(--font-montserrat), Montserrat, 'Helvetica Neue', sans-serif",
 };
 const W = 1424, H = 1026;
 const FIELDS = ["Category", "Title", "Code", "City", "State", "ZIP", "Phone", "Country"];
@@ -28,6 +28,7 @@ const MATCHES = [
   { score: "60%", v: ["Hotel", "BestWest", "- -", "Chicago", "WA", "344", "- -", "USA"] },
 ];
 const COL = 218, GAP = 16, X0 = 262, TOP = 340, CELL0 = 445, STEP = 50;
+const PAD = 16; // the matches panel: the same space left, right and below
 const LOOP = 16;
 const T = { scrollOut: 0.6, scrollBack: 2.6, pick: 4.4, review: 5.6, open: 5.9, fadeOut: 14.9 };
 
@@ -63,11 +64,12 @@ function Screen({ t }: { t: number }) {
         <div style={{ position: "absolute", left: 262, top: 8, display: "flex", gap: 30, fontSize: 17 }}>
           <b>Validations</b><span style={{ color: C.soft }}>Approvals</span><span style={{ color: C.soft }}>History</span>
         </div>
-        <div style={{ position: "absolute", right: 22, top: 6, width: 24, height: 24, borderRadius: 4, background: "#a97b5d" }} />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/images/cdlx/avatar.webp" alt="" style={{ position: "absolute", right: 18, top: 5, width: 28, height: 28, borderRadius: 4, objectFit: "cover" }} />
         <div style={{ position: "absolute", left: 262, top: 92, fontSize: 14, color: C.soft }}>
           Validations &nbsp;›&nbsp; Search &amp; Retrieve{reviewing && <span style={{ opacity: out }}> &nbsp;›&nbsp; Review</span>}
         </div>
-        <div style={{ position: "absolute", left: 262, top: 170, width: 900, height: 36, background: "#2b333f", border: "1px solid #3a424d", borderRadius: 3, fontSize: 15, color: C.soft, lineHeight: "36px", paddingLeft: 36, opacity: 1 - out }}>
+        <div style={{ position: "absolute", left: 252, top: 170, width: 944, height: 36, background: "#2b333f", border: "1px solid #3a424d", borderRadius: 3, fontSize: 15, color: C.soft, lineHeight: "36px", paddingLeft: 36, opacity: 1 - out }}>
           Search for Category, Brand, or Key
         </div>
         {/* Row labels */}
@@ -75,10 +77,10 @@ function Screen({ t }: { t: number }) {
           <div key={f} style={{ position: "absolute", right: W - 245, top: CELL0 + i * STEP - 20, height: 40, lineHeight: "40px", fontSize: 17, color: C.label }}>{f}</div>
         ))}
         {/* The queue */}
-        <div style={{ position: "absolute", left: X0 - 10, top: 270, width: 920, height: 640, background: C.panel, opacity: reviewing ? 0 : 1 }}>
+        <div style={{ position: "absolute", left: X0 - 10, top: 270, width: 944, height: 645, background: C.panel, opacity: reviewing ? 0 : 1 }}>
           <div style={{ position: "absolute", left: 10, top: 14, fontSize: 21, fontWeight: 600 }}>Queue</div>
         </div>
-        <div style={{ position: "absolute", left: X0, top: 0, width: 900, height: H, overflow: "hidden" }}>
+        <div style={{ position: "absolute", left: X0, top: 0, width: 924, height: H, overflow: "hidden" }}>
           {QUEUE.map((v, i) => {
             const isPick = i === 0 && picked;
             const gone = i > 0 ? out : 0;
@@ -101,14 +103,14 @@ function Screen({ t }: { t: number }) {
         </div>
         {/* The matches */}
         {reviewing && (
-          <div style={{ position: "absolute", left: X0 + COL + GAP - 6, top: 270, width: 900 - COL - GAP + 16, height: 640, background: C.panel, clipPath: `inset(0 ${(1 - out) * 100}% 0 0)` }}>
-            <div style={{ position: "absolute", left: 10, top: 14, fontSize: 21, fontWeight: 600 }}>Matches</div>
+          <div style={{ position: "absolute", left: X0 + COL + GAP, top: 270, width: 3 * (COL + GAP) - GAP + PAD * 2, height: 70 + 565 + PAD, background: C.panel, clipPath: `inset(0 ${(1 - out) * 100}% 0 0)` }}>
+            <div style={{ position: "absolute", left: PAD, top: 14, fontSize: 21, fontWeight: 600 }}>Matches</div>
             {MATCHES.map((m, k) => {
               const inAt = T.open + 0.45 + k * 0.18;
               const shown = span(t, inAt, inAt + 0.35);
               const lit = m.v.map((v, i) => v !== "- -" && v === QUEUE[0][i] && t > inAt + 0.6 + i * 0.06);
               return (
-                <div key={k} style={{ position: "absolute", left: 10 + k * (COL + GAP), top: 0, opacity: shown, transform: `translateY(${(1 - shown) * 16}px)` }}>
+                <div key={k} style={{ position: "absolute", left: PAD + k * (COL + GAP), top: 0, opacity: shown, transform: `translateY(${(1 - shown) * 16}px)` }}>
                   <Column title={m.score} values={m.v} x={0} bg={C.match} cellBg={C.cell} lit={lit} style={{ top: 70 }} />
                 </div>
               );

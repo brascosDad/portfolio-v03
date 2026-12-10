@@ -636,11 +636,13 @@ body {
 .device-stand span::before { content: ""; position: absolute; inset: 0; background: linear-gradient(rgb(20 24 32 / 0.3), transparent 25%); }
 .device-stand i { width: 32cqi; height: 1.4cqi; border-radius: 0.4cqi 0.4cqi 1cqi 1cqi; background: linear-gradient(var(--color-alu-hi), var(--color-device-body) 40%, var(--color-device-shade)); box-shadow: 0 1.4cqi 1.8cqi -0.8cqi rgb(20 24 32 / 0.45); }
 
-.device-phone .device-screen { padding: 1.2cqi; border-radius: 17cqi; background: linear-gradient(135deg, var(--color-alu-hi), var(--color-device-shade) 55%, var(--color-device-body)); }
+/* Phones get a darker titanium edge and a crisp dark outline, so they hold their shape on
+   the gray paper instead of fading into it */
+.device-phone .device-screen { padding: 1.2cqi; border-radius: 17cqi; background: linear-gradient(135deg, var(--color-device-body), var(--color-device) 50%, var(--color-device-shade)); box-shadow: 0 0 0 0.35cqi rgb(20 24 32 / 0.55), 0 5cqi 8cqi -4cqi rgb(20 24 32 / 0.55), 0 0.4cqi 0.8cqi rgb(20 24 32 / 0.25); }
 .device-phone .device-glass { border-width: 3.2cqi; border-radius: 15.8cqi; }
 .device-phone .device-island { position: absolute; z-index: 1; top: 6.2cqi; left: 50%; width: 30cqi; height: 9cqi; translate: -50% 0; border-radius: 9cqi; background: var(--color-device-bezel); }
-.device-phone .device-screen::before { content: ""; position: absolute; left: -0.8cqi; top: 24%; width: 1.2cqi; height: 9%; border-radius: 0.6cqi; background: var(--color-device-shade); box-shadow: 0 13cqi 0 var(--color-device-shade); }
-.device-phone .device-side { position: absolute; right: -0.8cqi; top: 30%; width: 1.2cqi; height: 16%; border-radius: 0.6cqi; background: var(--color-device-shade); }
+.device-phone .device-screen::before { content: ""; position: absolute; left: -1.1cqi; top: 24%; width: 1.2cqi; height: 9%; border-radius: 0.6cqi; background: var(--color-device); box-shadow: 0 13cqi 0 var(--color-device); }
+.device-phone .device-side { position: absolute; right: -1.1cqi; top: 30%; width: 1.2cqi; height: 16%; border-radius: 0.6cqi; background: var(--color-device); }
 
 /* "builds", underlined by hand once, in the ink under the hood. */
 .underline-word { position: relative; white-space: nowrap; }
