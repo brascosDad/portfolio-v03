@@ -10,15 +10,15 @@ const PLATFORMS = ["Path to Pro", "Competitor A", "Competitor B", "Competitor C"
 // Dots are out of 3, ours first. `why` is the reason behind our own score, shown when
 // you hover or focus it. Rows without one just show the dots.
 const ROWS: { name: string; dots: number[]; why?: string }[] = [
-  { name: "Navigation ease", dots: [2, 3, 3, 1] },
-  { name: "Mobile experience", dots: [3, 2, 3, 2] },
-  { name: "Custom profile", dots: [3, 1, 2, 2] },
-  { name: "Skills credentialing", dots: [1, 1, 1, 2] },
-  { name: "Advanced search", dots: [2, 2, 3, 1] },
-  { name: "Candidate visibility", dots: [1, 1, 2, 1] },
-  { name: "Saved searches and alerts", dots: [1, 2, 2, 1] },
-  { name: "AI profile assist", dots: [0, 0, 0, 0] },
-  { name: "Job posting validation", dots: [0, 0, 0, 0] },
+  { name: "Navigation ease", dots: [2, 3, 3, 1], why: "Multiple entry points create confusion for first-time candidates." },
+  { name: "Mobile experience", dots: [3, 2, 3, 2], why: "Mobile-first design handles the majority of candidate traffic well." },
+  { name: "Custom profile", dots: [3, 1, 2, 2], why: "Detailed trade-specific fields give candidates a thorough profile." },
+  { name: "Skills credentialing", dots: [1, 1, 1, 2], why: "A badge system exists, but nothing is verified by a third party." },
+  { name: "Advanced search", dots: [2, 2, 3, 1], why: "Location and trade filters are there. Keyword search is limited." },
+  { name: "Candidate visibility", dots: [1, 1, 2, 1], why: "Profiles are searchable, but never put in front of hiring pros." },
+  { name: "Saved searches and alerts", dots: [1, 2, 2, 1], why: "No way to save a search or get alerts." },
+  { name: "AI profile assist", dots: [0, 0, 0, 0], why: "No AI help at any step of building a profile." },
+  { name: "Job posting validation", dots: [0, 0, 0, 0], why: "No ratings, hire history or company verification shown to candidates." },
 ];
 
 const WORDS = ["None", "Limited", "Moderate", "Strong"];

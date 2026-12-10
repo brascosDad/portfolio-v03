@@ -352,7 +352,8 @@ export function WorkCard({ study }: WorkCardProps) {
             data-color={item.color}
             className={clsx(
               "cutout px-20 py-20 md:px-40 md:py-30",
-              layout === "hero-pair" ? "flex min-h-[430px] items-center justify-center" : "flex h-[350px] items-center justify-center md:h-[700px]",
+              media.length === 2 && "md:col-span-2",
+              layout === "hero-pair" ? "flex min-h-[430px] items-center justify-center" : media.length === 2 ? "flex items-center justify-center md:py-50" : "flex h-[350px] items-center justify-center md:h-[700px]",
             )}
           >
             {item.color && <span className="grain" />}
