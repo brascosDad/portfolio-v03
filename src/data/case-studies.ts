@@ -342,7 +342,7 @@ export const caseStudies: CaseStudy[] = [
       "Increased filter engagement by 8%. Decreased bounce rate by 3%. Increased conversions by 10%.",
     bentoLayout: "hero-split",
     bentoMedia: [
-      { type: "video", src: "/videos/AT-SRP-screen-v2.mp4", alt: "SRP filters walkthrough", loopDelay: 1000, frame: "desktop" },
+      { type: "component", componentId: "accord-search", alt: "Search results: pick Accord, the filter drops in, on to the trims", frame: "desktop" },
       { type: "image", src: "/images/autotrader/at-mobile-2-screen.webp", frame: "phone", alt: "Search filters" },
       { type: "image", src: "/images/autotrader/at-mobile-3-screen.webp", frame: "phone", alt: "Home screen" },
     ],

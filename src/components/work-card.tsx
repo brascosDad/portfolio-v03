@@ -32,6 +32,7 @@ const YonasPrototype = dynamic(
   { ssr: false, loading: () => <ReelPoster /> },
 );
 const VenueSearch = dynamic(() => import("./yonas-media/reel/YonasDetails").then((m) => m.VenueSearch));
+const AccordSearch = dynamic(() => import("./autotrader/AccordSearch").then((m) => m.AccordSearch));
 const MilesCard = dynamic(() => import("./akqa/MilesCard").then((m) => m.MilesCard));
 const AkqaDetails = dynamic(() => import("./akqa/RefundCard").then((m) => m.AkqaDetails));
 // The miles, and the refund beside them
@@ -61,6 +62,20 @@ function YonasBentoView() {
   );
 }
 
+// Autotrader's search page: rebuilt in code so the Accord moment can be timed (default),
+// or the old recording
+const AT_VIDEO: BentoMediaItem = { type: "video", src: "/videos/AT-SRP-screen-v2.mp4", alt: "SRP filters walkthrough", loopDelay: 1000, frame: "desktop" };
+function AutotraderSearch() {
+  if (useChoice("--autotrader-srp", "code") === "video") {
+    return (
+      <DeviceFrame kind="desktop" crop>
+        <DelayedVideo media={AT_VIDEO} className="block w-full" />
+      </DeviceFrame>
+    );
+  }
+  return <AccordSearch />;
+}
+
 // Under the Yonas monitor: Leftover Tasks playing itself (default), or the calendar
 function YonasDetail() {
   return useChoice("--yonas-detail", "tasks") === "calendar" ? <TourDates /> : <LeftoverTasksDemo />;
@@ -78,6 +93,7 @@ const componentMap: Record<string, React.ComponentType> = {
 const detailMap: Record<string, React.ComponentType> = {
   "venue-search": VenueSearch,
   "tour-dates": YonasDetail,
+  "accord-search": AutotraderSearch,
   "akqa-miles": AkqaCloseUps,
   "validation-queue": ValidationQueue,
   "cancel-flow": CancelFlow,

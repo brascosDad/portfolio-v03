@@ -40,6 +40,7 @@ const CHOICES = [
   { title: "Yonas sketches", token: "--sketches", options: { "Side by side": "row", Carousel: "carousel" } },
   { title: "Cardlytics match key", token: "--cardlytics-key", options: { "Splits into fields": "split", "Shown, still": "key", Off: "off" } },
   { title: "Cardlytics tool", token: "--cardlytics-theme", options: { Light: "light", "Dark, as it was": "dark" } },
+  { title: "Autotrader card", token: "--autotrader-srp", options: { "Rebuilt in code": "code", "Old video": "video" } },
   { title: "Autotrader: what the data told us", token: "--at-data", options: { Rebuilt: "rebuilt", "Rebuilt, make and model marked": "marked", "Old video": "video" } },
   { title: "Case study backgrounds", token: "--card-color", options: { Gray: "0", "Soft glow": "1", "Solid color": "2" } },
   { title: "Designer and builds", token: "--word-toys", options: { "Underlined by hand": "2", Plain: "0", "Typefaces and blocks": "1" } },

@@ -139,6 +139,7 @@
   --cardlytics: closeup; /* Cardlytics card: closeup or original */
   --cardlytics-theme: light; /* the validation tool: light, or dark as it was */
   --cardlytics-key: split; /* the match key: split (splits into the fields), key (shown, still) or off */
+  --autotrader-srp: code; /* Autotrader card: code (the Accord moment rebuilt) or video */
   --homedepot: three; /* Home Depot phones: three or two */
   --hood: block; /* the handle that opens the page: block or none */
   --hood-size: 0.8; /* the handle: 0.65 small, 0.8 medium, 1 large */
@@ -420,7 +421,7 @@ body {
 /* A hole in the paper, orange underneath, under a flap left ajar so you'll lift it */
 .hood-well { position: absolute; inset: 0; border-radius: 0 0 var(--radius-md) var(--radius-md); background: var(--color-accent); }
 .hood-well::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(rgb(0 0 0 / 0.45), transparent 85%); }
-.hood-paddle { --pull: var(--hood-ajar); position: absolute; left: 0; right: 0; top: 0; height: 58px; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 10px; border-radius: 0 0 var(--radius-md) var(--radius-md); background: var(--color-bg-primary); color: var(--color-text-primary); transform-origin: 50% 0; transform: rotateX(calc(var(--pull) * 1deg)); transition: transform 0.22s cubic-bezier(0.3, 1.4, 0.5, 1); box-shadow: -3px 12px 14px rgb(0 0 0 / 0.28), 0 0 0 1px rgb(0 0 0 / 0.05); animation: hood-wiggle calc(var(--hood-wiggle) * 1s) infinite; }
+.hood-paddle { --pull: var(--hood-ajar); position: absolute; left: 0; right: 0; top: 0; height: 58px; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 10px; border-radius: 0 0 var(--radius-md) var(--radius-md); background: var(--color-bg-primary); color: var(--color-text-primary); transform-origin: 50% 0; transform: rotateX(calc(var(--pull) * 1deg)); transition: transform 0.22s cubic-bezier(0.3, 1.4, 0.5, 1); box-shadow: -3px 12px 14px rgb(0 0 0 / 0.28), 0 0 0 1px rgb(0 0 0 / 0.05); animation: hood-wiggle calc(var(--hood-wiggle) * 1s) 2; }
 /* The wiggle is the first part of each round; the rest is the wait */
 @keyframes hood-wiggle {
   0%, 36%, 100% { transform: rotateX(calc(var(--pull) * 1deg)); }
