@@ -199,6 +199,10 @@ function ToolNav() {
   );
 }
 
+// The sidebar's two white cards sit a hair above the page instead of floating on it
+const CARD_EDGE = "1px solid rgba(0, 0, 0, 0.07)";
+const CARD_LIFT = "0 1px 2px rgba(0, 0, 0, 0.05), 0 8px 20px -6px rgba(0, 0, 0, 0.10)";
+
 function SidebarCalendar({
   monthIdx,
   rangeStart,
@@ -308,7 +312,8 @@ function SidebarCalendar({
         style={{
           background: COLORS.surfaceLowest,
           padding: 14,
-          border: `4px solid rgba(208, 198, 171, 0.12)`,
+          border: CARD_EDGE,
+          boxShadow: CARD_LIFT,
         }}
       >
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 10 }}>
@@ -532,7 +537,8 @@ function SidebarRoster({
         style={{
           background: COLORS.surfaceLowest,
           padding: "6px 12px",
-          border: `4px solid rgba(208, 198, 171, 0.12)`,
+          border: CARD_EDGE,
+          boxShadow: CARD_LIFT,
           maxHeight: 360,
           overflowY: "auto",
         }}
@@ -555,7 +561,8 @@ function SidebarRoster({
                 padding: "8px 6px",
                 width: "100%",
                 border: "none",
-                background: checked ? "rgba(252, 212, 0, 0.18)" : "transparent",
+                // The checkbox says it; the row doesn't need to as well
+                background: "transparent",
                 color: COLORS.onSurface,
                 fontFamily: FONTS.body,
                 fontSize: 12,
@@ -694,7 +701,8 @@ function DailyTasksCard() {
       style={{
         background: COLORS.surfaceLowest,
         padding: 20,
-        border: `4px solid rgba(208, 198, 171, 0.12)`,
+        border: CARD_EDGE,
+          boxShadow: CARD_LIFT,
         display: "flex",
         alignItems: "center",
         gap: 14,
@@ -782,7 +790,8 @@ function MetricCard({
         overflow: "hidden",
         background: bg,
         padding: 20,
-        border: `4px solid rgba(208, 198, 171, 0.12)`,
+        border: CARD_EDGE,
+          boxShadow: CARD_LIFT,
         minHeight: 140,
       }}
     >
@@ -961,7 +970,8 @@ function BookingsTable({
     <div
       style={{
         background: COLORS.surfaceLowest,
-        border: `4px solid rgba(208, 198, 171, 0.12)`,
+        border: CARD_EDGE,
+          boxShadow: CARD_LIFT,
         height: "100%",
         overflow: "hidden",
         display: "flex",

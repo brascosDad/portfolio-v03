@@ -1,5 +1,6 @@
 "use client";
 
+import { useChoice } from "@/lib/use-choice";
 import { useState, useEffect, useRef, useCallback } from "react";
 
 // ── Types ──────────────────────────────────────────────────────────────────────
@@ -441,6 +442,8 @@ export function ProfileBuilderPrototype({ written = false }: ProfileBuilderProto
   const [aiGenCount, setAiGenCount] = useState(written ? 1 : 0);
   const [aiLoading, setAiLoading] = useState(false);
   const [pulseActive, setPulseActive] = useState(true);
+  // The ring only if the site's interactive cue is set to the old pulse
+  const pulseOn = useChoice("--interactive-cue", "pill") === "pulse";
 
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
@@ -546,7 +549,7 @@ export function ProfileBuilderPrototype({ written = false }: ProfileBuilderProto
           <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
             {TRADES.map((trade, idx) => {
               const isSelected = selectedTrades.includes(trade);
-              const showPulse = pulseActive && idx === 0 && !isSelected;
+              const showPulse = pulseOn && pulseActive && idx === 0 && !isSelected;
               return (
                 <div key={trade} style={{ position: "relative" }}>
                   {showPulse && (

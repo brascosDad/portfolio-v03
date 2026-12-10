@@ -68,10 +68,12 @@ const CARRY = { grab: 0.2, swing: 0.6, back: 0.8 };
 const REST = 4; // seconds between drawings when nobody's playing
 // What I drink from. Sizes are in photo pixels, as if the photo were taken straight on:
 // how tall it is, and where the drink sits when it's empty and full.
-const VESSELS: Record<string, { tall: number; empty: number; full: number; hold: number }> = {
-  espresso: { tall: 60, empty: 6, full: 57, hold: 0 },
-  matcha: { tall: 124, empty: 12, full: 106, hold: 30 },
-  beer: { tall: 195, empty: 14, full: 186, hold: 62 },
+// `mouth` is how far below the top edge the middle of the opening sits, seen from the
+// photo's angle: where the refiller's nozzle stops so it pours in from the top.
+const VESSELS: Record<string, { tall: number; empty: number; full: number; hold: number; mouth: number }> = {
+  espresso: { tall: 60, empty: 6, full: 57, hold: 0, mouth: 15 },
+  matcha: { tall: 124, empty: 12, full: 106, hold: 30, mouth: 10 },
+  beer: { tall: 195, empty: 14, full: 186, hold: 62, mouth: 7 },
 };
 const FRAMES = 11; // pictures of the mug and the glass, empty to full
 const PEEK = 1.6; // seconds the iris stays cracked open when you check the drink
@@ -368,7 +370,8 @@ export function Desk({ ref, figure }: DeskProps) {
       bend: ramp(FILL.bend, FILL.bend + 0.9) - ramp(FILL.back, FILL.back + 0.9),
       pour: clamp((t - FILL.pour) / (FILL.stop - FILL.pour)),
       over: v.tall + 62,
-      to: g.drink === "beer" ? surface : Math.min(surface, rim + (g.drink === "matcha" ? 32 : 24)),
+      // Each cup's own opening, not the drink's surface, so it always pours in from the top
+      to: rim + VESSELS[g.drink].mouth,
     });
     if (!g.still) puff.current?.(now, 1);
   };

@@ -122,8 +122,9 @@
   --hero-top: 120px; /* most space under the header; shrinks to 32px on short windows */
   --hero-below: 200px; /* space before the next section */
   --desk-toys: 1; /* coffee you can drink, a hand that draws: 1 or 0 */
-  --section-title-gap: 20px; /* from a section title (CASE STUDIES, WALKTHROUGHS) to what's under it */
+  --section-title-gap: 30px; /* from a section title (CASE STUDIES, WALKTHROUGHS) to the first thing you see under it */
   --didnt-ship: redacted; /* Home Depot, what didn't ship: hood, redacted or plain */
+  --interactive-cue: pill; /* on anything you can play with: pill, ink, pulse (the old ring) or none */
   --at-data: rebuilt; /* Autotrader, what the data told us: rebuilt, marked or video */
   --desk-pile: 0; /* finished drawings: 0 slide off the page, 1 pile above the greeting */
   --card-color: 0; /* project color on case study cards: 0 gray, 1 soft glow, 2 solid */
@@ -134,6 +135,7 @@
   --card-grain: 0.25; /* film grain in the glow */
   --yonas: tool; /* Yonas card: tool or reel */
   --cardlytics: closeup; /* Cardlytics card: closeup or original */
+  --cardlytics-theme: light; /* the validation tool: light, or dark as it was */
   --homedepot: three; /* Home Depot phones: three or two */
   --hood: block; /* the handle that opens the page: block or none */
   --hood-size: 0.8; /* the handle: 0.65 small, 0.8 medium, 1 large */
@@ -163,7 +165,7 @@
   --card-meta-size: var(--text-small); /* company and years: small or body */
   --card-meta-weight: 400; /* 400 or 700 */
   --card-meta-space: 0.4em; /* between the company and the years */
-  --card-meta-place: above; /* above, below or beside the title */
+  --card-meta-place: beside; /* above, below or beside the title */
   --card-badges-gap: 20px; /* title to badges */
   --card-media-gap: 40px; /* badges to pictures */
   --section-gap: 200px; /* between the big sections */
@@ -679,3 +681,26 @@ body {
 /* Reading measure: body copy wraps at about 65 characters */
 .case-study p.text-body { max-width: 65ch; }
 .about-cafe { filter: drop-shadow(1px 4px 5px rgb(0 0 0 / 0.25)); } /* lifted off the paper, like the hero */
+
+/* Interactive: on anything you can click or tap. Steps aside after the first touch.
+   --interactive-cue picks the style: pill, ink, pulse (the old ring) or none. */
+.interactive-cue {
+  position: absolute;
+  top: 20px;
+  left: 20px;
+  z-index: 5;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px 5px 10px;
+  border-radius: 999px;
+  color: var(--color-text-primary);
+  pointer-events: none;
+  transition: opacity 0.4s ease, translate 0.4s ease;
+}
+.interactive-cue[data-style="pill"] { background: var(--color-bg-primary); box-shadow: var(--shadow-raised); }
+.interactive-cue[data-style="ink"] { color: var(--color-accent); padding-left: 0; }
+.interactive-cue[data-style="ink"] .interactive-cue-hint { color: var(--color-accent); }
+.interactive-cue-hint { color: var(--color-text-muted); }
+.interactive-cue-used { opacity: 0; translate: 0 -6px; }
+@media (min-width: 768px) { .interactive-cue { top: 30px; left: 30px; } }

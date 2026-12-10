@@ -8,7 +8,7 @@ import { DeviceFrame } from "../device-frame";
 // sharp. The call comes in as a transcript; the agent removes one passenger, settles the
 // unaccompanied minor left behind, confirms, and can still undo.
 const C = {
-  page: "#f3f3f5", side: "#f3f3f5", center: "#ffffff", line: "#dcdce2", text: "#2b2b2b", soft: "#6e6e76", faint: "#9a9aa2",
+  page: "#f3f3f5", side: "#f3f3f5", center: "#ffffff", line: "#dcdce2", text: "#2b2b2b", soft: "#595960", faint: "#6e6e76", // both pass WCAG AA on their backgrounds (6.3:1, 5.1:1)
   purple: "#4a3fa6", lavender: "#f1effb", gold: "#8b5a1f", bar: "#b8793a", rolled: "#9b9b9b", toast: "#24243a",
   font: "var(--font-inter), 'Helvetica Neue', sans-serif",
 };
@@ -60,7 +60,7 @@ function Screen({ t }: { t: number }) {
   const chosen = t >= T.radio;
   const gone = span(t, T.gone, T.gone + 0.45);
   const toast = span(t, T.gone + 0.2, T.gone + 0.6);
-  const at = t < T.hover - 0.5 ? { x: 1100, y: 320 } : t < T.radio - 0.4 ? { x: 932, y: 488 } : t < T.confirm - 0.5 ? { x: 472, y: 636 } : t < T.gone + 0.6 ? { x: 955, y: 784 } : { x: 880, y: 856 };
+  const at = t < T.hover - 0.5 ? { x: 1100, y: 320 } : t < T.radio - 0.4 ? { x: 932, y: 468 } : t < T.confirm - 0.5 ? { x: 472, y: 616 } : t < T.gone + 0.6 ? { x: 955, y: 764 } : { x: 880, y: 836 };
   const pressed = [T.trash, T.radio, T.confirm].reduce((p, c) => Math.max(p, t >= c && t < c + 0.25 ? 1 - (t - c) / 0.25 : 0), 0);
   const panelH = 336 * open;
   const row = (name: string, seat: string, k: number, live = false) => (
@@ -89,7 +89,7 @@ function Screen({ t }: { t: number }) {
           {[MI.search, MI.info, MI.account].map((d, k) => <span key={k} style={{ marginLeft: 22, display: "flex" }}><Icon d={d} size={24} color={C.soft} /></span>)}
         </div>
         {/* The member */}
-        <div style={{ position: "absolute", left: 0, top: 73, width: 400, bottom: 0, background: C.side, padding: "60px 32px 0" }}>
+        <div style={{ position: "absolute", left: 0, top: 73, width: 400, bottom: 0, background: C.side, padding: "63px 32px 0" }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
             <span style={{ fontSize: 24, color: C.soft }}>John Smith</span>
             <span style={{ background: C.gold, color: "#fff", fontSize: 15, padding: "4px 6px", borderRadius: 4 }}>Gold</span>
@@ -111,11 +111,12 @@ function Screen({ t }: { t: number }) {
           ))}
         </div>
         {/* Trips */}
-        {/* The tabs sit centered on top of the white column, its first row */}
-        <div style={{ position: "absolute", left: 420, top: 104, width: 580, height: 52, display: "flex", justifyContent: "center", gap: 44, alignItems: "flex-end", fontSize: 15, fontWeight: 600, color: C.soft, background: C.center, borderRadius: "8px 8px 0 0", borderBottom: `1px solid ${C.line}` }}>
+        {/* The tabs sit on the gray, above everything, and the white column starts under them.
+            The column's top lines up with the member's name and the transcript. */}
+        <div style={{ position: "absolute", left: 420, top: 84, width: 580, height: 52, display: "flex", justifyContent: "center", gap: 44, alignItems: "flex-end", fontSize: 15, fontWeight: 600, color: C.soft, background: C.page }}>
           {["UPCOMING", "PAST", "CANCELED", "NEW"].map((n, k) => <span key={n} style={{ paddingBottom: 12, borderBottom: `3px solid ${k ? "transparent" : C.purple}`, color: k ? C.soft : C.text }}>{n}</span>)}
         </div>
-        <div style={{ position: "absolute", left: 420, top: 156, width: 580, bottom: 0, background: C.center, padding: 16 }}>
+        <div style={{ position: "absolute", left: 420, top: 136, width: 580, bottom: 0, background: C.center, borderRadius: "8px 8px 0 0", padding: 16 }}>
           <div style={{ display: "flex", gap: 16 }}>
             {["Date Range", "Passenger"].map((n) => <span key={n} style={{ width: 208, height: 40, border: `1px solid ${C.line}`, borderRadius: 6, display: "flex", alignItems: "center", justifyContent: "space-between", padding: "0 10px", fontSize: 16, color: C.soft }}>{n}<Icon d={MI.more} size={22} color={C.purple} /></span>)}
           </div>
@@ -163,7 +164,7 @@ function Screen({ t }: { t: number }) {
           ))}
         </div>
         {/* Transcript */}
-        <div style={{ position: "absolute", left: 1024, top: 104, right: 24, bottom: 0, borderLeft: `1px solid ${C.line}`, padding: "16px 18px" }}>
+        <div style={{ position: "absolute", left: 1024, top: 136, right: 24, bottom: 0, borderLeft: `1px solid ${C.line}`, padding: "0 18px" }}>
           <b style={{ fontSize: 16, color: C.soft }}>Transcript</b>
           <div style={{ marginTop: 34, display: "grid", gap: 22 }}>
             {SAYS.map(([at, them, words]) => {
@@ -173,7 +174,7 @@ function Screen({ t }: { t: number }) {
           </div>
         </div>
         {/* Undo toast */}
-        <div style={{ position: "absolute", right: 24, top: 90, background: C.toast, color: "#fff", borderRadius: 6, padding: "10px 16px", fontSize: 15, display: "flex", gap: 18, opacity: toast, transform: `translateY(${(1 - toast) * -10}px)` }}>
+        <div style={{ position: "absolute", left: 1036, right: 24, top: 128, justifyContent: "space-between", background: C.toast, color: "#fff", borderRadius: 6, padding: "10px 16px", fontSize: 15, display: "flex", gap: 18, opacity: toast, transform: `translateY(${(1 - toast) * -10}px)` }}>
           Passenger John Smith removed<b style={{ color: "#b9b1f7" }}>UNDO</b>
         </div>
         {/* Cursor */}

@@ -6,6 +6,7 @@ import dynamic from "next/dynamic";
 import { clsx } from "clsx";
 import type { CaseStudy, BentoMediaItem } from "@/lib/types";
 import { Outcomes } from "./outcomes";
+import { InteractiveCue } from "./interactive-cue";
 import { DeviceFrame } from "./device-frame";
 import { LazyVideo } from "./lazy-video";
 import { PlaceholderImage } from "./placeholder-image";
@@ -272,7 +273,7 @@ export function WorkCard({ study }: WorkCardProps) {
     { type: "placeholder" as const, alt: "Detail" },
   ];
   const media = original ? CARDLYTICS_ORIGINAL : two ? all.slice(1).reverse() : all;
-  const place = useChoice("--card-meta-place", "above");
+  const place = useChoice("--card-meta-place", "beside");
 
   return (
     <div className="group pt-10">
@@ -311,7 +312,8 @@ export function WorkCard({ study }: WorkCardProps) {
         {layout === "phones" && (
           <div data-color={media[0].color} className="cutout md:col-span-2">
             <span className="grain" />
-            <div className="flex snap-x gap-20 overflow-x-auto p-30 md:gap-30 md:overflow-visible md:p-40">
+            <InteractiveCue hint="All three phones work" />
+            <div className="flex snap-x gap-20 overflow-x-auto p-30 pt-80 md:gap-30 md:overflow-visible md:p-40 md:pt-100">
               {media.map((item) => (
                 <div key={item.componentId} className="w-[82%] shrink-0 snap-center md:w-auto md:min-w-0 md:flex-1 md:shrink">
                   <BentoCell media={item} />

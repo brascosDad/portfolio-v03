@@ -54,8 +54,9 @@ export function VenueSearch() {
           {picked ? VENUES[0][0] : typed}
           {!picked && <span style={{ borderLeft: `2px solid ${COLORS.onSurface}`, marginLeft: 1, opacity: Math.floor(t * 3) % 2 ? 0.2 : 1 }} />}
         </div>
-        <div style={{ position: "relative", height: picked ? 0 : 150, transition: "height .35s cubic-bezier(.3,.7,.3,1)" }}>
-          <div style={{ opacity: listed ? 1 : 0, transform: listed ? "none" : "translateY(-6px)", transition: "opacity .15s, transform .15s" }}>
+        {/* The list opens over the fields below it, like a real autocomplete, so nothing moves */}
+        <div style={{ position: "relative", height: 0, zIndex: 3 }}>
+          <div style={{ position: "absolute", left: 0, right: 0, top: 0, background: COLORS.surfaceLowest, boxShadow: listed ? "0 10px 24px rgb(0 0 0 / 0.14)" : "none", padding: "0 0 4px", opacity: listed ? 1 : 0, transform: listed ? "none" : "translateY(-6px)", transition: "opacity .15s, transform .15s", pointerEvents: "none" }}>
             {VENUES.map(([name, city, state], i) => {
               const at = name.indexOf("Blue");
               const lit = i === 0 && t > 1.45;
@@ -89,6 +90,9 @@ export function VenueSearch() {
   );
 }
 
+// Slower than it was: the ranges were going by before you could read them
+const SLOW = 1.6;
+
 // Tour dates come in ranges. A short one fills with a quick wave. A long one runs into
 // next month: the calendar turns the page, and only then does a summary appear, because
 // the start is no longer on screen.
@@ -100,7 +104,8 @@ const ord = (m: number, d: number) => m * 31 + d;
 const WAVE = 0.022; // seconds between days as a range fills
 
 export function TourDates() {
-  const [ref, t] = useClock(8.4, 2.4);
+  const [ref, clock] = useClock(8.4 * SLOW, 2.4 * SLOW);
+  const t = clock / SLOW;
   const steps = t < 2.8 ? SHORT : LONG;
   const now = [...steps].reverse().find((s) => s.at <= t) ?? steps[0];
   const clicks = steps.filter((s) => s.click && s.at <= t);

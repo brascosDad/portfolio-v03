@@ -99,20 +99,35 @@ export function Outcomes({ items }: { items: Outcome[] }) {
       draw(played);
       frame = requestAnimationFrame(step);
     };
+    // Starts once the top row is well up the screen, where people are looking, then
+    // keeps going until they're gone. (It used to wait for the whole list to fit on
+    // screen at once, which never happens on shorter screens, so it sat on "before".)
+    const go = () => {
+      cancelAnimationFrame(frame);
+      then = performance.now();
+      frame = requestAnimationFrame(step);
+    };
     const seen = new IntersectionObserver(
       ([entry]) => {
-        cancelAnimationFrame(frame);
-        // Starts once they're well up the screen, where people are looking, then
-        // keeps going until they're gone.
-        if (!entry.isIntersecting || (!played && entry.intersectionRatio < 1)) return;
-        then = performance.now();
-        frame = requestAnimationFrame(step);
+        if (!entry.isIntersecting) return cancelAnimationFrame(frame);
+        const top = entry.boundingClientRect.top;
+        if (played || top < innerHeight * 0.7) go();
+        // Scrolled in from below the threshold: wait for the next crossing
       },
-      { threshold: [0, 1], rootMargin: "0px 0px -18% 0px" },
+      { threshold: [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1] },
     );
+    // A list that arrives already past the trigger point (jumped to, or the page
+    // restored its scroll) still counts.
+    const check = () => {
+      if (played) return removeEventListener("scroll", check);
+      const r = el.getBoundingClientRect();
+      if (r.top < innerHeight * 0.7 && r.bottom > 0) go();
+    };
+    addEventListener("scroll", check, { passive: true });
     seen.observe(el);
     return () => {
       seen.disconnect();
+      removeEventListener("scroll", check);
       cancelAnimationFrame(frame);
     };
   }, [items]);
