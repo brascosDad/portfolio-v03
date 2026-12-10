@@ -19,12 +19,12 @@ export function JourneyMaps() {
           type="button"
           aria-label="Open journey map at full size"
           onClick={() => setLightboxOpen(true)}
-          className="w-full max-w-[640px] aspect-[1/1.164] cutout cursor-zoom-in block"
+          className="w-full aspect-[4/3] md:aspect-[16/9] cutout cursor-zoom-in block"
         >
           <img
             src={map.src}
             alt={map.alt}
-            className="absolute top-0 left-0 w-[200%] max-w-none h-auto journey-map-pan"
+            className="absolute top-0 left-0 w-full max-w-none h-auto journey-map-wide"
             draggable={false}
           />
           <span

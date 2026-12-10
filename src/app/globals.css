@@ -579,7 +579,22 @@ body {
   will-change: transform;
 }
 
+/* Full width: in close across the header, then out and down the rows one at a time */
+@keyframes journeyMapWide {
+  0%   { transform: translate(0, 0) scale(1.35); }
+  12%  { transform: translate(-30%, 0) scale(1.35); }
+  20%  { transform: translate(0, 0) scale(1); }
+  32%  { transform: translate(0, -12%) scale(1); }
+  44%  { transform: translate(0, -23%) scale(1); }
+  56%  { transform: translate(0, -35%) scale(1); }
+  68%  { transform: translate(0, -42%) scale(1); }
+  82%  { transform: translate(0, -51%) scale(1); }
+  92%  { transform: translate(0, -51%) scale(1); }
+  100% { transform: translate(0, 0) scale(1.35); }
+}
+.journey-map-wide { transform-origin: top left; animation: journeyMapWide 40s ease-in-out infinite; will-change: transform; }
 @media (prefers-reduced-motion: reduce) {
+  .journey-map-wide { animation: none; }
   .journey-map-pan {
     animation: none;
     transform: translate(0, 0);
