@@ -1,4 +1,8 @@
-import type { CSSProperties, ReactNode } from "react";
+"use client";
+
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { InteractiveCue } from "../interactive-cue";
+import { PhoneFrame, ResponsivePhone } from "../phone-frame";
 
 const DARK = "#2C2C2A";
 const BUTTON_BG = "#696969";
@@ -260,68 +264,6 @@ function JobResults() {
   );
 }
 
-function Phone({ children }: { children: ReactNode }) {
-  return (
-    <div
-      className="w-full"
-      style={{
-        maxWidth: "220px",
-        border: `1.5px solid ${DARK}`,
-        borderRadius: "16px",
-        background: "white",
-        overflow: "hidden",
-        display: "flex",
-        flexDirection: "column",
-      }}
-    >
-      <StatusBar />
-      <div style={{ padding: "6px 12px 10px", display: "flex", flexDirection: "column", flex: 1 }}>{children}</div>
-    </div>
-  );
-}
-
-function FlowArrow() {
-  return (
-    <div
-      className="flex items-center justify-center"
-      style={{ color: MUTED, fontSize: "14px", padding: "4px 0", lineHeight: 1 }}
-      aria-hidden
-    >
-      <span className="md:hidden">↓</span>
-      <span className="hidden md:inline">→</span>
-    </div>
-  );
-}
-
-function ScreenCounter({ children }: { children: ReactNode }) {
-  return (
-    <div className="mt-5 text-center font-sans text-small text-text-muted">{children}</div>
-  );
-}
-
-function ColumnLabel({ title, descriptor }: { title: string; descriptor: string }) {
-  return (
-    <div className="mb-20 font-sans text-small">
-      <div className="font-bold text-text-primary">{title}</div>
-      <div className="text-text-muted">{descriptor}</div>
-    </div>
-  );
-}
-
-function Caption({ children }: { children: ReactNode }) {
-  return (
-    <p className="mt-20 font-sans text-small text-text-muted">{children}</p>
-  );
-}
-
-function PhoneWithCounter({ counter, children }: { counter: string; children: ReactNode }) {
-  return (
-    <div className="flex flex-col items-center w-full max-w-[220px] md:flex-1 md:basis-0 md:min-w-0">
-      <Phone>{children}</Phone>
-      <ScreenCounter>{counter}</ScreenCounter>
-    </div>
-  );
-}
 
 function SharedJobsScreen({ withProgressDots }: { withProgressDots?: { total: number; filled: number } }) {
   return (
@@ -334,101 +276,163 @@ function SharedJobsScreen({ withProgressDots }: { withProgressDots?: { total: nu
   );
 }
 
+// The wireframes are drawn small, 220 wide, and blown up to fill a real phone.
+const SMALL = 220;
+const SIZE = 390 / SMALL;
+const STEP = 2600; // ms on each screen when nobody's tapping
+const AWAY = 9000; // after a tap, how long it waits before walking on by itself
+
+interface Flow {
+  name: string;
+  says: string;
+  risk: string;
+  benefit: string;
+  screens: ReactNode[];
+}
+
+const FLOWS: Flow[] = [
+  {
+    name: "A. Ultra-short",
+    says: "One screen to collect everything. Fastest path to jobs.",
+    risk: "results may feel generic without detailed profile data.",
+    benefit: "near-zero drop-off before the candidate sees value.",
+    screens: [
+      <>
+        <ScreenHeader title="Get started" subtext="Tell us a bit about yourself." />
+        <InputField label="Email" placeholder="you@example.com" />
+        <InputField label="Password" placeholder="••••••••" />
+        <TextareaField label="What are you good at?" placeholder="e.g. electrical wiring, HVAC install..." />
+        <InputField label="Where are you based?" value="Marietta, GA" />
+        <PrimaryButton>Find jobs →</PrimaryButton>
+      </>,
+      <SharedJobsScreen key="jobs" />,
+    ],
+  },
+  {
+    name: "B. Standard",
+    says: "Four focused screens. Builds a stronger profile before results.",
+    risk: "higher drop-off before results.",
+    benefit: "richer profile from day one, better job matching.",
+    screens: [
+      <>
+        <ProgressDots total={4} filled={1} />
+        <ScreenHeader title="Create your account" subtext="Step 1 of 3 before you see jobs." />
+        <InputField label="Email" placeholder="you@example.com" />
+        <InputField label="Password" placeholder="••••••••" />
+        <PrimaryButton>Next</PrimaryButton>
+      </>,
+      <>
+        <ProgressDots total={4} filled={2} />
+        <ScreenHeader title="What's your trade?" subtext="Select all that apply." />
+        <Checkbox label="Electrician" checked />
+        <Checkbox label="Plumber" />
+        <Checkbox label="HVAC" />
+        <Checkbox label="Carpentry" />
+        <Checkbox label="General Labor" />
+        <Checkbox label="+ 18 more" muted />
+        <PrimaryButton>Next</PrimaryButton>
+      </>,
+      <>
+        <ProgressDots total={4} filled={3} />
+        <ScreenHeader title="Tell us about your electrical work" subtext="Helps match you to the right jobs." />
+        <InputField label="Years of experience" value="8 years" />
+        <TextareaField label="What are you best at?" placeholder="e.g. commercial wiring, panel installs..." />
+        <TextareaField label="What sets you apart?" placeholder="e.g. licensed in GA and TN..." />
+        <PrimaryButton>Next</PrimaryButton>
+      </>,
+      <SharedJobsScreen key="jobs" withProgressDots={{ total: 4, filled: 4 }} />,
+    ],
+  },
+];
+
+// One flow in one phone. It walks itself through when nobody's touching it, and
+// a tap steps it on. The screens slide in from the right, like the real thing.
+function FlowPhone({ flow }: { flow: Flow }) {
+  const [at, setAt] = useState(0);
+  const [touched, setTouched] = useState(0);
+  const box = useRef<HTMLDivElement>(null);
+  const [seen, setSeen] = useState(false);
+  const last = flow.screens.length - 1;
+
+  useEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    const watch = new IntersectionObserver(([e]) => setSeen(e.isIntersecting), { threshold: 0.4 });
+    watch.observe(el);
+    return () => watch.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (!seen || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const wait = touched && Date.now() - touched < AWAY ? AWAY - (Date.now() - touched) : at === last ? STEP * 1.6 : STEP;
+    const timer = setTimeout(() => setAt((n) => (n >= last ? 0 : n + 1)), wait);
+    return () => clearTimeout(timer);
+  }, [at, seen, touched, last]);
+
+  const tap = () => {
+    setTouched(Date.now());
+    setAt((n) => (n >= last ? 0 : n + 1));
+  };
+
+  return (
+    <figure className="m-0 flex w-full max-w-[340px] flex-col">
+      <figcaption className="mb-20 text-small">
+        <span className="block font-bold text-text-primary">{flow.name}</span>
+        <span className="block text-text-muted">{flow.says}</span>
+      </figcaption>
+      <div ref={box}>
+        <ResponsivePhone>
+          <div role="button" tabIndex={0} onClick={tap} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); tap(); } }} className="block cursor-pointer text-left" aria-label={`${flow.name}: screen ${at + 1} of ${last + 1}. Tap for the next screen.`}>
+            <PhoneFrame>
+              <div style={{ position: "absolute", inset: 0, overflow: "hidden", background: "white", ...fontStack }}>
+                {flow.screens.map((screen, i) => (
+                  <div
+                    key={i}
+                    aria-hidden={i !== at}
+                    style={{
+                      position: "absolute",
+                      left: 0,
+                      top: 0,
+                      width: SMALL,
+                      height: 780 / SIZE,
+                      transform: `translateX(${(i - at) * 410}px) scale(${SIZE})`,
+                      transformOrigin: "0 0",
+                      transition: "transform .45s cubic-bezier(.3,.7,.3,1)",
+                      background: "white",
+                    }}
+                  >
+                    <StatusBar />
+                    <div style={{ padding: "16px 12px 10px", display: "flex", flexDirection: "column" }}>{screen}</div>
+                  </div>
+                ))}
+              </div>
+            </PhoneFrame>
+          </div>
+        </ResponsivePhone>
+      </div>
+      <div className="mt-15 flex items-center justify-center gap-10 text-small text-text-muted" aria-hidden="true">
+        {flow.screens.map((_, i) => (
+          <span key={i} className={i === at ? "h-[8px] w-[20px] rounded-full bg-text-primary transition-all" : "h-[8px] w-[8px] rounded-full bg-text-primary opacity-25 transition-all"} />
+        ))}
+        <span className="ml-5 tabular-nums">{at + 1} of {last + 1}</span>
+      </div>
+      <p className="mt-20 text-small text-text-muted">
+        <span className="block"><strong className="text-text-primary">Risk:</strong> {flow.risk}</span>
+        <span className="mt-5 block"><strong className="text-text-primary">Benefit:</strong> {flow.benefit}</span>
+      </p>
+    </figure>
+  );
+}
+
 export function OnboardingWireframes() {
   return (
-    <section style={{ margin: "2.5rem 0", ...fontStack }} className="lg:pb-120">
-      <div className="lg:scale-[1.1] lg:origin-top-left">
-        <div className="mb-20 font-sans text-eyebrow uppercase text-text-secondary">
-          Early competing prototypes — onboarding flow
+    <section className="my-40">
+      <div className="mb-20 text-eyebrow uppercase text-text-secondary">Early competing prototypes: onboarding</div>
+      <div className="cutout px-20 pt-80 pb-40 md:px-40 md:pt-100 md:pb-50">
+        <InteractiveCue hint="Tap a phone to step through" />
+        <div className="relative flex flex-col items-center gap-60 md:flex-row md:items-start md:justify-center md:gap-60">
+          {FLOWS.map((flow) => <FlowPhone key={flow.name} flow={flow} />)}
         </div>
-
-        <div className="flex flex-col gap-50">
-        {/* Proto A — Ultra-short */}
-        <div>
-          <ColumnLabel title="A — Ultra-short" descriptor="One screen to collect everything. Fastest path to jobs." />
-
-          <div className="flex flex-col items-center gap-1 md:flex-row md:items-center md:justify-start md:gap-2 md:gap-x-3">
-            <PhoneWithCounter counter="Screen 1 of 2">
-              <ScreenHeader title="Get started" subtext="Tell us a bit about yourself." />
-              <InputField label="Email" placeholder="you@example.com" />
-              <InputField label="Password" placeholder="••••••••" />
-              <TextareaField label="What are you good at?" placeholder="e.g. electrical wiring, HVAC install..." />
-              <InputField label="Where are you based?" value="Marietta, GA" />
-              <PrimaryButton>Find jobs →</PrimaryButton>
-            </PhoneWithCounter>
-
-            <FlowArrow />
-
-            <PhoneWithCounter counter="Screen 2 of 2 — shared">
-              <SharedJobsScreen />
-            </PhoneWithCounter>
-          </div>
-
-          <Caption>
-            <span style={{ display: "block" }}>
-              <strong>Risk:</strong> results may feel generic without detailed profile data.
-            </span>
-            <span style={{ display: "block", marginTop: "8px" }}>
-              <strong>Benefit:</strong> near-zero drop-off before the candidate sees value.
-            </span>
-          </Caption>
-        </div>
-
-        {/* Proto B — Standard */}
-        <div>
-          <ColumnLabel title="B — Standard" descriptor="Four focused screens. Builds a stronger profile before results." />
-
-          <div className="flex flex-col items-center gap-1 md:flex-row md:items-center md:justify-start md:gap-2 md:gap-x-3">
-            <PhoneWithCounter counter="Screen 1 of 4">
-              <ProgressDots total={4} filled={1} />
-              <ScreenHeader title="Create your account" subtext="Step 1 of 3 before you see jobs." />
-              <InputField label="Email" placeholder="you@example.com" />
-              <InputField label="Password" placeholder="••••••••" />
-              <PrimaryButton>Next</PrimaryButton>
-            </PhoneWithCounter>
-
-            <FlowArrow />
-
-            <PhoneWithCounter counter="Screen 2 of 4">
-              <ProgressDots total={4} filled={2} />
-              <ScreenHeader title="What's your trade?" subtext="Select all that apply." />
-              <Checkbox label="Electrician" checked />
-              <Checkbox label="Plumber" />
-              <Checkbox label="HVAC" />
-              <Checkbox label="Carpentry" />
-              <Checkbox label="General Labor" />
-              <Checkbox label="+ 18 more" muted />
-              <PrimaryButton>Next</PrimaryButton>
-            </PhoneWithCounter>
-
-            <FlowArrow />
-
-            <PhoneWithCounter counter="Screen 3 of 4">
-              <ProgressDots total={4} filled={3} />
-              <ScreenHeader title="Tell us about your electrical work" subtext="Helps match you to the right jobs." />
-              <InputField label="Years of experience" value="8 years" />
-              <TextareaField label="What are you best at?" placeholder="e.g. commercial wiring, panel installs..." />
-              <TextareaField label="What sets you apart?" placeholder="e.g. licensed in GA and TN..." />
-              <PrimaryButton>Next</PrimaryButton>
-            </PhoneWithCounter>
-
-            <FlowArrow />
-
-            <PhoneWithCounter counter="Screen 4 of 4 — shared">
-              <SharedJobsScreen withProgressDots={{ total: 4, filled: 4 }} />
-            </PhoneWithCounter>
-          </div>
-
-          <Caption>
-            <span style={{ display: "block" }}>
-              <strong>Risk:</strong> higher drop-off before results.
-            </span>
-            <span style={{ display: "block", marginTop: "8px" }}>
-              <strong>Benefit:</strong> richer profile from day one, better job matching quality.
-            </span>
-          </Caption>
-        </div>
-      </div>
       </div>
     </section>
   );

@@ -123,8 +123,9 @@
   --hero-below: 200px; /* space before the next section */
   --desk-toys: 1; /* coffee you can drink, a hand that draws: 1 or 0 */
   --section-title-gap: 30px; /* from a section title (CASE STUDIES, WALKTHROUGHS) to the first thing you see under it */
-  --didnt-ship: redacted; /* Home Depot, what didn't ship: hood, redacted or plain */
+  --didnt-ship: concepts; /* Home Depot, what didn't ship: concepts, hood, redacted or plain */
   --interactive-cue: pill; /* on anything you can play with: pill, ink, pulse (the old ring) or none */
+  --sketches: row; /* sketch sets on case pages: row (side by side) or carousel */
   --at-data: rebuilt; /* Autotrader, what the data told us: rebuilt, marked or video */
   --desk-pile: 0; /* finished drawings: 0 slide off the page, 1 pile above the greeting */
   --card-color: 0; /* project color on case study cards: 0 gray, 1 soft glow, 2 solid */
@@ -704,3 +705,19 @@ body {
 .interactive-cue-hint { color: var(--color-text-muted); }
 .interactive-cue-used { opacity: 0; translate: 0 -6px; }
 @media (min-width: 768px) { .interactive-cue { top: 30px; left: 30px; } }
+
+/* Home Depot, what didn't ship: the story card over a blurred page */
+.years-story {
+  margin: auto;
+  padding: 20px;
+  border: 0;
+  background: transparent;
+  max-width: 100%;
+  overflow: visible;
+}
+.years-story::backdrop {
+  background: color-mix(in srgb, var(--color-text-primary) 25%, transparent);
+  backdrop-filter: blur(10px);
+}
+.years-story[open] { animation: years-story-in 0.35s cubic-bezier(0.3, 0.7, 0.3, 1); }
+@keyframes years-story-in { from { opacity: 0; translate: 0 16px; } }

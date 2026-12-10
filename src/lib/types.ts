@@ -31,6 +31,8 @@ export interface CaseStudySection {
     selected?: boolean;
     caption?: { label: string; body: string };
   }[];
+  // Show the carousel's pictures side by side in a row instead (Tweak can switch back)
+  imageRow?: boolean;
   // "cover" (default) fills the slot and may crop; "contain" fits the
   // entire image with background padding so nothing is cropped.
   imageCarouselFit?: "cover" | "contain";

@@ -13,6 +13,7 @@ const ROOT = process.env.DS_ROOT ?? process.cwd();
 const EXEMPT = [
   "src/components/homedepot/ApplyFlowPrototype",
   "src/components/homedepot/ProfileBuilderPrototype",
+  "src/components/homedepot/ConceptScreens",
   "src/components/homedepot/OnboardingWireframes",
   "src/components/yonas-media/YonasMvpTable",
   "src/components/yonas-media/reel/",

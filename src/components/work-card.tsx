@@ -7,6 +7,7 @@ import { clsx } from "clsx";
 import type { CaseStudy, BentoMediaItem } from "@/lib/types";
 import { Outcomes } from "./outcomes";
 import { InteractiveCue } from "./interactive-cue";
+import { PhoneFrame, ResponsivePhone } from "./phone-frame";
 import { DeviceFrame } from "./device-frame";
 import { LazyVideo } from "./lazy-video";
 import { PlaceholderImage } from "./placeholder-image";
@@ -78,8 +79,6 @@ const detailMap: Record<string, React.ComponentType> = {
 
 const PHONE_FRAMED_COMPONENTS = new Set(["apply-flow", "profile-builder", "ai-profile"]);
 
-const PHONE_W = 428 + 12; // the phone, plus its rim
-const PHONE_H = 780 + 38 + 12;
 
 const CARDLYTICS_ORIGINAL: BentoMediaItem[] = [
   { type: "video", src: "/videos/CDLX-TQ-animation.mov", alt: "The validation tool", scale: 0.83, translateY: -55 },
@@ -106,53 +105,6 @@ interface WorkCardProps {
 
 // The live prototypes are built at 390 × 780; the phone is sized so its screen is exactly
 // that (bezel 3.2% of the phone's width on each side).
-function PhoneFrame({ children }: { children: React.ReactNode }) {
-  return (
-    <DeviceFrame kind="phone" island width={428}>
-      <div className="relative bg-bg-primary" style={{ width: 390, height: 780 }}>{children}</div>
-    </DeviceFrame>
-  );
-}
-
-function ResponsivePhone({ children }: { children: React.ReactNode }) {
-  const containerRef = useRef<HTMLDivElement>(null);
-  const [scale, setScale] = useState(1);
-
-  useEffect(() => {
-    const el = containerRef.current;
-    if (!el) return;
-    const measure = () => {
-      const available = el.clientWidth;
-      setScale(Math.min(1, available / PHONE_W));
-    };
-    measure();
-    const observer = new ResizeObserver(measure);
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, []);
-
-  return (
-    <div ref={containerRef} className="w-full flex justify-center">
-      <div
-        style={{
-          width: Math.round(PHONE_W * scale),
-          height: Math.round(PHONE_H * scale),
-        }}
-      >
-        <div
-          className="origin-top-left"
-          style={{
-            width: PHONE_W,
-            height: PHONE_H,
-            transform: scale < 1 ? `scale(${scale})` : undefined,
-          }}
-        >
-          {children}
-        </div>
-      </div>
-    </div>
-  );
-}
 
 function DelayedVideo({ media, className, style }: { media: BentoMediaItem; className?: string; style?: React.CSSProperties }) {
   const videoRef = useRef<HTMLVideoElement>(null);

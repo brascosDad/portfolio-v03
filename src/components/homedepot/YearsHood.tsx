@@ -1,7 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { CaseHood } from "../case-hood";
+import { InteractiveCue } from "../interactive-cue";
+import { PhoneFrame, ResponsivePhone } from "../phone-frame";
+import { ConceptScreen } from "./ConceptScreens";
 import { useChoice } from "@/lib/use-choice";
 
 // Made-up people. The decision is real.
@@ -79,11 +82,80 @@ function Answer({ picked, shown = true }: { picked: string; shown?: boolean }) {
   );
 }
 
-// Three ways to show it, chosen in Tweak: the hood, a redacted file, or plain
+const CONCEPTS = [
+  { id: "a", name: "A. One number", says: "Total years, for the whole person.", perTrade: false },
+  { id: "b", name: "B. Years per trade", says: "How long they've done each kind of work.", perTrade: true },
+];
+
+// You pick the screen that would help you hire. Then the page steps back and the
+// story comes forward: which one I designed, why it didn't ship, and what did.
+function Concepts() {
+  const [chose, setChose] = useState("");
+  const dialog = useRef<HTMLDialogElement>(null);
+
+  useEffect(() => {
+    const d = dialog.current;
+    if (!d) return;
+    if (chose && !d.open) d.showModal();
+    if (!chose && d.open) d.close();
+  }, [chose]);
+
+  return (
+    <div className="cutout px-20 pt-80 pb-40 md:px-40 md:pt-100 md:pb-50">
+      <InteractiveCue hint="Pick the screen that helps you hire" />
+      <h4 className="relative text-h2 text-text-primary">You need an electrician. Which screen helps you choose?</h4>
+      <p className="relative mt-10 text-body text-text-muted">Same two people on both. Tap them, then pick a screen.</p>
+      <div className="relative mt-40 flex flex-col items-center gap-60 md:flex-row md:items-start md:justify-center">
+        {CONCEPTS.map((c) => (
+          <figure key={c.id} className="m-0 flex w-full max-w-[340px] flex-col">
+            <figcaption className="mb-20 text-small">
+              <span className="block font-bold text-text-primary">{c.name}</span>
+              <span className="block text-text-muted">{c.says}</span>
+            </figcaption>
+            <ResponsivePhone>
+              <PhoneFrame><ConceptScreen perTrade={c.perTrade} /></PhoneFrame>
+            </ResponsivePhone>
+            <button type="button" onClick={() => setChose(c.id)} className="mt-30 cursor-pointer rounded-sm bg-text-primary px-20 py-15 text-body font-bold text-bg-primary transition-transform hover:-translate-y-[2px]">
+              This one helps me pick
+            </button>
+          </figure>
+        ))}
+      </div>
+
+      <dialog ref={dialog} className="years-story" onClose={() => setChose("")} aria-labelledby="years-story-title">
+        <div className="raised max-w-[640px] p-30 md:p-50">
+          <p className="text-eyebrow uppercase text-text-secondary">{chose === "b" ? "You picked B" : "You picked A"}</p>
+          <h4 id="years-story-title" className="mt-10 text-h2 text-text-primary">
+            {chose === "b" ? "So did I. B is what I designed." : "A is what shipped. I designed B."}
+          </h4>
+          <p className="mt-15 text-body text-text-muted">
+            Sam and Alex both have ten years. Sam has nine of them as an electrician. Alex has six months, and mostly paints.
+          </p>
+          <dl className="mt-30 grid gap-20 md:grid-cols-3 md:gap-30">
+            {NOTES.map(({ title, body }) => (
+              <div key={title}>
+                <dt className="text-small font-bold text-text-primary">{title}</dt>
+                <dd className="mt-5 text-small text-text-muted">{body}</dd>
+              </div>
+            ))}
+          </dl>
+          <button type="button" autoFocus onClick={() => setChose("")} className="mt-40 cursor-pointer text-body font-bold text-accent">
+            Back to the case study
+          </button>
+        </div>
+      </dialog>
+    </div>
+  );
+}
+
+// Four ways to show it, chosen in Tweak: pick a concept (default), the hood, a redacted
+// file, or plain
 export function YearsHood() {
   const [picked, setPicked] = useState("");
   const [open, setOpen] = useState(false);
-  const how = useChoice("--didnt-ship", "redacted");
+  const how = useChoice("--didnt-ship", "concepts");
+
+  if (how === "concepts") return <Concepts />;
 
   if (how === "plain") {
     return (

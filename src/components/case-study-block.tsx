@@ -6,6 +6,8 @@ import type { CaseStudySection } from "@/lib/types";
 import { PlaceholderImage } from "./placeholder-image";
 import { Lightbox } from "./lightbox";
 import { AutoCarousel } from "./auto-carousel";
+import { Caption } from "./caption";
+import { useChoice } from "@/lib/use-choice";
 
 // Renders body copy with minimal inline markup support. Splits on
 // <em>…</em> tokens and produces real <em> elements so prose like
@@ -74,6 +76,8 @@ export function CaseStudyBlock({ section, index }: CaseStudyBlockProps) {
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [lightboxSrc, setLightboxSrc] = useState<{ src: string; alt: string } | null>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
+  // Sketches side by side in a row (default), or the old crossfade carousel
+  const sketchRow = useChoice("--sketches", "row") === "row";
 
   const handleEnded = useCallback(() => {
     if (videoRef.current) {
@@ -102,29 +106,27 @@ export function CaseStudyBlock({ section, index }: CaseStudyBlockProps) {
         <h3 className="text-h2 text-text-primary">
           {section.heading}
         </h3>
-        <div className={`mt-15 ${maxWidthClass}`}>
-          <p className="text-body text-text-muted">
-            {renderBody(section.body)}
-          </p>
-          {(() => {
-            const inline = section.inlineComponent;
-            const InlineComponent = inline ? inlineComponentMap[inline.id] : undefined;
-            const paragraphs = section.bodyExtra ? section.bodyExtra.split(/\n\n+/) : [];
-            return (
-              <>
-                {InlineComponent && inline?.afterParagraph === 0 && <InlineComponent />}
-                {paragraphs.map((para, i) => (
-                  <Fragment key={i}>
-                    <p className="mt-15 text-body text-text-muted">
-                      {renderBody(para)}
-                    </p>
-                    {InlineComponent && inline?.afterParagraph === i + 1 && <InlineComponent />}
-                  </Fragment>
-                ))}
-              </>
-            );
-          })()}
-        </div>
+        {/* Paragraphs keep their measure; a piece set between them runs the full width */}
+        {(() => {
+          const inline = section.inlineComponent;
+          const InlineComponent = inline ? inlineComponentMap[inline.id] : undefined;
+          const paragraphs = [section.body, ...(section.bodyExtra ? section.bodyExtra.split(/\n\n+/) : [])];
+          const cut = InlineComponent && inline ? Math.min(inline.afterParagraph + 1, paragraphs.length) : paragraphs.length;
+          const text = (list: string[], first: boolean) => list.length > 0 && (
+            <div className={`${first ? "mt-15" : ""} ${maxWidthClass}`}>
+              {list.map((para, i) => (
+                <p key={i} className={`${i ? "mt-15 " : ""}text-body text-text-muted`}>{renderBody(para)}</p>
+              ))}
+            </div>
+          );
+          return (
+            <>
+              {text(paragraphs.slice(0, cut), true)}
+              {InlineComponent && <InlineComponent />}
+              {text(paragraphs.slice(cut), false)}
+            </>
+          );
+        })()}
         {section.gateBlock && (
           <div className="mt-40 cutout p-20 md:p-30 flex items-start gap-15">
             <svg className="w-[20px] h-[20px] text-text-muted flex-shrink-0 mt-0" viewBox="0 0 16 16" fill="none">
@@ -241,6 +243,23 @@ export function CaseStudyBlock({ section, index }: CaseStudyBlockProps) {
           >
             <source src={section.videoSrc} />
           </video>
+        </div>
+      );
+    }
+
+    // Sketches side by side, each in its own cutout, its caption under it
+    if (section.imageCarousel && section.imageCarousel.length > 0 && section.imageRow && sketchRow) {
+      return (
+        <div className="grid grid-cols-1 gap-30 md:grid-cols-3 md:gap-20">
+          {section.imageCarousel.map((img) => (
+            <figure key={img.src} className="m-0">
+              <button type="button" className="cutout block w-full cursor-zoom-in p-15" onClick={() => { setLightboxSrc({ src: img.src, alt: img.alt }); setLightboxOpen(true); }}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={img.src} alt={img.alt} loading="lazy" className="relative aspect-[4/5] w-full object-contain mix-blend-multiply" />
+              </button>
+              {img.caption && <Caption className="mt-15" label={img.caption.label}>{img.caption.body}</Caption>}
+            </figure>
+          ))}
         </div>
       );
     }

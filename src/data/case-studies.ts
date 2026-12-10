@@ -58,7 +58,7 @@ export const caseStudies: CaseStudy[] = [
       },
       {
         heading: "What Didn\u2019t Ship",
-        body: "One thing we tested never made it into the product. Pick someone, or pull the handle.",
+        body: "One thing we tested never made it into the product.",
         customComponent: "years-hood",
       },
     ],
@@ -114,6 +114,7 @@ export const caseStudies: CaseStudy[] = [
       {
         heading: "Built Around How They Think",
         body: "Ben thinks in dates, so the date comes first. Kylie kept retyping venues, so one search fills them in.",
+        imageRow: true,
         imageCarousel: [
           {
             src: "/images/yonas-media/sketch-calendar-first.png",
