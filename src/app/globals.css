@@ -124,6 +124,7 @@
   --desk-toys: 1; /* coffee you can drink, a hand that draws: 1 or 0 */
   --section-title-gap: 20px; /* from a section title (CASE STUDIES, WALKTHROUGHS) to what's under it */
   --didnt-ship: redacted; /* Home Depot, what didn't ship: hood, redacted or plain */
+  --at-data: rebuilt; /* Autotrader, what the data told us: rebuilt, marked or video */
   --desk-pile: 0; /* finished drawings: 0 slide off the page, 1 pile above the greeting */
   --card-color: 0; /* project color on case study cards: 0 gray, 1 soft glow, 2 solid */
   --texture: none; /* on the gray: none, or a file in public/textures */

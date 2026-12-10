@@ -27,6 +27,7 @@ function renderBody(text: string) {
 }
 
 const FilterTileSpec = dynamic(() => import("./autotrader/FilterTileSpec").then((m) => m.FilterTileSpec));
+const FilterScroll = dynamic(() => import("./autotrader/FilterScroll").then((m) => m.FilterScroll));
 const CompetitiveGrid = dynamic(
   () => import("./homedepot/CompetitiveGrid").then((m) => m.CompetitiveGrid),
 );
@@ -213,6 +214,15 @@ export function CaseStudyBlock({ section, index }: CaseStudyBlockProps) {
               />
             </div>
           )}
+        </div>
+      );
+    }
+
+    // A prototype rebuilt in code from its video
+    if (section.videoRebuild === "filter-scroll") {
+      return (
+        <div className="cutout flex items-center justify-center px-20 py-30 md:py-40">
+          <FilterScroll video={section.videoSrc} />
         </div>
       );
     }

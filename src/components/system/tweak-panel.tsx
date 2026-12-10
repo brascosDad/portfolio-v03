@@ -35,6 +35,7 @@ const CHOICES = [
   { title: "Card: company and years weight", token: "--card-meta-weight", options: { Regular: "400", Bold: "700" } },
   { title: "Card: space between company and years", token: "--card-meta-space", options: { Tight: "0.25em", Normal: "0.4em", Wide: "1em" } },
   { title: "Home Depot: what didn’t ship", token: "--didnt-ship", options: { Redacted: "redacted", Plain: "plain", Hood: "hood" } },
+  { title: "Autotrader: what the data told us", token: "--at-data", options: { Rebuilt: "rebuilt", "Rebuilt, make and model marked": "marked", "Old video": "video" } },
   { title: "Case study backgrounds", token: "--card-color", options: { Gray: "0", "Soft glow": "1", "Solid color": "2" } },
   { title: "Designer and builds", token: "--word-toys", options: { "Underlined by hand": "2", Plain: "0", "Typefaces and blocks": "1" } },
   { title: "Finished drawings", token: "--desk-pile", options: { "Slide off": "0", "Pile up": "1" } },

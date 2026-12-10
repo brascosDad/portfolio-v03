@@ -371,6 +371,7 @@ export const caseStudies: CaseStudy[] = [
         body: "People who picked a make and a model were the most likely to convert. But the filters that worked were buried.",
         imageLabel: "Analytics / search results page with filter UI",
         videoSrc: "/videos/AT-filter-scroll.mov",
+        videoRebuild: "filter-scroll",
       },
       {
         heading: "Two Directions",

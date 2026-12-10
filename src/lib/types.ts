@@ -20,6 +20,8 @@ export interface CaseStudySection {
   imageLabel?: string;
   imageSrc?: string;
   videoSrc?: string;
+  // A prototype rebuilt in code from the video; the Tweak panel can still show the video
+  videoRebuild?: "filter-scroll";
   quotes?: string[];
   portraitSrc?: string;
   images?: { src: string; label: string }[];
