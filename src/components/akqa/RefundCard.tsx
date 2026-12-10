@@ -15,26 +15,31 @@ const PARTS = [
   { name: "Comfort+ seat", amount: 45 },
 ];
 const EACH = PARTS.reduce((a, p) => a + p.amount, 0); // 515.60
-const LOOP = 8.4;
-const T = { remove: 0.9, parts: 1.6, gap: 0.55, count: 0.7, total: 3.6, card: 4.6, fadeOut: 7.8 };
+const LOOP = 10.4;
+const T = { remove: 0.9, parts: 1.6, gap: 0.55, count: 0.7, total: 3.6, landed: 4.5, sheet: 5.3, fadeOut: 9.8 };
 
 const money = (n: number) => `$${n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 const ease = (x: number) => 1 - (1 - x) ** 3;
 
 export function RefundCard() {
-  const [ref, t] = useClock(LOOP, 6.5);
+  const [ref, t] = useClock(LOOP, 7.5);
   const fade = t < 0.3 ? span(t, 0, 0.3) : 1 - span(t, T.fadeOut, LOOP - 0.1);
   const gone = ease(span(t, T.remove, T.remove + 0.45));
   const back = PARTS.map((p, i) => p.amount * ease(span(t, T.parts + i * T.gap, T.parts + i * T.gap + T.count)));
   const refund = back.reduce((a, b) => a + b, 0);
   const trip = EACH * 3 - EACH * ease(span(t, T.total, T.total + 0.9));
   const box: React.CSSProperties = { background: C.card, borderRadius: 18, padding: 22, boxShadow: "0 1px 2px rgba(0,0,0,.06)" };
+  // When it's all counted, the refund lands: a small drop and settle
+  const l = span(t, T.landed, T.landed + 0.45);
+  const land = l > 0 && l < 1 ? Math.sin(l * Math.PI) * (1 - l) * 1.6 : 0;
+  // Then a sheet rises inside the card: where the money went
+  const sheet = 1 - (1 - span(t, T.sheet, T.sheet + 0.5)) ** 3;
   return (
     <div
       ref={ref}
       role="img"
-      aria-label={`Removing John Smith from the trip refunds ${money(EACH)}: fare, taxes and fees, and his Comfort+ seat. The trip total drops from ${money(EACH * 3)} to ${money(EACH * 2)}.`}
-      style={{ ...box, width: 320, maxWidth: "100%", fontFamily: C.font, color: C.text, opacity: fade }}
+      aria-label={`Removing John Smith from the trip refunds ${money(EACH)}: fare, taxes and fees, and his Comfort+ seat, to the Mastercard ending in 1234. The trip total drops from ${money(EACH * 3)} to ${money(EACH * 2)}.`}
+      style={{ ...box, position: "relative", overflow: "hidden", width: 320, maxWidth: "100%", minHeight: 430, boxSizing: "border-box", fontFamily: C.font, color: C.text, opacity: fade }}
     >
       <div style={{ fontSize: 14, fontWeight: 600, color: C.soft }}>DL00457 · ATL to JFK</div>
       {/* Who's on the booking. John leaves. */}
@@ -42,10 +47,10 @@ export function RefundCard() {
         {PEOPLE.map(([name, seat], i) => {
           const leaving = i === 0;
           return (
-            <div key={name} style={{ height: leaving ? 32 * (1 - gone) : 32, opacity: leaving ? 1 - gone : 1, overflow: "hidden", marginBottom: leaving ? -6 * gone : 0 }}>
-              <div style={{ height: 32, borderRadius: 6, background: C.lavender, display: "flex", alignItems: "center", justifyContent: "space-between", padding: "0 12px", fontSize: 14 }}>
+            <div key={name} style={{ height: 32, opacity: leaving ? 1 - gone * 0.65 : 1, transform: leaving ? `translateX(${gone * 8}px)` : "none" }}>
+              <div style={{ height: 32, borderRadius: 6, background: leaving && gone > 0.5 ? "#f4f4f6" : C.lavender, display: "flex", alignItems: "center", justifyContent: "space-between", padding: "0 12px", fontSize: 14, transition: "background .3s" }}>
                 <span style={{ textDecoration: leaving && t >= T.remove - 0.3 ? "line-through" : "none" }}>{name}</span>
-                <span style={{ color: C.soft }}>{seat}</span>
+                <span style={{ color: C.soft }}>{leaving && gone > 0.5 ? "Removed" : seat}</span>
               </div>
             </div>
           );
@@ -66,25 +71,22 @@ export function RefundCard() {
       </div>
       <div style={{ marginTop: 12, paddingTop: 12, borderTop: `1px solid ${C.line}`, display: "flex", justifyContent: "space-between", alignItems: "baseline" }}>
         <b style={{ fontSize: 15 }}>Refund</b>
-        <b style={{ fontSize: 22, color: C.green, fontVariantNumeric: "tabular-nums" }}>{money(refund)}</b>
+        <b style={{ fontSize: 22, color: C.green, fontVariantNumeric: "tabular-nums", display: "inline-block", transform: `translateY(${land * 5}px) scale(${1 + land * 0.06})`, transformOrigin: "100% 100%" }}>{money(refund)}</b>
       </div>
       <div style={{ marginTop: 6, display: "flex", justifyContent: "space-between", fontSize: 14, color: C.soft }}>
         <span>Trip total, {t >= T.total ? "2 travelers" : "3 travelers"}</span>
         <span style={{ fontVariantNumeric: "tabular-nums" }}>{money(trip)}</span>
       </div>
-      <div style={{ marginTop: 14, fontSize: 13, color: C.soft, opacity: span(t, T.card, T.card + 0.4) }}>
-        To the card he paid with, in 5 to 7 days
+      {/* The sheet: where it went */}
+      <div style={{ position: "absolute", left: 0, right: 0, bottom: 0, padding: "18px 22px 22px", background: "#f6f5fd", borderTop: `1px solid ${C.line}`, borderRadius: "16px 16px 0 0", transform: `translateY(${(1 - sheet) * 110}%)`, display: "flex", gap: 12, alignItems: "flex-start" }}>
+        <span style={{ flexShrink: 0, width: 28, height: 28, borderRadius: 14, background: C.green, display: "grid", placeItems: "center" }}>
+          <svg width="14" height="14" viewBox="0 0 12 12" aria-hidden><path d="m2.5 6.2 2.3 2.3 4.7-5" stroke="#fff" strokeWidth="1.8" fill="none" strokeLinecap="round" /></svg>
+        </span>
+        <span style={{ fontSize: 14, lineHeight: 1.45 }}>
+          <b style={{ display: "block", fontSize: 15 }}>{money(EACH)} refunded</b>
+          <span style={{ color: C.soft }}>To Mastercard ending in 1234. Back on his statement in 5 to 7 days.</span>
+        </span>
       </div>
-    </div>
-  );
-}
-
-// The two close-ups side by side under the agent desktop
-export function AkqaDetails({ miles }: { miles: React.ReactNode }) {
-  return (
-    <div style={{ display: "flex", flexWrap: "wrap", gap: 30, alignItems: "center", justifyContent: "center" }}>
-      {miles}
-      <RefundCard />
     </div>
   );
 }

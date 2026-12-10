@@ -74,14 +74,18 @@ export function VenueSearch() {
           {FIELDS.map(([name, value], i) => {
             const k = t - FILL(i);
             const on = k >= 0;
-            // Light yellow says "this field just changed": up fast, held 2 seconds, then
-            // back to its plain white default, now with a value in it
-            const changed = !on ? 0 : k < 0.15 ? k / 0.15 : k < 2.15 ? 1 : Math.max(0, 1 - (k - 2.15) / 0.6);
-            const wash = `rgba(252, 212, 0, ${(0.42 * changed).toFixed(3)})`;
+            // Light yellow says "this field just changed". It holds, then all three set
+            // together like the sun going down: the yellow sinks from the top of each field
+            // and is gone, leaving the plain white field with its value.
+            const SET = FILL(FIELDS.length - 1) + 2; // two seconds after the last one lands
+            const up = on ? Math.min(1, k / 0.15) : 0;
+            const sink = span(t, SET, SET + 1.1); // 0 to 1 as the yellow sinks out
+            const line = -30 + sink * 130; // where the top of the yellow is, in % down the field
+            const wash = `linear-gradient(to bottom, rgba(252, 212, 0, 0) ${line}%, rgba(252, 212, 0, ${(0.42 * up).toFixed(3)}) ${line + 30}%)`;
             return (
               <div key={name}>
                 <div style={label}>{name}</div>
-                <div style={{ marginTop: 8, height: 46, overflow: "hidden", position: "relative", background: `linear-gradient(${wash}, ${wash}), ${on ? COLORS.surfaceLowest : COLORS.surfaceLow}`, border: `1px solid ${COLORS.outlineVariant}`, padding: "11px 14px", fontSize: 16, fontWeight: 600, whiteSpace: "nowrap" }}>
+                <div style={{ marginTop: 8, height: 46, overflow: "hidden", position: "relative", background: `${wash}, ${on ? COLORS.surfaceLowest : COLORS.surfaceLow}`, border: `1px solid ${COLORS.outlineVariant}`, padding: "11px 14px", fontSize: 16, fontWeight: 600, whiteSpace: "nowrap" }}>
                   <span style={{ display: "inline-block", transform: `translateY(${on ? Math.max(0, 1 - k / 0.18) * 24 : 24}px)`, opacity: on ? 1 : 0 }}>{value}</span>
                 </div>
               </div>

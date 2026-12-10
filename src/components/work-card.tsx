@@ -34,9 +34,7 @@ const YonasPrototype = dynamic(
 const VenueSearch = dynamic(() => import("./yonas-media/reel/YonasDetails").then((m) => m.VenueSearch));
 const AccordSearch = dynamic(() => import("./autotrader/AccordSearch").then((m) => m.AccordSearch));
 const MilesCard = dynamic(() => import("./akqa/MilesCard").then((m) => m.MilesCard));
-const AkqaDetails = dynamic(() => import("./akqa/RefundCard").then((m) => m.AkqaDetails));
-// The miles, and the refund beside them
-const AkqaCloseUps = () => <AkqaDetails miles={<MilesCard />} />;
+const RefundCard = dynamic(() => import("./akqa/RefundCard").then((m) => m.RefundCard));
 const ValidationQueue = dynamic(() => import("./cardlytics/ValidationQueue").then((m) => m.ValidationQueue));
 const CancelFlow = dynamic(() => import("./akqa/CancelFlow").then((m) => m.CancelFlow));
 const TourDates = dynamic(() => import("./yonas-media/reel/YonasDetails").then((m) => m.TourDates));
@@ -94,7 +92,8 @@ const detailMap: Record<string, React.ComponentType> = {
   "venue-search": VenueSearch,
   "tour-dates": YonasDetail,
   "accord-search": AutotraderSearch,
-  "akqa-miles": AkqaCloseUps,
+  "akqa-miles": MilesCard,
+  "akqa-refund": RefundCard,
   "validation-queue": ValidationQueue,
   "cancel-flow": CancelFlow,
   "validation-tool": ValidationTool,
@@ -343,7 +342,7 @@ export function WorkCard({ study }: WorkCardProps) {
             className={clsx(
               "cutout px-20 py-20 md:px-40 md:py-30",
               media.length === 2 && "md:col-span-2",
-              layout === "hero-pair" ? "flex min-h-[430px] items-center justify-center" : media.length === 2 ? "flex items-center justify-center md:py-50" : "flex h-[350px] items-center justify-center md:h-[700px]",
+              layout === "hero-pair" ? "flex min-h-[430px] items-center justify-center" : media.length === 2 || (item.componentId && item.componentId in detailMap) ? "flex items-center justify-center py-30 md:py-50" : "flex h-[350px] items-center justify-center md:h-[700px]",
             )}
           >
             {item.color && <span className="grain" />}

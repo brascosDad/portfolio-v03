@@ -222,6 +222,7 @@ export const caseStudies: CaseStudy[] = [
     bentoMedia: [
       { type: "component", componentId: "cancel-flow", alt: "Cancel flow walkthrough", frame: "laptop" },
       { type: "component", componentId: "akqa-miles", alt: "Miles, counted up by kind" },
+      { type: "component", componentId: "akqa-refund", alt: "A refund worked out as a passenger comes off the trip" },
     ],
     sections: [
       {

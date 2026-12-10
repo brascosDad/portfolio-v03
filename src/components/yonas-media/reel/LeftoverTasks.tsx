@@ -64,15 +64,14 @@ export function TaskCard({ open, origin, done, hover, onOpen, onToggle, onHover,
         padding: 20 * k,
         border: "1px solid rgba(0, 0, 0, 0.07)",
         boxShadow: "0 1px 2px rgba(0, 0, 0, 0.05), 0 8px 20px -6px rgba(0, 0, 0, 0.10)",
-        minHeight: 140 * k,
-        height: open ? 162 * k : 140 * k,
-        transition: `height .45s ${ease}`,
+        height: 140 * k,
         cursor: interactive && !open ? "pointer" : "default",
         fontFamily: FONTS.body,
         color: COLORS.onSurface,
       }}
     >
-      {/* The ripple, lighter yellow, from where you clicked */}
+      {/* A ripple, like water: the paler yellow spreads with a soft edge, and a few rings
+          run out ahead of it, each fainter than the last. Closing, it ripples back. */}
       <span
         aria-hidden
         style={{
@@ -84,22 +83,41 @@ export function TaskCard({ open, origin, done, hover, onOpen, onToggle, onHover,
           marginLeft: -450 * k,
           marginTop: -450 * k,
           borderRadius: "50%",
-          background: PALE,
+          background: `radial-gradient(circle, ${PALE} 62%, rgba(255, 243, 184, 0.6) 66%, rgba(255, 243, 184, 0) 71%)`,
           transform: `scale(${open ? 1 : 0})`,
-          transition: `transform .6s ${ease}`,
+          transition: `transform ${open ? ".85s" : ".7s"} cubic-bezier(.25,.6,.3,1)`,
         }}
       />
+      {[0, 1, 2].map((n) => (
+        <span
+          key={`${open}-${n}`}
+          aria-hidden
+          className="task-ring"
+          style={{
+            position: "absolute",
+            left: `${origin[0] * 100}%`,
+            top: `${origin[1] * 100}%`,
+            width: 520 * k,
+            height: 520 * k,
+            marginLeft: -260 * k,
+            marginTop: -260 * k,
+            borderRadius: "50%",
+            border: `${(3 - n) * k}px solid ${open ? "rgba(255, 250, 225, 0.9)" : "rgba(252, 212, 0, 0.9)"}`,
+            animationDelay: `${n * 0.12}s`,
+          }}
+        />
+      ))}
       {/* The warning sign stays, quieter once it's been read */}
       <div aria-hidden style={{ position: "absolute", right: -18 * k, top: "50%", transform: `translateY(-50%) scale(${k})`, transformOrigin: "100% 50%", opacity: open ? 0.1 : 0.32, color: "#705d00", transition: "opacity .5s" }}>
         <svg width="90" height="90" viewBox="0 0 90 90" fill="none"><path d="M45 10L82 76H8L45 10Z" stroke="currentColor" strokeWidth="4" strokeLinejoin="round" /><path d="M45 38V54" stroke="currentColor" strokeWidth="4" strokeLinecap="round" /><circle cx="45" cy="64" r="3" fill="currentColor" /></svg>
       </div>
       {/* Closed: the title and the number, pushed off by the ripple */}
-      <div aria-hidden={open} style={{ position: "relative", transform: open ? `translate(${(0.5 - origin[0]) * 60 - 30}px, -46px)` : "none", opacity: open ? 0 : 1, transition: `transform .45s ${ease}, opacity .2s` }}>
+      <div aria-hidden={open} style={{ position: "relative", transform: open ? `translate(${(0.5 - origin[0]) * 60 - 30}px, -46px)` : "none", opacity: open ? 0 : 1, transition: `transform .45s ${ease} ${open ? "0s" : ".3s"}, opacity .25s ${open ? "0s" : ".4s"}` }}>
         <span style={{ display: "block", fontFamily: FONTS.display, fontSize: 10 * k, fontWeight: 500, letterSpacing: "0.12em", textTransform: "uppercase", color: COLORS.onSecondaryContainer, marginBottom: 8 * k }}>Leftover tasks</span>
         <span style={{ display: "block", fontFamily: FONTS.display, fontSize: 38 * k, fontWeight: 700, letterSpacing: "-0.02em", color: COLORS.onSecondaryContainer, lineHeight: 1 }}>{left}</span>
       </div>
       {/* Open: the tasks, each with when it's due */}
-      <div aria-hidden={!open} style={{ position: "absolute", left: 14 * k, right: 14 * k, top: 12 * k, opacity: open ? 1 : 0, transform: open ? "none" : "translateY(10px)", transition: `opacity .3s ${open ? ".45s" : "0s"}, transform .4s ${ease} ${open ? ".4s" : "0s"}`, pointerEvents: open ? "auto" : "none" }}>
+      <div aria-hidden={!open} style={{ position: "absolute", left: 14 * k, right: 14 * k, top: 12 * k, opacity: open ? 1 : 0, transform: open ? "none" : "translateY(10px)", transition: `opacity ${open ? ".3s" : ".15s"} ${open ? ".45s" : "0s"}, transform .4s ${ease} ${open ? ".4s" : "0s"}`, pointerEvents: open ? "auto" : "none" }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: `0 ${6 * k}px ${6 * k}px` }}>
           <span style={{ fontFamily: FONTS.display, fontSize: 10 * k, fontWeight: 600, letterSpacing: "0.12em", textTransform: "uppercase", color: COLORS.onSecondaryContainer }}>{left} left to do</span>
           {interactive && (
@@ -116,7 +134,7 @@ export function TaskCard({ open, origin, done, hover, onOpen, onToggle, onHover,
               key={task.id}
               onPointerEnter={() => onHover?.(task.id)}
               onPointerLeave={() => onHover?.(null)}
-              style={{ display: "flex", alignItems: "center", gap: 8 * k, padding: `${6 * k}px`, background: hovered ? "rgba(255, 255, 255, 0.7)" : "transparent", transition: "background .15s" }}
+              style={{ display: "flex", alignItems: "center", gap: 8 * k, padding: `${5 * k}px ${6 * k}px`, background: hovered ? "rgba(255, 255, 255, 0.7)" : "transparent", transition: "background .15s" }}
             >
               <button
                 type="button"
@@ -130,7 +148,7 @@ export function TaskCard({ open, origin, done, hover, onOpen, onToggle, onHover,
               </button>
               <span style={{ flex: 1, minWidth: 0, fontSize: 12 * k, lineHeight: 1.25, color: isDone ? COLORS.outline : COLORS.onSurface, textDecoration: isDone ? "line-through" : "none", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", transition: "color .2s" }}>{task.text}</span>
               <span style={{ flexShrink: 0, fontSize: 10.5 * k, fontWeight: task.soon && !isDone ? 700 : 500, color: task.soon && !isDone ? COLORS.urgencyRed : COLORS.onSurfaceVariant }}>
-                {hovered && !isDone ? "Mark done" : task.due}
+                {task.due}
               </span>
             </div>
           );
@@ -159,7 +177,7 @@ export function LeftoverTasks({ interactive }: { interactive: boolean }) {
       {...state}
       interactive={interactive}
       onOpen={(origin) => { poke(); setState((s) => ({ ...s, open: true, origin })); }}
-      onClose={() => setState({ open: false, origin: [0.5, 0.5], done: [], hover: null })}
+      onClose={() => setState((s) => ({ ...s, open: false, hover: null }))}
       onToggle={(id) => { poke(); setState((s) => ({ ...s, done: s.done.includes(id) ? s.done.filter((d) => d !== id) : [...s.done, id] })); }}
       onHover={(id) => { poke(); setState((s) => ({ ...s, hover: id })); }}
     />
@@ -169,7 +187,7 @@ export function LeftoverTasks({ interactive }: { interactive: boolean }) {
 // The close-up under the monitor plays it by itself: a click, the ripple, the list,
 // a hover, one marked done, and back.
 const LOOP = 11;
-const STEPS = { click: 1.2, hover: 3.4, mark: 4.6, close: 9.2 };
+const STEPS = { click: 1.2, marks: [3.0, 3.9, 4.8], leave: 5.6, close: 7.4 };
 
 function Cursor({ x, y, pressed }: { x: number; y: number; pressed: number }) {
   return (
@@ -183,19 +201,18 @@ function Cursor({ x, y, pressed }: { x: number; y: number; pressed: number }) {
 }
 
 export function LeftoverTasksDemo() {
-  const [ref, t] = useClock(LOOP, STEPS.mark + 1.5);
+  const [ref, t] = useClock(LOOP, 5.2);
   const open = t >= STEPS.click && t < STEPS.close;
-  const hover = t >= STEPS.hover && t < STEPS.close ? "fillmore" : null;
-  const done = t >= STEPS.mark && t < STEPS.close ? ["fillmore"] : [];
-  const pressed = [STEPS.click, STEPS.mark].reduce((p, c) => Math.max(p, t >= c && t < c + 0.28 ? 1 - (t - c) / 0.28 : 0), 0);
-  const at = t < STEPS.click - 0.5 ? { x: 80, y: 82 } : t < STEPS.hover - 0.5 ? { x: 30, y: 52 } : t < STEPS.close ? { x: 13, y: 33 } : { x: 80, y: 82 };
+  const done = TASKS.filter((_, i) => t >= STEPS.marks[i] && t < STEPS.close + 1).map((x) => x.id);
+  const next = STEPS.marks.findIndex((m) => t < m + 0.1);
+  const hover = open && t >= STEPS.click + 1 && t < STEPS.leave && next >= 0 ? TASKS[next].id : null;
+  const pressed = [STEPS.click, ...STEPS.marks].reduce((p, c) => Math.max(p, t >= c && t < c + 0.28 ? 1 - (t - c) / 0.28 : 0), 0);
+  // The checkboxes sit in a column on the left, one row apart
+  const at = t < STEPS.click - 0.5 ? { x: 80, y: 82 } : t < STEPS.click + 1 ? { x: 30, y: 52 } : t < STEPS.leave && next >= 0 ? { x: 9, y: 30 + next * 18.6 } : { x: 92, y: 96 };
   const fade = t < 0.3 ? span(t, 0, 0.3) : 1 - span(t, LOOP - 0.4, LOOP);
   return (
-    <div ref={ref} role="img" aria-label="Leftover tasks: click the count and the three tasks open with when they're due; one gets marked done" style={{ position: "relative", width: "100%", maxWidth: 440, margin: "0 auto", padding: 24, background: COLORS.bg, opacity: fade }}>
-      {/* Room for it open, so the cell never changes size */}
-      <div style={{ height: 162 * 1.3 }}>
-        <TaskCard open={open} origin={[0.3, 0.45]} done={done} hover={hover} big />
-      </div>
+    <div ref={ref} role="img" aria-label="Leftover tasks: click the count and the three tasks open with when they're due, each gets checked off, and it ripples back to the count" style={{ position: "relative", width: "100%", maxWidth: 400, margin: "0 auto", opacity: fade }}>
+      <TaskCard open={open} origin={open ? [0.3, 0.45] : [0.92, 0.96]} done={done} hover={hover} big />
       <Cursor x={at.x} y={at.y} pressed={pressed} />
     </div>
   );
