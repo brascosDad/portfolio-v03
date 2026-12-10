@@ -20,6 +20,8 @@ test.describe("home page", () => {
   test("the hood opens and shuts", async ({ page }, info) => {
     test.skip(info.project.name === "phone", "the hood doesn't open on phones yet");
     await page.goto("/", { waitUntil: "networkidle" });
+    const gl = await page.evaluate(() => !!(document.createElement("canvas").getContext("webgl2") || document.createElement("canvas").getContext("webgl")));
+    test.skip(!gl, "no 3D graphics on this machine; the hood can't build its engine bay");
     await page.getByRole("button", { name: "Open the hood", exact: true }).click();
     await expect(page.getByRole("button", { name: "Shut the hood", exact: true })).toHaveAttribute("aria-expanded", "true");
     await page.locator(".hood-shut").click();

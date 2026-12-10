@@ -3,7 +3,9 @@ import { defineConfig, devices } from "@playwright/test";
 // The site's regression tests. `npm test` builds nothing: run `npm run build` first,
 // or let CI do both. Locally, CHROME_PATH points at an installed Chrome when
 // Playwright's own browser isn't downloaded.
-const chrome = process.env.CHROME_PATH ? { launchOptions: { executablePath: process.env.CHROME_PATH } } : {};
+// Software 3D, so the hood's engine bay can build on machines with no graphics card
+const gl = ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"];
+const chrome = { launchOptions: { args: gl, ...(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {}) } };
 
 export default defineConfig({
   testDir: "tests",
