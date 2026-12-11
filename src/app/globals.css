@@ -133,6 +133,7 @@
   --sketches: row; /* sketch sets on case pages: row (side by side) or carousel */
   --at-data: rebuilt; /* Autotrader, what the data told us: rebuilt, marked or video */
   --desk-pile: 0; /* finished drawings: 0 slide off the page, 1 pile above the greeting */
+  --hero-bg: none; /* on the hero's gray: none, grid (a faint blueprint grid), marks (crop marks at the corners) or rings (the orange rings) */
   --card-color: 0; /* project color on case study cards: 0 gray, 1 soft glow, 2 solid */
   --texture: none; /* on the gray: none, or a file in public/textures */
   --texture-strength: 1;
@@ -766,6 +767,26 @@ body {
 .task-count { animation: task-count 0.5s cubic-bezier(0.3, 1.5, 0.5, 1); }
 @keyframes task-count { from { transform: translateY(-8px) scale(0.92); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .task-ring { display: none; } .task-count { animation: none; } }
+
+/* The hero's gray, under everything on it (--hero-bg). Grid: a faint blueprint grid, a
+   hint that there's a machine under this panel. Marks: crop marks at the corners, like a
+   sheet cut to spec. Both are still. */
+.hero-grid, .hero-marks { position: absolute; inset: 0; z-index: 0; border-radius: inherit; pointer-events: none; }
+.hero-grid {
+  --line: color-mix(in srgb, var(--color-text-primary) 5%, transparent);
+  --major: color-mix(in srgb, var(--color-text-primary) 9%, transparent);
+  background-image:
+    linear-gradient(var(--major) 1px, transparent 1px), linear-gradient(90deg, var(--major) 1px, transparent 1px),
+    linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px);
+  background-size: 120px 120px, 120px 120px, 24px 24px, 24px 24px;
+  background-position: -1px -1px;
+  mask: radial-gradient(ellipse at 50% 55%, #000 45%, transparent 95%);
+}
+.hero-marks i { position: absolute; width: 22px; height: 22px; border: 0 solid color-mix(in srgb, var(--color-text-primary) 40%, transparent); }
+.hero-marks i:nth-child(1) { top: 18px; left: 18px; border-top-width: 1px; border-left-width: 1px; }
+.hero-marks i:nth-child(2) { top: 18px; right: 18px; border-top-width: 1px; border-right-width: 1px; }
+.hero-marks i:nth-child(3) { bottom: 18px; left: 18px; border-bottom-width: 1px; border-left-width: 1px; }
+.hero-marks i:nth-child(4) { bottom: 18px; right: 18px; border-bottom-width: 1px; border-right-width: 1px; }
 
 /* The design sprint board: a dot grid, sticky notes that go up as it comes into view */
 .sprint-board { background-image: radial-gradient(color-mix(in srgb, var(--color-text-primary) 16%, transparent) 1px, transparent 1.4px); background-size: 18px 18px; }

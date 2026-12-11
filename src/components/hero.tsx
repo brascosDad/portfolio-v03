@@ -9,6 +9,15 @@ import { Hood } from "./hood";
 import { Rings, type RingsHandle } from "./rings";
 import { Window } from "./window";
 import { WordToys } from "./word-toys";
+import { useChoice } from "@/lib/use-choice";
+
+// What lies on the hero's gray, under everything else (--hero-bg)
+function Backdrop() {
+  const bg = useChoice("--hero-bg", "none");
+  if (bg === "grid") return <span aria-hidden="true" className="hero-grid" />;
+  if (bg === "marks") return <span aria-hidden="true" className="hero-marks"><i /><i /><i /><i /></span>;
+  return null;
+}
 
 const HEADER = 72;
 const SMALL = 340; // how short design gets on its own
@@ -151,6 +160,7 @@ export function Hero() {
     <section ref={section} className="hero">
       <div className="hero-bento">
         <Window className="hero-design">
+          <Backdrop />
           <Rings ref={design} from={cafe} at={[0.64, 0.71]} />
           <Desk ref={desk} figure={cafe} />
           <div className="hero-greeting">
@@ -169,6 +179,7 @@ export function Hero() {
         </Window>
 
         <Window className="hero-music">
+          <Backdrop />
           <Rings ref={music} from={guitar} at={[0.62, 0.41]} />
           <div className="hero-list">
             <h2 className="text-h2" style={{ color: "var(--wheelhouse-color)" }}>{hero.wheelhouse.heading}</h2>
