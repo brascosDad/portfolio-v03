@@ -141,8 +141,8 @@
   --card-grain: 0.25; /* film grain in the glow */
   --yonas: tool; /* Yonas card: tool or reel */
   --cardlytics: closeup; /* Cardlytics card: closeup or original */
-  --cardlytics-theme: light; /* the validation tool: light, or dark as it was */
-  --cardlytics-key: split; /* the match key: split (splits into the fields), key (shown, still) or off */
+  --cardlytics-theme: both; /* the validation tool: both (the middle review runs in dark), light or dark */
+  --cardlytics-key: key; /* the match key: key (shown, still), split (splits into the fields) or off */
   --autotrader-srp: code; /* Autotrader card: code (the Accord moment rebuilt) or video */
   --homedepot: three; /* Home Depot phones: three or two */
   --hood: block; /* the handle that opens the page: block or none */

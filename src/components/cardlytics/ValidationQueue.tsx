@@ -54,16 +54,17 @@ const LOOP = RUN * 3;
 const CHOICE = [0, 1, 2];
 const T = {
   split: 0.4, scrollOut: 2.0, scrollBack: 3.5, pick: 5.0, review: 6.0, open: 6.3,
-  hover: 8.6, look: 0.7, choose: 10.9, submit: 12.0, merge: 12.2, joined: 13.1, under: 13.6, back: 14.4, fadeOut: 16.4,
+  hover: 8.6, look: 0.7, choose: 10.9, submit: 12.0, merge: 12.15, joined: 13.05, drop: 13.5, back: 14.15, fadeOut: 16.4,
 };
 const ease = (x: number) => 1 - (1 - x) ** 3;
+// Starts gently and lands gently, so nothing jumps when it sets off
+const smooth = (x: number) => (x < 0.5 ? 4 * x * x * x : 1 - (-2 * x + 2) ** 3 / 2);
 // Two colors partway to each other
 const blend = (a: string, b: string, k: number) => {
   const n = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
   const [x, y] = [n(a), n(b)];
   return `rgb(${x.map((v, i) => Math.round(v + (y[i] - v) * k)).join(", ")})`;
 };
-const AVATAR = { x: W - 18 - 28, y: 5 };
 const matchX = (k: number) => X0 + COL + GAP + PAD + k * (COL + GAP);
 
 function Column({ title, sub, values, x, bg, cellBg, lit, style, keyText, split, ring }: { title: string; sub?: string; values: string[]; x: number; bg: string; cellBg: string; lit?: boolean[]; style?: React.CSSProperties; keyText?: string; split?: (i: number) => number; ring?: string }) {
@@ -84,8 +85,9 @@ function Column({ title, sub, values, x, bg, cellBg, lit, style, keyText, split,
   );
 }
 
-function Screen({ t, keyMode }: { t: number; keyMode: string }) {
-  const C = useContext(Palette);
+function Screen({ t, keyMode, theme }: { t: number; keyMode: string; theme: string }) {
+  // Light, dark, or the middle review in dark: the same tool in a second design system
+  const C = theme === "dark" || (theme === "both" && Math.floor(t / RUN) % 3 === 1) ? DARK : LIGHT;
   const run = Math.floor(t / RUN) % 3;
   const r = t % RUN;
   const choice = CHOICE[run];
@@ -95,19 +97,19 @@ function Screen({ t, keyMode }: { t: number; keyMode: string }) {
   const backAgain = r >= T.back;
   const out = span(r, T.open, T.open + 0.45);
   const slide = ease(span(r, T.open, T.open + 0.55));
-  // It slides most of the way, overlapping record 3 by about two thirds, then the two
-  // squeeze the rest of the way together while their colors run into one
-  const approach = ease(span(r, T.merge, T.merge + 0.45));
-  const squeeze = ease(span(r, T.merge + 0.45, T.joined));
-  const flyX = matchX(choice) + (X0 + 70 - matchX(choice)) * approach - 70 * squeeze;
+  // The chosen match glides over onto record 3 in one smooth move, and their colors run
+  // together as they meet
+  const glide = smooth(span(r, T.merge, T.joined));
+  const flyX = matchX(choice) + (X0 - matchX(choice)) * glide;
   const joined = r >= T.joined;
-  // As they meet, the blue record and the gray match run together into one color
-  const mixing = span(r, T.merge + 0.35, T.joined);
-  // Then the pair is sent: it flies up into the avatar, quickening as it goes
-  const under = span(r, T.under, T.back - 0.15) ** 2;
-  const sent = r >= T.back - 0.15;
-  const returns = ease(span(r, T.back, T.back + 0.6));
+  const mixing = span(r, T.merge + 0.45, T.joined);
+  // Then the pair goes down, off the bottom: sent on for approval
+  const down = span(r, T.drop, T.back) ** 2;
+  const sent = r >= T.back;
+  // and the queue comes back in from the right, a card at a time
+  const cardIn = (j: number) => ease(span(r, T.back + 0.1 + j * 0.08, T.back + 0.7 + j * 0.08));
   const fade = r < 0.35 ? span(r, 0, 0.35) : 1 - span(r, T.fadeOut, RUN - 0.1);
+  const returns = span(r, T.back, T.back + 0.4);
   const showKey = keyMode !== "off";
   const split = keyMode === "split" ? (i: number) => ease(span(r, T.split + i * 0.12, T.split + i * 0.12 + 0.5)) : undefined;
   // Which match the cursor is looking at, then the one it picks
@@ -122,12 +124,13 @@ function Screen({ t, keyMode }: { t: number; keyMode: string }) {
     r < T.hover - 0.3 ? { x: 690, y: 548 } :
     looking >= 0 ? { x: matchX(looking) + 120, y: 560 } :
     r < T.submit - 0.5 ? { x: matchX(choice) + 120, y: 560 } :
-    r < T.merge + 0.2 ? { x: panelX + 330, y: 955 } : { x: 1150, y: 990 };
+    r < T.merge + 0.2 ? { x: panelX + 330, y: 955 } : { x: 1150, y: 1060 };
   const pressed = [T.pick, T.review, T.choose, T.submit].reduce((p, c) => Math.max(p, r >= c && r < c + 0.25 ? 1 - (r - c) / 0.25 : 0), 0);
   const m = MATCHES[choice];
   const litFor = (v: string[], from: number) => v.map((x, i) => x !== "- -" && x === QUEUE[PICK][i] && r > from + i * 0.06);
   return (
-    <div style={{ position: "absolute", inset: 0, background: C.bg, fontFamily: FONT, color: C.text, overflow: "hidden" }}>
+    <div style={{ position: "absolute", inset: 0, background: C.bg, transition: "background .6s", fontFamily: FONT, color: C.text, overflow: "hidden" }}>
+      <Palette.Provider value={C}>
       <div style={{ position: "absolute", inset: 0, opacity: fade }}>
         {/* Top bar */}
         <div style={{ position: "absolute", left: 16, top: 10, width: 18, height: 18, display: "grid", gridTemplateColumns: "1fr 1fr", gap: 2 }}>
@@ -147,7 +150,7 @@ function Screen({ t, keyMode }: { t: number; keyMode: string }) {
           Search for Category, Brand, or Key
         </div>
         {/* Submitted */}
-        <div style={{ position: "absolute", left: 700, top: 226, transform: "translateX(-50%)", padding: "8px 16px", borderRadius: 4, background: C.lit, color: C.litText, fontSize: 15, fontWeight: 600, whiteSpace: "nowrap", opacity: span(r, T.back - 0.15, T.back + 0.15) * (1 - span(r, T.fadeOut - 0.6, T.fadeOut)) }}>
+        <div style={{ position: "absolute", left: 700, top: 226, transform: "translateX(-50%)", padding: "8px 16px", borderRadius: 4, background: C.lit, color: C.litText, fontSize: 15, fontWeight: 600, whiteSpace: "nowrap", opacity: span(r, T.back + 0.3, T.back + 0.6) * (1 - span(r, T.fadeOut - 0.6, T.fadeOut)) }}>
           Submitted for approval: record 3 matches the {m.score}
         </div>
         {/* Row labels */}
@@ -162,8 +165,9 @@ function Screen({ t, keyMode }: { t: number; keyMode: string }) {
           {QUEUE.map((v, i) => {
             const isPick = i === PICK;
             if (isPick && backAgain) return null; // it's been reviewed
-            const x = backAgain ? (i - (i > PICK ? 1 : 0)) * (COL + GAP) + (1 - returns) * 60 : i * (COL + GAP) - scroll;
-            const gone = !isPick ? (backAgain ? 1 - returns : out) : 0;
+            const slot = i - (i > PICK ? 1 : 0);
+            const x = backAgain ? slot * (COL + GAP) + (1 - cardIn(slot)) * 360 : i * (COL + GAP) - scroll;
+            const gone = !isPick ? (backAgain ? 1 - cardIn(slot) : out) : 0;
             return (
               <Column
                 key={i}
@@ -184,7 +188,7 @@ function Screen({ t, keyMode }: { t: number; keyMode: string }) {
         </div>
         {/* The matches */}
         {reviewing && (
-          <div style={{ position: "absolute", left: panelX, top: 270, width: 3 * (COL + GAP) - GAP + PAD * 2, height: 70 + 565 + PAD, background: C.panel, overflow: "hidden", opacity: span(r, T.open + 0.25, T.open + 0.55) * (1 - span(r, T.under, T.under + 0.4)) }}>
+          <div style={{ position: "absolute", left: panelX, top: 270, width: 3 * (COL + GAP) - GAP + PAD * 2, height: 70 + 565 + PAD, background: C.panel, overflow: "hidden", opacity: span(r, T.open + 0.25, T.open + 0.55) * (1 - span(r, T.drop, T.drop + 0.4)) }}>
             <div style={{ position: "absolute", left: PAD, top: 14, fontSize: 21, fontWeight: 600 }}>Matches</div>
             {MATCHES.map((mm, k) => {
               if (k === choice && r >= T.merge) return null; // it's on its way to record 3
@@ -192,7 +196,7 @@ function Screen({ t, keyMode }: { t: number; keyMode: string }) {
               const shown = ease(span(r, inAt, inAt + 0.5));
               const isChosen = chosen && k === choice;
               return (
-                <div key={k} style={{ position: "absolute", left: PAD + k * (COL + GAP), top: 0, opacity: span(r, inAt, inAt + 0.25) * (r >= T.merge ? 1 - span(r, T.merge, T.joined) * 0.6 : 1), transform: `translateX(${(1 - shown) * 260}px)` }}>
+                <div key={k} style={{ position: "absolute", left: PAD + k * (COL + GAP), top: 0, opacity: span(r, inAt, inAt + 0.25) * (r >= T.merge ? 1 - smooth(span(r, T.merge, T.joined)) * 0.6 : 1), transform: `translateX(${(1 - shown) * 260}px)` }}>
                   <Column title={isChosen ? `✓ ${mm.score}` : mm.score} values={mm.v} keyText={showKey ? keyOf(mm.v) : undefined} x={0} bg={C.match} cellBg={C.cell} lit={litFor(mm.v, inAt + 0.7)} ring={isChosen ? C.button : looking === k ? C.fieldEdge : undefined} style={{ top: 70 }} />
                 </div>
               );
@@ -200,41 +204,39 @@ function Screen({ t, keyMode }: { t: number; keyMode: string }) {
           </div>
         )}
         {/* Submit, once one's chosen */}
-        {chosen && r < T.merge + 0.3 && (
-          <div style={{ position: "absolute", left: panelX + PAD, top: 935, width: 3 * (COL + GAP) - GAP, height: 40, lineHeight: "40px", textAlign: "center", fontSize: 18, fontWeight: 700, background: C.button, borderRadius: 3, color: C.buttonText, opacity: span(r, T.choose + 0.1, T.choose + 0.35) * (1 - span(r, T.merge, T.merge + 0.3)) }}>
+        {chosen && r < T.merge + 0.5 && (
+          <div style={{ position: "absolute", left: panelX + PAD, top: 935, width: 3 * (COL + GAP) - GAP, height: 40, lineHeight: "40px", textAlign: "center", fontSize: 18, fontWeight: 700, background: C.button, borderRadius: 3, color: C.buttonText, opacity: span(r, T.choose + 0.1, T.choose + 0.35) * (1 - span(r, T.merge, T.merge + 0.5)) }}>
             Submit for approval
           </div>
         )}
-        {/* The chosen match slides straight over onto record 3, their colors run together
-            until they're one record, and then it's sent: up into the avatar */}
+        {/* The chosen match glides over onto record 3, their colors run together until
+            they're one record, and then it's sent: down and away */}
         {r >= T.merge && !sent && (
           <Column
-            title={joined ? `3 = ${m.score}` : m.score}
+            title={joined ? `3 = ${m.score}` : `✓ ${m.score}`}
+            ring={r < T.merge + 0.3 ? C.button : undefined}
             values={m.v}
             keyText={showKey ? keyOf(m.v) : undefined}
             x={flyX}
             bg={blend(C.match, C.pick, mixing * 0.5)}
             cellBg={blend(C.cell, C.pickCell, mixing * 0.5)}
             lit={litFor(m.v, 0)}
-            style={{ zIndex: 3, transformOrigin: "0 0", transform: `translate(${(AVATAR.x - X0) * under}px, ${(AVATAR.y - TOP) * under}px) scale(${1 - under * 0.94})`, opacity: (r < T.joined ? 0.72 + 0.28 * mixing : 1) * (1 - span(r, T.back - 0.35, T.back - 0.15)) }}
+            style={{ zIndex: 3, transform: `translateY(${down * (H - TOP + 40)}px)` }}
           />
-        )}
-        {/* A dot on the avatar: it's waiting on approval */}
-        {r >= T.back - 0.15 && (
-          <span style={{ position: "absolute", left: AVATAR.x + 20, top: AVATAR.y - 3, width: 12, height: 12, borderRadius: 6, background: C.button, border: `2px solid ${C.bg}`, zIndex: 4, transform: `scale(${Math.min(1, span(r, T.back - 0.15, T.back + 0.1) * 1.3)})` }} />
         )}
         {/* Cursor */}
         <svg width="22" height="28" viewBox="0 0 16 20" style={{ position: "absolute", left: at.x, top: at.y, zIndex: 5, transition: "left .5s cubic-bezier(.3,.7,.3,1), top .5s cubic-bezier(.3,.7,.3,1)", transform: `scale(${1 - pressed * 0.15})` }} aria-hidden>
           <path d="M2 2 L2 16 L6 12.5 L8.8 18 L11.2 17 L8.5 11.5 L13.5 11.5 Z" fill={C.cursor} stroke={C.cursorEdge} strokeWidth="1.2" strokeLinejoin="round" />
         </svg>
       </div>
+      </Palette.Provider>
     </div>
   );
 }
 
 export function ValidationQueue() {
-  const palette = useChoice("--cardlytics-theme", "light") === "dark" ? DARK : LIGHT;
-  const keyMode = useChoice("--cardlytics-key", "split");
+  const theme = useChoice("--cardlytics-theme", "both");
+  const keyMode = useChoice("--cardlytics-key", "key");
   const [ref, t] = useClock(LOOP, 11);
   const box = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(0.5);
@@ -252,7 +254,7 @@ export function ValidationQueue() {
       <DeviceFrame kind="laptop">
         <div ref={box} style={{ position: "relative", width: "100%", aspectRatio: `${W} / ${H}`, overflow: "hidden" }}>
           <div style={{ position: "absolute", left: 0, top: 0, width: W, height: H, transform: `scale(${scale})`, transformOrigin: "0 0" }}>
-            <Palette.Provider value={palette}><Screen t={t} keyMode={keyMode} /></Palette.Provider>
+            <Screen t={t} keyMode={keyMode} theme={theme} />
           </div>
         </div>
       </DeviceFrame>
