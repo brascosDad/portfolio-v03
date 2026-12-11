@@ -417,7 +417,8 @@ body {
 .handle:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 3px; border-radius: 0 0 var(--radius-md) var(--radius-md); }
 .hood-break, .hood-pull { display: none; }
 .hood-under, .hood-stage, .hood-white { position: absolute; visibility: hidden; }
-@media (min-width: 768px) and (min-height: 720px) {
+/* Wherever the hero has room to open it: tall windows, and phones (whose bay stacks its panel) */
+@media (min-height: 720px), (max-width: 767px) {
   .hood-break { display: var(--hood); position: absolute; top: calc(100% + var(--hood-land, 14px) - 1px); left: 50%; width: 100vw; translate: -50% 0; height: 1px; background: var(--color-border); }
   .hood-pull { display: var(--hood); position: absolute; top: calc(100% + var(--hood-land, 14px)); right: var(--hood-right, 0px); cursor: grab; touch-action: none; } /* flush with the cutout's right edge */
 }
