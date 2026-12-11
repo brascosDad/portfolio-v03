@@ -172,7 +172,7 @@
   --card-title-gap: 10px; /* case study card: company to title */
   --card-meta-size: var(--text-small); /* company and years: small or body */
   --card-meta-weight: 400; /* 400 or 700 */
-  --card-meta-space: 0.4em; /* between the company and the years */
+  --card-meta-space: var(--spacing-15); /* between the company and the years */
   --card-meta-place: beside; /* above, below or beside the title */
   --card-badges-gap: 20px; /* title to badges */
   --card-media-gap: 40px; /* badges to pictures */
@@ -671,11 +671,16 @@ body {
 .card-head { display: flex; flex-direction: column; gap: var(--card-title-gap); }
 .card-head[data-place="below"] .card-meta { order: 2; }
 @media (min-width: 768px) {
-  .card-head[data-place="beside"] { flex-direction: row-reverse; justify-content: space-between; align-items: baseline; gap: 24px; }
+  /* Sits on the title's last line, so a title that wraps still lines up at the bottom */
+  .card-head[data-place="beside"] { flex-direction: row-reverse; justify-content: space-between; align-items: last baseline; gap: var(--spacing-20); }
   .card-head[data-place="beside"] .card-meta { flex: none; }
+  .card-head[data-place="beside"] .card-title { flex: 1; }
 }
 .card-meta { font-size: var(--card-meta-size); line-height: 1.45; font-weight: var(--card-meta-weight); }
 .card-meta-year { margin-left: var(--card-meta-space); }
+/* With chips, company and years share their line, on the chips' text baseline */
+.card-chips { display: flex; justify-content: space-between; align-items: baseline; gap: var(--spacing-20); }
+.card-chips > .card-meta { flex: none; }
 
 /* Beyond the Screen: details on hover or focus; on touch screens, as it scrolls in */
 .hardware-veil { opacity: 0; transition: opacity 0.4s ease; }

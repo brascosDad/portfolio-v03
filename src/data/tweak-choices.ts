@@ -4,7 +4,7 @@ export const CHOICES = [
   { title: "Card: company and years", token: "--card-meta-place", options: { Above: "above", Below: "below", Beside: "beside" } },
   { title: "Card: company and years size", token: "--card-meta-size", options: { Small: "var(--text-small)", Body: "var(--text-body)" } },
   { title: "Card: company and years weight", token: "--card-meta-weight", options: { Regular: "400", Bold: "700" } },
-  { title: "Card: space between company and years", token: "--card-meta-space", options: { Tight: "0.25em", Normal: "0.4em", Wide: "1em" } },
+  { title: "Card: space between company and years", token: "--card-meta-space", options: { Tight: "var(--spacing-5)", Normal: "var(--spacing-10)", Wide: "var(--spacing-15)", Wider: "var(--spacing-20)" } },
   { title: "Home Depot: where the work was", token: "--sprint", options: { "Sprint board": "board", Boxes: "boxes" } },
   { title: "Home Depot: what didn’t ship", token: "--didnt-ship", options: { "Pick a concept": "concepts", Redacted: "redacted", Plain: "plain", Hood: "hood" } },
   { title: "Interactive pieces: how they say so", token: "--interactive-cue", options: { "White pill": "pill", "Orange ink": "ink", "Old pulse": "pulse", Nothing: "none" } },

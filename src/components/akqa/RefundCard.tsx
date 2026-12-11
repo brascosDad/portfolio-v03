@@ -1,5 +1,6 @@
 "use client";
 
+import { useLayoutEffect, useRef, useState } from "react";
 import { span, useClock } from "../use-clock";
 
 // What John Smith gets back when he comes off the trip, worked out as he goes: his seat
@@ -23,6 +24,18 @@ const ease = (x: number) => 1 - (1 - x) ** 3;
 
 export function RefundCard() {
   const [ref, t] = useClock(LOOP, 7.5);
+  // The sheet comes up to the line over the refund
+  const line = useRef<HTMLDivElement>(null);
+  const [lineTop, setLineTop] = useState<number | null>(null);
+  useLayoutEffect(() => {
+    const el = line.current;
+    if (!el) return;
+    const measure = () => setLineTop(el.offsetTop);
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el.parentElement!);
+    return () => ro.disconnect();
+  }, []);
   const fade = t < 0.3 ? span(t, 0, 0.3) : 1 - span(t, T.fadeOut, LOOP - 0.1);
   const gone = ease(span(t, T.remove, T.remove + 0.45));
   const back = PARTS.map((p, i) => p.amount * ease(span(t, T.parts + i * T.gap, T.parts + i * T.gap + T.count)));
@@ -69,7 +82,7 @@ export function RefundCard() {
           );
         })}
       </div>
-      <div style={{ marginTop: 12, paddingTop: 12, borderTop: `1px solid ${C.line}`, display: "flex", justifyContent: "space-between", alignItems: "baseline" }}>
+      <div ref={line} style={{ marginTop: 12, paddingTop: 12, borderTop: `1px solid ${C.line}`, display: "flex", justifyContent: "space-between", alignItems: "baseline" }}>
         <b style={{ fontSize: 15 }}>Refund</b>
         <b style={{ fontSize: 22, color: C.green, fontVariantNumeric: "tabular-nums", display: "inline-block", transform: `translateY(${land * 5}px) scale(${1 + land * 0.06})`, transformOrigin: "100% 100%" }}>{money(refund)}</b>
       </div>
@@ -77,14 +90,16 @@ export function RefundCard() {
         <span>Trip total, {t >= T.total ? "2 travelers" : "3 travelers"}</span>
         <span style={{ fontVariantNumeric: "tabular-nums" }}>{money(trip)}</span>
       </div>
-      {/* The sheet: where it went */}
-      <div style={{ position: "absolute", left: 0, right: 0, bottom: 0, padding: "18px 22px 22px", background: "#f6f5fd", borderTop: `1px solid ${C.line}`, borderRadius: "16px 16px 0 0", transform: `translateY(${(1 - sheet) * 110}%)`, display: "flex", gap: 12, alignItems: "flex-start" }}>
+      {/* The sheet: where it went. It covers everything under the line, the whole
+          money part, so it reads as the answer rather than a toast. */}
+      <div style={{ position: "absolute", left: 0, right: 0, top: lineTop ?? undefined, bottom: 0, padding: "20px 22px 22px", background: "#f6f5fd", borderTop: `1px solid ${C.line}`, borderRadius: "16px 16px 0 0", transform: `translateY(${(1 - sheet) * 110}%)`, display: "flex", gap: 12, alignItems: "flex-start" }}>
         <span style={{ flexShrink: 0, width: 28, height: 28, borderRadius: 14, background: C.green, display: "grid", placeItems: "center" }}>
           <svg width="14" height="14" viewBox="0 0 12 12" aria-hidden><path d="m2.5 6.2 2.3 2.3 4.7-5" stroke="#fff" strokeWidth="1.8" fill="none" strokeLinecap="round" /></svg>
         </span>
         <span style={{ fontSize: 14, lineHeight: 1.45 }}>
-          <b style={{ display: "block", fontSize: 15 }}>{money(EACH)} refunded</b>
-          <span style={{ color: C.soft }}>To Mastercard ending in 1234. Back on his statement in 5 to 7 days.</span>
+          {/* The rep reads this back to the customer on the call */}
+          <b style={{ display: "block", fontSize: 15 }}>{money(EACH)} refunded to Mastercard •••• 1234</b>
+          <span style={{ display: "block", marginTop: 8, color: C.soft }}>Customer should check their statement in 5–7 days</span>
         </span>
       </div>
     </div>

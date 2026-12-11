@@ -250,15 +250,22 @@ export function WorkCard({ study }: WorkCardProps) {
   ];
   const media = original ? CARDLYTICS_ORIGINAL : two ? all.slice(1).reverse() : all;
   const place = useChoice("--card-meta-place", "beside");
+  const chips = !!study.aiTools?.length;
+  // Beside the title on a wide screen, company and years sit on the chips' line when
+  // there are chips, else on the title's last line
+  const onChips = place === "beside" && chips;
+  const meta = (className: string) => (
+    <p className={clsx("card-meta text-text-muted", className)}>
+      <span>{study.meta.company}</span>
+      <span className="card-meta-year">{study.meta.year}</span>
+    </p>
+  );
 
   return (
     <div className="group pt-10">
       {/* Company and years, quiet, so the title does the talking. Where they sit is a token. */}
       <div className="card-head" data-place={place}>
-        <p className="card-meta text-text-muted">
-          <span>{study.meta.company}</span>
-          <span className="card-meta-year">{study.meta.year}</span>
-        </p>
+        {meta(onChips ? "md:hidden" : "")}
         <h3 className="card-title text-h2 text-text-primary">
           {study.title.split(/\s[—\u2014]\s/)[1] || study.title}
         </h3>
@@ -266,7 +273,8 @@ export function WorkCard({ study }: WorkCardProps) {
 
       {/* AI tool badges (optional) — colorful gradient stroke reads as "AI" */}
       {study.aiTools && study.aiTools.length > 0 && (
-        <div className="mt-(--card-badges-gap) flex flex-wrap gap-10">
+        <div className="card-chips mt-(--card-badges-gap)">
+          <div className="flex flex-wrap gap-10">
           {study.aiTools.map((tool) => (
             <span
               key={tool}
@@ -280,6 +288,8 @@ export function WorkCard({ study }: WorkCardProps) {
               {tool}
             </span>
           ))}
+          </div>
+          {onChips && meta("hidden md:block")}
         </div>
       )}
 

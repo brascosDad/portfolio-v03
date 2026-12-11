@@ -118,7 +118,7 @@ export function Beat3Tool(props: Beat3ToolProps) {
           />
         </div>
         <div style={pieceStyle(props.placedPieces.has("metrics"))}>
-          <MetricsRow interactiveMode={props.interactiveMode} />
+          <MetricsRow interactiveMode={props.interactiveMode} rows={buildTableRows(props.selectedMonthIdx, props.rangeStart, props.rangeEnd, props.selectedArtists)} artists={props.selectedArtists.size} />
         </div>
         <div style={{ flex: 1, minHeight: 0, ...pieceStyle(props.placedPieces.has("table")) }}>
           <BookingsTable
@@ -638,7 +638,14 @@ function PageHead({
   );
 }
 
-function MetricsRow({ interactiveMode }: { interactiveMode: boolean }) {
+// What each artist brings in a month, so the total follows the roster. All fifteen
+// come to $24.2K.
+const MONTHLY = [2.4, 2.1, 1.9, 1.2, 2.0, 1.4, 1.8, 1.6, 1.5, 1.7, 1.3, 1.5, 1.4, 1.2, 1.2];
+
+function MetricsRow({ interactiveMode, rows, artists }: { interactiveMode: boolean; rows: TableRow[]; artists: number }) {
+  // The stats follow the roster: gigs in view, and what the checked artists bring in
+  const gigs = rows.filter((r) => r.booking).length;
+  const revenue = ARTISTS.reduce((sum, a, i) => sum + (rows.some((r) => r.artistId === a.id) ? MONTHLY[i] : 0), 0);
   return (
     <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr 1fr", gap: 16 }}>
       <DailyTasksCard />
@@ -649,8 +656,8 @@ function MetricsRow({ interactiveMode }: { interactiveMode: boolean }) {
         </div>
       </div>
       <MetricCard
-        label="Today's gigs"
-        value="5"
+        label={rows.length > artists ? "Gigs in range" : "Today's gigs"}
+        value={String(gigs)}
         bg={COLORS.surfaceLowest}
         labelColor={COLORS.onSurfaceVariant}
         valueColor={COLORS.onSurface}
@@ -659,7 +666,7 @@ function MetricsRow({ interactiveMode }: { interactiveMode: boolean }) {
       />
       <MetricCard
         label="Monthly revenue"
-        value="$24.2K"
+        value={`$${revenue.toFixed(1)}K`}
         bg={COLORS.surfaceLowest}
         labelColor={COLORS.onSurfaceVariant}
         valueColor={COLORS.onSurface}
