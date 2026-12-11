@@ -1,13 +1,13 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { useClock } from "../../use-clock";
 import { useChoice } from "@/lib/use-choice";
 import { COLORS, FONTS } from "./tokens";
 
 // Leftover tasks. Closed, it's just a number: that many things are waiting, and that's
-// all you need to know while you're booking. Click it and a ripple of lighter yellow runs
-// out from where you clicked, like a stone in water, pushing the number and the title off,
+// all you need to know while you're booking. Click it and lighter yellow ripples out from
+// where you clicked, like a stone dropped in water, pushing the number and the title off,
 // and the tasks come in with when they're due. Long tasks wrap rather than cut off, and
 // the list scrolls if they need the room, fading out above the link to the full list. Check one off and the count goes down; close it
 // and the card shows what's left. Leave it alone for a minute and it settles back.
@@ -20,14 +20,61 @@ export const TASKS = [
 const PALE = "#fff3b8"; // the lighter yellow, so the tasks are easy to read
 const IDLE = 60_000; // a minute alone and it goes back to the number
 
-// How the ripple looks is a Tweak panel choice (--task-ripple): how many rings run out,
-// how strong they are, how long they take, and how hard the pale yellow's edge is.
+// The ripple is water, not a graphic: every click drops a stone where you clicked. The
+// new color (pale to open, the card's own yellow to close) spreads out from there with a
+// wobbling edge, and swells run out ahead of it, each a bright crest with a soft shadow
+// behind, thinning and fading as they go. Closing ripples out from the close button too.
+// How strong it is is a Tweak panel choice (--task-ripple).
 const RIPPLES = {
-  fill: { rings: 0, open: 0, closed: 0, width: 1, step: 0, ringTime: 2, edge: 0.25, time: 1.4 },
-  whisper: { rings: 2, open: 0.07, closed: 0.3, width: 1, step: 0.02, ringTime: 2.6, edge: 0.15, time: 1.6 },
-  soft: { rings: 3, open: 0.14, closed: 0.55, width: 1, step: 0.04, ringTime: 2, edge: 0.25, time: 1.4 },
-  bold: { rings: 4, open: 0.32, closed: 0.85, width: 1.2, step: 0, ringTime: 1.5, edge: 0.75, time: 1.15 },
+  fill: { swells: 0, crest: 0, trough: 0, wobble: 8, time: 1.5 },
+  calm: { swells: 2, crest: 0.35, trough: 0.08, wobble: 8, time: 1.9 },
+  water: { swells: 3, crest: 0.55, trough: 0.14, wobble: 12, time: 1.6 },
+  splash: { swells: 4, crest: 0.8, trough: 0.22, wobble: 18, time: 1.3 },
 };
+type Drop = { id: number; open: boolean; origin: [number, number] };
+
+// One stone in the water: the new color spreading, and its swells
+function Ripple({ drop, look, k, card }: { drop: Drop; look: (typeof RIPPLES)[keyof typeof RIPPLES]; k: number; card: string }) {
+  const id = `water-${card}-${drop.id}`;
+  const cx = `${drop.origin[0] * 100}%`;
+  const cy = `${drop.origin[1] * 100}%`;
+  const color = drop.open ? PALE : COLORS.secondaryContainer;
+  // On the pale yellow the crest is white and the trough a deep yellow; on the card's own
+  // yellow the crest is pale
+  const crest = drop.open ? "255, 255, 255" : "255, 246, 205";
+  const time = { "--t": `${look.time}s` } as CSSProperties;
+  // Once the water is still, the swells go and the color keeps a plain edge
+  const [moving, setMoving] = useState(true);
+  useEffect(() => {
+    const still = setTimeout(() => setMoving(false), (look.time + look.swells * 0.2) * 1000 + 100);
+    return () => clearTimeout(still);
+  }, [look]);
+  return (
+    <g>
+      <defs>
+        <filter id={id} x="-20%" y="-20%" width="140%" height="140%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves={2} seed={drop.id % 97}>
+            <animate attributeName="baseFrequency" values="0.035;0.012" dur={`${look.time}s`} fill="freeze" />
+          </feTurbulence>
+          <feDisplacementMap in="SourceGraphic" scale={look.wobble * k} xChannelSelector="R" yChannelSelector="G" />
+          <feGaussianBlur stdDeviation={0.8 * k} />
+        </filter>
+      </defs>
+      <circle className="drop-fill" cx={cx} cy={cy} r={450 * k} fill={color} filter={moving ? `url(#${id})` : undefined} style={time} />
+      {moving && Array.from({ length: look.swells }, (_, n) => {
+        const ring = { ...time, animationDelay: `${n * 0.2}s` } as CSSProperties;
+        return (
+          <g key={n} filter={`url(#${id})`}>
+            {/* Gives the group the card's size, so the filter never works on nothing */}
+            <rect width="100%" height="100%" fill="none" />
+            <circle className="drop-swell" cx={cx} cy={cy} r={330 * k} fill="none" stroke={`rgba(110, 92, 0, ${look.trough * (1 - n * 0.2)})`} strokeWidth={6 * k} vectorEffect="non-scaling-stroke" style={ring} />
+            <circle className="drop-swell" cx={cx} cy={cy} r={322 * k} fill="none" stroke={`rgba(${crest}, ${look.crest * (1 - n * 0.2)})`} strokeWidth={3 * k} vectorEffect="non-scaling-stroke" style={ring} />
+          </g>
+        );
+      })}
+    </g>
+  );
+}
 
 export interface TaskCardState {
   open: boolean;
@@ -40,7 +87,7 @@ interface TaskCardProps extends TaskCardState {
   onOpen?: (origin: [number, number]) => void;
   onToggle?: (id: string) => void;
   onHover?: (id: string | null) => void;
-  onClose?: () => void;
+  onClose?: (origin?: [number, number]) => void;
   interactive?: boolean;
   // Bigger type for the close-up under the monitor
   big?: boolean;
@@ -52,20 +99,32 @@ export function TaskCard({ open, origin, done, hover, onOpen, onToggle, onHover,
   const k = big ? 1.3 : 1;
   const left = count ?? TASKS.length - done.length;
   const ease = "cubic-bezier(.3,.7,.3,1)";
-  const choice = useChoice("--task-ripple", "soft");
-  const R = RIPPLES[choice as keyof typeof RIPPLES] ?? RIPPLES.soft;
-  // Each ripple gets new rings, so they run again every time it opens or closes
-  const [wave, setWave] = useState(0);
+  const choice = useChoice("--task-ripple", "water");
+  const look = RIPPLES[choice as keyof typeof RIPPLES] ?? RIPPLES.water;
+  // Every open and every close drops a new stone on top of the last one
+  const [drops, setDrops] = useState<Drop[]>([]);
   const [was, setWas] = useState(open);
   if (was !== open) {
     setWas(open);
-    setWave((w) => w + 1);
+    setDrops((d) => [...d.slice(-1), { id: (d.at(-1)?.id ?? 0) + 1, open, origin }]);
   }
+  const root = useRef<HTMLDivElement>(null);
+  const card = useId().replace(/:/g, "");
+  // Where on the card a click was, 0 to 1 across and down
+  const spot = (x: number, y: number): [number, number] => {
+    const r = root.current?.getBoundingClientRect();
+    return r ? [(x - r.left) / r.width, (y - r.top) / r.height] : [0.92, 0.12];
+  };
+  const closeFrom = (el: Element | null) => {
+    const b = el?.getBoundingClientRect();
+    onClose?.(b ? spot(b.left + b.width / 2, b.top + b.height / 2) : undefined);
+  };
   return (
     <div
+      ref={root}
       data-task-card
       onKeyDown={(e) => {
-        if (interactive && open && e.key === "Escape") onClose?.();
+        if (interactive && open && e.key === "Escape") closeFrom(root.current?.querySelector("[data-close]") ?? null);
       }}
       style={{
         position: "relative",
@@ -79,44 +138,10 @@ export function TaskCard({ open, origin, done, hover, onOpen, onToggle, onHover,
         color: COLORS.onSurface,
       }}
     >
-      {/* The ripple: the paler yellow spreads out with a soft, uneven edge, and rings run
-          out ahead of it, each fainter and later than the last. It ripples back to close. */}
-      <span
-        aria-hidden
-        style={{
-          position: "absolute",
-          left: `${origin[0] * 100}%`,
-          top: `${origin[1] * 100}%`,
-          width: 900 * k,
-          height: 900 * k,
-          marginLeft: -450 * k,
-          marginTop: -450 * k,
-          borderRadius: "50%",
-          background: `radial-gradient(circle, ${PALE} 56%, rgba(255, 243, 184, 0.7) 62%, rgba(255, 243, 184, ${R.edge}) 67%, rgba(255, 243, 184, 0) 72%)`,
-          transform: `scale(${open ? 1 : 0})`,
-          transition: `transform ${open ? R.time : R.time * 0.8}s cubic-bezier(.25,.5,.25,1)`,
-        }}
-      />
-      {wave > 0 && Array.from({ length: R.rings }, (_, n) => (
-        <span
-          key={`${wave}-${n}`}
-          aria-hidden
-          className="task-ring"
-          style={{
-            position: "absolute",
-            left: `${origin[0] * 100}%`,
-            top: `${origin[1] * 100}%`,
-            width: 560 * k,
-            height: 560 * k,
-            marginLeft: -280 * k,
-            marginTop: -280 * k,
-            borderRadius: "50%",
-            border: `${(R.width > 1 ? Math.max(1, (R.rings - n) * R.width) : 1) * k}px solid ${open ? `rgba(110, 92, 0, ${R.open - n * R.step})` : `rgba(255, 246, 205, ${R.closed - n * R.step * 3})`}`,
-            animationDuration: `${R.ringTime}s`,
-            animationDelay: `${n * 0.22}s`,
-          }}
-        />
-      ))}
+      {/* The water: each stone's color and swells, the newest on top */}
+      <svg aria-hidden style={{ position: "absolute", inset: 0, width: "100%", height: "100%", pointerEvents: "none" }}>
+        {drops.map((d) => <Ripple key={d.id} drop={d} look={look} k={k} card={card} />)}
+      </svg>
       {/* The warning sign stays, quieter once it's been read */}
       <div aria-hidden style={{ position: "absolute", right: -18 * k, top: "50%", transform: `translateY(-50%) scale(${k})`, transformOrigin: "100% 50%", opacity: open ? 0.1 : left ? 0.32 : 0.12, color: "#705d00", transition: "opacity .5s" }}>
         <svg width="90" height="90" viewBox="0 0 90 90" fill="none"><path d="M45 10L82 76H8L45 10Z" stroke="currentColor" strokeWidth="4" strokeLinejoin="round" /><path d="M45 38V54" stroke="currentColor" strokeWidth="4" strokeLinecap="round" /><circle cx="45" cy="64" r="3" fill="currentColor" /></svg>
@@ -142,7 +167,7 @@ export function TaskCard({ open, origin, done, hover, onOpen, onToggle, onHover,
       <div inert={!open} style={{ position: "absolute", left: 14 * k, right: 14 * k, top: 12 * k, bottom: 10 * k, display: "flex", flexDirection: "column", opacity: open ? 1 : 0, transform: open ? "none" : "translateY(10px)", transition: `opacity ${open ? ".3s" : ".15s"} ${open ? ".5s" : "0s"}, transform .4s ${ease} ${open ? ".45s" : "0s"}`, pointerEvents: open ? "auto" : "none" }}>
         <div style={{ flexShrink: 0, display: "flex", justifyContent: "space-between", alignItems: "center", padding: `0 ${6 * k}px ${6 * k}px` }}>
           <span style={{ fontFamily: FONTS.display, fontSize: 10 * k, fontWeight: 600, letterSpacing: "0.12em", textTransform: "uppercase", color: COLORS.onSecondaryContainer }}>{TASKS.length - done.length} left to do</span>
-          <button type="button" data-close onClick={onClose} tabIndex={interactive ? 0 : -1} aria-label="Close the task list" style={{ border: 0, background: "transparent", padding: 2, cursor: interactive ? "pointer" : "default", color: COLORS.onSecondaryContainer, display: "flex" }}>
+          <button type="button" data-close onClick={(e) => (e.detail ? onClose?.(spot(e.clientX, e.clientY)) : closeFrom(e.currentTarget))} tabIndex={interactive ? 0 : -1} aria-label="Close the task list" style={{ border: 0, background: "transparent", padding: 2, cursor: interactive ? "pointer" : "default", color: COLORS.onSecondaryContainer, display: "flex" }}>
             <svg width={14 * k} height={14 * k} viewBox="0 0 16 16"><path d="m3 3 10 10M13 3 3 13" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></svg>
           </button>
         </div>
@@ -206,7 +231,7 @@ export function LeftoverTasks({ interactive }: { interactive: boolean }) {
       {...state}
       interactive={interactive}
       onOpen={(origin) => { poke(); setState((s) => ({ ...s, open: true, origin })); }}
-      onClose={() => setState((s) => ({ ...s, open: false, hover: null, origin: [0.92, 0.12] }))}
+      onClose={(origin) => setState((s) => ({ ...s, open: false, hover: null, origin: origin ?? [0.92, 0.12] }))}
       onToggle={(id) => { poke(); setState((s) => ({ ...s, done: s.done.includes(id) ? s.done.filter((d) => d !== id) : [...s.done, id] })); }}
       onHover={(id) => { poke(); setState((s) => ({ ...s, hover: id })); }}
     />
