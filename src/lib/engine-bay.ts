@@ -152,6 +152,81 @@ export function createBay(canvas: HTMLCanvasElement, l: BayLayout, onPick: (p: B
   };
   const tube = (points: [number, number, number][], r: number, material: THREE.Material) =>
     add(bay, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points.map((p) => new THREE.Vector3(...p)), false, "centripetal"), 60, r, 14), material);
+  // Tubing can't kink. A hose leaves straight, bends in one long easy S and goes straight
+  // in, and no bend anywhere is tighter than MIN_BEND. In development a hose that breaks
+  // the rule says so in the console.
+  const MIN_BEND = 48 * unit;
+  // `straight` is how much of the run goes straight before the S starts, so lines that
+  // run side by side don't all bend in lockstep.
+  const hose = (name: string, from: [number, number], to: [number, number], z: [number, number], r: number, material: THREE.Material, straight = 0) => {
+    const [x0, y0] = from;
+    const [x1, y1] = to;
+    const sy = Math.sign(y1 - y0) || 1;
+    const sx = Math.sign(x1 - x0);
+    const ys = y0 + (y1 - y0) * straight; // where the S starts
+    const d = Math.abs(x1 - x0);
+    const h = Math.abs(y1 - ys);
+    // Two equal arcs meeting halfway: the widest bend that fits the run
+    const R = d > 0.5 ? (d * d + h * h) / (4 * d) : Infinity;
+    const theta = d > 0.5 ? Math.asin(Math.min(1, h / 2 / R)) : 0;
+    const flat: [number, number][] = [[x0, y0]];
+    if (d > 0.5) {
+      for (let n = 0; n <= 20; n++) {
+        const t = (theta * n) / 20;
+        flat.push([x0 + sx * R * (1 - Math.cos(t)), ys + sy * R * Math.sin(t)]);
+      }
+      for (let n = 20; n >= 0; n--) {
+        const t = (theta * n) / 20;
+        flat.push([x1 - sx * R * (1 - Math.cos(t)), y1 - sy * R * Math.sin(t)]);
+      }
+    }
+    flat.push([x1, y1]);
+    const pts = flat.filter((p, n) => n === 0 || Math.hypot(p[0] - flat[n - 1][0], p[1] - flat[n - 1][1]) > 0.01);
+    bends[name] = Math.round(R / unit);
+    if (R < MIN_BEND && process.env.NODE_ENV !== "production") console.warn(`[hood] ${name} bends to ${Math.round(R / unit)}, tighter than ${Math.round(MIN_BEND / unit)}`);
+    const total = pts.length - 1;
+    return tube(pts.map(([x, y], n) => [x, y, mixTo(z[0], z[1], n / total)]), r, material);
+  };
+  // A hose that leaves along `dir`, makes one arc as wide as the room allows, and comes
+  // straight down into `to`. (World coordinates here, so down is -y.)
+  const lazyHose = (name: string, from: [number, number], dir: [number, number], to: [number, number], z: [number, number], r: number, material: THREE.Material) => {
+    const [x0, y0] = from;
+    const [x1, y1] = to;
+    const sx = Math.sign(x1 - x0);
+    const d = Math.abs(x1 - x0);
+    const h = y0 - y1;
+    const a = Math.atan2(Math.abs(dir[0]), -dir[1]); // how far off straight down it starts
+    let R = Infinity;
+    let L = 0; // straight run along the way out
+    if (d > 0.5 && a > 1e-3) {
+      R = d / (1 - Math.cos(a));
+      if (R * Math.sin(a) > h) {
+        // Not enough height for the widest arc: run out straight a little, then turn
+        const det = Math.sin(a) * Math.sin(a) - (1 - Math.cos(a)) * Math.cos(a);
+        L = (d * Math.sin(a) - h * (1 - Math.cos(a))) / det;
+        R = (h * Math.sin(a) - d * Math.cos(a)) / det;
+      }
+    }
+    const flat: [number, number][] = [[x0, y0]];
+    const [lx, ly] = [x0 + sx * L * Math.sin(a), y0 - L * Math.cos(a)];
+    if (L > 0.5) flat.push([lx, ly]);
+    if (Number.isFinite(R)) {
+      // On a circle: at angle t off straight down, the point is center + R(cos t, sin t)
+      const [ccx, ccy] = [lx - sx * R * Math.cos(a), ly - R * Math.sin(a)];
+      for (let n = 1; n <= 24; n++) {
+        const t = a * (1 - n / 24);
+        flat.push([ccx + sx * R * Math.cos(t), ccy + R * Math.sin(t)]);
+      }
+    }
+    flat.push([x1, y1]);
+    const pts = flat.filter((q, n) => n === 0 || Math.hypot(q[0] - flat[n - 1][0], q[1] - flat[n - 1][1]) > 0.01);
+    bends[name] = Math.round(R / unit);
+    if (R < MIN_BEND && process.env.NODE_ENV !== "production") console.warn(`[hood] ${name} bends to ${Math.round(R / unit)}, tighter than ${Math.round(MIN_BEND / unit)}`);
+    const total = pts.length - 1;
+    return tube(pts.map(([x, y], n) => [x, y, mixTo(z[0], z[1], n / total)]), r, material);
+  };
+  const bends: Record<string, number> = {};
+  if (typeof window !== "undefined") (window as unknown as { hoodBends: typeof bends }).hoodBends = bends;
 
   // A riveted tag with stamped letters, like the ones on real motors
   const tag = (text: string, x: number, y: number, z: number, w: number) => {
@@ -461,9 +536,12 @@ export function createBay(canvas: HTMLCanvasElement, l: BayLayout, onPick: (p: B
   const inks = PENS.map(({ id }, i) => {
     const color = new THREE.Color(inkOf(id));
     const into = motorX + (i - 1.5) * 16 * unit;
-    const across = mixTo(panelEdge, plateTop, 0.4) + i * 7 * unit;
+    // The cartridges' lines leave the bottom of the panel side by side on the left, clear
+    // of the paper arm, and fan in to the motor. Each settles a little differently, the
+    // way real tubing does, but they never cross.
+    const out = left + 62 * unit + i * 24 * unit;
     const lineMat = new THREE.MeshPhysicalMaterial({ color: empty.clone(), roughness: 0.18, clearcoat: 1, clearcoatRoughness: 0.1 });
-    tube(([[inkX(i), panelEdge], [inkX(i), across], [into, across], [into, plateTop]] as [number, number][]).map(([x, y]) => [...at(x, y), F + 10] as [number, number, number]), 7 * unit, lineMat);
+    hose(`ink-${id}`, at(out, panelEdge), at(into, plateTop), [F + 10, F + 10], 7 * unit, lineMat, 0.1 + i * 0.07);
     const [bx, by] = at(inkX(i), railY - 26 * unit);
     add(bay, new THREE.TorusGeometry(19 * unit, 3, 10, 36), steel, bx, by, panelTop + 1);
     const cap = add(bay, new THREE.CylinderGeometry(15 * unit, 15 * unit, 14, 36), paint(color.getHex(), 0.45), bx, by, panelTop + 6);
@@ -562,7 +640,7 @@ export function createBay(canvas: HTMLCanvasElement, l: BayLayout, onPick: (p: B
   // straight in. The row slides left if the bay's right wall is close, so nothing hangs
   // past the opening.
   const JAR = 156 * unit;
-  const tankY = iry - U * 1.15 - 120 * unit;
+  const tankY = iry - U * 1.15 - 165 * unit; // high enough for each hose to bend easily
   const rowX = Math.min(irx, bw - 110 * unit - JAR - 72 * unit); // room on the right for the pump's cables
   const tankX = (i: number) => rowX + (i - 1) * JAR;
   // The cup servo is part of the drink module: a short jumper from the pump's side into the
@@ -598,7 +676,11 @@ export function createBay(canvas: HTMLCanvasElement, l: BayLayout, onPick: (p: B
     const glass = upright(r, r, tall, 14 + tall / 2, new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.05, transparent: true, opacity: 0.28, clearcoat: 1, side: THREE.DoubleSide, depthWrite: false }), true);
     glass.castShadow = false;
     const lip = add(tank, new THREE.TorusGeometry(r, 6, 16, 64), steel, 0, 0, tall + 14);
-    const spigot = add(tank, new THREE.CylinderGeometry(12 * unit, 12 * unit, 36 * unit, 24), steel, 0, -r * 1.25, 24);
+    // The outer jars' spigots lean toward the pump, so their hoses only have a little way
+    // to turn
+    const lean = rad((i - 1) * 38);
+    const spigot = add(tank, new THREE.CylinderGeometry(12 * unit, 12 * unit, 36 * unit, 24), steel, -Math.sin(lean) * r * 1.25, -Math.cos(lean) * r * 1.25, 24);
+    spigot.rotation.z = -lean;
     spigot.castShadow = true;
     const bubbles = Array.from({ length: 10 }, (_, j) => {
       const b = add(tank, new THREE.SphereGeometry((3 + (j % 3)) * unit, 12, 8), new THREE.MeshStandardMaterial({ color: 0xffffff, transparent: true, opacity: 0.6 }), Math.cos(j * 2.4) * r * 0.2 * ((j % 4) + 1), Math.sin(j * 2.4) * r * 0.2 * ((j % 4) + 1), tall - 20);
@@ -607,14 +689,13 @@ export function createBay(canvas: HTMLCanvasElement, l: BayLayout, onPick: (p: B
     });
     // A drink seen through tubing is darker than the drink
     const hoseColor = new THREE.Color(liquid[id]).lerp(new THREE.Color(0x000000), id === "espresso" ? 0 : 0.35);
-    const hose = new THREE.MeshPhysicalMaterial({ color: hoseColor, roughness: 0.15, clearcoat: 1, clearcoatRoughness: 0.08 });
-    const mouth = y - r * 1.45;
+    const hoseMat = new THREE.MeshPhysicalMaterial({ color: hoseColor, roughness: 0.15, clearcoat: 1, clearcoatRoughness: 0.08 });
+    const mouth: [number, number] = [x - Math.sin(lean) * r * 1.45, y - Math.cos(lean) * r * 1.45];
     const pumpTop = uy + U * 1.15 - 4;
     // Each hose drops, turns at its own height and comes into its own inlet, so none touch
-    const inlet = ux + (i - 1) * 34 * unit;
-    // Down from the spigot, an easy bend over to its inlet, and down into the pump
-    const mid = mixTo(mouth, pumpTop, 0.5);
-    const pipe = tube([[x, mouth, F + 24], [x, mixTo(mouth, mid, 0.6), F + 24], [mixTo(x, inlet, 0.5), mid, F + 26], [inlet, mixTo(mid, pumpTop, 0.4), F + 28], [inlet, pumpTop, F + 30]], 9 * unit, hose);
+    const inlet = ux + (i - 1) * 40 * unit;
+    // Down from the spigot, one long easy bend over to its inlet, and down into the pump
+    const pipe = lazyHose(`drink-${id}`, mouth, [-Math.sin(lean), -Math.cos(lean)], [inlet, pumpTop], [F + 24, F + 30], 9 * unit, hoseMat);
     [juice, surface, glass, lip, pipe].forEach((o) => clickable(o, { kind: "drink", id }));
     return { id, bubbles, surface, tall };
   });
@@ -622,21 +703,25 @@ export function createBay(canvas: HTMLCanvasElement, l: BayLayout, onPick: (p: B
   // The owner's manual, left in the bay. Take it out and it opens the page about how
   // this site is made.
   const manualArt = document.createElement("canvas");
-  manualArt.width = 480;
-  manualArt.height = 340;
+  manualArt.width = 360;
+  manualArt.height = 500;
   const mc = manualArt.getContext("2d")!;
   mc.fillStyle = "#f4f4f2";
-  mc.fillRect(0, 0, 480, 340);
+  mc.fillRect(0, 0, 360, 500);
   mc.fillStyle = l.color("--color-accent");
-  mc.fillRect(0, 0, 38, 340);
+  mc.fillRect(0, 0, 34, 500);
   mc.fillStyle = "#222";
   const typeface = getComputedStyle(document.body).fontFamily;
-  mc.font = `700 46px ${typeface}`;
-  mc.fillText("Owner’s", 74, 130);
-  mc.fillText("manual", 74, 182);
-  mc.font = `400 24px ${typeface}`;
+  mc.font = `700 50px ${typeface}`;
+  mc.fillText("Owner’s", 66, 120);
+  mc.fillText("manual", 66, 176);
+  mc.font = `400 26px ${typeface}`;
   mc.fillStyle = "#555";
-  mc.fillText("How this page is made", 74, 238);
+  mc.fillText("How this page", 66, 236);
+  mc.fillText("is made", 66, 270);
+  mc.font = `700 22px ${typeface}`;
+  mc.fillStyle = l.color("--color-accent");
+  mc.fillText("Open it  →", 66, 440);
   const logoDots: [number, number, number][] = [[78, 78, 46], [68, 188, 36], [0, 132, 20], [188, 68, 36], [178, 178, 46], [256, 128, 20], [128, 0, 16], [128, 256, 16]];
   const drawLogo = (c: CanvasRenderingContext2D, x: number, y: number, size: number, color: string) => {
     c.fillStyle = color;
@@ -646,18 +731,25 @@ export function createBay(canvas: HTMLCanvasElement, l: BayLayout, onPick: (p: B
       c.fill();
     });
   };
-  drawLogo(mc, 380, 270, 50, l.color("--color-accent"));
+  drawLogo(mc, 266, 400, 60, l.color("--color-accent"));
   const manualMap = new THREE.CanvasTexture(manualArt);
   manualMap.colorSpace = THREE.SRGBColorSpace;
   manualMap.anisotropy = 8;
-  // Above the drinks if there's room under the panel, else in the bottom corner
-  const jarTop = tankY - 58 * unit * 1.25;
-  const room = jarTop - panelEdge;
-  const above = room > 125 * unit;
-  const [bookX, bookY] = above ? at(tankX(1), panelEdge + room / 2 - 6 * unit) : at(110 * unit, bh - 90 * unit);
-  const book = add(bay, new THREE.BoxGeometry(160 * unit, 114 * unit, 16), [white, white, white, white, new THREE.MeshStandardMaterial({ map: manualMap, roughness: 0.6 }), white] as unknown as THREE.Material, bookX, bookY, F + 12);
-  if (above) book.scale.setScalar(0.85);
-  book.rotation.z = rad(-4);
+  // A real manual is portrait. It lies in the open strip right of the drink cables, as
+  // big as the strip allows; on a narrow bay it goes in the bottom corner.
+  const BOOK_W = 126 * unit;
+  const BOOK_H = 175 * unit;
+  const stripLeft = roomRight ? pumpRun + 16 * unit + 26 * unit : 0;
+  const stripW = bw - 40 * unit - stripLeft;
+  const inStrip = roomRight && stripW > BOOK_W * 0.9;
+  const bookScale = inStrip ? Math.min(1.25, stripW / (BOOK_W * 1.08)) : 0.8;
+  const [bookX, bookY] = inStrip ? at(stripLeft + stripW / 2, mixTo(panelEdge, bh, 0.5)) : at(110 * unit, bh - 110 * unit);
+  const book = add(bay, new THREE.BoxGeometry(BOOK_W, BOOK_H, 16), [white, white, white, white, new THREE.MeshStandardMaterial({ map: manualMap, roughness: 0.6 }), white] as unknown as THREE.Material, bookX, bookY, F + 12);
+  book.scale.set(bookScale, bookScale, 1);
+  book.rotation.z = rad(3);
+  // The page's own link over the book matches its size
+  document.documentElement.style.setProperty("--hood-manual-w", `${Math.round(BOOK_W * bookScale)}px`);
+  document.documentElement.style.setProperty("--hood-manual-h", `${Math.round(BOOK_H * bookScale)}px`);
   clickable(book, { kind: "manual", id: "" });
   anchor("manual", bookX, bookY, F + 22);
 
@@ -854,9 +946,12 @@ export function createBay(canvas: HTMLCanvasElement, l: BayLayout, onPick: (p: B
       if (reset.pick && chosen.pick !== reset.pick) reset.parked = true;
       reset.pick = chosen.pick;
       const drawing = (Math.sin(seconds * 5.2) * 0.16 + Math.sin(seconds * 1.7) * 0.14) * (spinning ? 0.2 : 1) + pushed;
-      state.turn = reset.parked ? state.turn * Math.exp(-dt * 4) + pushed : drawing;
+      // As the hood comes down the motor eases to its home angle, so the socket on the lid
+      // (which can't turn by itself) meets it tooth to tooth
+      const meeting = clamp01(p.gray / 18);
+      state.turn = reset.parked ? state.turn * Math.exp(-dt * 4) + pushed : drawing * meeting;
       gear.rotation.z = state.turn;
-      armGear.rotation.z = state.turn; // coupled: turns with the motor
+      armGear.rotation.z = shut ? state.turn : 0; // only driven once it's meshed
       const slot = PICKS.findIndex((x) => x.id === chosen.pick) - 2;
       state.knob += (slot - state.knob) * (1 - Math.exp(-dt * 14));
       knob.rotation.z = rad(-state.knob * spread);
@@ -886,8 +981,8 @@ export function createBay(canvas: HTMLCanvasElement, l: BayLayout, onPick: (p: B
       if (flushing) ink.waste = Math.min(1, ink.waste + dt * 0.04);
       waste.scale.y = 1 + ink.waste * 40;
       waste.position.z = F + 2 + ink.waste * 20;
-      gear2.rotation.z = Math.sin(seconds * 0.9) * 0.35;
-      arm2Gear.rotation.z = gear2.rotation.z;
+      gear2.rotation.z = Math.sin(seconds * 0.9) * 0.35 * clamp01(p.gray / 18);
+      arm2Gear.rotation.z = shut ? gear2.rotation.z : 0;
       const tap = DRINKS.findIndex((d) => d.id === chosen.drink) - 1;
       valve.rotation.z += (-tap * rad(TAP) - valve.rotation.z) * settle;
       if (kick.asked) [kick.at, kick.asked] = [seconds, false];
