@@ -133,6 +133,7 @@
   --sketches: row; /* sketch sets on case pages: row (side by side) or carousel */
   --at-data: rebuilt; /* Autotrader, what the data told us: rebuilt, marked or video */
   --desk-pile: 0; /* finished drawings: 0 slide off the page, 1 pile above the greeting */
+  --task-ripple: soft; /* Leftover tasks card ripple: fill (no rings), whisper, soft or bold */
   --hero-bg: none; /* on the hero's gray: none, grid (a faint blueprint grid), marks (crop marks at the corners) or rings (the orange rings) */
   --card-color: 0; /* project color on case study cards: 0 gray, 1 soft glow, 2 solid */
   --texture: none; /* on the gray: none, or a file in public/textures */

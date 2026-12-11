@@ -2,6 +2,7 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useClock } from "../../use-clock";
+import { useChoice } from "@/lib/use-choice";
 import { COLORS, FONTS } from "./tokens";
 
 // Leftover tasks. Closed, it's just a number: that many things are waiting, and that's
@@ -18,7 +19,15 @@ export const TASKS = [
 
 const PALE = "#fff3b8"; // the lighter yellow, so the tasks are easy to read
 const IDLE = 60_000; // a minute alone and it goes back to the number
-const RINGS = 3;
+
+// How the ripple looks is a Tweak panel choice (--task-ripple): how many rings run out,
+// how strong they are, how long they take, and how hard the pale yellow's edge is.
+const RIPPLES = {
+  fill: { rings: 0, open: 0, closed: 0, width: 1, step: 0, ringTime: 2, edge: 0.25, time: 1.4 },
+  whisper: { rings: 2, open: 0.07, closed: 0.3, width: 1, step: 0.02, ringTime: 2.6, edge: 0.15, time: 1.6 },
+  soft: { rings: 3, open: 0.14, closed: 0.55, width: 1, step: 0.04, ringTime: 2, edge: 0.25, time: 1.4 },
+  bold: { rings: 4, open: 0.32, closed: 0.85, width: 1.2, step: 0, ringTime: 1.5, edge: 0.75, time: 1.15 },
+};
 
 export interface TaskCardState {
   open: boolean;
@@ -43,6 +52,8 @@ export function TaskCard({ open, origin, done, hover, onOpen, onToggle, onHover,
   const k = big ? 1.3 : 1;
   const left = count ?? TASKS.length - done.length;
   const ease = "cubic-bezier(.3,.7,.3,1)";
+  const choice = useChoice("--task-ripple", "soft");
+  const R = RIPPLES[choice as keyof typeof RIPPLES] ?? RIPPLES.soft;
   // Each ripple gets new rings, so they run again every time it opens or closes
   const [wave, setWave] = useState(0);
   const [was, setWas] = useState(open);
@@ -81,12 +92,12 @@ export function TaskCard({ open, origin, done, hover, onOpen, onToggle, onHover,
           marginLeft: -450 * k,
           marginTop: -450 * k,
           borderRadius: "50%",
-          background: `radial-gradient(circle, ${PALE} 56%, rgba(255, 243, 184, 0.7) 62%, rgba(255, 243, 184, 0.25) 67%, rgba(255, 243, 184, 0) 72%)`,
+          background: `radial-gradient(circle, ${PALE} 56%, rgba(255, 243, 184, 0.7) 62%, rgba(255, 243, 184, ${R.edge}) 67%, rgba(255, 243, 184, 0) 72%)`,
           transform: `scale(${open ? 1 : 0})`,
-          transition: `transform ${open ? "1.4s" : "1.1s"} cubic-bezier(.25,.5,.25,1)`,
+          transition: `transform ${open ? R.time : R.time * 0.8}s cubic-bezier(.25,.5,.25,1)`,
         }}
       />
-      {wave > 0 && Array.from({ length: RINGS }, (_, n) => (
+      {wave > 0 && Array.from({ length: R.rings }, (_, n) => (
         <span
           key={`${wave}-${n}`}
           aria-hidden
@@ -100,7 +111,8 @@ export function TaskCard({ open, origin, done, hover, onOpen, onToggle, onHover,
             marginLeft: -280 * k,
             marginTop: -280 * k,
             borderRadius: "50%",
-            border: `${k}px solid ${open ? `rgba(110, 92, 0, ${0.14 - n * 0.04})` : `rgba(255, 246, 205, ${0.55 - n * 0.15})`}`,
+            border: `${(R.width > 1 ? Math.max(1, (R.rings - n) * R.width) : 1) * k}px solid ${open ? `rgba(110, 92, 0, ${R.open - n * R.step})` : `rgba(255, 246, 205, ${R.closed - n * R.step * 3})`}`,
+            animationDuration: `${R.ringTime}s`,
             animationDelay: `${n * 0.22}s`,
           }}
         />
@@ -202,10 +214,12 @@ export function LeftoverTasks({ interactive }: { interactive: boolean }) {
 }
 
 // The close-up under the monitor plays it by itself: the cursor comes in, opens it,
-// checks off all three, closes it (it says 0), and leaves. With nobody there, it
-// refreshes to 3, and only then does the cursor come back in.
-const LOOP = 13;
-const STEPS = { enter: 0.2, click: 1.3, marks: [3.0, 3.9, 4.8], close: 6.0, leave: 7.0, reset: 8.6 };
+// checks off the first two (the third sits faded under the link, where nobody could
+// read it), closes it (it says 1), and leaves. Then the whole card blinks out and back
+// as 3, so it's plain the story is starting over, and the cursor comes back in.
+const LOOP = 9;
+const STEPS = { enter: 0.2, click: 1.3, marks: [3.0, 3.9], close: 5.0, leave: 5.9, reset: 7.4 };
+const BLINK = 0.28; // half the blink, in seconds
 
 function Cursor({ x, y, pressed }: { x: number; y: number; pressed: number }) {
   return (
@@ -221,7 +235,7 @@ function Cursor({ x, y, pressed }: { x: number; y: number; pressed: number }) {
 type Spots = { boxes: [number, number][]; close: [number, number] };
 
 export function LeftoverTasksDemo() {
-  const [ref, t] = useClock(LOOP, 5.2);
+  const [ref, t] = useClock(LOOP, 4.3);
   const card = useRef<HTMLDivElement>(null);
   // Where the checkboxes and the close button actually are, measured, since long tasks wrap
   const [spots, setSpots] = useState<Spots>({ boxes: [[9, 34], [9, 52], [9, 74]], close: [93, 14] });
@@ -250,13 +264,13 @@ export function LeftoverTasksDemo() {
     next >= 0 ? { x: spots.boxes[next][0], y: spots.boxes[next][1] } :
     t < STEPS.close + 0.2 ? { x: spots.close[0], y: spots.close[1] } :
     t < STEPS.leave ? { x: 70, y: 62 } : away;
-  // Closed after checking them off, it says 0 until it refreshes with nobody there
-  const count = t >= STEPS.close && t < STEPS.reset ? 0 : undefined;
+  // Out and back in around the reset, so the 3 reads as the start
+  const blink = Math.min(1, Math.abs(t - STEPS.reset) / BLINK);
   const origin: [number, number] = t >= STEPS.close ? [spots.close[0] / 100, spots.close[1] / 100] : [0.3, 0.45];
   return (
-    <div ref={ref} role="img" aria-label="Leftover tasks: click the count and the three tasks open with when they're due, each gets checked off, it closes showing none left, then refreshes" style={{ position: "relative", width: "100%", maxWidth: 420, margin: "0 auto", padding: 20, overflow: "hidden" }}>
-      <div ref={card} inert aria-hidden style={{ position: "relative" }}>
-        <TaskCard open={open} origin={origin} done={done} hover={hover} big count={count} />
+    <div ref={ref} role="img" aria-label="Leftover tasks: click the count and the three tasks open with when they're due, the first two get checked off, it closes showing one left, then starts over at three" style={{ position: "relative", width: "100%", maxWidth: 420, margin: "0 auto", padding: 20, overflow: "hidden" }}>
+      <div ref={card} inert aria-hidden style={{ position: "relative", opacity: blink, transform: `scale(${0.97 + 0.03 * blink})` }}>
+        <TaskCard open={open} origin={origin} done={done} hover={hover} big />
         <Cursor x={at.x} y={at.y} pressed={pressed} />
       </div>
     </div>

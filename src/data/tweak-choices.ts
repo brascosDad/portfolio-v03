@@ -16,6 +16,7 @@ export const CHOICES = [
   { title: "Autotrader: what the data told us", token: "--at-data", options: { Rebuilt: "rebuilt", "Rebuilt, make and model marked": "marked", "Old video": "video" } },
   { title: "Case study backgrounds", token: "--card-color", options: { Gray: "0", "Soft glow": "1", "Solid color": "2" } },
   { title: "Designer and builds", token: "--word-toys", options: { "Underlined by hand": "2", Plain: "0", "Typefaces and blocks": "1" } },
+  { title: "Leftover tasks ripple", token: "--task-ripple", options: { "Fill only": "fill", Whisper: "whisper", Soft: "soft", Bold: "bold" } },
   { title: "Hero background", token: "--hero-bg", options: { Nothing: "none", "Blueprint grid": "grid", "Crop marks": "marks", "Orange rings": "rings" } },
   { title: "Finished drawings", token: "--desk-pile", options: { "Slide off": "0", "Pile up": "1" } },
   { title: "Hood handle size", token: "--hood-size", options: { Small: "0.65", Medium: "0.8", Large: "1" } },
