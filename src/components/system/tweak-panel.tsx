@@ -8,27 +8,10 @@ import { setToken, TokenSlider, type TokenControl } from "./token-slider";
 // browser, and copies them as CSS to paste into globals.css.
 // The number goes up when saved tweaks become the defaults, so old ones
 // don't cover new work.
-const KEY = "tweaks-4";
+const KEY = "tweaks-5";
 
 // Only what's being decided right now. Everything else is settled in globals.css.
-const GROUPS: { title: string; controls: TokenControl[] }[] = [
-  {
-    title: "Case study cards",
-    controls: [
-      { token: "--card-title-gap", label: "Company to title", min: 0, max: 60, step: 2, unit: "px" },
-      { token: "--card-badges-gap", label: "Title to badges", min: 0, max: 60, step: 2, unit: "px" },
-      { token: "--card-media-gap", label: "Badges to pictures", min: 0, max: 100, step: 4, unit: "px" },
-    ],
-  },
-  {
-    title: "Spacing",
-    controls: [
-      { token: "--section-title-gap", label: "Section title to what's under it", min: 0, max: 80, step: 2, unit: "px" },
-      { token: "--section-gap", label: "Between sections", min: 40, max: 320, step: 10, unit: "px" },
-      { token: "--case-gap", label: "Between case studies", min: 40, max: 320, step: 10, unit: "px" },
-    ],
-  },
-];
+const GROUPS: { title: string; controls: TokenControl[] }[] = [];
 
 
 
