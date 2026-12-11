@@ -8,7 +8,7 @@ import { COLORS, FONTS } from "./tokens";
 // all you need to know while you're booking. Click it and a ripple of lighter yellow runs
 // out from where you clicked, like a stone in water, pushing the number and the title off,
 // and the tasks come in with when they're due. Long tasks wrap rather than cut off, and
-// the list scrolls if they need the room. Check one off and the count goes down; close it
+// the list scrolls if they need the room, fading out above the link to the full list. Check one off and the count goes down; close it
 // and the card shows what's left. Leave it alone for a minute and it settles back.
 export const TASKS = [
   { id: "fillmore", text: "Contact the Fillmore East manager", due: "Today, 5 PM", soon: true },
@@ -18,7 +18,7 @@ export const TASKS = [
 
 const PALE = "#fff3b8"; // the lighter yellow, so the tasks are easy to read
 const IDLE = 60_000; // a minute alone and it goes back to the number
-const RINGS = 4;
+const RINGS = 3;
 
 export interface TaskCardState {
   open: boolean;
@@ -81,9 +81,9 @@ export function TaskCard({ open, origin, done, hover, onOpen, onToggle, onHover,
           marginLeft: -450 * k,
           marginTop: -450 * k,
           borderRadius: "50%",
-          background: `radial-gradient(circle, ${PALE} 58%, rgba(255, 243, 184, 0.75) 62%, ${PALE} 64%, rgba(255, 243, 184, 0.35) 67%, rgba(255, 243, 184, 0) 72%)`,
+          background: `radial-gradient(circle, ${PALE} 56%, rgba(255, 243, 184, 0.7) 62%, rgba(255, 243, 184, 0.25) 67%, rgba(255, 243, 184, 0) 72%)`,
           transform: `scale(${open ? 1 : 0})`,
-          transition: `transform ${open ? "1.15s" : ".95s"} cubic-bezier(.2,.55,.25,1)`,
+          transition: `transform ${open ? "1.4s" : "1.1s"} cubic-bezier(.25,.5,.25,1)`,
         }}
       />
       {wave > 0 && Array.from({ length: RINGS }, (_, n) => (
@@ -100,8 +100,8 @@ export function TaskCard({ open, origin, done, hover, onOpen, onToggle, onHover,
             marginLeft: -280 * k,
             marginTop: -280 * k,
             borderRadius: "50%",
-            border: `${Math.max(1, (RINGS - n) * 1.2) * k}px solid ${open ? "rgba(110, 92, 0, 0.32)" : "rgba(255, 246, 205, 0.85)"}`,
-            animationDelay: `${n * 0.16}s`,
+            border: `${k}px solid ${open ? `rgba(110, 92, 0, ${0.14 - n * 0.04})` : `rgba(255, 246, 205, ${0.55 - n * 0.15})`}`,
+            animationDelay: `${n * 0.22}s`,
           }}
         />
       ))}
@@ -134,7 +134,7 @@ export function TaskCard({ open, origin, done, hover, onOpen, onToggle, onHover,
             <svg width={14 * k} height={14 * k} viewBox="0 0 16 16"><path d="m3 3 10 10M13 3 3 13" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></svg>
           </button>
         </div>
-        <div role="group" aria-label="Tasks" tabIndex={interactive && open ? 0 : -1} style={{ flex: 1, minHeight: 0, overflowY: "auto", scrollbarWidth: "thin", maskImage: "linear-gradient(to bottom, #000 85%, transparent)" }}>
+        <div role="group" aria-label="Tasks" tabIndex={interactive && open ? 0 : -1} style={{ flex: 1, minHeight: 0, overflowY: "auto", scrollbarWidth: "thin", maskImage: "linear-gradient(to bottom, #000 55%, transparent)" }}>
           {TASKS.map((task) => {
             const isDone = done.includes(task.id);
             const hovered = hover === task.id;
@@ -163,12 +163,13 @@ export function TaskCard({ open, origin, done, hover, onOpen, onToggle, onHover,
               </div>
             );
           })}
-          {/* The rest of the list lives on its own page */}
-          <span style={{ display: "flex", justifyContent: "flex-end", alignItems: "center", gap: 4 * k, padding: `${4 * k}px ${6 * k}px ${8 * k}px`, fontSize: 11 * k, fontWeight: 600, color: COLORS.onSecondaryContainer, cursor: interactive ? "pointer" : "default" }}>
-            Full task list
-            <svg width={10 * k} height={10 * k} viewBox="0 0 10 10" aria-hidden><path d="m3.5 2 3 3-3 3" stroke="currentColor" strokeWidth="1.6" fill="none" strokeLinecap="round" strokeLinejoin="round" /></svg>
-          </span>
         </div>
+        {/* The rest of the list lives on its own page. It stays put under the list, so the
+            last task fades out above it and you can tell there's more to scroll. */}
+        <span style={{ flexShrink: 0, display: "flex", justifyContent: "flex-end", alignItems: "center", gap: 4 * k, padding: `${4 * k}px ${6 * k}px ${2 * k}px`, fontSize: 11 * k, fontWeight: 600, color: COLORS.onSecondaryContainer, cursor: interactive ? "pointer" : "default" }}>
+          Full task list
+          <svg width={10 * k} height={10 * k} viewBox="0 0 10 10" aria-hidden><path d="m3.5 2 3 3-3 3" stroke="currentColor" strokeWidth="1.6" fill="none" strokeLinecap="round" strokeLinejoin="round" /></svg>
+        </span>
       </div>
     </div>
   );

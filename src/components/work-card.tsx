@@ -334,6 +334,8 @@ export function WorkCard({ study }: WorkCardProps) {
             data-color={media[0].color}
             className={clsx("md:col-span-2 cutout", media[0].color ? "aspect-[10/7]" : media[0].componentId === "yonas-reel" ? "px-10 pt-20 md:px-20 md:pt-30" : media[0].frame === "desktop" ? "px-20 pt-30 md:px-40 md:pt-50" : media[0].frame ? "px-20 py-30 md:px-60 md:py-50" : "px-20 pt-10 md:px-30 md:pt-20 pb-0")}
           >
+            {/* The booking tool is yours to click once its demo finishes */}
+            {media[0].componentId === "yonas-reel" && <InteractiveCue />}
             <BentoCell media={media[0]} />
           </div>
         )}
