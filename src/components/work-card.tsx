@@ -15,6 +15,7 @@ import { PlaceholderImage } from "./placeholder-image";
 import { ReelPoster } from "./yonas-media/reel/ReelPoster";
 import { useChoice } from "@/lib/use-choice";
 import { useIsLg } from "@/lib/use-is-lg";
+import { useIsMd } from "@/lib/use-is-md";
 import { trackPrototypeInteraction } from "@/lib/analytics";
 
 const ApplyFlowPrototype = dynamic(
@@ -153,7 +154,7 @@ function DelayedVideo({ media, className, style }: { media: BentoMediaItem; clas
   );
 }
 
-function BentoCell({ media }: { media: BentoMediaItem }) {
+function BentoCell({ media, still = false }: { media: BentoMediaItem; still?: boolean }) {
   if (media.type === "video" && media.src && media.frame === "baked") {
     return <DelayedVideo media={media} className="mx-auto block w-full max-w-[1000px] mix-blend-multiply" />;
   }
@@ -209,9 +210,15 @@ function BentoCell({ media }: { media: BentoMediaItem }) {
     if (!Component) return <PlaceholderImage label={media.alt || "Component"} aspect="video" />;
 
     if (PHONE_FRAMED_COMPONENTS.has(media.componentId)) {
+      // On a phone the prototypes are only screens: too small to use, so nothing
+      // takes a tap and a swipe always scrolls the row. Tablet and up can play.
       return (
         <ResponsivePhone>
-          <div onClick={() => trackPrototypeInteraction("homedepot")}>
+          <div
+            onClick={still ? undefined : () => trackPrototypeInteraction("homedepot")}
+            inert={still}
+            className={clsx(still && "pointer-events-none select-none")}
+          >
             <PhoneFrame>
               <Component />
             </PhoneFrame>
@@ -250,6 +257,11 @@ export function WorkCard({ study }: WorkCardProps) {
   ];
   const media = original ? CARDLYTICS_ORIGINAL : two ? all.slice(1).reverse() : all;
   const place = useChoice("--card-meta-place", "beside");
+  // Only say "Interactive" where the piece really is: the Home Depot phones from
+  // tablet up, the Yonas booking tool on desktop (smaller screens get its still)
+  const isMd = useIsMd();
+  const isLg = useIsLg();
+  const phonesLive = isMd !== false;
   const chips = !!study.aiTools?.length;
   // Beside the title on a wide screen, company and years sit on the chips' line when
   // there are chips, else on the title's last line
@@ -298,11 +310,11 @@ export function WorkCard({ study }: WorkCardProps) {
         {layout === "phones" && (
           <div data-color={media[0].color} className="cutout md:col-span-2">
             <span className="grain" />
-            <InteractiveCue />
+            {phonesLive && <InteractiveCue />}
             <div className="flex snap-x gap-20 overflow-x-auto p-30 pt-80 md:gap-30 md:overflow-visible md:p-40 md:pt-100">
               {media.map((item) => (
                 <div key={item.componentId} className="w-[82%] shrink-0 snap-center md:w-auto md:min-w-0 md:flex-1 md:shrink">
-                  <BentoCell media={item} />
+                  <BentoCell media={item} still={!phonesLive} />
                 </div>
               ))}
             </div>
@@ -324,7 +336,7 @@ export function WorkCard({ study }: WorkCardProps) {
                   : "px-20 py-30 h-[350px] md:h-[700px]",
               )}
             >
-              <BentoCell media={item} />
+              <BentoCell media={item} still={!phonesLive} />
             </div>
           );
         })}
@@ -335,7 +347,7 @@ export function WorkCard({ study }: WorkCardProps) {
             className={clsx("md:col-span-2 cutout", media[0].color ? "aspect-[10/7]" : media[0].componentId === "yonas-reel" ? "px-10 pt-20 md:px-20 md:pt-30" : media[0].frame === "desktop" ? "px-20 pt-30 md:px-40 md:pt-50" : media[0].frame ? "px-20 py-30 md:px-60 md:py-50" : "px-20 pt-10 md:px-30 md:pt-20 pb-0")}
           >
             {/* The booking tool is yours to click once its demo finishes */}
-            {media[0].componentId === "yonas-reel" && <InteractiveCue />}
+            {media[0].componentId === "yonas-reel" && isLg === true && <InteractiveCue />}
             <BentoCell media={media[0]} />
           </div>
         )}

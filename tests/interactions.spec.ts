@@ -17,8 +17,7 @@ test.describe("home page", () => {
     }).toPass({ timeout: 8000 });
   });
 
-  test("the hood opens and shuts", async ({ page }, info) => {
-    test.skip(info.project.name === "phone", "the hood doesn't open on phones yet");
+  test("the hood opens and shuts", async ({ page }) => {
     await page.goto("/", { waitUntil: "networkidle" });
     const gl = await page.evaluate(() => !!(document.createElement("canvas").getContext("webgl2") || document.createElement("canvas").getContext("webgl")));
     test.skip(!gl, "no 3D graphics on this machine; the hood can't build its engine bay");
@@ -26,6 +25,17 @@ test.describe("home page", () => {
     await expect(page.getByRole("button", { name: "Shut the hood", exact: true })).toHaveAttribute("aria-expanded", "true");
     await page.locator(".hood-shut").click();
     await expect(page.getByRole("button", { name: "Open the hood", exact: true })).toBeVisible();
+  });
+
+  test("on a phone the Home Depot prototypes are screens; from tablet up they play", async ({ page }, info) => {
+    await page.goto("/", { waitUntil: "networkidle" });
+    const card = page.locator("#work .group").first();
+    await card.scrollIntoViewIfNeeded();
+    const phone = info.project.name === "phone";
+    await expect(card.locator("[inert]")).toHaveCount(phone ? 3 : 0);
+    await expect(card.locator(".interactive-cue")).toHaveCount(phone ? 0 : 1);
+    // The Yonas booking tool is only live (and only says so) on desktop
+    await expect(page.locator("#work .group").nth(1).locator(".interactive-cue")).toHaveCount(phone ? 0 : 1);
   });
 
   test("the Yonas card doesn't change height while it plays", async ({ page }, info) => {
