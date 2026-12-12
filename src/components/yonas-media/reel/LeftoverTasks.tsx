@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
-import { useClock } from "../../use-clock";
+import { useClock, useNarrow } from "../../use-clock";
 import { COLORS, FONTS } from "./tokens";
 
 // Leftover tasks. Closed, it's just a number: that many things are waiting, and that's
@@ -87,10 +87,13 @@ interface TaskCardProps extends TaskCardState {
   big?: boolean;
   // The number shown closed, if it isn't simply what's left (the demo resets it)
   count?: number;
+  // Phone version: taller, each due date under its task instead of beside it, so the
+  // task text gets the whole width and the three tasks fit without crowding
+  narrow?: boolean;
 }
 
-export function TaskCard({ open, origin, done, hover, onOpen, onToggle, onHover, onClose, interactive, big, count }: TaskCardProps) {
-  const k = big ? 1.3 : 1;
+export function TaskCard({ open, origin, done, hover, onOpen, onToggle, onHover, onClose, interactive, big, count, narrow }: TaskCardProps) {
+  const k = big ? (narrow ? 1.15 : 1.3) : 1;
   const left = count ?? TASKS.length - done.length;
   const ease = "cubic-bezier(.3,.7,.3,1)";
   const look = RIPPLE;
@@ -126,7 +129,7 @@ export function TaskCard({ open, origin, done, hover, onOpen, onToggle, onHover,
         padding: 20 * k,
         border: "1px solid rgba(0, 0, 0, 0.07)",
         boxShadow: "0 1px 2px rgba(0, 0, 0, 0.05), 0 8px 20px -6px rgba(0, 0, 0, 0.10)",
-        height: (big ? 200 : 140) * k,
+        height: narrow ? 300 : (big ? 200 : 140) * k,
         fontFamily: FONTS.body,
         color: COLORS.onSurface,
       }}
@@ -186,9 +189,11 @@ export function TaskCard({ open, origin, done, hover, onOpen, onToggle, onHover,
                 >
                   {isDone && <svg width={10 * k} height={10 * k} viewBox="0 0 12 12"><path d="m2.5 6.2 2.3 2.3 4.7-5" stroke="#fff" strokeWidth="2" fill="none" strokeLinecap="round" /></svg>}
                 </button>
-                <span style={{ flex: 1, minWidth: 0, fontSize: 12 * k, lineHeight: 1.3, color: isDone ? COLORS.outline : COLORS.onSurface, textDecoration: isDone ? "line-through" : "none", transition: "color .2s" }}>{task.text}</span>
-                <span style={{ flexShrink: 0, fontSize: 10.5 * k, lineHeight: 1.5, fontWeight: task.soon && !isDone ? 700 : 500, color: task.soon && !isDone ? COLORS.urgencyRed : COLORS.onSurfaceVariant }}>
-                  {task.due}
+                <span style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: narrow ? "column" : "row", gap: narrow ? 2 : 8 * k }}>
+                  <span style={{ flex: 1, minWidth: 0, fontSize: 12 * k, lineHeight: 1.3, color: isDone ? COLORS.outline : COLORS.onSurface, textDecoration: isDone ? "line-through" : "none", transition: "color .2s" }}>{task.text}</span>
+                  <span style={{ flexShrink: 0, fontSize: 10.5 * k, lineHeight: 1.5, fontWeight: task.soon && !isDone ? 700 : 500, color: task.soon && !isDone ? COLORS.urgencyRed : COLORS.onSurfaceVariant }}>
+                    {task.due}
+                  </span>
                 </span>
               </div>
             );
@@ -254,6 +259,7 @@ type Spots = { boxes: [number, number][]; close: [number, number] };
 
 export function LeftoverTasksDemo() {
   const [ref, t] = useClock(LOOP, 4.3);
+  const narrow = useNarrow(ref);
   const card = useRef<HTMLDivElement>(null);
   // Where the checkboxes and the close button actually are, measured, since long tasks wrap
   const [spots, setSpots] = useState<Spots>({ boxes: [[9, 34], [9, 52], [9, 74]], close: [93, 14] });
@@ -268,7 +274,7 @@ export function LeftoverTasksDemo() {
     };
     const found: Spots = { boxes: TASKS.map((x) => at(el.querySelector(`[data-box="${x.id}"]`))), close: at(el.querySelector("[data-close]")) };
     setSpots((s) => (JSON.stringify(s) === JSON.stringify(found) ? s : found));
-  }, [open]);
+  }, [open, narrow]);
 
   const done = TASKS.filter((_, i) => t >= STEPS.marks[i] && t < STEPS.reset).map((x) => x.id);
   const next = STEPS.marks.findIndex((m) => t < m + 0.1);
@@ -286,9 +292,9 @@ export function LeftoverTasksDemo() {
   const blink = Math.min(1, Math.abs(t - STEPS.reset) / BLINK);
   const origin: [number, number] = t >= STEPS.close ? [spots.close[0] / 100, spots.close[1] / 100] : [0.3, 0.45];
   return (
-    <div ref={ref} role="img" aria-label="Leftover tasks: click the count and the three tasks open with when they're due, the first two get checked off, it closes showing one left, then starts over at three" style={{ position: "relative", width: "100%", maxWidth: 420, margin: "0 auto", padding: 20, overflow: "hidden" }}>
+    <div ref={ref} role="img" aria-label="Leftover tasks: click the count and the three tasks open with when they're due, the first two get checked off, it closes showing one left, then starts over at three" style={{ position: "relative", width: "100%", maxWidth: 420, margin: "0 auto", padding: narrow ? 8 : 20, overflow: "hidden" }}>
       <div ref={card} inert aria-hidden style={{ position: "relative", opacity: blink, transform: `scale(${0.97 + 0.03 * blink})` }}>
-        <TaskCard open={open} origin={origin} done={done} hover={hover} big />
+        <TaskCard open={open} origin={origin} done={done} hover={hover} big narrow={narrow} />
         <Cursor x={at.x} y={at.y} pressed={pressed} />
       </div>
     </div>

@@ -19,6 +19,7 @@ const EACH = PARTS.reduce((a, p) => a + p.amount, 0); // 515.60
 const LOOP = 10.4;
 const T = { remove: 0.9, parts: 1.6, gap: 0.55, count: 0.7, total: 3.6, landed: 4.5, sheet: 5.3, fadeOut: 9.8 };
 
+const MIN_H = 430;
 const money = (n: number) => `$${n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 const ease = (x: number) => 1 - (1 - x) ** 3;
 
@@ -27,13 +28,20 @@ export function RefundCard() {
   // The sheet comes up to the line over the refund
   const line = useRef<HTMLDivElement>(null);
   const [lineTop, setLineTop] = useState<number | null>(null);
+  // And the card is tall enough for everything the sheet says, however narrow it gets
+  const note = useRef<HTMLDivElement>(null);
+  const [tall, setTall] = useState(MIN_H);
   useLayoutEffect(() => {
     const el = line.current;
     if (!el) return;
-    const measure = () => setLineTop(el.offsetTop);
+    const measure = () => {
+      setLineTop(el.offsetTop);
+      setTall(Math.max(MIN_H, el.offsetTop + (note.current?.offsetHeight ?? 0)));
+    };
     measure();
     const ro = new ResizeObserver(measure);
     ro.observe(el.parentElement!);
+    if (note.current) ro.observe(note.current);
     return () => ro.disconnect();
   }, []);
   const fade = t < 0.3 ? span(t, 0, 0.3) : 1 - span(t, T.fadeOut, LOOP - 0.1);
@@ -52,7 +60,7 @@ export function RefundCard() {
       ref={ref}
       role="img"
       aria-label={`Removing John Smith from the trip refunds ${money(EACH)}: fare, taxes and fees, and his Comfort+ seat, to the Mastercard ending in 1234. The trip total drops from ${money(EACH * 3)} to ${money(EACH * 2)}.`}
-      style={{ ...box, position: "relative", overflow: "hidden", width: 320, maxWidth: "100%", minHeight: 430, boxSizing: "border-box", fontFamily: C.font, color: C.text, opacity: fade }}
+      style={{ ...box, position: "relative", overflow: "hidden", width: 320, maxWidth: "100%", minHeight: tall, boxSizing: "border-box", fontFamily: C.font, color: C.text, opacity: fade }}
     >
       <div style={{ fontSize: 14, fontWeight: 600, color: C.soft }}>DL00457 · ATL to JFK</div>
       {/* Who's on the booking. John leaves. */}
@@ -92,15 +100,17 @@ export function RefundCard() {
       </div>
       {/* The sheet: where it went. It covers everything under the line, the whole
           money part, so it reads as the answer rather than a toast. */}
-      <div style={{ position: "absolute", left: 0, right: 0, top: lineTop ?? undefined, bottom: 0, padding: "20px 22px 22px", background: "#f6f5fd", borderTop: `1px solid ${C.line}`, borderRadius: "16px 16px 0 0", transform: `translateY(${(1 - sheet) * 110}%)`, display: "flex", gap: 12, alignItems: "flex-start" }}>
+      <div style={{ position: "absolute", left: 0, right: 0, top: lineTop ?? undefined, bottom: 0, background: "#f6f5fd", borderTop: `1px solid ${C.line}`, borderRadius: "16px 16px 0 0", transform: `translateY(${(1 - sheet) * 110}%)` }}>
+       <div ref={note} style={{ padding: "18px 20px 22px", display: "flex", gap: 12, alignItems: "flex-start" }}>
         <span style={{ flexShrink: 0, width: 28, height: 28, borderRadius: 14, background: C.green, display: "grid", placeItems: "center" }}>
           <svg width="14" height="14" viewBox="0 0 12 12" aria-hidden><path d="m2.5 6.2 2.3 2.3 4.7-5" stroke="#fff" strokeWidth="1.8" fill="none" strokeLinecap="round" /></svg>
         </span>
         <span style={{ fontSize: 14, lineHeight: 1.45 }}>
           {/* The rep reads this back to the customer on the call */}
-          <b style={{ display: "block", fontSize: 15 }}>{money(EACH)} refunded to Mastercard •••• 1234</b>
+          <b style={{ display: "block", fontSize: 15 }}>{money(EACH)} refunded to <span style={{ whiteSpace: "nowrap" }}>Mastercard •••• 1234</span></b>
           <span style={{ display: "block", marginTop: 8, color: C.soft }}>Customer should check their statement in 5–7 days</span>
         </span>
+       </div>
       </div>
     </div>
   );

@@ -44,3 +44,17 @@ export function span(t: number, from: number, to: number) {
   const u = Math.min(1, Math.max(0, (t - from) / (to - from)));
   return u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
 }
+
+// True while the element is narrower than `below` px: phones, and the side-by-side
+// cells on tablets. Measured on the element itself, so it follows its cell, not the window.
+export function useNarrow(ref: React.RefObject<HTMLElement | null>, below = 400) {
+  const [narrow, setNarrow] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const look = new ResizeObserver(([e]) => setNarrow(e.contentRect.width < below));
+    look.observe(el);
+    return () => look.disconnect();
+  }, [ref, below]);
+  return narrow;
+}

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { span, useClock } from "../../use-clock";
+import { span, useClock, useNarrow } from "../../use-clock";
 import { COLORS, FONTS } from "./tokens";
 
 // Counts 0..last, waits, starts again. Stands on the last frame for anyone who asked for less motion.
@@ -46,11 +46,14 @@ export function VenueSearch() {
   const listed = t > 0.95 && t < PICK + 0.05;
   const picked = t >= PICK;
   const cursorRow = t < 1.35 ? 2 : 0;
+  // Phone version: less padding, each suggestion on two lines (venue over city), and
+  // City gets its own row with State and Country under it, so nothing is squeezed
+  const narrow = useNarrow(ref);
   return (
-    <div ref={ref} style={{ ...card, width: "100%", minHeight: 300, padding: 32 }} aria-label="Pick a venue and its city, state and country fill themselves in" role="img">
+    <div ref={ref} style={{ ...card, width: "100%", minHeight: narrow ? 270 : 300, padding: narrow ? 20 : 32 }} aria-label="Pick a venue and its city, state and country fill themselves in" role="img">
       <div>
         <div style={label}>Venue</div>
-        <div style={{ marginTop: 8, border: `2px solid ${COLORS.onSurface}`, padding: "11px 14px", fontSize: 18, fontWeight: 500, height: 50, whiteSpace: "nowrap" }}>
+        <div style={{ marginTop: 8, border: `2px solid ${COLORS.onSurface}`, padding: "11px 14px", fontSize: narrow ? 17 : 18, fontWeight: 500, height: 50, whiteSpace: "nowrap", overflow: "hidden" }}>
           {picked ? VENUES[0][0] : typed}
           {!picked && <span style={{ borderLeft: `2px solid ${COLORS.onSurface}`, marginLeft: 1, opacity: Math.floor(t * 3) % 2 ? 0.2 : 1 }} />}
         </div>
@@ -61,16 +64,16 @@ export function VenueSearch() {
               const at = name.indexOf("Blue");
               const lit = i === 0 && t > 1.45;
               return (
-                <div key={name} style={{ display: "flex", justifyContent: "space-between", gap: 10, padding: "12px 14px", fontSize: 15, background: lit ? COLORS.secondaryContainer : COLORS.surfaceLow, marginTop: 4, transition: "background .12s" }}>
-                  <span>{name.slice(0, at)}<b>{name.slice(at, at + typed.length)}</b>{name.slice(at + typed.length)}</span>
-                  <span style={{ color: COLORS.onSurfaceVariant }}>{city}, {state}</span>
+                <div key={name} style={{ display: "flex", flexDirection: narrow ? "column" : "row", justifyContent: "space-between", gap: narrow ? 2 : 10, padding: narrow ? "8px 12px" : "12px 14px", fontSize: 15, background: lit ? COLORS.secondaryContainer : COLORS.surfaceLow, marginTop: 4, transition: "background .12s" }}>
+                  <span style={{ whiteSpace: "nowrap" }}>{name.slice(0, at)}<b>{name.slice(at, at + typed.length)}</b>{name.slice(at + typed.length)}</span>
+                  <span style={{ color: COLORS.onSurfaceVariant, fontSize: narrow ? 12 : 15, whiteSpace: "nowrap" }}>{city}, {state}</span>
                 </div>
               );
             })}
           </div>
-          {listed && <Cursor left={`${cursorRow === 0 ? 40 : 70}%`} top={cursorRow === 0 ? 26 : 120} pressed={press(t, [PICK - 0.15])} />}
+          {listed && <Cursor left={`${cursorRow === 0 ? 40 : 70}%`} top={narrow ? (cursorRow === 0 ? 24 : 110) : cursorRow === 0 ? 26 : 120} pressed={press(t, [PICK - 0.15])} />}
         </div>
-        <div style={{ marginTop: 28, display: "grid", gridTemplateColumns: "2fr 1fr 1fr", gap: 10 }}>
+        <div style={{ marginTop: narrow ? 22 : 28, display: "grid", gridTemplateColumns: narrow ? "1fr 1fr" : "2fr 1fr 1fr", gap: narrow ? "14px 10px" : 10 }}>
           {FIELDS.map(([name, value], i) => {
             const k = t - FILL(i);
             const on = k >= 0;
@@ -83,9 +86,9 @@ export function VenueSearch() {
             const line = -30 + sink * 130; // where the top of the yellow is, in % down the field
             const wash = `linear-gradient(to bottom, rgba(252, 212, 0, 0) ${line}%, rgba(252, 212, 0, ${(0.42 * up).toFixed(3)}) ${line + 30}%)`;
             return (
-              <div key={name}>
+              <div key={name} style={{ gridColumn: narrow && i === 0 ? "1 / -1" : undefined }}>
                 <div style={label}>{name}</div>
-                <div style={{ marginTop: 8, height: 46, overflow: "hidden", position: "relative", background: `${wash}, ${on ? COLORS.surfaceLowest : COLORS.surfaceLow}`, border: `1px solid ${COLORS.outlineVariant}`, padding: "11px 14px", fontSize: 16, fontWeight: 600, whiteSpace: "nowrap" }}>
+                <div style={{ marginTop: 8, height: 46, overflow: "hidden", position: "relative", background: `${wash}, ${on ? COLORS.surfaceLowest : COLORS.surfaceLow}`, border: `1px solid ${COLORS.outlineVariant}`, padding: narrow ? "11px 12px" : "11px 14px", fontSize: 16, fontWeight: 600, whiteSpace: "nowrap" }}>
                   <span style={{ display: "inline-block", transform: `translateY(${on ? Math.max(0, 1 - k / 0.18) * 24 : 24}px)`, opacity: on ? 1 : 0 }}>{value}</span>
                 </div>
               </div>

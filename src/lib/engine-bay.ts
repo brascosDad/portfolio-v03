@@ -539,13 +539,20 @@ export function createBay(canvas: HTMLCanvasElement, l: BayLayout, onPick: (p: B
   // Clear of the lid's gas strut on the right, which a thin bay brings close
   const room = bw - left - (narrow ? 46 : 30 * unit);
   const pu = narrow ? Math.min(1, room / 380) : unit;
+  // The names don't shrink with the panel, so the room around them can't either: on the
+  // narrowest phones the spacing for names stays what a 390 wide phone gets (0.62), and
+  // only the buttons and the dial get smaller
+  const lp = narrow ? Math.max(pu, 0.62) : pu;
   // Close together (a tablet, a narrow phone), the pen names won't fit side by side:
   // every other one drops a line and none wrap, so they read like a staggered row of stamps
-  const tightPens = 76 * pu < (narrow ? 54 : 56);
+  // (On a phone a name like BALLPOINT needs about 70 px, so below that they stagger.)
+  const tightPens = 76 * pu < (narrow ? 70 : 56);
   // On a narrow phone the open lid's latch hangs down over the top of the bay, so the
   // panel starts below it, and the pen row is taller for the second line of names
   const DROP = narrow && tightPens ? 34 : 0;
-  const ROWS = { pen: (tightPens && narrow ? 165 : 120) * pu, pick: 185 * pu, drink: 150 * pu };
+  // On a phone each section's heading sits in its top left corner, so what's under it
+  // starts low enough not to share its line: the dial and the lever sit lower there
+  const ROWS = { pen: (tightPens && narrow ? 165 : 120) * lp, pick: (narrow ? 195 : 185) * lp, drink: (narrow ? 172 : 150) * lp };
   const PANEL_H = narrow ? ROWS.pen + ROWS.pick + ROWS.drink : 225 * unit;
   const railY = 26 * unit + DROP + PANEL_H / 2;
   rail(railY, 30 * unit, bw - 30 * unit);
@@ -574,7 +581,7 @@ export function createBay(canvas: HTMLCanvasElement, l: BayLayout, onPick: (p: B
   // What each section changes, stamped along its top (on a phone, in its top left corner)
   (["pen", "pick", "drink"] as const).forEach((id) => {
     const [x, y] = section[id];
-    anchor(`title-${id}`, ...at(left + (narrow ? Math.max(64 * pu, 56) : x), y + 24 * pu), panelTop);
+    anchor(`title-${id}`, ...at(left + (narrow ? Math.max(64 * pu, 56) : x), y + 24 * lp), panelTop);
   });
   // A red and a blue to everything that moves, from the panel
   const pair = (x: number, path: (x: number) => [number, number][]) => {
@@ -589,7 +596,7 @@ export function createBay(canvas: HTMLCanvasElement, l: BayLayout, onPick: (p: B
   const IB = 76 * pu;
   document.documentElement.toggleAttribute("data-hood-tight-pens", tightPens);
   const inkX = (i: number) => (narrow ? left + section.pen[0] + (i - 1.5) * IB : left + 60 * unit + i * IB);
-  const inkY = narrow ? section.pen[1] + 62 * pu : railY - 26 * unit;
+  const inkY = narrow ? section.pen[1] + 62 * lp : railY - 26 * unit;
   const empty = new THREE.Color(0x2b2e33); // empty tubing: smoky and dark
   const plateTop = motorY - plateHalf - 4;
   const inks = PENS.map(({ id }, i) => {
@@ -609,7 +616,7 @@ export function createBay(canvas: HTMLCanvasElement, l: BayLayout, onPick: (p: B
     const lamp = add(bay, new THREE.SphereGeometry(4 * pu, 12, 8), new THREE.MeshStandardMaterial({ color: 0x444444, roughness: 0.3 }), bx + 22 * pu, by + 18 * pu, panelTop + 2);
     lamp.castShadow = false;
     // Tight, the last name leans left a little to stay clear of the divider
-    anchor(`pen-${id}`, bx - (tightPens && i === PENS.length - 1 ? 9 : 0), by - 38 * pu - (tightPens && i % 2 ? (narrow ? 20 : 24) : 0), panelTop);
+    anchor(`pen-${id}`, bx - (tightPens && i === PENS.length - 1 ? 9 : 0), by - 38 * lp - (tightPens && i % 2 ? (narrow ? 20 : 24) : 0), panelTop);
     return { id, color, lineMat, cap, lamp, z: panelTop + 6 };
   });
   // The waste jar beside the motor, and the flush line into it
@@ -634,7 +641,7 @@ export function createBay(canvas: HTMLCanvasElement, l: BayLayout, onPick: (p: B
   pair(arm2X - 24 * unit, (x) => [[x, panelEdge], [x, arm2Y - M2 * 1.12 - 4]]);
 
   // The drawing dial, in the middle of the panel
-  const [kx, dialY] = narrow ? at(left + section.pick[0], section.pick[1] + 112 * pu) : [at(left + section.pick[0], railY)[0], pcy - 24 * unit];
+  const [kx, dialY] = narrow ? at(left + section.pick[0], section.pick[1] + 128 * lp) : [at(left + section.pick[0], railY)[0], pcy - 24 * unit];
   const knob = new THREE.Group();
   knob.position.set(kx, dialY, panelTop);
   bay.add(knob);
@@ -655,12 +662,13 @@ export function createBay(canvas: HTMLCanvasElement, l: BayLayout, onPick: (p: B
   PICKS.forEach(({ id }, i) => {
     const a = rad(90 - (i - 2) * spread);
     add(bay, new RoundedBoxGeometry(3 * pu, 10 * pu, 2, 1, 1), dark, kx + Math.cos(a) * 46 * pu, dialY + Math.sin(a) * 46 * pu, panelTop).rotation.z = a - Math.PI / 2;
-    anchor(`pick-${id}`, kx + Math.cos(a) * 100 * pu, dialY + Math.sin(a) * 64 * pu, panelTop);
+    // On a phone the top name (Surprise me) stands higher, clear of the two either side
+    anchor(`pick-${id}`, kx + Math.cos(a) * (narrow ? Math.min(100 * lp, panelW / 2 - 30) : 100 * pu), dialY + Math.sin(a) * (narrow && i === 2 ? 82 : 64) * lp, panelTop);
   });
 
   // The drink selector, on the right of the panel: a lever that points at the drink
   const TAP = 50;
-  const [vx, pivotY] = narrow ? at(left + section.drink[0], section.drink[1] + 110 * pu) : [at(left + section.drink[0], railY)[0], pcy - 34 * unit];
+  const [vx, pivotY] = narrow ? at(left + section.drink[0], section.drink[1] + 140 * lp) : [at(left + section.drink[0], railY)[0], pcy - 34 * unit];
   const valve = new THREE.Group();
   valve.position.set(vx, pivotY, panelTop + 2);
   bay.add(valve);
@@ -675,7 +683,7 @@ export function createBay(canvas: HTMLCanvasElement, l: BayLayout, onPick: (p: B
   [lever, grip].forEach((o) => clickable(o, { kind: "drink", id: "" }));
   DRINKS.forEach(({ id }, i) => {
     const a = rad(90 - (i - 1) * TAP);
-    anchor(`drink-${id}`, vx + Math.cos(a) * 100 * pu, pivotY + Math.sin(a) * 92 * pu, panelTop);
+    anchor(`drink-${id}`, vx + Math.cos(a) * 100 * lp, pivotY + Math.sin(a) * 92 * lp, panelTop);
   });
 
   // The cup's servo, beside the cup, its horn reaching under the lever over the cup
@@ -833,6 +841,8 @@ export function createBay(canvas: HTMLCanvasElement, l: BayLayout, onPick: (p: B
   topShape.lineTo(-l.width / 2, -tall);
   topShape.holes.push(roundedRect(new THREE.Path(), cx - bw / 2, py(box.top + bh) - py(l.nav), bw, bh, box.radius));
   add(top, new THREE.ExtrudeGeometry(topShape, { depth: 6, bevelEnabled: false, curveSegments: 20 }), paint(0xffffff, 0.8), 0, 0, 0);
+  top.children.at(-1)!.userData.cap = true;
+  top.children.at(-1)!.renderOrder = -1; // the mask has to be in the depth buffer before what it hides
 
   const lid = sheet(py(box.top));
   lid.position.x = cx;
@@ -851,6 +861,8 @@ export function createBay(canvas: HTMLCanvasElement, l: BayLayout, onPick: (p: B
   // it lifts, not only once you can see under it
   const skinMesh = add(lid, new THREE.ExtrudeGeometry(skin, { depth: 14, bevelEnabled: false, curveSegments: 24 }), [lidPaint, paint(0xd4d6d9, 0.5)] as unknown as THREE.Material, 0, 0, -14);
   skinMesh.userData.edge = true;
+  skinMesh.userData.cap = true;
+  skinMesh.renderOrder = -1;
   // The pressed frame inside a hood: a border, two cross members and holes to save weight
   const frame = roundedRect(new THREE.Shape(), -bw / 2 + 26, -bh + 26, bw - 52, bh - 52, 24);
   const [fw, fh] = [bw - 52, bh - 52];
@@ -896,6 +908,12 @@ export function createBay(canvas: HTMLCanvasElement, l: BayLayout, onPick: (p: B
     m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), b.clone().sub(a).normalize());
   };
 
+  // Until a sheet is past edge-on, the page's own flat sheet is what you see, so this
+  // one's faces draw nothing. But they still fill the depth buffer: they hide whatever
+  // of the hood's thickness (its edge, frame, latch, gears) the flat sheet would be in
+  // front of, and the rest is drawn. So the thickness comes into view bit by bit as it
+  // lifts, and handing over to the 3D sheet past edge-on doesn't jump. (It used to hide
+  // all of it, and the frame's 60 px or so appeared in one frame.)
   const show = (i: number, flipped: boolean) => {
     const h = hidden[i];
     if (h.flipped === flipped) return;
@@ -904,10 +922,10 @@ export function createBay(canvas: HTMLCanvasElement, l: BayLayout, onPick: (p: B
       if (!(o instanceof THREE.Mesh)) return;
       o.userData.seen ??= o.material;
       const seen = o.userData.seen;
-      o.material = flipped ? seen : o.userData.edge && Array.isArray(seen) ? [ghost, seen[1]] : ghost;
+      o.material = flipped || !o.userData.cap ? seen : [mask, Array.isArray(seen) ? seen[1] : seen];
     });
   };
-  const ghost = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false });
+  const mask = new THREE.MeshBasicMaterial({ colorWrite: false });
 
   // Pointer
   const ray = new THREE.Raycaster();

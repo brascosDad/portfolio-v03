@@ -244,7 +244,8 @@ export function Hood() {
     };
     let pose: BayPose = { white: 0, gray: 0, camera: 0, whiteFlipped: false, grayFlipped: false };
     const lift = (w: number, g: number, camera: number) => {
-      track.style.translate = nav.style.translate = `0 ${camera}px`;
+      // The page steps back so you can see in; the navigation stays where it is
+      track.style.translate = `0 ${camera}px`;
       view.style.translate = `0 ${-camera}px`;
       pose = {
         white: w, gray: g, camera,

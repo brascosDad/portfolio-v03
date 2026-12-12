@@ -3,7 +3,6 @@ import localFont from "next/font/local";
 import Script from "next/script";
 import "./globals.css";
 import { Nav } from "@/components/nav";
-import { TweakPanel } from "@/components/system/tweak-panel";
 import { GA4_MEASUREMENT_ID } from "@/lib/analytics";
 
 // Fonts ship with the site (src/app/fonts, OFL, latin subset from Fontsource)
@@ -83,7 +82,6 @@ export default function RootLayout({
         </Script>
         <Nav />
         <main>{children}</main>
-        {process.env.NEXT_PUBLIC_VERCEL_ENV !== "production" && <TweakPanel />}
       </body>
     </html>
   );

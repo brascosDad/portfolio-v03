@@ -435,6 +435,15 @@ body {
   28% { transform: rotateX(calc((var(--pull) - 5) * 1deg)); }
 }
 .hood-paddle svg { width: 46px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+/* Phone latch: about half as wide as the desktop one at its 0.8 size (106px), but the
+   whole button stays at least 40 x 40 so a thumb still lands on it */
+@media (max-width: 767px) {
+  .hood-pull { scale: 1; }
+  .hood-pull.handle { width: 56px; height: 48px; }
+  .hood-pull :is(.hood-well, .hood-paddle) { border-radius: 0 0 var(--radius-sm) var(--radius-sm); }
+  .hood-pull .hood-paddle { height: 36px; padding-bottom: 6px; }
+  .hood-pull .hood-paddle svg { width: 28px; stroke-width: 2.6; }
+}
 
 [data-hero-track].hood { position: relative; z-index: 60; } /* the sheets swing up in front of the navigation */
 .hood :is(.hood-under, .hood-stage, .hood-white) { visibility: visible; }
