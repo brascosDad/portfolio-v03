@@ -39,9 +39,11 @@ const MATCHES = [
   { score: "60%", v: ["Hotel", "BestWest", "- -", "Chicago", "WA", "344", "- -", "USA"] },
 ];
 const COL = 218, GAP = 16, X0 = 262, TOP = 340, CELL0 = 445, STEP = 50;
-// Review keeps the queue's panel: record 3 plus its three matches are four columns, the
-// same as the queue, so the search, the panel and both views share one width
+// The search, the queue's panel and Review all share one width. In Review, record 3 sits
+// on its own at the left edge, then the white Matches box runs to the right edge.
 const PANEL_X = X0 - 10, PANEL_W = 944;
+const PAD = 12; // inside the Matches box
+const BOX_X = PANEL_X + COL + GAP, BOX_W = PANEL_W - COL - GAP; // = PAD + 3 columns + PAD
 // In "both", the cursor flips the light/dark switch in the top bar early in the second
 // review (to dark) and the third (back to light), so the change has a visible cause
 const TOGGLE = { x: 1300, y: 8, w: 52, h: 26, at: 0.95 };
@@ -70,7 +72,7 @@ const blend = (a: string, b: string, k: number) => {
   const [x, y] = [n(a), n(b)];
   return `rgb(${x.map((v, i) => Math.round(v + (y[i] - v) * k)).join(", ")})`;
 };
-const matchX = (k: number) => X0 + (k + 1) * (COL + GAP);
+const matchX = (k: number) => BOX_X + PAD + k * (COL + GAP);
 
 function Column({ title, sub, values, x, bg, cellBg, lit, style, keyText, split, ring }: { title: string; sub?: string; values: string[]; x: number; bg: string; cellBg: string; lit?: boolean[]; style?: React.CSSProperties; keyText?: string; split?: (i: number) => number; ring?: string }) {
   const C = useContext(Palette);
@@ -107,7 +109,7 @@ function Screen({ t, keyMode, theme }: { t: number; keyMode: string; theme: stri
   // The chosen match glides over onto record 3 in one smooth move, and their colors run
   // together as they meet
   const glide = smooth(span(r, T.merge, T.joined));
-  const flyX = matchX(choice) + (X0 - matchX(choice)) * glide;
+  const flyX = matchX(choice) + (PANEL_X - matchX(choice)) * glide;
   const joined = r >= T.joined;
   const mixing = span(r, T.merge + 0.45, T.joined);
   // Then the pair goes down, off the bottom: sent on for approval
@@ -171,16 +173,15 @@ function Screen({ t, keyMode, theme }: { t: number; keyMode: string; theme: stri
           <div key={f} style={{ position: "absolute", right: W - 245, top: CELL0 + i * STEP - 20, height: 40, lineHeight: "40px", fontSize: 17, color: C.label }}>{f}</div>
         ))}
         {/* The queue */}
-        <div style={{ position: "absolute", left: PANEL_X, top: 270, width: PANEL_W, height: 645, background: C.panel, transition: "background .6s" }}>
-          <div style={{ position: "absolute", left: 10, top: 14, fontSize: 21, fontWeight: 600, opacity: reviewing ? 1 - out : backAgain ? returns : 1 }}>Queue</div>
-          <div style={{ position: "absolute", left: 10, top: 14, fontSize: 21, fontWeight: 600, opacity: reviewing ? out * (1 - span(r, T.drop, T.drop + 0.4)) : 0 }}>Review</div>
+        <div style={{ position: "absolute", left: PANEL_X, top: 270, width: PANEL_W, height: 645, background: C.panel, transition: "background .6s", opacity: reviewing ? 1 - out : backAgain ? returns : 1 }}>
+          <div style={{ position: "absolute", left: 10, top: 14, fontSize: 21, fontWeight: 600 }}>Queue</div>
         </div>
-        <div style={{ position: "absolute", left: X0, top: 0, width: 924, height: H, overflow: "hidden" }}>
+        <div style={{ position: "absolute", left: PANEL_X, top: 0, width: PANEL_W, height: H, overflow: "hidden" }}>
           {QUEUE.map((v, i) => {
             const isPick = i === PICK;
             if (isPick && backAgain) return null; // it's been reviewed
             const slot = i - (i > PICK ? 1 : 0);
-            const x = backAgain ? slot * (COL + GAP) + (1 - cardIn(slot)) * 360 : i * (COL + GAP) - scroll;
+            const x = 10 + (backAgain ? slot * (COL + GAP) + (1 - cardIn(slot)) * 360 : i * (COL + GAP) - scroll);
             const gone = !isPick ? (backAgain ? 1 - cardIn(slot) : out) : 0;
             return (
               <Column
@@ -197,22 +198,20 @@ function Screen({ t, keyMode, theme }: { t: number; keyMode: string; theme: stri
             );
           })}
           {picked && !reviewing && (
-            <div style={{ position: "absolute", left: PICK * (COL + GAP), top: 920, width: COL, height: 40, lineHeight: "40px", textAlign: "center", fontSize: 18, fontWeight: 700, background: C.button, borderRadius: 3, color: C.buttonText, opacity: span(r, T.pick, T.pick + 0.2) }}>Review</div>
+            <div style={{ position: "absolute", left: 10 + PICK * (COL + GAP), top: 920, width: COL, height: 40, lineHeight: "40px", textAlign: "center", fontSize: 18, fontWeight: 700, background: C.button, borderRadius: 3, color: C.buttonText, opacity: span(r, T.pick, T.pick + 0.2) }}>Review</div>
           )}
         </div>
         {/* The matches */}
         {reviewing && (
-          <div style={{ position: "absolute", left: PANEL_X, top: 270, width: PANEL_W, height: 645, overflow: "hidden", opacity: span(r, T.open + 0.25, T.open + 0.55) * (1 - span(r, T.drop, T.drop + 0.4)) }}>
-            {/* Record 3 on the left, a rule, then its matches */}
-            <i style={{ position: "absolute", left: 10 + COL + GAP / 2, top: 62, width: 1, height: 565, background: C.fieldEdge }} />
-            <div style={{ position: "absolute", left: 10 + COL + GAP + 12, top: 20, fontSize: 14, fontWeight: 600, color: C.soft, letterSpacing: "0.06em", textTransform: "uppercase" }}>Matches</div>
+          <div style={{ position: "absolute", left: BOX_X, top: 270, width: BOX_W, height: 70 + 565 + PAD, background: C.panel, overflow: "hidden", opacity: span(r, T.open + 0.25, T.open + 0.55) * (1 - span(r, T.drop, T.drop + 0.4)) }}>
+            <div style={{ position: "absolute", left: PAD, top: 14, fontSize: 21, fontWeight: 600 }}>Matches</div>
             {MATCHES.map((mm, k) => {
               if (k === choice && r >= T.merge) return null; // it's on its way to record 3
               const inAt = T.open + 0.5 + k * 0.16;
               const shown = ease(span(r, inAt, inAt + 0.5));
               const isChosen = chosen && k === choice;
               return (
-                <div key={k} style={{ position: "absolute", left: 10 + (k + 1) * (COL + GAP), top: 0, opacity: span(r, inAt, inAt + 0.25) * (r >= T.merge ? 1 - smooth(span(r, T.merge, T.joined)) * 0.6 : 1), transform: `translateX(${(1 - shown) * 260}px)` }}>
+                <div key={k} style={{ position: "absolute", left: PAD + k * (COL + GAP), top: 0, opacity: span(r, inAt, inAt + 0.25) * (r >= T.merge ? 1 - smooth(span(r, T.merge, T.joined)) * 0.6 : 1), transform: `translateX(${(1 - shown) * 260}px)` }}>
                   <Column title={isChosen ? `✓ ${mm.score}` : mm.score} values={mm.v} keyText={showKey ? keyOf(mm.v) : undefined} x={0} bg={C.match} cellBg={C.cell} lit={litFor(mm.v, inAt + 0.7)} ring={isChosen ? C.button : looking === k ? C.fieldEdge : undefined} style={{ top: 70 }} />
                 </div>
               );
