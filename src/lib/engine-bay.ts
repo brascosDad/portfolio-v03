@@ -207,6 +207,40 @@ export function createBay(canvas: HTMLCanvasElement, l: BayLayout, onPick: (p: B
         R = (h * Math.sin(a) - d * Math.cos(a)) / det;
       }
     }
+    // Too far across for that start (a phone's jars sit well left of the pump): turn out
+    // flatter first, run across, then one bend down into the inlet. Both bends as wide as
+    // fit, never tighter than MIN_BEND. Angles are measured off straight down.
+    if (narrow && d > 0.5 && (!(R >= MIN_BEND) || L < 0 || a < 0.2)) {
+      const across = (b: number, Rr: number) => (d - Rr * (1 + Math.cos(a) - 2 * Math.cos(b))) / Math.sin(b);
+      for (let Rr = 72 * unit; Rr >= MIN_BEND; Rr -= 4 * unit) {
+        let found = -1;
+        for (let b = Math.max(a, 0.6) + 0.01; b < Math.PI / 2; b += 0.005) {
+          const S = across(b, Rr);
+          if (S >= 0 && Rr * (2 * Math.sin(b) - Math.sin(a)) + S * Math.cos(b) >= h) { found = b; break; }
+        }
+        if (found < 0) continue;
+        const S = across(found, Rr);
+        const path: [number, number][] = [[x0, y0]];
+        let [px, py] = [x0, y0];
+        const step = (t0: number, t1: number) => {
+          for (let n = 1; n <= 20; n++) {
+            const [ta, tb] = [t0 + ((t1 - t0) * (n - 1)) / 20, t0 + ((t1 - t0) * n) / 20];
+            px += sx * Rr * Math.abs(Math.cos(ta) - Math.cos(tb));
+            py -= Rr * Math.abs(Math.sin(tb) - Math.sin(ta));
+            path.push([px, py]);
+          }
+        };
+        step(a, found);
+        [px, py] = [px + sx * S * Math.sin(found), py - S * Math.cos(found)];
+        path.push([px, py]);
+        step(found, 0);
+        // Whatever height is left over goes straight down into the inlet
+        path.push([x1, y1]);
+        bends[name] = Math.round(Rr / unit);
+        const total = path.length - 1;
+        return tube(path.map(([x, y], n) => [x, y, mixTo(z[0], z[1], n / total)]), r, material);
+      }
+    }
     const flat: [number, number][] = [[x0, y0]];
     const [lx, ly] = [x0 + sx * L * Math.sin(a), y0 - L * Math.cos(a)];
     if (L > 0.5) flat.push([lx, ly]);
@@ -547,6 +581,10 @@ export function createBay(canvas: HTMLCanvasElement, l: BayLayout, onPick: (p: B
   // flushed into a waste jar first.
   const inkOf = (id: string) => l.color(id === "marker" ? "--color-accent" : `--ink-${id}`);
   const IB = 76 * pu;
+  // Close together (a tablet), the names won't fit side by side: every other one drops a
+  // line and none wrap, so they read like a staggered row of stamps
+  const tightPens = !narrow && IB < 56;
+  document.documentElement.toggleAttribute("data-hood-tight-pens", tightPens);
   const inkX = (i: number) => (narrow ? left + section.pen[0] + (i - 1.5) * IB : left + 60 * unit + i * IB);
   const inkY = narrow ? section.pen[1] + 62 * pu : railY - 26 * unit;
   const empty = new THREE.Color(0x2b2e33); // empty tubing: smoky and dark
@@ -567,7 +605,8 @@ export function createBay(canvas: HTMLCanvasElement, l: BayLayout, onPick: (p: B
     clickable(cap, { kind: "pen", id });
     const lamp = add(bay, new THREE.SphereGeometry(4 * pu, 12, 8), new THREE.MeshStandardMaterial({ color: 0x444444, roughness: 0.3 }), bx + 22 * pu, by + 18 * pu, panelTop + 2);
     lamp.castShadow = false;
-    anchor(`pen-${id}`, bx, by - 38 * pu, panelTop);
+    // Tight, the last name leans left a little to stay clear of the divider
+    anchor(`pen-${id}`, bx - (tightPens && i === PENS.length - 1 ? 9 : 0), by - 38 * pu - (tightPens && i % 2 ? 24 : 0), panelTop);
     return { id, color, lineMat, cap, lamp, z: panelTop + 6 };
   });
   // The waste jar beside the motor, and the flush line into it

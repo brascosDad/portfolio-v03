@@ -213,6 +213,15 @@ The hero's parts are shared components, shown live on `/system` ("The hero, take
 
 Home-page case study cards are visual: three or four visuals, then the outcome. Anything to read or play with goes on the case study page.
 
+### Case study card heading (`work-card.tsx`)
+
+Company and years sit on the right, across from the title (768px and up). Where they line up depends on the badges:
+
+- **With AI badges** (Figma Make, Claude): company and years move down to the badge row and share the badges' text baseline (`.card-chips`, `align-items: baseline`).
+- **No badges** (Delta / AKQA): company and years sit on the title's last line (`.card-head`, `align-items: last baseline`), so a title that wraps still lines up at the bottom.
+
+On phones they stack above the title either way.
+
 ## Project colors
 
 One cutout per case study card can open onto the project's own color: set `color` on its media item. The tokens are `--color-project-*`; Home Depot uses the accent.

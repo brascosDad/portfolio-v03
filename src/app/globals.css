@@ -459,6 +459,8 @@ body {
 .hood-label span { position: absolute; translate: -50% -50%; padding: 2px 4px; font-size: 10px; line-height: 1.1; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; text-align: center; white-space: nowrap; text-shadow: 0 1px 0 rgb(255 255 255 / 0.55), 0 -1px 0 rgb(0 0 0 / 0.25); }
 .hood-label:hover span, .hood-label:focus-visible span { color: rgb(0 0 0 / 0.85); }
 [data-at^="pen-"] span { white-space: normal; width: 64px; }
+[data-hood-tight-pens] .hood-label[data-at^="pen-"] span { white-space: nowrap; width: auto; font-size: 9px; letter-spacing: 0.04em; }
+[data-hood-tight-pens] .hood-label[data-at="pen-marker"] span { white-space: normal; width: 48px; }
 .hood-label[data-at="sip"] span { color: rgb(255 255 255 / 0.7); text-shadow: 0 -1px 0 rgb(0 0 0 / 0.6); }
 .hood-label[data-at="sip"]:hover span { color: var(--color-bg-primary); }
 .hood-label[aria-checked="true"] span { color: var(--color-accent); text-shadow: 0 1px 0 rgb(255 255 255 / 0.4); }
