@@ -122,7 +122,7 @@
   /* Hero */
   --hero-height: 1020px; /* tallest it gets, header included */
   --hero-top: 120px; /* most space under the header; shrinks to 32px on short windows */
-  --hero-below: 200px; /* space before the next section */
+  --hero-below: 200px; /* space before the next section: the same as --section-gap, at every size */
   --desk-toys: 1; /* coffee you can drink, a hand that draws: 1 or 0 */
   --section-title-gap: 30px; /* from a section title (CASE STUDIES, WALKTHROUGHS) to the first thing you see under it */
   --didnt-ship: concepts; /* Home Depot, what didn't ship: concepts, hood, redacted or plain */
@@ -175,7 +175,7 @@
   --card-meta-place: beside; /* above, below or beside the title */
   --card-badges-gap: 20px; /* title to badges */
   --card-media-gap: 40px; /* badges to pictures */
-  --section-gap: 200px; /* between the big sections */
+  --section-gap: 200px; /* between the big sections (hero, walkthroughs, case studies, beyond the screen): always more than --case-gap, so the sections read as groups */
   --case-gap: 160px; /* between case studies */
   --footer-gap: 200px; /* above "Let's work together" */
   --wheelhouse-color: var(--color-text-primary);
@@ -326,7 +326,7 @@ body {
 [data-hero-track] { overflow-anchor: none; }
 .hero-pin { position: sticky; top: 0; }
 .hero-runway { height: 0; } /* hero.tsx sets it to the distance music travels */
-.hero { position: relative; width: 100%; max-width: 1440px; margin: 0 auto min(var(--hero-below), 80px); padding: calc(46px + var(--clear)) 10px 0; --clear: clamp(20px, 4svh, 40px); }
+.hero { position: relative; width: 100%; max-width: 1440px; margin: 0 auto var(--hero-below); padding: calc(46px + var(--clear)) 10px 0; --clear: clamp(20px, 4svh, 40px); }
 .hero-bento { display: flex; flex-direction: column; gap: 10px; }
 .hero-cafe, .hero-guitar { position: absolute; width: auto; max-width: none; }
 .hero-cafe { left: 0; right: 0; width: fit-content; margin-inline: auto; bottom: 0; height: 340px; filter: drop-shadow(1px 4px 5px rgb(0 0 0 / 0.25)); animation: hero-climb 0.9s 0.25s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }

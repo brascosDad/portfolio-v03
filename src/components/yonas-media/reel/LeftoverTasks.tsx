@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
+import { memo, useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { useClock, useNarrow } from "../../use-clock";
 import { COLORS, FONTS } from "./tokens";
 
@@ -28,7 +28,11 @@ const RIPPLE = { swells: 2, crest: 0.35, trough: 0.08, wobble: 8, time: 1.9 };
 type Drop = { id: number; open: boolean; origin: [number, number] };
 
 // One stone in the water: the new color spreading, and its swells
-function Ripple({ drop, look, k, card }: { drop: Drop; look: typeof RIPPLE; k: number; card: string }) {
+// On a phone the water skips its live filter (moving noise, displacement and a blur over
+// the whole card): phones draw SVG filters on the processor every frame, which made it
+// slow and jerky. The color still spreads and the swells still roll out, just smooth.
+// Memo, so the demo's clock ticking every frame doesn't redraw the water.
+const Ripple = memo(function Ripple({ drop, look, k, card, plain }: { drop: Drop; look: typeof RIPPLE; k: number; card: string; plain?: boolean }) {
   const id = `water-${card}-${drop.id}`;
   const cx = `${drop.origin[0] * 100}%`;
   const cy = `${drop.origin[1] * 100}%`;
@@ -45,7 +49,7 @@ function Ripple({ drop, look, k, card }: { drop: Drop; look: typeof RIPPLE; k: n
   }, [look]);
   return (
     <g>
-      <defs>
+      {!plain && <defs>
         <filter id={id} x="-20%" y="-20%" width="140%" height="140%">
           <feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves={2} seed={drop.id % 97}>
             <animate attributeName="baseFrequency" values="0.035;0.012" dur={`${look.time}s`} fill="freeze" />
@@ -53,12 +57,12 @@ function Ripple({ drop, look, k, card }: { drop: Drop; look: typeof RIPPLE; k: n
           <feDisplacementMap in="SourceGraphic" scale={look.wobble * k} xChannelSelector="R" yChannelSelector="G" />
           <feGaussianBlur stdDeviation={0.8 * k} />
         </filter>
-      </defs>
-      <circle className="drop-fill" cx={cx} cy={cy} r={450 * k} fill={color} filter={moving ? `url(#${id})` : undefined} style={time} />
+      </defs>}
+      <circle className="drop-fill" cx={cx} cy={cy} r={450 * k} fill={color} filter={moving && !plain ? `url(#${id})` : undefined} style={time} />
       {moving && Array.from({ length: look.swells }, (_, n) => {
         const ring = { ...time, animationDelay: `${n * 0.2}s` } as CSSProperties;
         return (
-          <g key={n} filter={`url(#${id})`}>
+          <g key={n} filter={plain ? undefined : `url(#${id})`}>
             {/* Gives the group the card's size, so the filter never works on nothing */}
             <rect width="100%" height="100%" fill="none" />
             <circle className="drop-swell" cx={cx} cy={cy} r={330 * k} fill="none" stroke={`rgba(110, 92, 0, ${look.trough * (1 - n * 0.2)})`} strokeWidth={6 * k} vectorEffect="non-scaling-stroke" style={ring} />
@@ -68,7 +72,7 @@ function Ripple({ drop, look, k, card }: { drop: Drop; look: typeof RIPPLE; k: n
       })}
     </g>
   );
-}
+});
 
 export interface TaskCardState {
   open: boolean;
@@ -136,7 +140,7 @@ export function TaskCard({ open, origin, done, hover, onOpen, onToggle, onHover,
     >
       {/* The water: each stone's color and swells, the newest on top */}
       <svg aria-hidden style={{ position: "absolute", inset: 0, width: "100%", height: "100%", pointerEvents: "none" }}>
-        {drops.map((d) => <Ripple key={d.id} drop={d} look={look} k={k} card={card} />)}
+        {drops.map((d) => <Ripple key={d.id} drop={d} look={look} k={k} card={card} plain={narrow} />)}
       </svg>
       {/* The warning sign stays, quieter once it's been read */}
       <div aria-hidden style={{ position: "absolute", right: -18 * k, top: "50%", transform: `translateY(-50%) scale(${k})`, transformOrigin: "100% 50%", opacity: open ? 0.1 : left ? 0.32 : 0.12, color: "#705d00", transition: "opacity .5s" }}>
@@ -264,9 +268,13 @@ export function LeftoverTasksDemo() {
   // Where the checkboxes and the close button actually are, measured, since long tasks wrap
   const [spots, setSpots] = useState<Spots>({ boxes: [[9, 34], [9, 52], [9, 74]], close: [93, 14] });
   const open = t >= STEPS.click && t < STEPS.close;
+  // Measured once the list has settled (it slides in over 0.85 s), not on the click
+  // itself: that frame already mounts the ripple and starts the list, and measuring there
+  // too stalled it on phones. The cursor doesn't head for a checkbox until a second in.
+  const settled = t >= STEPS.click + 0.9 && t < STEPS.close;
   useLayoutEffect(() => {
     const el = card.current;
-    if (!el || !open) return;
+    if (!el || !settled) return;
     const r = el.getBoundingClientRect();
     const at = (n: Element | null): [number, number] => {
       const b = n?.getBoundingClientRect();
@@ -274,7 +282,7 @@ export function LeftoverTasksDemo() {
     };
     const found: Spots = { boxes: TASKS.map((x) => at(el.querySelector(`[data-box="${x.id}"]`))), close: at(el.querySelector("[data-close]")) };
     setSpots((s) => (JSON.stringify(s) === JSON.stringify(found) ? s : found));
-  }, [open, narrow]);
+  }, [settled, narrow]);
 
   const done = TASKS.filter((_, i) => t >= STEPS.marks[i] && t < STEPS.reset).map((x) => x.id);
   const next = STEPS.marks.findIndex((m) => t < m + 0.1);

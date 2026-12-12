@@ -27,6 +27,23 @@ test.describe("home page", () => {
     await expect(page.getByRole("button", { name: "Open the hood", exact: true })).toBeVisible();
   });
 
+  test("every section break is the same, and wider than the gap between case studies", async ({ page }) => {
+    await page.goto("/", { waitUntil: "networkidle" });
+    const g = await page.evaluate(() => {
+      const box = (el: Element) => el.getBoundingClientRect();
+      const title = (id: string) => box(document.querySelector(`#${id} h2`)!).top;
+      const last = (root: Element) => Math.max(...[...root.querySelectorAll(":scope > div > *")].map((e) => box(e).bottom));
+      const hero = Math.max(...[...document.querySelectorAll(".hero-bento > *")].map((e) => box(e).bottom).filter((b) => b > 0));
+      const cards = [...document.querySelectorAll("#work > div > *")];
+      return {
+        breaks: [title("walkthroughs") - hero, title("work") - last(document.querySelector("#walkthroughs")!), title("hardware") - last(document.querySelector("#work")!)].map(Math.round),
+        cards: cards.slice(1).map((c, i) => Math.round(box(c).top - box(cards[i]).bottom)),
+      };
+    });
+    for (const b of g.breaks) expect(Math.abs(b - g.breaks[0])).toBeLessThanOrEqual(2);
+    for (const c of g.cards) expect(c).toBeLessThan(g.breaks[0]);
+  });
+
   test("on a phone the Home Depot prototypes are screens; from tablet up they play", async ({ page }, info) => {
     await page.goto("/", { waitUntil: "networkidle" });
     const card = page.locator("#work .group").first();
