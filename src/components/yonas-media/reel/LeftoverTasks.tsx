@@ -2,7 +2,6 @@
 
 import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { useClock } from "../../use-clock";
-import { useChoice } from "@/lib/use-choice";
 import { COLORS, FONTS } from "./tokens";
 
 // Leftover tasks. Closed, it's just a number: that many things are waiting, and that's
@@ -24,17 +23,12 @@ const IDLE = 60_000; // a minute alone and it goes back to the number
 // new color (pale to open, the card's own yellow to close) spreads out from there with a
 // wobbling edge, and swells run out ahead of it, each a bright crest with a soft shadow
 // behind, thinning and fading as they go. Closing ripples out from the close button too.
-// How strong it is is a Tweak panel choice (--task-ripple).
-const RIPPLES = {
-  fill: { swells: 0, crest: 0, trough: 0, wobble: 8, time: 1.5 },
-  calm: { swells: 2, crest: 0.35, trough: 0.08, wobble: 8, time: 1.9 },
-  water: { swells: 3, crest: 0.55, trough: 0.14, wobble: 12, time: 1.6 },
-  splash: { swells: 4, crest: 0.8, trough: 0.22, wobble: 18, time: 1.3 },
-};
+// Calm water: two soft swells, a slow spread (picked Dec 12 over fill, water and splash).
+const RIPPLE = { swells: 2, crest: 0.35, trough: 0.08, wobble: 8, time: 1.9 };
 type Drop = { id: number; open: boolean; origin: [number, number] };
 
 // One stone in the water: the new color spreading, and its swells
-function Ripple({ drop, look, k, card }: { drop: Drop; look: (typeof RIPPLES)[keyof typeof RIPPLES]; k: number; card: string }) {
+function Ripple({ drop, look, k, card }: { drop: Drop; look: typeof RIPPLE; k: number; card: string }) {
   const id = `water-${card}-${drop.id}`;
   const cx = `${drop.origin[0] * 100}%`;
   const cy = `${drop.origin[1] * 100}%`;
@@ -99,8 +93,7 @@ export function TaskCard({ open, origin, done, hover, onOpen, onToggle, onHover,
   const k = big ? 1.3 : 1;
   const left = count ?? TASKS.length - done.length;
   const ease = "cubic-bezier(.3,.7,.3,1)";
-  const choice = useChoice("--task-ripple", "water");
-  const look = RIPPLES[choice as keyof typeof RIPPLES] ?? RIPPLES.water;
+  const look = RIPPLE;
   // Every open and every close drops a new stone on top of the last one
   const [drops, setDrops] = useState<Drop[]>([]);
   const [was, setWas] = useState(open);

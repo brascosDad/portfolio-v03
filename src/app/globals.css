@@ -132,7 +132,6 @@
   --sketches: row; /* sketch sets on case pages: row (side by side) or carousel */
   --at-data: rebuilt; /* Autotrader, what the data told us: rebuilt, marked or video */
   --desk-pile: 0; /* finished drawings: 0 slide off the page, 1 pile above the greeting */
-  --task-ripple: water; /* Leftover tasks card ripple: fill (no swells), calm, water or splash */
   --card-color: 0; /* project color on case study cards: 0 gray, 1 soft glow, 2 solid */
   --texture: none; /* on the gray: none, or a file in public/textures */
   --texture-strength: 1;
