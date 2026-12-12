@@ -17,34 +17,24 @@ export function JourneyMaps() {
       <div>
         <button
           type="button"
-          aria-label="Open journey map at full size"
           onClick={() => setLightboxOpen(true)}
-          className="relative w-full max-w-[640px] aspect-[1/1.164] overflow-hidden rounded-lg border border-border bg-bg-secondary cursor-zoom-in block"
+          className="w-full aspect-[4/3] md:aspect-[16/9] cutout cursor-zoom-in block"
         >
           <img
             src={map.src}
             alt={map.alt}
-            className="absolute top-0 left-0 w-[200%] max-w-none h-auto journey-map-pan"
+            className="absolute top-0 left-0 w-full max-w-none h-auto journey-map-wide"
             draggable={false}
           />
           <span
-            className="absolute bottom-[12px] right-[12px] inline-flex items-center gap-[6px] rounded-sm pointer-events-none select-none"
-            style={{
-              background: "rgba(34, 34, 34, 0.85)",
-              color: "#ffffff",
-              fontSize: "12px",
-              fontWeight: 500,
-              padding: "6px 10px",
-              backdropFilter: "blur(4px)",
-              WebkitBackdropFilter: "blur(4px)",
-            }}
+            className="pointer-events-none absolute right-10 bottom-10 rounded-sm bg-text-primary px-10 py-5 text-small text-bg-primary select-none"
           >
             View full size ↗
           </span>
         </button>
 
-        <Caption label="Current-state journey map — Ben." className="mt-[12px]">
-          Booking inquiry response flow, documented before any design work began. Five stages, peak frustration at stage two.
+        <Caption label="Ben’s booking process." className="mt-10">
+          Before any design work.
         </Caption>
       </div>
 

@@ -1,37 +1,53 @@
 import type { Metadata } from "next";
-import { Hanken_Grotesk, Roboto, Alfa_Slab_One, Space_Grotesk, Inter } from "next/font/google";
+import localFont from "next/font/local";
 import Script from "next/script";
 import "./globals.css";
 import { Nav } from "@/components/nav";
 import { GA4_MEASUREMENT_ID } from "@/lib/analytics";
 
-const hankenGrotesk = Hanken_Grotesk({
-  subsets: ["latin"],
+// Fonts ship with the site (src/app/fonts, OFL, latin subset from Fontsource)
+// so the build never fetches Google Fonts; that fetch failed Vercel builds at random.
+const hankenGrotesk = localFont({
+  src: "./fonts/hanken-grotesk-latin-wght-normal.woff2",
+  weight: "100 900",
   variable: "--font-hanken",
+  display: "swap",
 });
 
-const roboto = Roboto({
-  subsets: ["latin"],
-  weight: ["400", "500", "700"],
+const roboto = localFont({
+  src: "./fonts/roboto-latin-wght-normal.woff2",
+  weight: "100 900",
   variable: "--font-roboto",
+  display: "swap",
 });
 
-const alfaSlabOne = Alfa_Slab_One({
-  subsets: ["latin"],
+const alfaSlabOne = localFont({
+  src: "./fonts/alfa-slab-one-latin-400-normal.woff2",
   weight: "400",
   variable: "--font-alpha-slab",
+  display: "swap",
 });
 
-const spaceGrotesk = Space_Grotesk({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+const spaceGrotesk = localFont({
+  src: "./fonts/space-grotesk-latin-wght-normal.woff2",
+  weight: "300 700",
   variable: "--font-space-grotesk",
+  display: "swap",
 });
 
-const inter = Inter({
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
+const inter = localFont({
+  src: "./fonts/inter-latin-wght-normal.woff2",
+  weight: "100 900",
   variable: "--font-inter",
+  display: "swap",
+});
+
+// The Cardlytics tool's own typeface, for its rebuilt screen
+const montserrat = localFont({
+  src: "./fonts/montserrat-latin-wght-normal.woff2",
+  weight: "100 900",
+  variable: "--font-montserrat",
+  display: "swap",
 });
 
 export const metadata: Metadata = {
@@ -49,7 +65,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className={`${hankenGrotesk.variable} ${roboto.variable} ${alfaSlabOne.variable} ${spaceGrotesk.variable} ${inter.variable}`}>
+    <html lang="en" className={`${hankenGrotesk.variable} ${roboto.variable} ${alfaSlabOne.variable} ${spaceGrotesk.variable} ${inter.variable} ${montserrat.variable}`}>
       <body>
         <Script
           src={`https://www.googletagmanager.com/gtag/js?id=${GA4_MEASUREMENT_ID}`}

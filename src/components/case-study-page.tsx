@@ -12,6 +12,12 @@ import { useIsLg } from "@/lib/use-is-lg";
 import { Caption } from "./caption";
 import { caseStudySlugToAnalyticsId, trackPrototypeInteraction, trackScrollDepth } from "@/lib/analytics";
 
+// Coded versions of a final design, sharp at any size
+const SOLUTIONS: Record<string, React.ComponentType> = {
+  "validation-queue": dynamic(() => import("./cardlytics/ValidationQueue").then((m) => m.ValidationQueue)),
+  "cancel-flow": dynamic(() => import("./akqa/CancelFlow").then((m) => m.CancelFlow)),
+};
+
 const YonasPrototype = dynamic(
   () => import("./yonas-media/reel").then((m) => m.YonasPrototype),
   { ssr: false, loading: () => <ReelPoster /> },
@@ -37,6 +43,15 @@ function MediaBlock({ media, label }: { media: BentoMediaItem; label?: string })
     }
   }, [media.loopDelay]);
 
+  const Solution = media.type === "component" && media.componentId ? SOLUTIONS[media.componentId] : undefined;
+  if (Solution) {
+    return (
+      <div className="cutout px-20 py-30 md:px-60 md:py-50">
+        <Solution />
+      </div>
+    );
+  }
+
   if (media.type === "component" && media.componentId === "yonas-reel") {
     // Below the `lg` breakpoint the interactive prototype is replaced
     // with a frozen, non-interactive snapshot of the tool — same aspect,
@@ -46,18 +61,13 @@ function MediaBlock({ media, label }: { media: BentoMediaItem; label?: string })
     return (
       <div>
         <div
-          className="overflow-hidden"
-          style={{
-            border: "15px solid #8a8a8c",
-            background: "#8a8a8c",
-            borderRadius: 20,
-          }}
+          className="overflow-hidden rounded-md border-[15px] border-device bg-device"
           onClick={() => trackPrototypeInteraction("yonas")}
         >
           {showInteractive ? <YonasPrototype /> : <YonasStatic />}
         </div>
         {label && (
-          <Caption label="Live prototype." className="mt-[1rem]">
+          <Caption label="Live prototype." className="mt-15">
             {label}
           </Caption>
         )}
@@ -69,7 +79,7 @@ function MediaBlock({ media, label }: { media: BentoMediaItem; label?: string })
     const hasTransform = media.scale || media.translateY;
     return (
       <div>
-        <div className="overflow-hidden rounded-md bg-bg-secondary border border-border flex flex-col items-center justify-center px-[30px] pt-[20px] pb-[20px]">
+        <div className="cutout flex flex-col items-center justify-center px-30 pt-20 pb-20">
           <div className="overflow-hidden aspect-video w-full">
             <video
               ref={videoRef}
@@ -88,7 +98,7 @@ function MediaBlock({ media, label }: { media: BentoMediaItem; label?: string })
           </div>
         </div>
         {label && (
-          <Caption className="mt-[1rem]">{label}</Caption>
+          <Caption className="mt-15">{label}</Caption>
         )}
       </div>
     );
@@ -96,7 +106,7 @@ function MediaBlock({ media, label }: { media: BentoMediaItem; label?: string })
 
   if (media.type === "image" && media.src) {
     return (
-      <div className="overflow-hidden rounded-md bg-bg-secondary border border-border px-[30px] py-[20px]">
+      <div className="cutout px-30 py-20">
         <img
           src={media.src}
           alt={media.alt || ""}
@@ -111,12 +121,12 @@ function MediaBlock({ media, label }: { media: BentoMediaItem; label?: string })
 
 function MvpToReelDivider() {
   return (
-    <div className="flex items-center justify-between gap-4 py-5">
-      <span className="text-[12px] uppercase tracking-wider whitespace-nowrap text-text-secondary">
+    <div className="flex items-center justify-between gap-15 py-5">
+      <span className="text-eyebrow uppercase whitespace-nowrap text-text-secondary">
         Initial build <span className="text-text-muted">↑</span>
       </span>
       <div className="flex-1 h-px bg-border" />
-      <span className="text-[12px] uppercase tracking-wider whitespace-nowrap text-text-secondary">
+      <span className="text-eyebrow uppercase whitespace-nowrap text-text-secondary">
         <span className="text-text-muted">↓</span> Final prototype
       </span>
     </div>
@@ -155,7 +165,7 @@ export function CaseStudyPage({ study }: CaseStudyPageProps) {
   const displayTitle = study.title.split(/\s[—\u2014]\s/)[1] || study.title;
 
   return (
-    <div className="relative">
+    <div className="case-study relative">
       {/* Scroll-depth sentinels — absolutely positioned at 50% and 90%
           of this wrapper's total height. IntersectionObserver fires
           once when each enters the viewport. */}
@@ -172,28 +182,28 @@ export function CaseStudyPage({ study }: CaseStudyPageProps) {
         ref={sentinel90Ref}
       />
       {/* Header */}
-      <section className="w-full max-w-[1440px] mx-auto px-10 md:px-30 lg:px-60 pt-[60px] md:pt-[90px] lg:pt-[100px]">
-        <p className="text-[16px] md:text-[18px] lg:text-[20px] font-semibold uppercase tracking-wider text-text-secondary">
+      <section className="page pt-100 md:pt-120 lg:pt-160">
+        <p className="text-eyebrow uppercase text-text-secondary">
           {study.eyebrow || "Case Study"}
         </p>
-        <h1 className="mt-[10px] text-[20px] md:text-[22px] lg:text-[24px] font-semibold tracking-tight text-text-primary">
+        <h1 className="mt-10 text-h1 text-text-primary">
           {displayTitle}
         </h1>
 
         {/* Meta: Company, Role, Type */}
-        <div className="mt-[40px]">
+        <div className="mt-40">
           <CaseStudyMeta meta={study.meta} />
         </div>
 
         {/* The Brief */}
         {study.brief && (
-          <div className="mt-[40px] md:mt-[80px]">
-            <h2 className="text-[16px] md:text-[18px] lg:text-[20px] font-medium text-text-primary">
+          <div className="mt-40 md:mt-80">
+            <h2 className="text-h2 text-text-primary">
               The Brief
             </h2>
-            <div className="mt-[10px] space-y-[16px]">
+            <div className="mt-10 space-y-15">
               {study.brief.split(/\n\n+/).map((para, i) => (
-                <p key={i} className="text-[16px] md:text-[18px] lg:text-[20px] text-text-muted leading-snug">
+                <p key={i} className="text-body text-text-muted">
                   {para}
                 </p>
               ))}
@@ -202,11 +212,11 @@ export function CaseStudyPage({ study }: CaseStudyPageProps) {
         )}
 
         {/* Divider */}
-        <hr className="mt-[40px] border-border" />
+        <hr className="mt-40 border-border" />
       </section>
 
       {/* Content sections — alternating image + text */}
-      <section className="w-full max-w-[1440px] mx-auto px-10 md:px-30 lg:px-60 py-[60px]">
+      <section className="page py-60">
         {(() => {
           const insertIdx = study.solutionInsertIndex ?? study.sections.length;
           const preSections = study.sections.slice(0, insertIdx);
@@ -215,8 +225,8 @@ export function CaseStudyPage({ study }: CaseStudyPageProps) {
           const heroMedia = study.bentoMedia?.[0];
           const heroMediaLabel =
             heroMedia?.type === "component" && heroMedia.componentId === "yonas-reel"
-              ? "Pan the calendar, toggle artists, click any date to explore."
-              : "One Tool, One Flow — interaction demo";
+              ? "Go ahead, click around."
+              : "The final design.";
 
           const renderSections = (sections: typeof study.sections, baseIndex: number) => {
             if (mediaIdx === undefined || !heroMedia) {
@@ -262,26 +272,31 @@ export function CaseStudyPage({ study }: CaseStudyPageProps) {
 
           return (
             <>
-              <div className="space-y-[60px]">
+              <div className="space-y-60">
                 {renderSections(preSections, 0)}
               </div>
 
               {/* Solution section (optional) */}
               {study.solutionHeading && study.solutionBody && (
-                <div className="mt-[60px]">
-                  <h3 className="text-[16px] md:text-[18px] lg:text-[20px] font-medium text-text-primary">
+                <div className="mt-60">
+                  <h3 className="text-h2 text-text-primary">
                     {study.solutionHeading}
                   </h3>
-                  <p className="mt-[10px] text-[16px] md:text-[18px] lg:text-[20px] text-text-muted leading-snug">
+                  <p className="mt-10 text-body text-text-muted">
                     {study.solutionBody}
                   </p>
+                  {study.solutionComponent && SOLUTIONS[study.solutionComponent] && (
+                    <div className="mt-30 cutout px-20 py-30 md:px-60 md:py-50">
+                      {(() => { const Solution = SOLUTIONS[study.solutionComponent!]; return <Solution />; })()}
+                    </div>
+                  )}
                   {study.solutionImages && study.solutionImages.length > 0 && (
-                    <div className={`mt-[30px] grid gap-[20px] ${study.solutionImages.length > 1 ? "md:grid-cols-2" : "grid-cols-1"}`}>
+                    <div className={`mt-30 grid gap-20 ${study.solutionImages.length > 1 ? "md:grid-cols-2" : "grid-cols-1"}`}>
                       {study.solutionImages.map((img) => (
                         <button
                           key={img.src}
                           onClick={() => setLightboxSrc({ src: img.src, alt: img.label })}
-                          className="overflow-hidden rounded-md bg-bg-secondary border border-border cursor-zoom-in"
+                          className="cutout cursor-zoom-in"
                         >
                           <img
                             src={img.src}
@@ -296,7 +311,7 @@ export function CaseStudyPage({ study }: CaseStudyPageProps) {
               )}
 
               {postSections.length > 0 && (
-                <div className="mt-[60px] space-y-[60px]">
+                <div className="mt-60 space-y-60">
                   {renderSections(postSections, insertIdx)}
                 </div>
               )}
@@ -306,40 +321,40 @@ export function CaseStudyPage({ study }: CaseStudyPageProps) {
 
         {/* Animation / video block (only if no solution section AND no inline media insert) */}
         {!study.solutionHeading && study.mediaInsertIndex === undefined && study.bentoMedia && study.bentoMedia.length > 0 && (
-          <div className="mt-[60px]">
+          <div className="mt-60">
             <MediaBlock
               media={study.bentoMedia[0]}
               label={
                 study.bentoMedia[0].type === "component" && study.bentoMedia[0].componentId === "yonas-reel"
-                  ? "Pan the calendar, toggle artists, click any date to explore."
-                  : "One Tool, One Flow — interaction demo"
+                  ? "Go ahead, click around."
+                  : "The final design."
               }
             />
           </div>
         )}
 
         {/* The Result block */}
-        <div className="mt-[60px] rounded-md bg-bg-secondary p-[30px]">
-          <h2 className="text-[16px] md:text-[18px] lg:text-[20px] font-medium text-text-primary">
+        <div className="mt-60 cutout p-30">
+          <h2 className="text-h2 text-text-primary">
             The Result
           </h2>
           {study.metrics ? (
-            <div className="mt-[20px] flex gap-[40px] md:gap-[60px]">
+            <div className="mt-20 flex gap-40 md:gap-60">
               {study.metrics.map((metric) => (
-                <div key={metric.label} className="flex flex-col gap-[5px]">
-                  <span className="text-[20px] md:text-[22px] lg:text-[24px] font-semibold text-text-primary">
+                <div key={metric.label} className="flex flex-col gap-5">
+                  <span className="text-h2 text-text-primary">
                     {metric.value}
                   </span>
-                  <span className="text-[12px] md:text-[14px] lg:text-[16px] text-text-muted">
+                  <span className="text-small text-text-muted">
                     {metric.label}
                   </span>
                 </div>
               ))}
             </div>
           ) : (
-            <div className="mt-[10px] space-y-2">
+            <div className="mt-10 space-y-10">
               {(study.resultPoints || study.outcomePoints || [study.outcome]).map((point, i) => (
-                <p key={i} className="text-[16px] md:text-[18px] lg:text-[20px] text-text-muted leading-snug">
+                <p key={i} className="text-body text-text-muted">
                   {point}
                 </p>
               ))}

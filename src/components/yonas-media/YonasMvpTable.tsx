@@ -44,11 +44,12 @@ const BAR_COLOR: Record<Row["readinessColor"], string> = {
   gray: COLORS.urgencyGray,
 };
 
+// Darker than the dots they go with, so the small words pass contrast on white
 const READINESS_LABEL_COLOR: Record<Row["readinessColor"], string> = {
-  green: COLORS.confirmed,
+  green: "#137a59",
   yellow: "#854F0B",
   red: COLORS.urgencyRed,
-  gray: COLORS.outline,
+  gray: "#69634e",
 };
 
 export function YonasMvpTable() {
@@ -106,7 +107,7 @@ function TopNav() {
           <span
             key={l}
             style={{
-              color: i === 0 ? COLORS.secondaryContainer : "rgba(255,255,255,0.45)",
+              color: i === 0 ? COLORS.secondaryContainer : "rgba(255,255,255,0.72)",
               fontSize: 11,
               fontWeight: 600,
               letterSpacing: "0.06em",
@@ -202,7 +203,7 @@ function FilterGroup({ label, value }: { label: string; value: string }) {
           fontWeight: 600,
           letterSpacing: "0.06em",
           textTransform: "uppercase",
-          color: COLORS.outline,
+          color: COLORS.onSurfaceVariant,
         }}
       >
         {label}
@@ -277,8 +278,8 @@ function Table() {
           const status = STATUS_STYLES[row.status];
           const bg = i % 2 === 1 ? "rgba(249,249,249,0.7)" : "transparent";
           const missing = row.city === null;
-          const subtleFg = "#888780";
-          const mutedFg = "#b4b2a9";
+          const subtleFg = "#6e6a62"; // passes contrast at 11px on white
+          const mutedFg = "#77746c"; // "Open date" still reads as empty, and passes contrast
           return (
             <tr key={i}>
               <td
@@ -286,7 +287,7 @@ function Table() {
                   ...cellStyle,
                   background: bg,
                   fontWeight: row.dateHighlight ? 600 : 500,
-                  color: row.dateHighlight ? COLORS.confirmed : COLORS.onSurface,
+                  color: row.dateHighlight ? "#137a59" : COLORS.onSurface,
                 }}
               >
                 {row.date}

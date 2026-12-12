@@ -1,284 +1,118 @@
 "use client";
 
-interface DotRatingProps {
-  filled: number;
-}
+import { useEffect, useRef, useState } from "react";
+import { clsx } from "clsx";
+import { Caption } from "../caption";
 
-function DotRating({ filled }: DotRatingProps) {
+// Competitors' columns carry a stand-in label, blurred, so they read as deliberately hidden.
+const PLATFORMS = ["Path to Pro", "Competitor A", "Competitor B", "Competitor C"];
+
+// Dots are out of 3, ours first. `why` is the reason behind our own score.
+const ROWS: { name: string; dots: number[]; why: string }[] = [
+  { name: "Navigation ease", dots: [2, 3, 3, 1], why: "Multiple entry points create confusion for first-time candidates." },
+  { name: "Mobile experience", dots: [3, 2, 3, 2], why: "Mobile-first design handles the majority of candidate traffic well." },
+  { name: "Custom profile", dots: [3, 1, 2, 2], why: "Detailed trade-specific fields give candidates a thorough profile." },
+  { name: "Skills credentialing", dots: [1, 1, 1, 2], why: "A badge system exists, but nothing is verified by a third party." },
+  { name: "Advanced search", dots: [2, 2, 3, 1], why: "Location and trade filters are there. Keyword search is limited." },
+  { name: "Candidate visibility", dots: [1, 1, 2, 1], why: "Profiles are searchable, but never put in front of hiring pros." },
+  { name: "Saved searches and alerts", dots: [1, 2, 2, 1], why: "No way to save a search or get alerts." },
+  { name: "AI profile assist", dots: [0, 0, 0, 0], why: "No AI help at any step of building a profile." },
+  { name: "Job posting validation", dots: [0, 0, 0, 0], why: "No ratings, hire history or company verification shown to candidates." },
+];
+
+// For the competitors, what each score means on each measure. Written from the scores
+// alone, so they say what the rating stands for, not anything about a real product.
+const MEANS: Record<string, string[]> = {
+  "Navigation ease": ["", "Hard to find your way back to a job.", "A couple of routes in, mostly clear.", "One clear path from search to apply."],
+  "Mobile experience": ["", "Desktop pages, shrunk down.", "Works on a phone, with some squeeze.", "Built for the phone first."],
+  "Custom profile": ["", "Name and résumé, little else.", "A standard profile with a few trade fields.", "Room to describe each trade."],
+  "Skills credentialing": ["", "Self-reported only.", "Lists certifications; some are checked.", "Certifications checked by someone else."],
+  "Advanced search": ["", "Basic keyword search.", "Filters by trade and distance.", "Filters by trade, distance and keywords."],
+  "Candidate visibility": ["", "Hard for employers to find you.", "Employers can search profiles.", "Profiles are put in front of employers."],
+  "Saved searches and alerts": ["", "Nothing saved between visits.", "Saves searches; alerts are limited.", "Saves searches and sends alerts."],
+  "AI profile assist": ["No AI help offered.", "", "", ""],
+  "Job posting validation": ["No checks shown on postings.", "", "", ""],
+};
+
+const WORDS = ["None", "Limited", "Moderate", "Strong"];
+const STEP = 3400; // ms on each column when nobody's choosing
+const AWAY = 12000; // after a click, how long it waits before moving on by itself
+
+function Dots({ filled }: { filled: number }) {
+  // Ink, not orange: orange text this small doesn't pass contrast on white
+  if (!filled) return <span className="text-small font-bold text-text-primary">None</span>;
   return (
-    <div className="flex gap-[4px] items-center mb-[5px]">
-      {[0, 1, 2].map((i) => (
-        <div
-          key={i}
-          className="w-[7px] h-[7px] rounded-full bg-[#222]"
-          style={{ opacity: i < filled ? 0.75 : 0.1 }}
-        />
+    <span role="img" aria-label={WORDS[filled]} className="flex gap-5">
+      {[1, 2, 3].map((i) => (
+        <span key={i} className={clsx("h-[10px] w-[10px] rounded-full bg-text-primary", i > filled && "opacity-15")} />
       ))}
-    </div>
+    </span>
   );
 }
 
-interface CellData {
-  dots: number;
-  note: string;
-}
-
-interface HighlightCellData {
-  tag: string;
-  tagVariant: "none" | "none-hi";
-  note: string;
-}
-
-interface PlatformRow {
-  name?: string;
-  blurName?: string;
-  alias?: string;
-  sub: string;
-  isOurs?: boolean;
-  cells: CellData[];
-  highlights: HighlightCellData[];
-  blurNotes?: boolean;
-}
-
-const platforms: PlatformRow[] = [
-  {
-    name: "Path to Pro Network",
-    sub: "Home Depot",
-    isOurs: true,
-    cells: [
-      { dots: 2, note: "Multiple entry points create confusion for first-time candidates." },
-      { dots: 3, note: "Mobile-first design handles the majority of candidate traffic well." },
-      { dots: 3, note: "Detailed trade-specific fields give candidates a thorough profile." },
-      { dots: 1, note: "Badge system exists but lacks third-party or verified credentialing." },
-      { dots: 2, note: "Location and trade filtering available; keyword search is limited." },
-      { dots: 1, note: "Profiles are searchable but not proactively surfaced to hiring Pros." },
-      { dots: 1, note: "No persistent search saving or candidate alert system in place." },
-    ],
-    highlights: [
-      { tag: "None", tagVariant: "none-hi", note: "No AI assistance present at any stage of profile creation." },
-      { tag: "None", tagVariant: "none-hi", note: "No ratings, hire history, or company verification shown to candidates." },
-    ],
-  },
-  {
-    blurName: "Trades Network Pro",
-    alias: "Platform A",
-    sub: "Trades-focused job board",
-    blurNotes: true,
-    cells: [
-      { dots: 3, note: "Clear top-level navigation with intuitive category structure throughout." },
-      { dots: 2, note: "Responsive layout works on mobile but not optimized for small screens." },
-      { dots: 1, note: "Basic name and trade fields only, no free-form description supported." },
-      { dots: 1, note: "No credentialing system; candidates self-report skills without validation." },
-      { dots: 2, note: "Trade and location filters present; no radius or availability filtering." },
-      { dots: 1, note: "Candidates appear in keyword results only; no proactive matching exists." },
-      { dots: 2, note: "Email alerts for new job postings available; no saved search management." },
-    ],
-    highlights: [
-      { tag: "None", tagVariant: "none", note: "No AI tooling present at any point in the profile creation flow." },
-      { tag: "None", tagVariant: "none", note: "Job postings display basic info only; no company ratings or hire data." },
-    ],
-  },
-  {
-    blurName: "LaborLink Markets",
-    alias: "Platform B",
-    sub: "General labor marketplace",
-    blurNotes: true,
-    cells: [
-      { dots: 3, note: "Dashboard-led navigation makes key actions easy to find on first visit." },
-      { dots: 3, note: "Native app available; mobile experience closely mirrors the desktop product." },
-      { dots: 2, note: "Supports work history and photo uploads; no trade-specific field structure." },
-      { dots: 1, note: "Self-reported skills only; no external verification or badge system present." },
-      { dots: 3, note: "Robust filtering across pay rate, distance, availability, and job type." },
-      { dots: 2, note: "Profiles surfaced in recommended results; visibility tied to completeness score." },
-      { dots: 2, note: "Saved searches with email and push notification alerts supported." },
-    ],
-    highlights: [
-      { tag: "None", tagVariant: "none", note: "No AI features in profile creation despite broader AI investment in the product." },
-      { tag: "None", tagVariant: "none", note: "Postings lack employer ratings, response rate data, or hiring history signals." },
-    ],
-  },
-  {
-    blurName: "BuildForce Connect",
-    alias: "Platform C",
-    sub: "Construction-specific network",
-    blurNotes: true,
-    cells: [
-      { dots: 1, note: "Dense information architecture; new users frequently report disorientation." },
-      { dots: 2, note: "Mobile-responsive but some key workflows still require desktop to complete." },
-      { dots: 2, note: "Work portfolio and license fields supported; narrative description limited." },
-      { dots: 2, note: "License upload feature present but verification is manual and slow." },
-      { dots: 1, note: "Trade filtering only; no location radius, availability, or experience level." },
-      { dots: 1, note: "Candidates visible in search but no recommendation or surfacing system." },
-      { dots: 1, note: "No saved search feature; users must re-enter criteria on each visit." },
-    ],
-    highlights: [
-      { tag: "None", tagVariant: "none", note: "Profile creation is fully manual with no AI or suggestion tooling present." },
-      { tag: "None", tagVariant: "none", note: "No employer trust signals; candidates have no way to evaluate job quality." },
-    ],
-  },
-];
-
-const columnHeaders = [
-  "Navigation ease",
-  "Mobile experience",
-  "Custom profile",
-  "Skills credentialing",
-  "Advanced search",
-  "Candidate visibility",
-  "Saved searches & alerts",
-];
-
-const highlightHeaders = [
-  "AI profile assist",
-  "Job posting validation",
-];
-
+// Pick a column and it opens up, with what each of its scores means under the dots.
+// Left alone, it moves across the four by itself.
 export function CompetitiveGrid() {
+  const [on, setOn] = useState(0);
+  const [picked, setPicked] = useState(0);
+  const [seen, setSeen] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    const watch = new IntersectionObserver(([e]) => setSeen(e.isIntersecting), { threshold: 0.3 });
+    watch.observe(el);
+    return () => watch.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (!seen || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const since = Date.now() - picked;
+    const timer = setTimeout(() => setOn((n) => (n + 1) % PLATFORMS.length), picked && since < AWAY ? AWAY - since : STEP);
+    return () => clearTimeout(timer);
+  }, [on, seen, picked]);
+
+  const columns = `minmax(150px, 1.1fr) ${PLATFORMS.map((_, i) => (i === on ? "2.2fr" : "0.7fr")).join(" ")}`;
+  const note = (r: (typeof ROWS)[number], i: number) => (i === 0 ? r.why : MEANS[r.name][r.dots[i]]);
+
   return (
-    <div style={{ fontFamily: "var(--font-roboto)" }} className="py-[1rem]">
-      <p className="text-[11px] text-[#999] mb-[1rem]">
-        Competitive landscape — Competitor details anonymized. Based on review conducted during sprint.
-      </p>
-
-      <div className="w-full overflow-x-auto">
-        <table className="border-collapse min-w-[960px] w-full" style={{ fontFamily: "var(--font-roboto)" }}>
-          <thead>
-            <tr>
-              <th className="min-w-[170px] w-[170px] text-left text-[11px] font-medium text-[#999] pb-[8px] px-[8px] border-b border-[#e0e0e0]">
-                Platform
-              </th>
-              {columnHeaders.map((h) => (
-                <th
-                  key={h}
-                  className="w-[90px] min-w-[90px] text-left text-[10px] font-medium text-[#999] leading-[1.35] px-[8px] pb-[8px] border-b border-[#e0e0e0]"
-                >
-                  {h}
-                </th>
-              ))}
-              {highlightHeaders.map((h) => (
-                <th
-                  key={h}
-                  className="w-[100px] min-w-[100px] text-left text-[10px] font-medium text-[#b45309] leading-[1.35] px-[8px] pb-[8px] border-b border-[#e0e0e0] bg-[#fffbeb]"
-                >
-                  {h}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {platforms.map((platform, rowIdx) => (
-              <tr
-                key={rowIdx}
-                className={platform.isOurs ? "bg-[#f7f7f7]" : ""}
-              >
-                {/* Platform name cell */}
-                <td className="py-[10px] px-[8px] pl-0 align-middle border-b border-[#f0f0f0]">
-                  {platform.isOurs ? (
-                    <>
-                      <span className="text-[13px] font-bold text-[#222] block">
-                        {platform.name}
-                      </span>
-                      <span className="text-[11px] text-[#999] block mt-[2px]">
-                        {platform.sub}
-                      </span>
-                    </>
-                  ) : (
-                    <>
-                      <span className="text-[13px] font-bold text-[#222] block">
-                        <span
-                          className="inline text-[12px] font-normal text-[#696969] select-none"
-                          style={{ filter: "blur(3.5px)" }}
-                        >
-                          {platform.blurName}
-                        </span>
-                        {" "}
-                        <span className="text-[11px] font-normal text-[#999]">
-                          ({platform.alias})
-                        </span>
-                      </span>
-                      <span className="text-[11px] text-[#999] block mt-[2px]">
-                        {platform.sub}
-                      </span>
-                    </>
-                  )}
-                </td>
-
-                {/* Standard data cells */}
-                {platform.cells.map((cell, cellIdx) => (
-                  <td
-                    key={cellIdx}
-                    className={`py-[10px] px-[8px] align-top border-b border-[#f0f0f0] ${
-                      platform.isOurs ? "bg-[#f7f7f7]" : ""
-                    }`}
-                  >
-                    <DotRating filled={cell.dots} />
-                    <p
-                      className="text-[10px] text-[#999] leading-[1.4]"
-                      style={platform.blurNotes ? { filter: "blur(3px)", userSelect: "none" } : undefined}
-                    >
-                      {cell.note}
-                    </p>
-                  </td>
-                ))}
-
-                {/* Highlight cells (amber bg) */}
-                {platform.highlights.map((cell, hIdx) => (
-                  <td
-                    key={`h-${hIdx}`}
-                    className="py-[10px] px-[8px] align-top border-b border-[#f0f0f0] bg-[#fffbeb]"
-                  >
-                    {cell.tagVariant === "none-hi" ? (
-                      <span className="inline-block text-[9px] font-bold uppercase tracking-wide px-[5px] py-[2px] rounded-[3px] mb-[5px] bg-[#b45309] text-white">
-                        {cell.tag}
-                      </span>
-                    ) : (
-                      <span className="inline-block text-[9px] font-bold uppercase tracking-wide px-[5px] py-[2px] rounded-[3px] mb-[5px] bg-[#fef2f2] text-[#dc2626]">
-                        {cell.tag}
-                      </span>
-                    )}
-                    <p
-                      className="text-[10px] text-[#999] leading-[1.4]"
-                      style={platform.blurNotes ? { filter: "blur(3px)", userSelect: "none" } : undefined}
-                    >
-                      {cell.note}
-                    </p>
-                  </td>
-                ))}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-
-      {/* Legend */}
-      <div className="flex items-center gap-[1.25rem] mt-[1rem] flex-wrap">
-        {[
-          { filled: 3, label: "Strong" },
-          { filled: 2, label: "Moderate" },
-          { filled: 1, label: "Limited" },
-        ].map((item) => (
-          <div key={item.label} className="flex items-center gap-[5px] text-[11px] text-[#999]">
-            <div className="flex gap-[3px]">
-              {[0, 1, 2].map((i) => (
-                <div
-                  key={i}
-                  className="w-[7px] h-[7px] rounded-full bg-[#222]"
-                  style={{ opacity: i < item.filled ? 0.75 : 0.1 }}
-                />
+    <div>
+      <div ref={box} className="cutout p-20 md:p-30">
+        <div className="relative overflow-x-auto">
+          <div role="table" aria-label="How Path to Pro compared with three competitors" className="min-w-[640px] text-left text-small text-text-primary">
+            <div role="row" className="grid transition-[grid-template-columns] duration-500" style={{ gridTemplateColumns: columns }}>
+              <span role="columnheader" className="pr-20 pb-10"><span className="sr-only">What we compared</span></span>
+              {PLATFORMS.map((p, i) => (
+                <span role="columnheader" key={p} className={clsx("px-10 pb-10 align-bottom transition-colors duration-500", i === on && "rounded-t-sm bg-bg-primary")}>
+                  <button type="button" aria-pressed={i === on} onClick={() => { setOn(i); setPicked(Date.now()); }} className="cursor-pointer text-left font-bold">
+                    {i === 0 ? p : <span className="inline-block select-none blur-[5px]">{p}</span>}
+                  </button>
+                </span>
               ))}
             </div>
-            {item.label}
+            {ROWS.map((r, k) => (
+              <div role="row" key={r.name} className="grid border-t border-text-primary/15 transition-[grid-template-columns] duration-500" style={{ gridTemplateColumns: columns }}>
+                <span role="rowheader" className="py-10 pr-20 font-bold">{r.name}</span>
+                {r.dots.map((d, i) => (
+                  <span role="cell" key={i} className={clsx("min-w-0 px-10 py-10 transition-colors duration-500", i === on && "bg-bg-primary", i === on && k === ROWS.length - 1 && "rounded-b-sm")}>
+                    <Dots filled={d} />
+                    <span aria-hidden={i !== on} className={clsx("block overflow-hidden text-text-muted transition-[max-height,opacity] duration-500", i === on ? "mt-5 max-h-[60px] opacity-100" : "max-h-0 opacity-0")}>
+                      {note(r, i)}
+                    </span>
+                  </span>
+                ))}
+              </div>
+            ))}
           </div>
-        ))}
+        </div>
+        <div className="mt-20 flex flex-wrap gap-x-20 gap-y-10 text-small text-text-muted" aria-hidden="true">
+          {[3, 2, 1].map((n) => <span key={n} className="flex items-center gap-10"><Dots filled={n} />{WORDS[n]}</span>)}
+        </div>
       </div>
-
-      {/* Gap callout */}
-      <div className="mt-[1rem] border-l-2 border-accent py-[10px] px-[14px] rounded-r-[6px] bg-accent/[0.06]">
-        <p className="font-sans text-[12px] md:text-[14px] lg:text-[16px] text-text-primary leading-[1.5]">
-          <strong className="font-bold">Two gaps, no one addressing them.</strong>{" "}
-          Across every platform reviewed, AI assistance for profile building and validation of job posting quality were entirely absent. These became the clearest opportunities coming out of the sprint.
-        </p>
-      </div>
+      <Caption className="mt-20" label="Two gaps nobody filled.">
+        AI help with profiles, and a way to check that a job is real.
+      </Caption>
     </div>
   );
 }

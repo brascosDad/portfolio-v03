@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Beat3Tool, BuildPiece } from "./Beat3Tool";
 import { Beat3Demo, DemoTarget } from "./Beat3Demo";
 import { StoryState } from "./StoryStrip";
-import { ArtistId, DateKey, compareDateKeys } from "./data";
+import { ARTISTS, ArtistId, DateKey, compareDateKeys } from "./data";
 import { TIMING } from "./tokens";
 
 type Subphase = "construction" | "demo" | "caption" | "value" | "interactive";
@@ -59,16 +59,14 @@ export function Beat3Panel({
   const [placedPieces, setPlacedPieces] = useState<Set<BuildPiece>>(
     startInteractive ? new Set(["nav", "sidebar", "head", "metrics", "table"]) : new Set(),
   );
-  const [selectedMonthIdx, setSelectedMonthIdx] = useState<0 | 1 | 2>(0);
+  const [selectedMonthIdx, setSelectedMonthIdx] = useState<0 | 1 | 2>(startInteractive ? 2 : 0);
   const [rangeStart, setRangeStart] = useState<DateKey | null>(
-    startInteractive ? { monthIdx: 0, day: 10 } : null,
+    startInteractive ? { monthIdx: 2, day: 1 } : null,
   );
-  const [rangeEnd, setRangeEnd] = useState<DateKey | null>(
-    startInteractive ? { monthIdx: 0, day: 25 } : null,
-  );
+  const [rangeEnd, setRangeEnd] = useState<DateKey | null>(null);
   const [pendingCommit, setPendingCommit] = useState(false);
   const [selectedArtists, setSelectedArtists] = useState<Set<ArtistId>>(
-    startInteractive ? new Set<ArtistId>(["cora", "jonah", "marcel"]) : new Set(),
+    startInteractive ? new Set<ArtistId>(ARTISTS.map((a) => a.id)) : new Set(),
   );
 
   const rootRef = useRef<HTMLDivElement | null>(null);
@@ -140,6 +138,14 @@ export function Beat3Panel({
       return next;
     });
   }, []);
+
+  // On its own, the tool goes back and forth between one night and the whole month.
+  const [touched, setTouched] = useState(false);
+  useEffect(() => {
+    if (!startInteractive || touched || reducedMotion) return;
+    const timer = setInterval(() => setRangeStart((d) => (d ? null : { monthIdx: 2, day: 1 })), 3200);
+    return () => clearInterval(timer);
+  }, [startInteractive, touched, reducedMotion]);
 
   const interactiveMode = subphase === "interactive";
 
@@ -315,7 +321,7 @@ export function Beat3Panel({
   );
 
   return (
-    <div ref={rootRef} style={{ position: "relative", width: "100%", height: "100%" }}>
+    <div ref={rootRef} onPointerEnter={() => setTouched(true)} onFocus={() => setTouched(true)} style={{ position: "relative", width: "100%", height: "100%" }}>
       <Beat3Tool
         placedPieces={placedPieces}
         selectedMonthIdx={selectedMonthIdx}

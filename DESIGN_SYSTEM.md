@@ -27,7 +27,7 @@
 | Token                  | Value     | Utility              | Usage                              |
 | ---------------------- | --------- | -------------------- | ---------------------------------- |
 | `--color-bg-primary`     | `#FFFFFF` | `bg-bg-primary`      | Page background, card surfaces     |
-| `--color-bg-secondary`   | `#F7F7F7` | `bg-bg-secondary`    | Alternate section backgrounds      |
+| `--color-bg-secondary`   | `#EFEFEF` | `bg-bg-secondary`    | Alternate section backgrounds      |
 
 ### Border
 
@@ -39,24 +39,98 @@
 
 ## Typography
 
-### Font Families
+One family: Hanken Grotesk. Five styles, two weights (regular and bold). Each style is one class that sets size, line height, tracking and weight. Sizes are fluid, so there are no `md:` or `lg:` variants.
 
-| Token            | Font            | Utility        | Usage                                    |
-| ---------------- | --------------- | -------------- | ---------------------------------------- |
-| `--font-display` | Hanken Grotesk  | `font-display` | Display — name/logo treatment            |
-| `--font-sans`    | Hanken Grotesk  | `font-sans`    | Everything — headings, body, UI          |
-| `--font-heading` | Hanken Grotesk  | `font-heading` | Hero text, large display headings        |
+| Style   | Class                    | Phone to desktop | Use for                                  |
+| ------- | ------------------------ | ---------------- | ---------------------------------------- |
+| H1      | `text-h1`                | 28 to 46px       | One per page                             |
+| H2      | `text-h2`                | 20 to 26px       | Section headings, card titles, Wheelhouse |
+| Body    | `text-body`              | 16 to 20px       | Everything you read, nav, buttons        |
+| Small   | `text-small`             | 13 to 16px       | Captions, badges, fine print             |
+| Eyebrow | `text-eyebrow uppercase` | 13 to 16px       | All-caps section labels                  |
 
-### Type Scale
+Minor headings are `text-body font-bold`.
 
-| Level     | Example                                              | Desktop (lg) | Tablet (md) | Mobile (default) |
-| --------- | ---------------------------------------------------- | ------------ | ----------- | ---------------- |
-| Display   | Role Descriptors (hero words)                        | 120px        | 100px       | 80px             |
-| Heading   | "Let's work together", Case Study titles             | 24px         | 22px        | 20px             |
-| Body      | Section headers, subtitles, nav links, button text, body copy, metadata | 20px | 18px | 16px |
-| Caption   | Copyright, badges, fine print                        | 16px         | 14px        | 12px             |
+---
 
-> Breakpoint mapping: Mobile = default, Tablet = `md:` (768px), Desktop = `lg:` (1024px)
+## Paper
+
+The page is a sheet of white paper. Every gray surface is a hole cut in it.
+
+| Token             | Default | What it does                          |
+| ----------------- | ------- | ------------------------------------- |
+| `--shadow-cutout` | built from the tokens below | The shadow inside every hole |
+| `--cutout-x`, `--cutout-y` | -6px, 17px | Direction and depth             |
+| `--cutout-blur`   | 20px    | Softness                              |
+| `--cutout-spread` | -7px    | Spread                                |
+| `--cutout-opacity` | 0.1    | Darkness                              |
+| `--cutout-edge`   | 0       | The thin cut edge of the paper        |
+
+Use `<Window>` (`window.tsx`), or the `cutout` class when the element has to be a button or grid cell. Never write a shadow by hand.
+
+### Logo pattern
+
+The logo, tiled in a slightly darker gray on every cutout (`public/logo-tile.svg`). Never on white. Skipped where a cutout holds a video, because the video's own background would interrupt it.
+
+| Token                | Default | What it does     |
+| -------------------- | ------- | ---------------- |
+| `--pattern-on`       | 1       | 1 is on, 0 is off |
+| `--pattern-size`     | 600px   | Size of one logo |
+| `--pattern-strength` | 0.015   | Darkness         |
+
+### Waves
+
+Orange rings that run under the paper. Add `waves` to a `<Window>`, wrap the group in `<WaveField>`, and mark where the sound comes from with `data-wave-origin="x,y"` (fractions of that element). Rings move only on scroll. Use `waves="source"` on the window the sound comes from: its rings never fade, and the others fade from there.
+
+| Token             | Default | What it does                       |
+| ----------------- | ------- | ---------------------------------- |
+| `--wave-count`    | 10      | How many (up to 16)                |
+| `--wave-weight`   | 1.4px   | Thickness                          |
+| `--wave-strength` | 0.9     | Overall opacity                    |
+| `--wave-fade`     | 2       | How fast they fade with distance   |
+| `--wave-speed`    | 1.68    | How far they move per scroll       |
+
+### Hero (`hero.tsx`, words in `src/data/hero.ts`)
+
+| State          | Behavior                                                                          |
+| -------------- | --------------------------------------------------------------------------------- |
+| Load           | The design window opens like a cut in the paper, alone and centered on the screen. |
+| Desk toys | Click the drink and I drink it. Then an iris opens in the table and a pipe comes up, bends over and refills it (`src/components/spout.tsx`). Cups follow the photo's camera angle: about 46 degrees. Click my hand and I draw; my other hand adds it to the pile. Only real sketches get drawn. The arms bend with `src/lib/puppet.ts`. Sheets can be thrown. Pens change the ink: each is a color, a nib and a feel under `[data-pen]` (`--desk-toys`). |
+| Hood | Pull the handle, which hangs open and wiggles (`--hood-ajar`, `--hood-wiggle`). The white sheet opens on the navigation line, then the gray one opens and rests on it. The engine is 3D (`src/lib/engine-bay.ts`, three.js, loaded on first use): pick a drink, a pen and a drawing, then shut it (`--hood`). Not on phones or short windows. |
+| Case study hood | `<CaseHood>` puts the same lid and handle on a case study, over the story behind a decision. Works on phones. |
+| Page | The `page` class sets the width and side margins everywhere. Space inside it comes from one scale: 5, 10, 15, 20, 30, 40, 50, 60, 80, 100, 120, 160, 200. The build fails on anything else. |
+| Spacing | `--hero-below`, `--section-gap` and `--case-gap` set the space between big sections and between case studies. |
+| Word toys | “designer” tries on typefaces, “builds” is made of blocks (`--word-toys`). The one exception to the single-typeface rule. |
+| Guitar box off | The default. One window, nothing pinned (`--hero-music`).                 |
+| Always         | Rings drift slowly out of the notebook and the guitar at the same speed (`--wave-drift`). |
+| Scroll         | Music comes up under it at scroll speed with Wheelhouse inside. Then the page scrolls on. |
+| Phone, or a window under 720px tall | No pin.                           |
+| Reduced motion | No pin. Rings still, Wheelhouse out.                                       |
+
+Every line in the hero uses `--wave-count` and `--wave-weight`. Rings that share a center never cross.
+
+### Outcomes (`outcomes.tsx`, numbers in each case study's `outcomes`)
+
+The results on each home page card. The numbers count once, the first time they're on screen; the symbols keep moving while they're visible. Every result is a win, so every symbol is `text-accent`; the arrow shows direction. Each sits on a `raised` card: white paper lying on top of the page (`--shadow-raised`), the opposite of a cutout. Use it for results only.
+
+| Trend   | Symbol and motion                                         |
+| ------- | --------------------------------------------------------- |
+| `up`    | Arrow flies out the top and back in the bottom, number counts |
+| `down`  | Same, the other way                                       |
+| `fewer` | Five dots, four go poof, number counts down               |
+| Reduced motion | Finished state, no animation                       |
+
+### Tweak panel
+
+On preview deploys and local dev, the Tweak button changes these tokens live. Copy settings gives CSS to paste into the `:root` block of `globals.css`. It never appears in production.
+
+---
+
+## Enforcement
+
+`npm run check:design` fails on hex colors, off-scale type, extra weights and hand-written cutouts. It runs before every build, so a violation blocks the deploy. `src/components/homedepot/` and `src/components/yonas-media/` are exempt because they recreate other products.
+
+Decisions and the before/after baseline are in `docs/design-system/`.
 
 ---
 
@@ -114,12 +188,12 @@ Home page video card: 16:9 thumbnail, title, subtitle. Data in `src/data/walkthr
 
 | Part           | Tokens                                                                 |
 | -------------- | ---------------------------------------------------------------------- |
-| Thumbnail      | `aspect-video rounded-md border border-border bg-bg-secondary`          |
+| Thumbnail      | `cutout aspect-video`          |
 | Play button    | 56px mobile / 72px md+, `rounded-full bg-accent text-bg-primary`         |
-| Duration chip  | `rounded-sm bg-text-primary text-bg-primary px-10 py-5`, Caption size    |
-| Title          | Heading scale, `font-bold text-text-primary`                            |
-| Subtitle       | Body scale, `text-text-muted`                                           |
-| Details line   | Caption scale, `text-text-secondary`                                    |
+| Duration chip  | `rounded-sm bg-text-primary text-bg-primary px-10 py-5`, `text-small`    |
+| Title          | `text-h2 text-text-primary`                            |
+| Subtitle       | `text-body` `text-text-muted`                                           |
+| Details line   | `text-small` `text-text-secondary`                                    |
 | Card gap       | `gap-20` thumbnail to text, `gap-5` title to subtitle                   |
 | Grid           | 1 column, `gap-40`; 2 columns at `md:`, `gap-30`                         |
 
@@ -133,32 +207,27 @@ States:
 | Focus        | Inset `ring-2 ring-accent` on the thumbnail button.                     |
 | Playing      | Thumbnail swaps for the Loom embed (autoplay). Details line and optional link pill appear under the subtitle. Fires GA4 `walkthrough_play` once per video. |
 
----
+## Hero parts
 
-## Quick Reference
+The hero's parts are shared components, shown live on `/system` ("The hero, taken apart"): `HoodHandle`, `Iris`, `Blocks`, `Typefaces`, `Window`. Use the hood for the hero and one Home Depot moment only. Other case studies get at most one thing to do.
 
-```html
-<!-- Display heading (name only) -->
-<h1 class="font-display text-4xl font-semibold">Ernest Son</h1>
+Home-page case study cards are visual: three or four visuals, then the outcome. Anything to read or play with goes on the case study page.
 
-<!-- Subtitle / role -->
-<p class="text-text-secondary">Lead Product Designer</p>
+### Case study card heading (`work-card.tsx`)
 
-<!-- Body copy -->
-<p class="text-text-muted">Description text here...</p>
+Company and years sit on the right, across from the title (768px and up). Where they line up depends on the badges:
 
-<!-- Accent CTA button -->
-<a class="bg-accent hover:bg-accent-hover text-white rounded-sm px-20 py-10">
-  Get in touch
-</a>
+- **With AI badges** (Figma Make, Claude): company and years move down to the badge row and share the badges' text baseline (`.card-chips`, `align-items: baseline`).
+- **No badges** (Delta / AKQA): company and years sit on the title's last line (`.card-head`, `align-items: last baseline`), so a title that wraps still lines up at the bottom.
 
-<!-- Card -->
-<div class="bg-bg-primary border border-border rounded-md p-20">
-  Card content
-</div>
+On phones they stack above the title either way.
 
-<!-- Alternate section -->
-<section class="bg-bg-secondary py-80">
-  Section content
-</section>
-```
+## Project colors
+
+One cutout per case study card can open onto the project's own color: set `color` on its media item. The tokens are `--color-project-*`; Home Depot uses the accent.
+
+`--card-color` sets how strong it is: `0` gray (default), `1` a soft, grainy glow, `2` solid.
+
+## Texture
+
+`--texture` lays a neutral texture on every cutout: `none` (default), or `paper` or `brushed` from `public/textures`. Tune it with `--texture-strength` and `--texture-size`.

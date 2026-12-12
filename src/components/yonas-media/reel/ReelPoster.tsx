@@ -31,7 +31,7 @@ export function ReelPoster() {
             height: 10,
             borderRadius: "50%",
             background: COLORS.secondaryContainer,
-            animation: "yonasPosterPulse 1.8s ease-in-out infinite",
+            // Still: nothing on the site pulses for attention
           }}
         />
       </div>

@@ -11,12 +11,12 @@ export function Caption({ label, children, className }: CaptionProps) {
   return (
     <div
       className={clsx(
-        "border-l-2 border-accent py-[10px] px-[14px] rounded-r-[6px] bg-accent/[0.06]",
+        "border-l-2 border-accent py-10 px-15 rounded-r-sm bg-accent/[0.06]",
         className,
       )}
     >
-      <p className="font-sans text-[12px] md:text-[14px] lg:text-[16px] text-text-primary leading-[1.5]">
-        {label && <strong className="font-semibold">{label}</strong>}
+      <p className="font-sans text-small text-text-primary">
+        {label && <strong className="font-bold">{label}</strong>}
         {label ? " " : null}
         {children}
       </p>

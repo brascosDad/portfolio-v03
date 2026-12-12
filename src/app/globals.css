@@ -12,7 +12,23 @@
 
   /* ── Colors: Background ────────────────────── */
   --color-bg-primary: #FFFFFF;
-  --color-bg-secondary: #F7F7F7;
+  --color-bg-secondary: #EFEFEF; /* the gray layer under the paper */
+
+  /* ── Colors: Device frames (product mockups) ─ */
+  --color-device: #8A8A8C;
+  --color-device-bezel: #0E0E10; /* a laptop or monitor's black glass */
+  --color-device-body: #C8CACE; /* its aluminium */
+  --color-device-shade: #9EA1A6;
+  --color-alu-hi: #EDEEF0; /* aluminium where the light catches it */
+
+  /* ── Colors: Projects (one cutout per case study card) ─ */
+  --color-project-yonas: #FCD400;
+  --color-sticky-yellow: #FFF3B0; /* sprint board notes */
+  --color-sticky-blue: #DCE9FB;
+  --color-sticky-orange: #FFE0D3;
+  --color-project-akqa: #3D379B;
+  --color-project-cardlytics: #16202B;
+  --color-project-autotrader: #0F2F63;
 
   /* ── Colors: Border ────────────────────────── */
   --color-border: #E5E5E5;
@@ -22,10 +38,34 @@
   --font-sans: var(--font-hanken), ui-sans-serif, system-ui, sans-serif;
   --font-heading: var(--font-hanken), ui-sans-serif, system-ui, sans-serif;
 
+  /* Five type styles. Size, line height, tracking and weight travel together,
+     so a heading is one class. Two weights: 400 and 700. */
+  --text-h1: clamp(1.75rem, 1.1rem + 2.6vw, 2.875rem);
+  --text-h1--line-height: 1.08;
+  --text-h1--letter-spacing: -0.025em;
+  --text-h1--font-weight: 700;
+
+  --text-h2: clamp(1.25rem, 1.05rem + 0.8vw, 1.625rem);
+  --text-h2--line-height: 1.2;
+  --text-h2--letter-spacing: -0.015em;
+  --text-h2--font-weight: 700;
+
+  --text-body: clamp(1rem, 0.9rem + 0.4vw, 1.25rem);
+  --text-body--line-height: 1.45;
+
+  --text-small: clamp(0.8125rem, 0.77rem + 0.2vw, 1rem);
+  --text-small--line-height: 1.45;
+
+  --text-eyebrow: clamp(0.8125rem, 0.77rem + 0.2vw, 1rem);
+  --text-eyebrow--line-height: 1.3;
+  --text-eyebrow--letter-spacing: 0.06em;
+  --text-eyebrow--font-weight: 700;
+
   /* ── Spacing ───────────────────────────────── */
   --spacing-0: 0px;
   --spacing-5: 5px;
   --spacing-10: 10px;
+  --spacing-15: 15px;
   --spacing-20: 20px;
   --spacing-30: 30px;
   --spacing-40: 40px;
@@ -41,12 +81,204 @@
   --radius-sm: 10px;
   --radius-md: 20px;
   --radius-lg: 30px;
+  --radius-phone: 44px; /* device frames */
+  --radius-phone-screen: 36px;
 }
 
+/* ── Tokens the Tweak panel can change live ──────────────────────────
+   These are the only copy of each value. CSS uses them directly and the
+   hero reads them from here, so changing one line changes the whole site. */
+:root {
+  /* Raised: a piece of paper lying on top, lit from the same side as the cutouts */
+  --raised-y: 8px;
+  --raised-opacity: 0.12;
+  --shadow-raised:
+    calc(var(--raised-y) * -0.35) var(--raised-y) calc(var(--raised-y) * 3) rgb(0 0 0 / var(--raised-opacity)),
+    0 1px 2px rgb(0 0 0 / calc(var(--raised-opacity) * 0.6));
+
+  /* Cutout: the shadow a sheet of white paper casts into a hole */
+  --cutout-x: -6px;
+  --cutout-y: 17px;
+  --cutout-blur: 20px;
+  --cutout-spread: -7px;
+  --cutout-opacity: 0.1;
+  --cutout-edge: 0; /* the thin cut edge of the paper */
+  --shadow-cutout:
+    inset var(--cutout-x) var(--cutout-y) var(--cutout-blur) var(--cutout-spread) rgb(0 0 0 / var(--cutout-opacity)),
+    inset 1px 2px 0 rgb(0 0 0 / var(--cutout-edge));
+
+  /* Pattern: the logo, tiled on the gray layer. 1 = on, 0 = off */
+  --pattern-on: 0;
+  --pattern-size: 600px;
+  --pattern-strength: 0.015;
+
+  /* Waves: the orange sound rings under the paper */
+  --wave-count: 5; /* how many rings */
+  --wave-weight: 1.4px;
+  --wave-strength: 0.9;
+  --wave-fade: 2; /* higher = disappears sooner as it travels */
+  --wave-speed: 1.68;
+
+  /* Hero */
+  --hero-height: 1020px; /* tallest it gets, header included */
+  --hero-top: 120px; /* most space under the header; shrinks to 32px on short windows */
+  --hero-below: 200px; /* space before the next section */
+  --desk-toys: 1; /* coffee you can drink, a hand that draws: 1 or 0 */
+  --section-title-gap: 30px; /* from a section title (CASE STUDIES, WALKTHROUGHS) to the first thing you see under it */
+  --didnt-ship: concepts; /* Home Depot, what didn't ship: concepts, hood, redacted or plain */
+  --interactive-cue: pill; /* on anything you can play with: pill, ink, pulse (the old ring) or none */
+  --yonas-detail: tasks; /* under the Yonas monitor: tasks (Leftover Tasks) or calendar */
+  --sprint: board; /* Home Depot, where the work was: board (sprint board) or boxes */
+  --sketches: row; /* sketch sets on case pages: row (side by side) or carousel */
+  --at-data: rebuilt; /* Autotrader, what the data told us: rebuilt, marked or video */
+  --desk-pile: 0; /* finished drawings: 0 slide off the page, 1 pile above the greeting */
+  --card-color: 0; /* project color on case study cards: 0 gray, 1 soft glow, 2 solid */
+  --texture: none; /* on the gray: none, or a file in public/textures */
+  --texture-strength: 1;
+  --texture-size: 256px;
+  --card-glow: 1; /* how strong the glow is */
+  --card-grain: 0.25; /* film grain in the glow */
+  --yonas: tool; /* Yonas card: tool or reel */
+  --cardlytics: closeup; /* Cardlytics card: closeup or original */
+  --cardlytics-theme: both; /* the validation tool: both (the middle review runs in dark), light or dark */
+  --cardlytics-key: key; /* the match key: key (shown, still), split (splits into the fields) or off */
+  --autotrader-srp: code; /* Autotrader card: code (the Accord moment rebuilt) or video */
+  --homedepot: three; /* Home Depot phones: three or two */
+  --hood: block; /* the handle that opens the page: block or none */
+  --hood-size: 0.8; /* the handle: 0.65 small, 0.8 medium, 1 large */
+  --hood-sheets: both; /* what opens: both (white sheet, then the gray) or gray (just the hood) */
+  --hood-ajar: 34; /* how far the handle hangs open, in degrees */
+  --hood-wiggle: 2; /* seconds between wiggles */
+  --drink-espresso: #22120a;
+  --drink-crema: #7d4d27;
+  --drink-matcha: #8fae3c;
+  --drink-beer: #e39a12;
+  --ink-ballpoint: #1f3fae;
+  --ink-pencil: #5c5c5c;
+  --ink-highlighter: #ffd21f;
+  --ink-wood: #e3bd8b;
+  --word-toys: 2; /* designer and builds: 0 plain, 1 typefaces and blocks, 2 "builds" underlined by hand */
+  --hero-loves: none; /* "Things I love doing" */
+  --hero-music: none; /* the guitar window */
+  --photo-size: 0.96; /* 1 = as tall as its window */
+  --photo-x: 28; /* where my face is, left to right, in percent */
+  --photo-y: 0; /* up or down, in percent */
+  --greeting-column: 8; /* which of the 12 grid columns the greeting starts on */
+  --wheelhouse-column: 3; /* which of the 12 grid columns Wheelhouse starts on */
+  --outcome-1: 1; /* which of the 12 grid columns each outcome starts on */
+  --outcome-2: 4;
+  --outcome-3: 7;
+  --card-title-gap: 10px; /* case study card: company to title */
+  --card-meta-size: var(--text-small); /* company and years: small or body */
+  --card-meta-weight: 400; /* 400 or 700 */
+  --card-meta-space: var(--spacing-15); /* between the company and the years */
+  --card-meta-place: beside; /* above, below or beside the title */
+  --card-badges-gap: 20px; /* title to badges */
+  --card-media-gap: 40px; /* badges to pictures */
+  --section-gap: 200px; /* between the big sections */
+  --case-gap: 160px; /* between case studies */
+  --footer-gap: 200px; /* above "Let's work together" */
+  --wheelhouse-color: var(--color-text-primary);
+
+  --gradient-ai: linear-gradient(120deg, #F23505 0%, #F80064 22%, #EA00AB 42%, #AD49FF 66%, #806BFF 82%, #3E7FFF 100%); /* AI tool badges: every stop has the accent's lightness (0.625 in OKLCH) */
+}
+
+/* The page: one width and one set of side margins, everywhere */
+@utility page {
+  width: 100%;
+  max-width: 1440px;
+  margin-inline: auto;
+  padding-inline: 10px;
+  @media (width >= 48rem) { padding-inline: 30px; }
+  @media (width >= 64rem) { padding-inline: 60px; }
+}
+
+@utility raised {
+  border-radius: var(--radius-md);
+  background: var(--color-bg-primary);
+  box-shadow: var(--shadow-raised);
+}
+
+/* A hole in the paper. Every gray surface on the site is one of these. */
+@utility cutout {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  --cutout-base: var(--color-bg-secondary);
+  --cutout-wash: color-mix(in srgb, var(--cutout-base) calc((1 - var(--texture-strength)) * 100%), transparent);
+  background: linear-gradient(var(--cutout-wash) 0 100%), var(--texture) 0 0 / var(--texture-size) var(--cutout-base);
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background-color: black;
+    mask: url("/logo-tile.svg") var(--pattern-anchor, 0 0) / var(--pattern-size) repeat;
+    opacity: calc(var(--pattern-on) * var(--pattern-strength));
+    pointer-events: none;
+  }
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 20;
+    border-radius: inherit;
+    box-shadow: var(--shadow-cutout);
+    pointer-events: none;
+  }
+}
+
+/* One cutout per case study card can show its project's color.
+   --card-color: 0 gray, 1 soft glow, 2 solid. */
+.cutout[data-color="homedepot"] { --project: var(--color-accent); }
+.cutout[data-color="yonas"] { --project: var(--color-project-yonas); --turn: -1; }
+.cutout[data-color="akqa"] { --project: var(--color-project-akqa); }
+.cutout[data-color="cardlytics"] { --project: var(--color-project-cardlytics); }
+.cutout[data-color="autotrader"] { --project: var(--color-project-autotrader); }
+.cutout[data-color] {
+  --cutout-base: color-mix(in srgb, var(--project) calc(max(0, var(--card-color) - 1) * 100%), var(--color-bg-secondary));
+}
+.cutout[data-color]::before {
+  inset: -10%;
+  mask: none;
+  opacity: calc(max(0, min(var(--card-color), 2 - var(--card-color))) * var(--card-glow));
+  background:
+    radial-gradient(55% 75% at 8% 100%, oklch(from var(--project) max(l, 0.66) max(c, 0.17) h / 0.9), transparent),
+    radial-gradient(60% 70% at 95% 100%, oklch(from var(--project) max(l, 0.78) max(c, 0.13) calc(h + 26 * var(--turn, 1)) / 0.9), transparent),
+    radial-gradient(55% 60% at 100% 10%, oklch(from var(--project) 0.88 0.07 calc(h - 14 * var(--turn, 1)) / 0.8), transparent),
+    radial-gradient(70% 60% at 45% 75%, oklch(from var(--project) 0.92 0.06 calc(h + 10 * var(--turn, 1)) / 0.8), transparent);
+}
+/* Film grain, so the glow looks printed */
+.cutout[data-color] > .grain {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  opacity: calc(max(0, min(var(--card-color), 2 - var(--card-color))) * var(--card-grain));
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .5 -.12'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23g)'/%3E%3C/svg%3E");
+  pointer-events: none;
+}
+/* Cardlytics is a dark product, so its panels are always its color */
+.cutout[data-color="cardlytics"] { --cutout-base: var(--project); --texture: none; }
+.cutout[data-color="cardlytics"]::before { display: none; }
+
+/* Those videos have a plain gray background of their own, so a pattern around
+   them would stop short at the video's edge. */
+.cutout:has(video)::before {
+  display: none;
+}
+
+/* The case study videos were exported on #F7F7F7. This lands that gray on the
+   cutout color so their edges don't show. (239 / 247) */
+.cutout video {
+  filter: brightness(0.9676);
+}
+
+/* clip, not hidden: hidden would break the hero's sticky position */
 html,
 body {
   max-width: 100vw;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 body {
@@ -57,13 +289,274 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-a {
-  text-decoration: none;
-  transition: font-weight 0.15s ease;
+.waves {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.waves path {
+  fill: none;
+  stroke: var(--color-accent);
+  stroke-width: var(--wave-weight);
+  vector-effect: non-scaling-stroke;
+  opacity: 0;
 }
 
-a:hover {
-  font-weight: 600;
+/* Case study results. Grouped on the left, off the two-column line above, so they
+   read as the project's results and not as captions. */
+.outcomes { display: grid; gap: 20px; }
+@media (min-width: 768px) {
+  .outcomes { grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 30px; }
+  .outcomes > li { grid-column: span 4; }
+}
+@media (min-width: 1024px) {
+  .outcomes > li { grid-row: 1; grid-column: var(--outcome-1) / span 3; }
+  .outcomes > li:nth-child(2) { grid-column-start: var(--outcome-2); }
+  .outcomes > li:nth-child(3) { grid-column-start: var(--outcome-3); }
+}
+
+/* ── Hero ─────────────────────────────────────────────────────────── */
+/* Text sits on the page's 12-column grid (30px gutters): the greeting on
+   --greeting-column and Wheelhouse on --wheelhouse-column
+   (one to the left on tablets). */
+/* The pin is the whole page, held at the top until the runway scrolls by. That
+   lets the hero be shorter than the screen with the next section in view. */
+[data-hero-track] { overflow-anchor: none; }
+.hero-pin { position: sticky; top: 0; }
+.hero-runway { height: 0; } /* hero.tsx sets it to the distance music travels */
+.hero { position: relative; width: 100%; max-width: 1440px; margin: 0 auto min(var(--hero-below), 80px); padding: calc(46px + var(--clear)) 10px 0; --clear: clamp(20px, 4svh, 40px); }
+.hero-bento { display: flex; flex-direction: column; gap: 10px; }
+.hero-cafe, .hero-guitar { position: absolute; width: auto; max-width: none; }
+.hero-cafe { left: 0; right: 0; width: fit-content; margin-inline: auto; bottom: 0; height: 340px; filter: drop-shadow(1px 4px 5px rgb(0 0 0 / 0.25)); animation: hero-climb 0.9s 0.25s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+.hero-guitar { right: 12px; top: 45%; height: auto; width: 56%; transform: scaleX(-1); filter: drop-shadow(-1px 4px 5px rgb(0 0 0 / 0.25)); }
+.hero-design { padding-bottom: 360px; min-height: min(calc(100svh - 92px - var(--clear) * 2), 780px); animation: hero-open 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+.hero-greeting { padding: 30px 20px 0; animation: hero-rise 0.7s 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
+.hero-music { display: var(--hero-music); padding-bottom: 260px; }
+.hero-loves { display: var(--hero-loves); }
+/* Playground: the desk. Sizes in .paper are a share of the window's height. */
+.hero-greeting { pointer-events: none; }
+.desk-air { position: absolute; inset: 0; pointer-events: none; }
+.paper { position: absolute; left: 0; top: 0; width: calc(var(--w) * var(--h)); padding: 6px; background: var(--color-bg-primary); border-radius: 3px; box-shadow: var(--shadow-raised); pointer-events: auto; touch-action: none; cursor: grab; will-change: transform; user-select: none; }
+.paper:active { cursor: grabbing; }
+.paper img, .paper svg { display: block; width: 100%; height: auto; pointer-events: none; }
+.desk-cup { position: absolute; transform-origin: 41% 53%; }
+.desk-cup.flying { filter: drop-shadow(0 0 1px var(--color-text-primary)) drop-shadow(1px 3px 3px rgb(0 0 0 / 0.3)); }
+.desk-coffee { fill: var(--drink-espresso); stroke: var(--drink-crema); stroke-width: 2; }
+.desk-steam { position: absolute; pointer-events: none; opacity: 0; transition: opacity 1.2s; }
+.desk-toy { position: absolute; border-radius: var(--radius-sm); cursor: pointer; }
+.desk-tip { position: absolute; left: 50%; bottom: 100%; white-space: nowrap; translate: -50% 4px; padding: 2px 10px; border-radius: var(--radius-sm); background: var(--color-text-primary); color: var(--color-bg-primary); opacity: 0; transition: opacity 0.15s, translate 0.15s; pointer-events: none; }
+.desk-toy:is(:hover, :focus-visible) span { opacity: 1; translate: -50% -4px; }
+.desk-iris { border-radius: 50%; }
+.desk-toy .desk-note:empty, .desk-toy:is(:hover, :focus-visible) .desk-note:not(.shown) { opacity: 0; }
+.desk-toy .desk-note.shown { opacity: 1; translate: -50% -4px; }
+.desk-toy:focus-visible { outline: 2px solid var(--color-accent); }
+:root[style*="--desk-toys: 0"] :is(.desk-toy, .desk-steam) { display: none; }
+
+.hero-design { cursor: crosshair; user-select: none; }
+
+.desk-arm { position: absolute; max-width: none; }
+.desk-arm:has(~ canvas.ready) { visibility: hidden; }
+.desk-sheet { position: absolute; rotate: -4deg; background: var(--color-bg-primary); border-radius: 2px; box-shadow: 0 1px 3px rgb(0 0 0 / 0.3); opacity: 0; transition: opacity 0.15s; }
+.desk-sheet svg { display: block; width: 100%; height: 100%; }
+
+/* Playground: pens. A pen is a color, a nib and a feel. */
+[data-pen="marker"] { --ink: var(--color-accent); --nib: 4.5; }
+[data-pen="ballpoint"] { --ink: var(--ink-ballpoint); --nib: 1.1; --flow: 0.85; }
+[data-pen="pencil"] { --ink: var(--ink-pencil); --nib: 2; --feel: url("#graphite"); }
+[data-pen="highlighter"] { --ink: var(--ink-highlighter); --nib: 8; }
+.ink-line, .desk-scribble { fill: none; stroke: var(--ink, var(--color-accent)); stroke-width: var(--nib, 4.5); opacity: var(--flow, 1); filter: var(--feel, none); stroke-linecap: round; stroke-linejoin: round; }
+.desk-scribble { stroke-width: calc(var(--nib, 4.5) * 1.6px); }
+.ink-fill { fill: var(--ink, var(--color-accent)); opacity: var(--flow, 1); }
+[data-drink="espresso"], .hero-design { --drink: var(--drink-espresso); }
+[data-drink="matcha"] { --drink: var(--drink-matcha); }
+[data-drink="beer"] { --drink: var(--drink-beer); }
+/* The mug and the glass are 3D models, rendered at the photo's camera angle: 11 pictures
+   side by side, empty to full. */
+.desk-vessel { display: none; position: absolute; left: -41.4%; top: -136.2%; width: 193.7%; height: 276.6%; background-size: 1100% 100%; }
+[data-drink="matcha"] .desk-vessel { display: block; background-image: url("/hero/desk/mug.webp"); }
+[data-drink="beer"] .desk-vessel { display: block; background-image: url("/hero/desk/pint.webp"); }
+:is([data-drink="matcha"], [data-drink="beer"]) :is(.desk-espresso, .desk-saucer) { display: none; }
+.desk-saucer { position: absolute; max-width: none; }
+.desk-coaster { display: none; position: absolute; border-radius: 50%; background: radial-gradient(closest-side, rgb(0 0 0 / 0.28), transparent); translate: -8% 12%; }
+:is([data-drink="matcha"], [data-drink="beer"]) .desk-coaster { display: block; }
+.hero-cafe:has(.flying) .desk-coaster { opacity: 0; }
+.desk-coaster { transition: opacity 0.2s; }
+.spout { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.spout path, .spout ellipse, .spout circle:not([class]) { fill: none; stroke-linejoin: round; }
+.iris-housing { fill: var(--color-bg-primary); stroke: rgb(0 0 0 / 0.07); stroke-width: 0.6; }
+.spout .iris-blade-a { fill: url(#iris-blade-a); stroke: none; }
+.spout .iris-blade-b { fill: url(#iris-blade-b); stroke: none; }
+.spout .iris-edges { fill: none; stroke: rgb(0 0 0 / 0.08); stroke-width: 0.5; }
+.iris-lip { fill: none; stroke: rgb(0 0 0 / 0.06); stroke-width: 0.6; }
+/* Chrome: the same line drawn narrower and lighter, with rings like a gooseneck lamp */
+.spout-pipe path { stroke-linecap: butt; }
+.spout-pipe path:nth-child(1) { stroke: var(--color-text-primary); stroke-width: 25; }
+.spout-pipe path:nth-child(2) { stroke: var(--color-device); stroke-width: 22; }
+.spout-pipe path:nth-child(3) { stroke: var(--color-border); stroke-width: 13; translate: -1.5px -1.5px; }
+.spout-pipe path:nth-child(4) { stroke: var(--color-bg-primary); stroke-width: 5; translate: -3px -3px; }
+.spout-pipe path:nth-child(5) { stroke: rgb(0 0 0 / 0.3); stroke-width: 24; stroke-dasharray: 1.2 6; }
+.spout-tip path:nth-child(1) { stroke: var(--color-text-primary); stroke-width: 31; }
+.spout-tip path:nth-child(2) { stroke: var(--color-text-secondary); stroke-width: 27; }
+.spout-tip path:nth-child(3) { stroke: var(--color-border); stroke-width: 8; translate: -4px 0; }
+.spout-stream path { stroke: var(--drink); stroke-width: 8; stroke-linecap: round; }
+.spout-stream path:nth-child(2) { stroke: rgb(255 255 255 / 0.35); stroke-width: 2; translate: -1.5px 0; }
+.spout-stream circle { stroke: rgb(255 255 255 / 0.8); stroke-width: 1.5; }
+:root[style*="--desk-toys: 0"] .spout { display: none; }
+@media (max-width: 767px) { .spout { display: none; } }
+
+/* Playground: the hood. White sheet over gray sheet over engine, like the page. The
+   engine is src/lib/engine-bay.ts. */
+.handle { display: block; position: relative; width: 132px; height: 78px; cursor: pointer; perspective: 320px; perspective-origin: 50% 0; }
+.handle:is(:hover, :active) .hood-paddle { animation: none; }
+.handle:hover .hood-paddle:not([style*="--pull"]) { --pull: calc(var(--hood-ajar) + 14); }
+.handle[aria-expanded="true"] .hood-paddle { animation: none; }
+.handle:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 3px; border-radius: 0 0 var(--radius-md) var(--radius-md); }
+.hood-break, .hood-pull { display: none; }
+.hood-under, .hood-stage, .hood-white { position: absolute; visibility: hidden; }
+/* Wherever the hero has room to open it: tall windows, and phones (whose bay stacks its panel) */
+@media (min-height: 720px), (max-width: 767px) {
+  .hood-break { display: var(--hood); position: absolute; top: calc(100% + var(--hood-land, 14px) - 1px); left: 50%; width: 100vw; translate: -50% 0; height: 1px; background: var(--color-border); }
+  .hood-pull { display: var(--hood); position: absolute; top: calc(100% + var(--hood-land, 14px)); right: var(--hood-right, 0px); cursor: grab; touch-action: none; } /* flush with the cutout's right edge */
+}
+.hood-pull { scale: var(--hood-size); transform-origin: 100% 0; }
+.hood-pull:active { cursor: grabbing; }
+/* A hole in the paper, orange underneath, under a flap left ajar so you'll lift it */
+.hood-well { position: absolute; inset: 0; border-radius: 0 0 var(--radius-md) var(--radius-md); background: var(--color-accent); }
+.hood-well::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(rgb(0 0 0 / 0.45), transparent 85%); }
+.hood-paddle { --pull: var(--hood-ajar); position: absolute; left: 0; right: 0; top: 0; height: 58px; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 10px; border-radius: 0 0 var(--radius-md) var(--radius-md); background: var(--color-bg-primary); color: var(--color-text-primary); transform-origin: 50% 0; transform: rotateX(calc(var(--pull) * 1deg)); transition: transform 0.22s cubic-bezier(0.3, 1.4, 0.5, 1); box-shadow: -3px 12px 14px rgb(0 0 0 / 0.28), 0 0 0 1px rgb(0 0 0 / 0.05); animation: hood-wiggle calc(var(--hood-wiggle) * 1s) 2; }
+/* The wiggle is the first part of each round; the rest is the wait */
+@keyframes hood-wiggle {
+  0%, 36%, 100% { transform: rotateX(calc(var(--pull) * 1deg)); }
+  7% { transform: rotateX(calc((var(--pull) + 22) * 1deg)); }
+  14% { transform: rotateX(calc((var(--pull) - 10) * 1deg)); }
+  21% { transform: rotateX(calc((var(--pull) + 13) * 1deg)); }
+  28% { transform: rotateX(calc((var(--pull) - 5) * 1deg)); }
+}
+.hood-paddle svg { width: 46px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+/* Phone latch: about half as wide as the desktop one at its 0.8 size (106px), but the
+   whole button stays at least 40 x 40 so a thumb still lands on it */
+@media (max-width: 767px) {
+  .hood-pull { scale: 1; }
+  .hood-pull.handle { width: 56px; height: 48px; }
+  .hood-pull :is(.hood-well, .hood-paddle) { border-radius: 0 0 var(--radius-sm) var(--radius-sm); }
+  .hood-pull .hood-paddle { height: 36px; padding-bottom: 6px; }
+  .hood-pull .hood-paddle svg { width: 28px; stroke-width: 2.6; }
+}
+
+[data-hero-track].hood { position: relative; z-index: 60; } /* the sheets swing up in front of the navigation */
+.hood :is(.hood-under, .hood-stage, .hood-white) { visibility: visible; }
+.hood-under { z-index: 0; background: var(--color-bg-primary); }
+.hood-stage { z-index: 2; }
+.hood-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; }
+.hood .hero-bento { position: relative; z-index: 3; pointer-events: none; }
+.hood-stage.over { z-index: 3; pointer-events: none; } /* only casting the white sheet's shadow */
+.hood-stage.open { z-index: 5; }
+.hood-stage.shutting.shutting :is(.hood-label, .hood-shut, .hood-title) { opacity: 0; transition-duration: 0.15s; }
+.hood-white { z-index: 4; background: var(--color-bg-primary); pointer-events: none; }
+/* A panel gap, so you can see the gray opens too */
+.hood .hero-design { outline: 2px solid rgb(0 0 0 / 0.3); cursor: default; }
+.hood .hero-design::after { box-shadow: none; }
+.hood-label, .hood-shut, .hood-title { opacity: 0; transition: opacity 0.4s; }
+.hood-stage:not(.open) .hood-manual { visibility: hidden; }
+.hood-stage.open :is(.hood-label, .hood-shut, .hood-title) { opacity: 1; }
+/* What each part of the panel changes, stamped along its top edge */
+.hood-title { position: absolute; left: 0; top: 0; translate: -50% -50%; pointer-events: none; white-space: nowrap; font-size: 11px; line-height: 1; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: rgb(0 0 0 / 0.45); text-shadow: 0 1px 0 rgb(255 255 255 / 0.55), 0 -1px 0 rgb(0 0 0 / 0.2); }
+/* Stamped into the metal next to the thing you turn or press, like a real panel. */
+.hood-label { position: absolute; left: 0; top: 0; width: 0; height: 0; cursor: pointer; color: rgb(0 0 0 / 0.62); }
+.hood-label span { position: absolute; translate: -50% -50%; padding: 2px 4px; font-size: 10px; line-height: 1.1; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; text-align: center; white-space: nowrap; text-shadow: 0 1px 0 rgb(255 255 255 / 0.55), 0 -1px 0 rgb(0 0 0 / 0.25); }
+.hood-label:hover span, .hood-label:focus-visible span { color: rgb(0 0 0 / 0.85); }
+[data-at^="pen-"] span { white-space: normal; width: 64px; }
+[data-hood-tight-pens] .hood-label[data-at^="pen-"] span { white-space: nowrap; width: auto; font-size: 9px; letter-spacing: 0.04em; }
+[data-hood-tight-pens] .hood-label[data-at="pen-marker"] span { white-space: normal; width: 48px; }
+.hood-label[data-at="sip"] span { color: rgb(255 255 255 / 0.7); text-shadow: 0 -1px 0 rgb(0 0 0 / 0.6); }
+.hood-label[data-at="sip"]:hover span { color: var(--color-bg-primary); }
+.hood-label[aria-checked="true"] span { color: var(--color-accent); text-shadow: 0 1px 0 rgb(255 255 255 / 0.4); }
+.hood-manual { position: absolute; left: 0; top: 0; width: 0; height: 0; opacity: 0; }
+.hood-manual span { position: absolute; translate: -50% -50%; display: block; width: var(--hood-manual-w, 130px); height: var(--hood-manual-h, 180px); overflow: hidden; color: transparent; border-radius: 6px; }
+.hood-manual:focus-visible { opacity: 1; }
+.hood-manual:focus-visible span { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+.hood-shut { position: absolute; left: 50%; bottom: 24px; translate: -50% 0; white-space: nowrap; /* centered at the bottom, where your eye ends up */ padding: 12px 24px; border-radius: var(--radius-sm); background: var(--color-accent); color: var(--color-bg-primary); cursor: pointer; }
+
+.part-cup { position: relative; display: block; width: 62px; height: 52px; margin: 70px 30px 0; }
+
+/* The hood, for case studies. Lid and bay share one grid cell, so they're always the
+   same size. Works on phones. */
+.case-hood { padding-top: 0; transition: padding-top 1.4s; }
+.case-hood.open { padding-top: 110px; } /* room for the lid to stand up in */
+.case-hood-box { display: grid; perspective: 1600px; perspective-origin: 50% 35%; }
+.case-hood-bay, .case-hood-lid { grid-area: 1 / 1; min-width: 0; padding: 24px; border-radius: var(--radius-md); }
+@media (min-width: 768px) { .case-hood-bay, .case-hood-lid { padding: 40px; } }
+.case-hood-bay { background: var(--color-text-primary); color: var(--color-bg-primary); box-shadow: inset 0 10px 30px rgb(0 0 0 / 0.7); }
+.case-hood-lid { position: relative; z-index: 1; background: var(--color-bg-secondary); outline: 1px solid var(--color-border); transform-origin: 50% 0; transition: transform 1.1s linear(0, 0.02 10%, 0.14 28%, 0.42 48%, 0.84 70%, 1 78%, 0.982 84%, 1 90%, 0.995 95%, 1); box-shadow: -4px 14px 24px rgb(0 0 0 / 0); }
+.case-hood.open .case-hood-lid { transform: rotateX(92deg); transition: transform 1.6s cubic-bezier(0.45, 0, 0.15, 1); pointer-events: none; }
+.case-hood-lid::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: var(--color-border); box-shadow: inset 0 0 0 18px rgb(255 255 255 / 0.55), inset 0 60px 60px rgb(0 0 0 / 0.12); opacity: 0; pointer-events: none; transition: opacity 0s 0.14s; }
+.case-hood.open .case-hood-lid::after { opacity: 1; transition-delay: 1s; }
+.case-hood.open .hood-paddle { animation: none; }
+.case-hood-bar { height: 10px; margin-top: 4px; border-radius: 5px; overflow: hidden; background: rgb(255 255 255 / 0.15); }
+.case-hood-bar span { display: block; height: 100%; border-radius: inherit; background: rgb(255 255 255 / 0.5); transform: scaleX(0); transform-origin: 0 50%; transition: transform 0.8s; }
+.case-hood-bar [data-main] { background: var(--color-accent); }
+.case-hood.open .case-hood-bar span { transform: scaleX(var(--years)); transition-delay: 1.1s; }
+/* The same bars out in the open, on paper */
+.years-file .case-hood-bar { background: var(--color-border); }
+.years-file .case-hood-bar span { background: var(--color-text-muted); transform: scaleX(var(--years)); }
+.years-file .case-hood-bar [data-main] { background: var(--color-accent); }
+@media (prefers-reduced-motion: reduce) { .case-hood, .case-hood *, .case-hood *::after { transition: none !important; animation: none !important; } }
+
+/* Playground: the words. The only place on the site with other typefaces; each
+   file holds the eight letters of "designer" and nothing else. */
+@font-face { font-family: "designer-playfair-display"; src: url("/fonts/designer/playfair-display.woff2") format("woff2"); font-display: block; }
+@font-face { font-family: "designer-bebas-neue"; src: url("/fonts/designer/bebas-neue.woff2") format("woff2"); font-display: block; }
+@font-face { font-family: "designer-pacifico"; src: url("/fonts/designer/pacifico.woff2") format("woff2"); font-display: block; }
+@font-face { font-family: "designer-monoton"; src: url("/fonts/designer/monoton.woff2") format("woff2"); font-display: block; }
+@font-face { font-family: "designer-special-elite"; src: url("/fonts/designer/special-elite.woff2") format("woff2"); font-display: block; }
+@font-face { font-family: "designer-bungee-shade"; src: url("/fonts/designer/bungee-shade.woff2") format("woff2"); font-display: block; }
+@font-face { font-family: "designer-permanent-marker"; src: url("/fonts/designer/permanent-marker.woff2") format("woff2"); font-display: block; }
+@font-face { font-family: "designer-silkscreen"; src: url("/fonts/designer/silkscreen.woff2") format("woff2"); font-display: block; }
+@font-face { font-family: "designer-unifrakturcook"; src: url("/fonts/designer/unifrakturcook.woff2") format("woff2"); font-display: block; }
+.typefaces, .blocks { position: relative; display: inline-block; pointer-events: auto; cursor: pointer; }
+.typeface { position: absolute; left: 0; bottom: 0; white-space: nowrap; transform-origin: 0 78%; }
+.blocks { --cell: 0.102em; width: calc(var(--columns) * var(--cell)); height: calc(var(--rows) * var(--cell)); margin-inline: 0.03em; vertical-align: baseline; }
+.blocks i { position: absolute; left: calc(var(--x) * var(--cell)); top: calc(var(--y) * var(--cell)); width: calc(var(--cell) * 0.94); height: calc(var(--cell) * 0.94); background: var(--color-accent); border-radius: 1px; animation: block-drop 0.55s calc(var(--wait) + var(--i) * 18ms) backwards; }
+.blocks.falling i { animation: block-fall 0.9s calc((var(--b) + 1) * 60ms) cubic-bezier(0.4, -0.5, 0.9, 0.6) forwards; }
+@keyframes block-drop {
+  from { transform: translateY(-5em) rotate(calc(var(--a) * 60deg)); opacity: 0; animation-timing-function: cubic-bezier(0.5, 0, 1, 0.8); }
+  30% { opacity: 1; }
+  70% { transform: none; animation-timing-function: ease-out; }
+  84% { transform: translateY(-0.12em); animation-timing-function: ease-in; }
+}
+@keyframes block-fall { to { transform: translate(calc(var(--a) * 3em), 10em) rotate(calc(var(--b) * 400deg)); opacity: 0; } }
+.hero-list { padding: 30px 20px 0; }
+@media (min-width: 768px) {
+  .hero { margin-bottom: var(--hero-below); padding: calc(72px + var(--clear)) 30px 0; --clear: clamp(32px, 8svh, max(32px, var(--hero-top))); }
+  .hero-bento { gap: 20px; }
+  .hero-loves ul { columns: 2; column-gap: 30px; }
+  .hero-design { padding-bottom: 0; min-height: max(340px, calc(100svh - 144px - var(--clear) * 2)); }
+  .hero-music { min-height: 380px; padding-bottom: 30px; }
+  .hero-cafe { left: calc(var(--photo-x) * 1%); right: auto; bottom: calc(var(--photo-y) * 1%); margin: 0; height: calc(var(--photo-size) * 100%); translate: -40% 0; }
+  .hero-greeting { position: absolute; left: calc((100% + 30px) * (var(--greeting-column) - 1) / 12); right: 30px; top: 0; bottom: 0; padding: 0; display: flex; flex-direction: column; justify-content: center; }
+  .hero-list { position: absolute; left: max(30px, calc((100% + 30px) * (var(--wheelhouse-column) - 2) / 12)); top: 0; bottom: 0; padding: 0; display: flex; flex-direction: column; justify-content: center; }
+  /* My eyes sit on the top right third. translate = where the eyes are. */
+  .hero-guitar { left: 66.67%; right: auto; top: 33.33%; height: 130%; width: auto; translate: -62% -7.5%; }
+}
+@media (min-width: 1024px) {
+  .hero { padding-inline: 60px; }
+  .hero-list { left: max(40px, calc((100% + 30px) * (var(--wheelhouse-column) - 1) / 12)); }
+}
+@media (min-width: 768px) and (min-height: 720px) {
+  .hero { --hero-h: clamp(720px, 100svh, var(--hero-height)); }
+  .hero { height: var(--hero-h); padding-bottom: 40px; position: relative; z-index: 1; }
+  .hero-bento { --first: 100%; --second: 48%; height: 100%; }
+  .hero-design { flex: none; min-height: 0; height: var(--first); }
+  .hero-music { flex: none; min-height: 0; height: var(--second); padding-bottom: 0; }
+}
+@keyframes hero-open { from { clip-path: inset(46% 0 round 20px); } to { clip-path: inset(0 round 20px); } }
+@keyframes hero-rise { from { opacity: 0; transform: translateY(28px); } }
+@keyframes hero-climb { from { transform: translateY(60vh); } }
+@media (prefers-reduced-motion: reduce) {
+  .hero-runway { height: 0; }
+  .hero-design, .hero-cafe, .hero-greeting, .blocks i, .hood-paddle { animation: none; }
 }
 
 ::selection {
@@ -113,10 +606,192 @@ a:hover {
   will-change: transform;
 }
 
+/* Full width: in close across the header, then out and down the rows one at a time */
+@keyframes journeyMapWide {
+  0%   { transform: translate(0, 0) scale(1.35); }
+  12%  { transform: translate(-30%, 0) scale(1.35); }
+  20%  { transform: translate(0, 0) scale(1); }
+  32%  { transform: translate(0, -12%) scale(1); }
+  44%  { transform: translate(0, -23%) scale(1); }
+  56%  { transform: translate(0, -35%) scale(1); }
+  68%  { transform: translate(0, -42%) scale(1); }
+  82%  { transform: translate(0, -51%) scale(1); }
+  92%  { transform: translate(0, -51%) scale(1); }
+  100% { transform: translate(0, 0) scale(1.35); }
+}
+.journey-map-wide { transform-origin: top left; animation: journeyMapWide 40s ease-in-out infinite; will-change: transform; }
 @media (prefers-reduced-motion: reduce) {
+  .journey-map-wide { animation: none; }
   .journey-map-pan {
     animation: none;
     transform: translate(0, 0);
     transform-origin: top left;
   }
 }
+
+/* Devices around screen recordings and screenshots. Sized off their own width (cqi), so
+   bezels, corners and stands keep real proportions at any size. */
+.device { width: 100%; margin-inline: auto; container-type: inline-size; }
+.device-laptop { max-width: 980px; }
+.device-desktop { max-width: 920px; }
+/* Bigger, with the stand running off the bottom of the card: just its neck shows */
+.device-desktop.device-cropped { max-width: 1320px; }
+.device-cropped .device-stand { height: 2.5cqi; overflow: hidden; justify-content: flex-start; }
+.device-phone { max-width: 300px; }
+.device-glass { position: relative; overflow: hidden; background: var(--color-text-primary); border: 0 solid var(--color-device-bezel); }
+.device-glass video, .device-glass img { display: block; width: 100%; height: auto; }
+/* Every device: a thin brushed-aluminium edge lit from the top left, black glass, a soft
+   glare across the whole front, and a long soft shadow on the page */
+.device-screen { position: relative; background: linear-gradient(145deg, var(--color-alu-hi), var(--color-device-shade) 60%, var(--color-device-body)); box-shadow: 0 4cqi 7cqi -4cqi rgb(20 24 32 / 0.55), 0 0.2cqi 0.4cqi rgb(20 24 32 / 0.2); }
+.device-screen::after { content: ""; position: absolute; inset: 0; z-index: 2; border-radius: inherit; pointer-events: none; background: linear-gradient(115deg, rgb(255 255 255 / 0.1) 0%, rgb(255 255 255 / 0.03) 35%, transparent 36%); }
+
+.device-laptop .device-screen { padding: 0.25cqi; border-radius: 2.6cqi 2.6cqi 0.8cqi 0.8cqi; box-shadow: 0 0.2cqi 0.4cqi rgb(20 24 32 / 0.2); }
+.device-laptop .device-glass { border-width: 2.2cqi 2.2cqi 3.2cqi; border-radius: 2.35cqi 2.35cqi 0.55cqi 0.55cqi; }
+.device-laptop .device-screen::before { content: ""; position: absolute; z-index: 3; top: 0.95cqi; left: 50%; width: 0.7cqi; height: 0.7cqi; translate: -50% 0; border-radius: 50%; background: radial-gradient(circle at 35% 35%, var(--color-device-shade), var(--color-device-bezel) 70%); }
+.device-laptop .device-base { position: relative; height: 2.4cqi; margin-inline: -6cqi; border-radius: 0.2cqi 0.2cqi 2.2cqi 2.2cqi; background: linear-gradient(var(--color-alu-hi) 0, var(--color-device-body) 30%, var(--color-device-shade) 80%, var(--color-device) 100%); box-shadow: 0 3cqi 4cqi -2cqi rgb(20 24 32 / 0.5), 0 0.2cqi 0.3cqi rgb(20 24 32 / 0.25); }
+.device-laptop .device-base::before { content: ""; position: absolute; top: 0; left: 50%; width: 15cqi; height: 0.9cqi; translate: -50% 0; border-radius: 0 0 1cqi 1cqi; background: linear-gradient(var(--color-device-shade), var(--color-device-body)); box-shadow: inset 0 0.3cqi 0.4cqi rgb(20 24 32 / 0.25); }
+
+.device-desktop .device-screen { padding: 0.3cqi; border-radius: 1.9cqi; }
+.device-desktop .device-glass { border-width: 1.6cqi; border-radius: 1.6cqi; }
+.device-stand { position: relative; display: flex; flex-direction: column; align-items: center; }
+.device-stand span { position: relative; width: 14cqi; height: 9cqi; background: linear-gradient(90deg, var(--color-device-shade), var(--color-alu-hi) 30%, var(--color-device-body) 55%, var(--color-alu-hi) 75%, var(--color-device-shade)); clip-path: polygon(8% 0, 92% 0, 100% 100%, 0 100%); }
+.device-stand span::before { content: ""; position: absolute; inset: 0; background: linear-gradient(rgb(20 24 32 / 0.3), transparent 25%); }
+.device-stand i { width: 32cqi; height: 1.4cqi; border-radius: 0.4cqi 0.4cqi 1cqi 1cqi; background: linear-gradient(var(--color-alu-hi), var(--color-device-body) 40%, var(--color-device-shade)); box-shadow: 0 1.4cqi 1.8cqi -0.8cqi rgb(20 24 32 / 0.45); }
+
+/* Phones get a darker titanium edge and a crisp dark outline, so they hold their shape on
+   the gray paper instead of fading into it */
+.device-phone .device-screen { padding: 1.2cqi; border-radius: 17cqi; background: linear-gradient(135deg, var(--color-device-body), var(--color-device) 50%, var(--color-device-shade)); box-shadow: 0 0 0 0.35cqi rgb(20 24 32 / 0.55), 0 5cqi 8cqi -4cqi rgb(20 24 32 / 0.55), 0 0.4cqi 0.8cqi rgb(20 24 32 / 0.25); }
+.device-phone .device-glass { border-width: 3.2cqi; border-radius: 15.8cqi; }
+.device-phone .device-island { position: absolute; z-index: 1; top: 6.2cqi; left: 50%; width: 30cqi; height: 9cqi; translate: -50% 0; border-radius: 9cqi; background: var(--color-device-bezel); }
+.device-phone .device-screen::before { content: ""; position: absolute; left: -1.1cqi; top: 24%; width: 1.2cqi; height: 9%; border-radius: 0.6cqi; background: var(--color-device); box-shadow: 0 13cqi 0 var(--color-device); }
+.device-phone .device-side { position: absolute; right: -1.1cqi; top: 30%; width: 1.2cqi; height: 16%; border-radius: 0.6cqi; background: var(--color-device); }
+
+/* "builds", underlined by hand once, in the ink under the hood. */
+.underline-word { position: relative; white-space: nowrap; }
+.underline-word svg { position: absolute; left: -3%; bottom: -0.16em; width: 106%; height: 0.3em; overflow: visible; pointer-events: none; }
+.underline-word path {
+  fill: none; stroke: var(--ink, var(--color-accent)); stroke-width: calc(var(--nib, 4.5) * 0.45); opacity: var(--flow, 1); filter: var(--feel, none);
+  stroke-linecap: round;
+  stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 0.55s cubic-bezier(0.55, 0, 0.35, 1);
+}
+.underline-word[data-pen="highlighter"] path { opacity: 0.45; stroke-width: 9; translate: 0 -0.22em; }
+.underline-word:not(.drawn) path { visibility: hidden; }
+.underline-word.drawn path { stroke-dashoffset: 0; }
+
+/* Case study card heading: company and years, then the title */
+.card-head { display: flex; flex-direction: column; gap: var(--card-title-gap); }
+.card-head[data-place="below"] .card-meta { order: 2; }
+@media (min-width: 768px) {
+  /* Sits on the title's last line, so a title that wraps still lines up at the bottom */
+  .card-head[data-place="beside"] { flex-direction: row-reverse; justify-content: space-between; align-items: last baseline; gap: var(--spacing-20); }
+  .card-head[data-place="beside"] .card-meta { flex: none; }
+  .card-head[data-place="beside"] .card-title { flex: 1; }
+}
+.card-meta { font-size: var(--card-meta-size); line-height: 1.45; font-weight: var(--card-meta-weight); }
+.card-meta-year { margin-left: var(--card-meta-space); }
+/* With chips, company and years share their line, on the chips' text baseline */
+.card-chips { display: flex; justify-content: space-between; align-items: baseline; gap: var(--spacing-20); }
+.card-chips > .card-meta { flex: none; }
+
+/* Beyond the Screen: details on hover or focus; on touch screens, as it scrolls in */
+.hardware-veil { opacity: 0; transition: opacity 0.4s ease; }
+.hardware-words { opacity: 0; translate: 0 10px; transition: opacity 0.35s ease 0.08s, translate 0.35s ease 0.08s; }
+.hardware-card img { transition: scale 0.5s ease; }
+.hardware-card:is(:hover, :focus-visible) :is(.hardware-veil, .hardware-words) { opacity: 1; translate: 0 0; }
+@media (hover: none) {
+  .hardware-card[data-seen] :is(.hardware-veil, .hardware-words) { opacity: 1; translate: 0 0; }
+}
+
+/* Reading measure: body copy wraps at about 65 characters */
+.case-study p.text-body { max-width: 65ch; }
+.about-cafe { filter: drop-shadow(1px 4px 5px rgb(0 0 0 / 0.25)); } /* lifted off the paper, like the hero */
+
+/* Interactive: on anything you can click or tap. Steps aside after the first touch.
+   --interactive-cue picks the style: pill, ink, pulse (the old ring) or none. */
+.interactive-cue {
+  position: absolute;
+  top: 20px;
+  left: 20px;
+  z-index: 5;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px 5px 10px;
+  border-radius: 999px;
+  color: var(--color-text-primary);
+  pointer-events: none;
+  transition: opacity 0.4s ease, translate 0.4s ease;
+}
+.interactive-cue[data-style="pill"] { background: var(--color-bg-primary); box-shadow: var(--shadow-raised); }
+.interactive-cue[data-style="ink"] { color: var(--color-accent); padding-left: 0; }
+/* The tap: the finger turns 90 degrees to face the word and pokes it; the pill gives a
+   little, stretching away from the poke, and springs back. Once, when it comes on screen. */
+.interactive-cue-hand { transform-origin: 50% 70%; }
+.interactive-cue-tap { animation: cue-pill 1.3s cubic-bezier(0.3, 0.7, 0.3, 1) 0.2s both; transform-origin: 0 50%; }
+.interactive-cue-tap .interactive-cue-hand { animation: cue-hand 1.3s cubic-bezier(0.3, 0.7, 0.3, 1) 0.2s both; }
+@keyframes cue-hand {
+  0% { rotate: 0deg; translate: 0 0; }
+  30% { rotate: 90deg; translate: 0 0; }
+  42% { rotate: 90deg; translate: 3px 0; }
+  52% { rotate: 90deg; translate: 0 0; }
+  80% { rotate: 90deg; }
+  100% { rotate: 0deg; }
+}
+@keyframes cue-pill {
+  0%, 38% { scale: 1 1; }
+  46% { scale: 1.07 0.94; }
+  58% { scale: 0.98 1.02; }
+  70% { scale: 1.015 0.99; }
+  82%, 100% { scale: 1 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .interactive-cue-tap, .interactive-cue-tap .interactive-cue-hand { animation: none; }
+}
+.interactive-cue-used { opacity: 0; translate: 0 -6px; }
+@media (min-width: 768px) { .interactive-cue { top: 30px; left: 30px; } }
+
+/* Home Depot, what didn't ship: the story card over a blurred page */
+.years-story {
+  margin: auto;
+  padding: 20px;
+  border: 0;
+  background: transparent;
+  max-width: 100%;
+  overflow: visible;
+}
+.years-story::backdrop {
+  background: color-mix(in srgb, var(--color-text-primary) 25%, transparent);
+  backdrop-filter: blur(10px);
+}
+.years-story[open] { animation: years-story-in 0.35s cubic-bezier(0.3, 0.7, 0.3, 1); }
+@keyframes years-story-in { from { opacity: 0; translate: 0 16px; } }
+
+/* Leftover tasks water (see LeftoverTasks.tsx): the new color spreads out fast and
+   settles; each swell runs ahead of it, thinning and fading */
+.drop-fill, .drop-swell { transform-box: fill-box; transform-origin: center; }
+.drop-fill { animation: drop-fill var(--t, 1.6s) cubic-bezier(0.15, 0.6, 0.3, 1) both; }
+@keyframes drop-fill { from { transform: scale(0.02); } to { transform: scale(1); } }
+.drop-swell { opacity: 0; animation: drop-swell var(--t, 1.6s) cubic-bezier(0.1, 0.55, 0.35, 1) both; }
+@keyframes drop-swell {
+  0% { transform: scale(0.04); opacity: 0; }
+  12% { opacity: 1; }
+  100% { transform: scale(1); opacity: 0; stroke-width: 0.5px; }
+}
+/* A new count drops in with a little give */
+.task-count { animation: task-count 0.5s cubic-bezier(0.3, 1.5, 0.5, 1); }
+@keyframes task-count { from { transform: translateY(-8px) scale(0.92); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .drop-swell { display: none; } .drop-fill { animation: none; } .task-count { animation: none; } }
+
+/* The design sprint board: a dot grid, sticky notes that go up as it comes into view */
+.sprint-board { background-image: radial-gradient(color-mix(in srgb, var(--color-text-primary) 16%, transparent) 1px, transparent 1.4px); background-size: 18px 18px; }
+
+.sticky { box-shadow: var(--shadow-raised); transition: opacity 0.35s ease, translate 0.5s cubic-bezier(0.3, 1.4, 0.5, 1), scale 0.5s cubic-bezier(0.3, 1.4, 0.5, 1); }
+.sprint-board:not([data-played]) .sticky { opacity: 0; translate: 0 -14px; scale: 1.04; }
+.sprint-arrow path { stroke-dasharray: 220; stroke-dashoffset: 220; transition: stroke-dashoffset 0.8s ease; }
+.sprint-board[data-played] .sprint-arrow path { stroke-dashoffset: 0; }
+@media (prefers-reduced-motion: reduce) {
+  .sticky, .sprint-arrow path { transition: none; }
+  .sprint-board:not([data-played]) .sticky { opacity: 1; translate: none; scale: 1; }
+  .sprint-arrow path { stroke-dashoffset: 0; }
+}
+.sprint-board .sticky-plain { box-shadow: none; }

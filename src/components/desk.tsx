@@ -1,0 +1,679 @@
+"use client";
+
+import { useEffect, useImperativeHandle, useRef } from "react";
+import { drawnSoFar, fromPath, inkLength, toPath, type Point } from "@/lib/ink";
+import { DESK_DRAWN, engine } from "@/lib/engine";
+import { clamp, ease, mix } from "@/lib/motion";
+import { bend, puppet, type Joint } from "@/lib/puppet";
+import { IRIS, Spout, TALL, type SpoutHandle } from "./spout";
+import { steamer } from "@/lib/steam";
+import { readToken } from "@/lib/tokens";
+
+export interface DeskHandle {
+  measure: () => void;
+  draw: () => void;
+  // How much a drink is speeding me up: 1 at most, under 0 to slow down.
+  buzz: () => number;
+}
+
+interface DeskProps {
+  ref: React.Ref<DeskHandle>;
+  figure: React.RefObject<HTMLDivElement | null>;
+}
+
+interface Paper {
+  el: HTMLElement;
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  turn: number;
+  size: number;
+  held: boolean;
+  wait: number; // seconds before it heads for the pile
+  // Where it sits on the pile, as a share of the window's height. Null once thrown.
+  pile: { x: number; y: number; turn: number } | null;
+}
+
+// Something to draw, in a 100 by 100 square. Real sketches come with a picture of
+// their ink; the lines are the order it goes down in.
+interface Art {
+  lines: Point[][];
+  length: number;
+  seconds: number;
+  ink?: { src: string; x: number; y: number; w: number; h: number; nib: number };
+}
+
+// Everything on the photo is in the photo's own pixels.
+const PHOTO = { w: 1023, h: 1100 };
+const ELBOW = { x: 238, y: 822 };
+const GRIP = { x: 700, y: 800 };
+const CUP = { x: 944, y: 903 };
+const SHEET = { x: 752, y: 788, w: 150 }; // the paper being drawn on
+const FINGERS = { x: 810, y: 735 };
+const SHOULDER: Joint = { x: 470, y: 360, toward: [0.85, 0.52], from: -15, to: 95 };
+const LEFT: Joint[] = [{ x: 630, y: 475, toward: [0.75, 0.66], from: -90, to: 90 }, SHOULDER]; // elbow, shoulder
+const RIGHT: Joint[] = [{ x: ELBOW.x, y: ELBOW.y, toward: [1, 0.05], from: -50, to: 75 }];
+// Degrees my left elbow and shoulder turn to flick a sheet onto the pile. Any further
+// and the photo starts to look bent.
+const REACH = [-24, -14];
+const LIMBS = [
+  { src: "/hero/desk/left-arm.webp", box: [430, 270, 456, 482] as [number, number, number, number], joints: LEFT },
+  { src: "/hero/desk/right-arm-marker.webp", box: [150, 690, 570, 205] as [number, number, number, number], joints: RIGHT },
+];
+const LIFT = -66; // degrees the forearm turns to reach my mouth
+const SIP = { hop: 0.5, lift: 0.65, drink: 1.2, lower: 0.55, back: 0.5 };
+const SIP_LENGTH = Object.values(SIP).reduce((a, b) => a + b);
+const CARRY = { grab: 0.2, swing: 0.6, back: 0.8 };
+const REST = 4; // seconds between drawings when nobody's playing
+// What I drink from. Sizes are in photo pixels, as if the photo were taken straight on:
+// how tall it is, and where the drink sits when it's empty and full.
+// `mouth` is how far below the top edge the middle of the opening sits, seen from the
+// photo's angle: where the refiller's nozzle stops so it pours in from the top.
+const VESSELS: Record<string, { tall: number; empty: number; full: number; hold: number; mouth: number }> = {
+  espresso: { tall: 60, empty: 6, full: 57, hold: 0, mouth: 15 },
+  matcha: { tall: 124, empty: 12, full: 106, hold: 30, mouth: 10 },
+  beer: { tall: 195, empty: 14, full: 186, hold: 62, mouth: 7 },
+};
+const FRAMES = 11; // pictures of the mug and the glass, empty to full
+const PEEK = 1.6; // seconds the iris stays cracked open when you check the drink
+const FILL = { iris: 0.5, up: 0.35, bend: 0.85, pour: 1.9, stop: 3.9, back: 4.2, down: 4.7, shut: 5.6, done: 6.2 };
+const BUZZ = 6; // seconds a drink lasts
+const MOST = 12; // sheets on the pile
+const PAPER = 0.17; // a sheet's width, as a share of the window's height
+
+const SKETCHES = ["frame", "bio", "strap"];
+
+let masks = 0;
+
+function artwork(art: Art) {
+  const svg = (inside: string) => `<svg viewBox="-8 -8 116 116" data-pen="${engine.pen}">${inside}</svg>`;
+  if (!art.ink) return svg(`<path class="ink-line" data-ink />`);
+  const { src, x, y, w, h, nib } = art.ink;
+  const id = `ink-${masks++}`;
+  return svg(
+    `<mask id="${id}"><path data-ink fill="none" stroke="white" stroke-width="${nib}" stroke-linecap="round" stroke-linejoin="round" /></mask>` +
+    `<mask id="${id}-art" style="mask-type:alpha"><image href="/hero/desk/${src}.webp" x="${x}" y="${y}" width="${w}" height="${h}" /></mask>` +
+    `<g mask="url(#${id})" data-reveal><rect x="${x}" y="${y}" width="${w}" height="${h}" class="ink-fill" mask="url(#${id}-art)" /></g>`,
+  );
+}
+
+const share = (x: number, y: number, w: number, h: number): React.CSSProperties => ({
+  left: `${(x / PHOTO.w) * 100}%`,
+  top: `${(y / PHOTO.h) * 100}%`,
+  width: `${(w / PHOTO.w) * 100}%`,
+  height: `${(h / PHOTO.h) * 100}%`,
+});
+
+// Me at the café table, cut into parts that move. Click the coffee and I drink it;
+// click my hand and I draw something, then my other hand puts it on the pile. You can
+// throw any sheet you like.
+export function Desk({ ref, figure }: DeskProps) {
+  const air = useRef<HTMLDivElement>(null);
+  const limbs = useRef<HTMLCanvasElement>(null);
+  const arms = useRef<ReturnType<typeof puppet>>(null);
+  const cup = useRef<HTMLDivElement>(null);
+  const coffee = useRef<SVGEllipseElement>(null);
+  const steam = useRef<HTMLCanvasElement>(null);
+  const vessel = useRef<HTMLDivElement>(null);
+  const spout = useRef<SpoutHandle>(null);
+  const note = useRef<HTMLSpanElement>(null);
+  const puff = useRef<ReturnType<typeof steamer>>(null);
+  const sheet = useRef<HTMLDivElement>(null);
+  const scribble = useRef<SVGPathElement>(null);
+  const s = useRef({
+    on: true, still: false, away: true,
+    w: 0, h: 0, then: 0,
+    pile: { x: 0, y: 0 },
+    papers: [] as Paper[], made: 0, art: {} as Record<string, Art>,
+    queue: 0, next: 0,
+    drawing: null as null | { art: Art; began: number; seconds: number }, tip: 50,
+    carry: null as null | { paper: Paper | null; began: number; from: number },
+    sip: 0, level: 0, buzzed: 0, drink: "espresso", fill: 0, pen: "marker", peek: 0,
+  });
+
+  // The photo's pixels to the window's, without getBoundingClientRect: that's wrong
+  // while the hood is up.
+  const spot = (x: number, y: number) => {
+    const photo = figure.current!;
+    const k = photo.offsetWidth / PHOTO.w;
+    const shift = (photo.offsetWidth * (parseFloat(getComputedStyle(photo).translate) || 0)) / 100;
+    return { x: photo.offsetLeft + shift + x * k, y: photo.offsetTop + y * k, k };
+  };
+
+  const slot = (mess = 0.02) => ({
+    x: (Math.random() * 2 - 1) * mess,
+    y: -Math.random() * mess, // up, not down onto the words
+    turn: (Math.random() * 2 - 1) * (6 + mess * 60),
+  });
+
+  const add = (inside: Node | string, paper: Partial<Paper>, width = PAPER) => {
+    const g = s.current;
+    const el = document.createElement("div");
+    el.className = "paper";
+    el.style.setProperty("--w", String(width));
+    if (typeof inside === "string") el.innerHTML = inside;
+    else el.append(inside);
+    const p: Paper = { el, x: g.pile.x, y: g.pile.y, vx: 0, vy: 0, turn: 0, size: 1, held: false, wait: 0, pile: slot(), ...paper };
+    grab(p);
+    air.current!.append(el);
+    g.papers.push(p);
+    if (g.papers.length > MOST) g.papers.shift()!.el.remove();
+    return p;
+  };
+
+  const grab = (p: Paper) => {
+    let px = 0, py = 0, pt = 0;
+    p.el.onpointerdown = (e) => {
+      p.el.setPointerCapture(e.pointerId);
+      p.held = true;
+      p.pile = null;
+      p.vx = p.vy = 0;
+      air.current?.append(p.el); // top of the pile
+      p.el.setPointerCapture(e.pointerId);
+      [px, py, pt] = [e.clientX, e.clientY, e.timeStamp];
+    };
+    p.el.onpointermove = (e) => {
+      if (!p.held) return;
+      const dt = Math.max(8, e.timeStamp - pt) / 1000;
+      const dx = e.clientX - px;
+      const dy = e.clientY - py;
+      p.x += dx;
+      p.y += dy;
+      p.vx = mix(p.vx, dx / dt, 0.4);
+      p.vy = mix(p.vy, dy / dt, 0.4);
+      p.turn = mix(p.turn, Math.max(-18, Math.min(18, p.vx * 0.02)), 0.15);
+      [px, py, pt] = [e.clientX, e.clientY, e.timeStamp];
+      if (s.current.still) place(p);
+    };
+    p.el.onpointerup = p.el.onpointercancel = (e) => {
+      p.held = false;
+      if (e.timeStamp - pt > 80) p.vx = p.vy = 0;
+    };
+  };
+
+  const place = (p: Paper) => {
+    p.el.style.transform = `translate(${p.x}px, ${p.y}px) translate(-50%, -50%) rotate(${p.turn}deg) scale(${p.size})`;
+  };
+
+  const settle = (dt: number) => {
+    const g = s.current;
+    g.papers.forEach((p) => {
+      if (p.held || g.carry?.paper === p) return;
+      if (p.wait > 0) p.wait -= dt;
+      else if (p.pile && g.away) {
+        // Done with it: it slides off the right edge, picking up speed, and is gone.
+        p.vx = Math.min(p.vx + dt * 2600, 2200);
+        p.x += p.vx * (g.still ? 1 : dt);
+        p.y -= p.vx * dt * 0.08;
+        p.turn = mix(p.turn, p.pile.turn + 8, 1 - Math.exp(-dt * 3));
+        p.size = mix(p.size, 1, 1 - Math.exp(-dt * 7));
+      } else if (p.pile) {
+        const u = g.still ? 1 : 1 - Math.exp(-dt * 7);
+        p.x = mix(p.x, g.pile.x + p.pile.x * g.h, u);
+        p.y = mix(p.y, g.pile.y + p.pile.y * g.h, u);
+        p.turn = mix(p.turn, p.pile.turn, u);
+        p.size = mix(p.size, 1, u);
+      } else {
+        // Thrown: slides, bounces off the edges, stops.
+        const drag = Math.exp(-dt * 2.2);
+        p.vx *= drag;
+        p.vy *= drag;
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.turn += p.vx * dt * 0.05;
+        const half = p.el.offsetWidth / 2;
+        if ((p.x < half && p.vx < 0) || (p.x > g.w - half && p.vx > 0)) p.vx *= -0.7;
+        if ((p.y < half && p.vy < 0) || (p.y > g.h - half && p.vy > 0)) p.vy *= -0.7;
+      }
+      place(p);
+    });
+    if (g.away) g.papers = g.papers.filter((p) => {
+      const gone = !!p.pile && !p.held && p.x - p.el.offsetWidth / 2 > g.w;
+      if (gone) p.el.remove();
+      return !gone;
+    });
+  };
+
+  // What to draw next, always something I've really drawn. Asked: whatever the dial
+  // under the hood says. On my own: the next one in the stack.
+  const choose = (asked: boolean): Art | undefined => {
+    const g = s.current;
+    const real = Object.keys(g.art);
+    const id = asked && g.art[engine.pick] ? engine.pick : real[(g.made++ * 5) % real.length];
+    return g.art[id];
+  };
+
+  const ink = (on: Element, art: Art, u: number) => {
+    const so = u < 1 ? drawnSoFar(art.lines, art.length * u) : art.lines;
+    on.querySelector("[data-ink]")?.setAttribute("d", toPath(so));
+    if (u >= 1) on.querySelector("[data-reveal]")?.removeAttribute("mask");
+    return so[so.length - 1]?.[so[so.length - 1].length - 1] ?? [50, 50];
+  };
+
+  const finish = (rushed: boolean, now: number) => {
+    const g = s.current;
+    const done = sheet.current?.querySelector("svg");
+    if (!g.drawing || !sheet.current || !done) return;
+    ink(sheet.current, g.drawing.art, 1);
+    g.drawing = null;
+    dispatchEvent(new Event(DESK_DRAWN));
+    sheet.current.style.opacity = "0";
+    const at = spot(SHEET.x, SHEET.y);
+    const small = (SHEET.w * at.k) / (PAPER * g.h);
+    const paper = add(done, { x: at.x, y: at.y, turn: -4, size: small });
+    // On coffee there's no time to be neat.
+    if (rushed) paper.pile = slot(0.1);
+    else g.carry = { paper, began: now, from: small };
+    place(paper);
+  };
+
+  const pose = (now: number) => {
+    const g = s.current;
+    const k = (figure.current?.offsetWidth ?? 0) / PHOTO.w;
+    let angle = 0, x: number = CUP.x, y: number = CUP.y, tilt = 0;
+    let sipping = false;
+
+    if (g.sip) {
+      let t = now - g.sip;
+      if (t >= SIP_LENGTH) {
+        g.sip = 0;
+        g.buzzed = g.next = now;
+      } else {
+        sipping = true;
+        const phase = (length: number) => {
+          const u = ease(t / length);
+          t -= length;
+          return u;
+        };
+        const hop = phase(SIP.hop);
+        const up = phase(SIP.lift);
+        const gulp = clamp(t / SIP.drink);
+        t -= SIP.drink;
+        const down = phase(SIP.lower);
+        const back = phase(SIP.back);
+        const raised = up - down;
+        angle = LIFT * raised;
+        if (gulp > 0 && gulp < 1) angle += Math.sin(gulp * Math.PI * 6) * 1.2;
+        const a = (angle * Math.PI) / 180;
+        const gx = GRIP.x - ELBOW.x;
+        const gy = GRIP.y - ELBOW.y;
+        const { hold } = VESSELS[g.drink];
+        const hx = ELBOW.x + gx * Math.cos(a) - gy * Math.sin(a) + 32;
+        const hy = ELBOW.y + gx * Math.sin(a) + gy * Math.cos(a) - 55 + hold;
+        const inHand = hop - back;
+        x = mix(CUP.x, hx, inHand);
+        y = mix(CUP.y, hy, inHand) - Math.sin(inHand * Math.PI) * 160 * (raised > 0 ? 0 : 1);
+        tilt = -52 * ease(gulp * 4) * (1 - down) * raised + Math.sin(inHand * Math.PI) * 25 * (raised > 0 ? 0 : 1);
+        if (gulp > 0) g.level = Math.min(g.level, 1 - gulp);
+      }
+    }
+    // The hand follows the pen down the page.
+    if (g.drawing) angle += (g.tip - 50) * 0.05 + Math.sin(now * 24) * 0.8;
+    if (!g.sip) angle += engine.arm;
+
+    // The elbow leads and the shoulder follows, like a real reach.
+    let bent = [0, 0];
+    if (g.carry) {
+      const { paper, began, from } = g.carry;
+      const t = now - began;
+      const swing = ease((t - CARRY.grab) / CARRY.swing);
+      const back = ease((t - CARRY.grab - CARRY.swing) / CARRY.back);
+      const late = ease((t - CARRY.grab - 0.12) / CARRY.swing) - ease((t - CARRY.grab - CARRY.swing - 0.1) / CARRY.back);
+      bent = [REACH[0] * (swing - back), REACH[1] * late];
+      if (paper && (back > 0 || !paper.pile)) g.carry.paper = null; // let go
+      else if (paper) {
+        const f = bend(FINGERS.x, FINGERS.y, LEFT, bent);
+        const hand = spot(f.x, f.y);
+        paper.x = hand.x + mix(SHEET.x - FINGERS.x, 45, swing) * k;
+        paper.y = hand.y + mix(SHEET.y - FINGERS.y, -10, swing) * k;
+        paper.turn = mix(-4, 14, swing);
+        paper.size = mix(from, 0.9, swing);
+        place(paper);
+      }
+      if (t > CARRY.grab + CARRY.swing + CARRY.back + 0.1) g.carry = null;
+    }
+
+    arms.current?.draw([bent, [angle]]);
+    if (cup.current) {
+      cup.current.style.transform = `translate(${(x - CUP.x) * k}px, ${(y - CUP.y) * k}px) rotate(${tilt}deg)`;
+      cup.current.classList.toggle("flying", sipping);
+    }
+    // A drink just picked under the hood starts empty.
+    const l = engine.drink === g.drink ? g.level : 0;
+    const v = VESSELS[engine.drink];
+    // The drink's surface is a circle seen from the photo's angle: lower in the cup is
+    // smaller and further down, and the front of the rim hides part of it.
+    if (coffee.current) {
+      const rx = mix(26, 36, l);
+      coffee.current.setAttribute("rx", String(rx));
+      coffee.current.setAttribute("ry", String(rx * 0.72));
+      coffee.current.setAttribute("cy", String(mix(928, 890.5, Math.max(0, l))));
+      coffee.current.style.opacity = l > 0.01 ? "1" : "0";
+    }
+    if (vessel.current) vessel.current.style.backgroundPositionX = `${(Math.round(l * (FRAMES - 1)) / (FRAMES - 1)) * 100}%`;
+    if (steam.current) {
+      // Beer isn't hot.
+      steam.current.style.opacity = l > 0.8 && !sipping && engine.drink !== "beer" ? "1" : "0";
+      steam.current.style.translate = `0 ${-(v.tall - 60) * TALL * k}px`;
+    }
+    const t = g.fill ? now - g.fill : 99;
+    const ramp = (from: number, to: number) => ease((t - from) / (to - from));
+    const rim = IRIS.y - v.tall * TALL;
+    const surface = IRIS.y - mix(v.empty, v.full, l) * TALL;
+    // Click the iris while there's still a drink and it opens a crack to check, then shuts
+    const p = g.peek ? now - g.peek : 99;
+    const peeking = p < PEEK ? ease(p / 0.35) * 0.45 * (1 - ease((p - PEEK + 0.4) / 0.4)) : 0;
+    spout.current?.draw({
+      iris: Math.max(peeking, ramp(0, FILL.iris) - ramp(FILL.shut, FILL.done)),
+      up: ramp(FILL.up, FILL.up + 1) - ramp(FILL.down, FILL.down + 1),
+      bend: ramp(FILL.bend, FILL.bend + 0.9) - ramp(FILL.back, FILL.back + 0.9),
+      pour: clamp((t - FILL.pour) / (FILL.stop - FILL.pour)),
+      over: v.tall + 62,
+      // Each cup's own opening, not the drink's surface, so it always pours in from the top
+      to: rim + VESSELS[g.drink].mouth,
+    });
+    if (!g.still) puff.current?.(now, 1);
+  };
+
+  // The pile goes right above the greeting.
+  const findPile = () => {
+    const g = s.current;
+    const words = air.current?.parentElement?.querySelector<HTMLElement>(".hero-greeting");
+    const title = words?.querySelector<HTMLElement>("h1");
+    const size = PAPER * g.h;
+    if (!words || !title || g.w < 708) g.pile = { x: g.w * 0.8, y: g.h * 0.52 };
+    else g.pile = {
+      x: words.offsetLeft + size * 0.62,
+      y: Math.max(size * 0.6, words.offsetTop + title.offsetTop - size * 0.8),
+    };
+  };
+
+  useImperativeHandle(ref, () => ({
+    measure() {
+      const box = air.current;
+      if (!box) return;
+      const g = s.current;
+      g.on = readToken("--desk-toys") === 1;
+      g.away = readToken("--desk-pile") === 0;
+      g.still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const { clientWidth: w, clientHeight: h } = box;
+      if (g.w && g.h) g.papers.forEach((p) => {
+        p.x *= w / g.w;
+        p.y *= h / g.h;
+      });
+      g.w = w;
+      g.h = h;
+      box.style.setProperty("--h", `${h}px`);
+      findPile();
+      if (!g.on) {
+        g.papers.forEach((p) => p.el.remove());
+        g.papers = [];
+        g.sip = g.queue = g.made = 0;
+        g.drawing = g.carry = null;
+        if (sheet.current) sheet.current.style.opacity = "0";
+      } else if (!g.papers.length && !g.made && h && !g.away) {
+        SKETCHES.forEach((src) => add(`<img src="/hero/desk/${src}.webp" alt="" draggable="false">`, {}));
+        g.made = 1;
+      }
+      if (g.still) g.level = 1;
+      pose(performance.now() / 1000);
+      // Sheets on the pile stay on it while the window changes size.
+      g.papers.forEach((p) => {
+        if (p.pile && !g.away && !p.held && !p.wait && g.carry?.paper !== p && p.size > 0.99) {
+          p.x = g.pile.x + p.pile.x * h;
+          p.y = g.pile.y + p.pile.y * h;
+          p.turn = p.pile.turn;
+        }
+        place(p);
+      });
+    },
+    draw() {
+      const g = s.current;
+      if (!g.on || g.still || !g.w || !sheet.current) return;
+      const now = performance.now() / 1000;
+      const dt = g.then ? Math.min(0.05, now - g.then) : 0;
+      g.then = now;
+      if (engine.ideas > 0) {
+        g.queue = Math.min(3, g.queue + engine.ideas);
+        engine.ideas = 0;
+      }
+      if (!g.next) g.next = now + 1.5;
+      // A new drink fills the cup from empty.
+      if (engine.drink !== g.drink && !engine.open) {
+        g.drink = engine.drink;
+        g.level = g.buzzed = g.fill = 0;
+      }
+      if (engine.pen !== g.pen) {
+        g.pen = engine.pen;
+        arms.current?.dress(1, `/hero/desk/right-arm-${g.pen}.webp`);
+      }
+      const after = g.buzzed > 0 && now - g.buzzed < BUZZ;
+      const buzzing = after && g.drink === "espresso";
+      if (figure.current) figure.current.style.rotate = after && g.drink === "beer" ? `${Math.sin(now * 2.2) * 1.6 * clamp((BUZZ - now + g.buzzed) / 2)}deg` : "";
+
+      if (engine.sip && !engine.open && !g.sip && g.level > 0.95) {
+        engine.sip = false;
+        drink();
+      }
+      if (!g.sip && !after && !g.fill && g.level < 0.05 && !engine.open) g.fill = now + 0.6;
+      if (g.fill) {
+        const t = now - g.fill;
+        if (t > FILL.pour) g.level = Math.max(g.level, clamp((t - FILL.pour - 0.15) / (FILL.stop - FILL.pour - 0.15)));
+        if (t > FILL.done) g.fill = 0;
+      }
+      if (!g.sip && !g.drawing && !g.carry && (g.queue > 0 || now > g.next)) {
+        const art = choose(g.queue > 0);
+        if (!art) return; // still loading
+        g.queue = Math.max(0, g.queue - 1);
+        g.drawing = { art, began: now, seconds: buzzing ? 0.6 : art.seconds };
+        sheet.current.innerHTML = artwork(art);
+        sheet.current.style.opacity = "1";
+      }
+      if (g.drawing) {
+        const u = clamp((now - g.drawing.began) / g.drawing.seconds);
+        g.tip = ink(sheet.current, g.drawing.art, u)[1];
+        if (u >= 1) {
+          finish(buzzing, now);
+          g.next = now + (buzzing ? 0.1 : REST);
+        }
+      }
+      settle(dt);
+      pose(now);
+    },
+    buzz() {
+      const g = s.current;
+      if (!g.buzzed) return 0;
+      const t = performance.now() / 1000 - g.buzzed;
+      const much = clamp(t / 0.5) * clamp((BUZZ - t) / 2);
+      return g.drink === "espresso" ? much : g.drink === "matcha" ? -much * 0.025 : 0;
+    },
+  }));
+
+  // The pictures of my arms hold their place until the bending ones are ready.
+  useEffect(() => {
+    const canvas = limbs.current;
+    if (!canvas) return;
+    if (steam.current) puff.current = steamer(steam.current);
+    arms.current = puppet(canvas, PHOTO, LIMBS, () => canvas.classList.add("ready"));
+    // If the browser takes the graphics away (it can, when another 3D scene starts),
+    // the pictures of my arms come back at once, and the bending ones are rebuilt when
+    // the graphics return. My arm should never just vanish.
+    const lost = (e: Event) => {
+      e.preventDefault();
+      canvas.classList.remove("ready");
+    };
+    const restored = () => {
+      arms.current = puppet(canvas, PHOTO, LIMBS, () => canvas.classList.add("ready"));
+    };
+    canvas.addEventListener("webglcontextlost", lost);
+    canvas.addEventListener("webglcontextrestored", restored);
+    return () => {
+      canvas.removeEventListener("webglcontextlost", lost);
+      canvas.removeEventListener("webglcontextrestored", restored);
+    };
+  }, []);
+
+  useEffect(() => {
+    fetch("/hero/desk/drawings.json")
+      .then((r) => r.json())
+      .then((all: Record<string, { x: number; y: number; w: number; h: number; pen: number; d: string }>) => {
+        Object.entries(all).forEach(([id, { d, pen, ...box }]) => {
+          const lines = fromPath(d);
+          s.current.art[id] = { lines, length: inkLength(lines), seconds: 3.5, ink: { src: `art-${id}`, nib: pen, ...box } };
+        });
+      })
+      .catch(() => {});
+  }, []);
+
+  // Draw anywhere on the gray and it becomes a paper too. Mouse and pen only: on a
+  // touch screen, dragging is scrolling.
+  useEffect(() => {
+    const paper = air.current?.parentElement;
+    const path = scribble.current;
+    if (!paper || !path) return;
+    let lines: Point[][] = [];
+    let drawing = false;
+    let done: ReturnType<typeof setTimeout>;
+    const here = (e: PointerEvent): Point => {
+      const b = paper.getBoundingClientRect();
+      return [e.clientX - b.left, e.clientY - b.top];
+    };
+    const keep = () => {
+      const all = lines.flat();
+      const xs = all.map(([x]) => x);
+      const ys = all.map(([, y]) => y);
+      const size = Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys), 1);
+      if (all.length > 5 && size > 12) {
+        const x = (Math.max(...xs) + Math.min(...xs)) / 2;
+        const y = (Math.max(...ys) + Math.min(...ys)) / 2;
+        const scaled = lines.map((l) => l.map(([a, b]): Point => [50 + ((a - x) / size) * 100, 50 + ((b - y) / size) * 100]));
+        const art: Art = { lines: scaled, length: 0, seconds: 0 };
+        const p = add(artwork(art), { x, y, wait: 0.7 });
+        ink(p.el, art, 1);
+        p.size = Math.max(0.4, size / (PAPER * s.current.h));
+        place(p);
+        if (s.current.still) settle(1);
+      }
+      lines = [];
+      path.setAttribute("d", "");
+    };
+    const down = (e: PointerEvent) => {
+      if (!s.current.on || e.pointerType === "touch" || e.button || (e.target as Element).closest("button, .paper, .typefaces, .blocks")) return;
+      e.preventDefault();
+      clearTimeout(done);
+      drawing = true;
+      paper.setPointerCapture(e.pointerId);
+      lines.push([here(e)]);
+    };
+    const move = (e: PointerEvent) => {
+      if (!drawing) return;
+      lines[lines.length - 1].push(here(e));
+      path.setAttribute("d", toPath(lines));
+    };
+    const up = () => {
+      if (!drawing) return;
+      drawing = false;
+      done = setTimeout(keep, 900); // time to start another line
+    };
+    paper.addEventListener("pointerdown", down);
+    paper.addEventListener("pointermove", move);
+    paper.addEventListener("pointerup", up);
+    paper.addEventListener("pointercancel", up);
+    return () => {
+      clearTimeout(done);
+      paper.removeEventListener("pointerdown", down);
+      paper.removeEventListener("pointermove", move);
+      paper.removeEventListener("pointerup", up);
+      paper.removeEventListener("pointercancel", up);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const drink = () => {
+    const g = s.current;
+    const now = performance.now() / 1000;
+    if (g.still || g.sip || g.level < 0.95 || (g.fill && now - g.fill < FILL.done)) return; // wait for it to fill
+    finish(true, now);
+    g.sip = now;
+  };
+  // Click the iris: it fills an empty cup, and otherwise peeks and says how much is left
+  const check = () => {
+    const g = s.current;
+    const now = performance.now() / 1000;
+    if (g.fill || g.sip) return;
+    if (g.level < 0.05) {
+      g.fill = now;
+      return;
+    }
+    g.peek = now;
+    const left = g.level > 0.85 ? "Still full" : g.level > 0.6 ? "Still ¾ full" : g.level > 0.35 ? "Still half full" : "Still ¼ full";
+    const el = note.current;
+    if (!el) return;
+    el.textContent = `${left}. I refill it when it's empty.`;
+    el.classList.add("shown");
+    clearTimeout(Number(el.dataset.t));
+    el.dataset.t = String(setTimeout(() => el.classList.remove("shown"), 2200));
+  };
+  const idea = () => {
+    const g = s.current;
+    if (!g.still) {
+      g.queue = Math.min(3, g.queue + 1);
+      return;
+    }
+    const art = choose(true);
+    if (!art) return;
+    const p = add(artwork(art), {});
+    ink(p.el, art, 1);
+    settle(1);
+  };
+
+  return (
+    <>
+      <div ref={figure} className="hero-cafe">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/hero/desk/base.webp" alt="Ernest sketching in a notebook, with an espresso" width={PHOTO.w} height={PHOTO.h} fetchPriority="high" className="h-full w-auto max-w-none" />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/hero/desk/saucer.webp" alt="" className="desk-saucer" style={share(850, 830, 173, 170)} />
+        <div aria-hidden="true" className="desk-coaster" style={share(878, 892, 150, 84)} />
+        <div ref={sheet} aria-hidden="true" className="desk-sheet" style={share(SHEET.x - SHEET.w / 2, SHEET.y - SHEET.w / 2, SHEET.w, SHEET.w)} />
+        {LIMBS.map(({ src, box }) => (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img key={src} src={src} alt="" className="desk-arm" style={share(...box)} />
+        ))}
+        <canvas ref={limbs} aria-hidden="true" className="absolute inset-0 h-full w-full" />
+        <Spout ref={spout} photo={PHOTO}>
+        <div ref={cup} className="desk-cup" style={share(899, 853, 111, 94)}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/hero/desk/cup.webp" alt="" className="desk-espresso absolute inset-0 h-full w-full" />
+          <div ref={vessel} aria-hidden="true" className="desk-vessel" />
+          <svg viewBox="899 853 111 94" aria-hidden="true" className="desk-espresso absolute inset-0 h-full w-full">
+            <clipPath id="cup-inside"><ellipse cx="943.5" cy="888" rx="37.5" ry="27" /></clipPath>
+            <ellipse ref={coffee} cx="944.5" cy="928" rx="26" ry="18.7" clipPath="url(#cup-inside)" className="desk-coffee" />
+          </svg>
+        </div>
+        </Spout>
+        <canvas ref={steam} aria-hidden="true" className="desk-steam" style={share(844, 590, 200, 310)} />
+        <button type="button" onClick={idea} aria-label="Draw a new idea" className="desk-toy" style={share(490, 690, 365, 195)}>
+          <span className="desk-tip text-small">Draw</span>
+        </button>
+        <button type="button" onClick={check} aria-label="Check the drink" className="desk-toy desk-iris" style={share(IRIS.x - 55, IRIS.y - 55, 110, 110)}>
+          <span ref={note} aria-live="polite" className="desk-tip desk-note text-small" />
+        </button>
+        <button type="button" onClick={drink} aria-label="Drink" className="desk-toy" style={share(862, 800, 160, 180)}>
+          <span className="desk-tip text-small">Drink</span>
+        </button>
+      </div>
+      <div ref={air} aria-hidden="true" className="desk-air">
+        <svg className="absolute inset-0 h-full w-full">
+          <filter id="graphite" x="-10%" y="-10%" width="120%" height="120%">
+            <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" result="grain" />
+            <feColorMatrix in="grain" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -5 3.4" result="holes" />
+            <feComposite in="SourceGraphic" in2="holes" operator="in" />
+          </filter>
+          <path ref={scribble} className="desk-scribble" />
+        </svg>
+      </div>
+    </>
+  );
+}

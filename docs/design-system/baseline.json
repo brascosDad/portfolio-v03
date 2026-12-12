@@ -1,0 +1,14 @@
+{
+  "measured": "2026-12-07",
+  "commit": "e51ac7a",
+  "violations": {
+    "color": 25,
+    "type-size": 240,
+    "type-weight": 54,
+    "cutout": 20,
+    "total": 339
+  },
+  "fontSizes": 13,
+  "fontWeights": 5,
+  "note": "Site before the paper redesign. Same checker, same exempt folders. Recreated product prototypes are not counted."
+}
