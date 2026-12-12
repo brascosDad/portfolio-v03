@@ -39,7 +39,12 @@ const MATCHES = [
   { score: "60%", v: ["Hotel", "BestWest", "- -", "Chicago", "WA", "344", "- -", "USA"] },
 ];
 const COL = 218, GAP = 16, X0 = 262, TOP = 340, CELL0 = 445, STEP = 50;
-const PAD = 16; // the matches panel: the same space left, right and below
+// Review keeps the queue's panel: record 3 plus its three matches are four columns, the
+// same as the queue, so the search, the panel and both views share one width
+const PANEL_X = X0 - 10, PANEL_W = 944;
+// In "both", the cursor flips the light/dark switch in the top bar early in the second
+// review (to dark) and the third (back to light), so the change has a visible cause
+const TOGGLE = { x: 1300, y: 8, w: 52, h: 26, at: 0.95 };
 const KEY_Y = 46; // the match key, under the column's title
 
 // The match key: the record as the bank sends it, every field strung together. The data
@@ -65,7 +70,7 @@ const blend = (a: string, b: string, k: number) => {
   const [x, y] = [n(a), n(b)];
   return `rgb(${x.map((v, i) => Math.round(v + (y[i] - v) * k)).join(", ")})`;
 };
-const matchX = (k: number) => X0 + COL + GAP + PAD + k * (COL + GAP);
+const matchX = (k: number) => X0 + (k + 1) * (COL + GAP);
 
 function Column({ title, sub, values, x, bg, cellBg, lit, style, keyText, split, ring }: { title: string; sub?: string; values: string[]; x: number; bg: string; cellBg: string; lit?: boolean[]; style?: React.CSSProperties; keyText?: string; split?: (i: number) => number; ring?: string }) {
   const C = useContext(Palette);
@@ -87,9 +92,11 @@ function Column({ title, sub, values, x, bg, cellBg, lit, style, keyText, split,
 
 function Screen({ t, keyMode, theme }: { t: number; keyMode: string; theme: string }) {
   // Light, dark, or the middle review in dark: the same tool in a second design system
-  const C = theme === "dark" || (theme === "both" && Math.floor(t / RUN) % 3 === 1) ? DARK : LIGHT;
   const run = Math.floor(t / RUN) % 3;
   const r = t % RUN;
+  const flips = theme === "both" && run > 0;
+  const dark = theme === "dark" || (theme === "both" && (run === 1 ? r >= TOGGLE.at : run === 2 && r < TOGGLE.at));
+  const C = dark ? DARK : LIGHT;
   const choice = CHOICE[run];
   const scroll = (span(r, T.scrollOut, T.scrollOut + 1.1) - span(r, T.scrollBack, T.scrollBack + 1)) * (COL + GAP) * 2;
   const picked = r >= T.pick && r < T.back;
@@ -116,16 +123,16 @@ function Screen({ t, keyMode, theme }: { t: number; keyMode: string; theme: stri
   const looking = r >= T.hover && r < T.choose ? Math.min(2, Math.floor((r - T.hover) / T.look)) : -1;
   const chosen = r >= T.choose && r < T.back;
   const pickX = X0 + PICK * (COL + GAP);
-  const panelX = X0 + COL + GAP;
   const at =
+    flips && r > 0.2 && r < TOGGLE.at + 0.35 ? { x: TOGGLE.x + (dark ? 10 : 38), y: TOGGLE.y + 12 } :
     r < T.pick - 0.6 ? { x: 1050, y: 620 } :
     r < T.review - 0.4 ? { x: pickX + 120, y: 760 } :
     r < T.open + 0.3 ? { x: pickX + 85, y: 951 } :
     r < T.hover - 0.3 ? { x: 690, y: 548 } :
     looking >= 0 ? { x: matchX(looking) + 120, y: 560 } :
     r < T.submit - 0.5 ? { x: matchX(choice) + 120, y: 560 } :
-    r < T.merge + 0.2 ? { x: panelX + 330, y: 955 } : { x: 1150, y: 1060 };
-  const pressed = [T.pick, T.review, T.choose, T.submit].reduce((p, c) => Math.max(p, r >= c && r < c + 0.25 ? 1 - (r - c) / 0.25 : 0), 0);
+    r < T.merge + 0.2 ? { x: matchX(1) + 100, y: 955 } : { x: 1150, y: 1060 };
+  const pressed = [T.pick, T.review, T.choose, T.submit, ...(flips ? [TOGGLE.at] : [])].reduce((p, c) => Math.max(p, r >= c && r < c + 0.25 ? 1 - (r - c) / 0.25 : 0), 0);
   const m = MATCHES[choice];
   const litFor = (v: string[], from: number) => v.map((x, i) => x !== "- -" && x === QUEUE[PICK][i] && r > from + i * 0.06);
   return (
@@ -138,6 +145,12 @@ function Screen({ t, keyMode, theme }: { t: number; keyMode: string; theme: stri
         </div>
         <div style={{ position: "absolute", left: 262, top: 8, display: "flex", gap: 30, fontSize: 17 }}>
           <b>Validations</b><span style={{ color: C.soft }}>Approvals</span><span style={{ color: C.soft }}>History</span>
+        </div>
+        {/* Light/dark switch: a sun on the light side, a moon on the dark */}
+        <div aria-hidden style={{ position: "absolute", left: TOGGLE.x, top: TOGGLE.y, width: TOGGLE.w, height: TOGGLE.h, borderRadius: TOGGLE.h / 2, background: C.field, boxShadow: `inset 0 0 0 1px ${C.fieldEdge}`, transition: "background .3s" }}>
+          <svg width="12" height="12" viewBox="0 0 24 24" style={{ position: "absolute", left: 8, top: 7 }}><circle cx="12" cy="12" r="5" fill={C.soft} /><g stroke={C.soft} strokeWidth="2.4" strokeLinecap="round">{[0, 45, 90, 135, 180, 225, 270, 315].map((a) => <line key={a} x1="12" y1="2" x2="12" y2="4.5" transform={`rotate(${a} 12 12)`} />)}</g></svg>
+          <svg width="12" height="12" viewBox="0 0 24 24" style={{ position: "absolute", right: 8, top: 7 }}><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" fill={C.soft} /></svg>
+          <i style={{ position: "absolute", top: 3, left: dark ? TOGGLE.w - 23 : 3, width: 20, height: 20, borderRadius: 10, background: C.button, transition: "left .25s cubic-bezier(.3,.7,.3,1)" }} />
         </div>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/images/cdlx/avatar.webp" alt="" style={{ position: "absolute", right: 18, top: 5, width: 28, height: 28, borderRadius: 4, objectFit: "cover" }} />
@@ -158,8 +171,9 @@ function Screen({ t, keyMode, theme }: { t: number; keyMode: string; theme: stri
           <div key={f} style={{ position: "absolute", right: W - 245, top: CELL0 + i * STEP - 20, height: 40, lineHeight: "40px", fontSize: 17, color: C.label }}>{f}</div>
         ))}
         {/* The queue */}
-        <div style={{ position: "absolute", left: X0 - 10, top: 270, width: 944, height: 645, background: C.panel, opacity: reviewing ? 0 : backAgain ? returns : 1 }}>
-          <div style={{ position: "absolute", left: 10, top: 14, fontSize: 21, fontWeight: 600 }}>Queue</div>
+        <div style={{ position: "absolute", left: PANEL_X, top: 270, width: PANEL_W, height: 645, background: C.panel, transition: "background .6s" }}>
+          <div style={{ position: "absolute", left: 10, top: 14, fontSize: 21, fontWeight: 600, opacity: reviewing ? 1 - out : backAgain ? returns : 1 }}>Queue</div>
+          <div style={{ position: "absolute", left: 10, top: 14, fontSize: 21, fontWeight: 600, opacity: reviewing ? out * (1 - span(r, T.drop, T.drop + 0.4)) : 0 }}>Review</div>
         </div>
         <div style={{ position: "absolute", left: X0, top: 0, width: 924, height: H, overflow: "hidden" }}>
           {QUEUE.map((v, i) => {
@@ -188,15 +202,17 @@ function Screen({ t, keyMode, theme }: { t: number; keyMode: string; theme: stri
         </div>
         {/* The matches */}
         {reviewing && (
-          <div style={{ position: "absolute", left: panelX, top: 270, width: 3 * (COL + GAP) - GAP + PAD * 2, height: 70 + 565 + PAD, background: C.panel, overflow: "hidden", opacity: span(r, T.open + 0.25, T.open + 0.55) * (1 - span(r, T.drop, T.drop + 0.4)) }}>
-            <div style={{ position: "absolute", left: PAD, top: 14, fontSize: 21, fontWeight: 600 }}>Matches</div>
+          <div style={{ position: "absolute", left: PANEL_X, top: 270, width: PANEL_W, height: 645, overflow: "hidden", opacity: span(r, T.open + 0.25, T.open + 0.55) * (1 - span(r, T.drop, T.drop + 0.4)) }}>
+            {/* Record 3 on the left, a rule, then its matches */}
+            <i style={{ position: "absolute", left: 10 + COL + GAP / 2, top: 62, width: 1, height: 565, background: C.fieldEdge }} />
+            <div style={{ position: "absolute", left: 10 + COL + GAP + 12, top: 20, fontSize: 14, fontWeight: 600, color: C.soft, letterSpacing: "0.06em", textTransform: "uppercase" }}>Matches</div>
             {MATCHES.map((mm, k) => {
               if (k === choice && r >= T.merge) return null; // it's on its way to record 3
               const inAt = T.open + 0.5 + k * 0.16;
               const shown = ease(span(r, inAt, inAt + 0.5));
               const isChosen = chosen && k === choice;
               return (
-                <div key={k} style={{ position: "absolute", left: PAD + k * (COL + GAP), top: 0, opacity: span(r, inAt, inAt + 0.25) * (r >= T.merge ? 1 - smooth(span(r, T.merge, T.joined)) * 0.6 : 1), transform: `translateX(${(1 - shown) * 260}px)` }}>
+                <div key={k} style={{ position: "absolute", left: 10 + (k + 1) * (COL + GAP), top: 0, opacity: span(r, inAt, inAt + 0.25) * (r >= T.merge ? 1 - smooth(span(r, T.merge, T.joined)) * 0.6 : 1), transform: `translateX(${(1 - shown) * 260}px)` }}>
                   <Column title={isChosen ? `✓ ${mm.score}` : mm.score} values={mm.v} keyText={showKey ? keyOf(mm.v) : undefined} x={0} bg={C.match} cellBg={C.cell} lit={litFor(mm.v, inAt + 0.7)} ring={isChosen ? C.button : looking === k ? C.fieldEdge : undefined} style={{ top: 70 }} />
                 </div>
               );
@@ -205,7 +221,7 @@ function Screen({ t, keyMode, theme }: { t: number; keyMode: string; theme: stri
         )}
         {/* Submit, once one's chosen */}
         {chosen && r < T.merge + 0.5 && (
-          <div style={{ position: "absolute", left: panelX + PAD, top: 935, width: 3 * (COL + GAP) - GAP, height: 40, lineHeight: "40px", textAlign: "center", fontSize: 18, fontWeight: 700, background: C.button, borderRadius: 3, color: C.buttonText, opacity: span(r, T.choose + 0.1, T.choose + 0.35) * (1 - span(r, T.merge, T.merge + 0.5)) }}>
+          <div style={{ position: "absolute", left: matchX(0), top: 935, width: 3 * (COL + GAP) - GAP, height: 40, lineHeight: "40px", textAlign: "center", fontSize: 18, fontWeight: 700, background: C.button, borderRadius: 3, color: C.buttonText, opacity: span(r, T.choose + 0.1, T.choose + 0.35) * (1 - span(r, T.merge, T.merge + 0.5)) }}>
             Submit for approval
           </div>
         )}
