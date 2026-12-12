@@ -539,9 +539,15 @@ export function createBay(canvas: HTMLCanvasElement, l: BayLayout, onPick: (p: B
   // Clear of the lid's gas strut on the right, which a thin bay brings close
   const room = bw - left - (narrow ? 46 : 30 * unit);
   const pu = narrow ? Math.min(1, room / 380) : unit;
-  const ROWS = { pen: 120 * pu, pick: 185 * pu, drink: 150 * pu };
+  // Close together (a tablet, a narrow phone), the pen names won't fit side by side:
+  // every other one drops a line and none wrap, so they read like a staggered row of stamps
+  const tightPens = 76 * pu < (narrow ? 54 : 56);
+  // On a narrow phone the open lid's latch hangs down over the top of the bay, so the
+  // panel starts below it, and the pen row is taller for the second line of names
+  const DROP = narrow && tightPens ? 34 : 0;
+  const ROWS = { pen: (tightPens && narrow ? 165 : 120) * pu, pick: 185 * pu, drink: 150 * pu };
   const PANEL_H = narrow ? ROWS.pen + ROWS.pick + ROWS.drink : 225 * unit;
-  const railY = 26 * unit + PANEL_H / 2;
+  const railY = 26 * unit + DROP + PANEL_H / 2;
   rail(railY, 30 * unit, bw - 30 * unit);
   const [, , psuTop] = onRail(psuX, railY, 112 * unit, 130 * unit, 46);
   led(...at(psuX + 34 * unit, railY - 44 * unit), psuTop);
@@ -568,7 +574,7 @@ export function createBay(canvas: HTMLCanvasElement, l: BayLayout, onPick: (p: B
   // What each section changes, stamped along its top (on a phone, in its top left corner)
   (["pen", "pick", "drink"] as const).forEach((id) => {
     const [x, y] = section[id];
-    anchor(`title-${id}`, ...at(left + (narrow ? 64 * pu : x), y + 24 * pu), panelTop);
+    anchor(`title-${id}`, ...at(left + (narrow ? Math.max(64 * pu, 56) : x), y + 24 * pu), panelTop);
   });
   // A red and a blue to everything that moves, from the panel
   const pair = (x: number, path: (x: number) => [number, number][]) => {
@@ -581,9 +587,6 @@ export function createBay(canvas: HTMLCanvasElement, l: BayLayout, onPick: (p: B
   // flushed into a waste jar first.
   const inkOf = (id: string) => l.color(id === "marker" ? "--color-accent" : `--ink-${id}`);
   const IB = 76 * pu;
-  // Close together (a tablet), the names won't fit side by side: every other one drops a
-  // line and none wrap, so they read like a staggered row of stamps
-  const tightPens = !narrow && IB < 56;
   document.documentElement.toggleAttribute("data-hood-tight-pens", tightPens);
   const inkX = (i: number) => (narrow ? left + section.pen[0] + (i - 1.5) * IB : left + 60 * unit + i * IB);
   const inkY = narrow ? section.pen[1] + 62 * pu : railY - 26 * unit;
@@ -606,7 +609,7 @@ export function createBay(canvas: HTMLCanvasElement, l: BayLayout, onPick: (p: B
     const lamp = add(bay, new THREE.SphereGeometry(4 * pu, 12, 8), new THREE.MeshStandardMaterial({ color: 0x444444, roughness: 0.3 }), bx + 22 * pu, by + 18 * pu, panelTop + 2);
     lamp.castShadow = false;
     // Tight, the last name leans left a little to stay clear of the divider
-    anchor(`pen-${id}`, bx - (tightPens && i === PENS.length - 1 ? 9 : 0), by - 38 * pu - (tightPens && i % 2 ? 24 : 0), panelTop);
+    anchor(`pen-${id}`, bx - (tightPens && i === PENS.length - 1 ? 9 : 0), by - 38 * pu - (tightPens && i % 2 ? (narrow ? 20 : 24) : 0), panelTop);
     return { id, color, lineMat, cap, lamp, z: panelTop + 6 };
   });
   // The waste jar beside the motor, and the flush line into it
