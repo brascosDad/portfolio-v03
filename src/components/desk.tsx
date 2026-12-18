@@ -59,8 +59,17 @@ const RIGHT: Joint[] = [{ x: ELBOW.x, y: ELBOW.y, toward: [1, 0.05], from: -50, 
 const REACH = [-24, -14];
 const LIMBS = [
   { src: "/hero/desk/left-arm.webp", box: [430, 270, 456, 482] as [number, number, number, number], joints: LEFT },
-  { src: "/hero/desk/right-arm-marker.webp", box: [150, 690, 570, 205] as [number, number, number, number], joints: RIGHT },
+  // Taller than the arm so the hand holding the cup fits.
+  { src: "/hero/desk/right-arm-marker.webp", box: [150, 600, 640, 295] as [number, number, number, number], joints: RIGHT },
 ];
+// Where each pen lies on the notebook once I set it down to drink: the same spot it
+// was in my hand, so it looks let go of, not moved.
+const PEN_DOWN: Record<string, [number, number, number, number]> = {
+  marker: [565, 711, 85, 67],
+  ballpoint: [558, 713, 101, 64],
+  highlighter: [581, 716, 93, 62],
+  pencil: [554, 710, 114, 68],
+};
 const LIFT = -66; // degrees the forearm turns to reach my mouth
 const SIP = { hop: 0.5, lift: 0.65, drink: 1.2, lower: 0.55, back: 0.5 };
 const SIP_LENGTH = Object.values(SIP).reduce((a, b) => a + b);
@@ -121,6 +130,8 @@ export function Desk({ ref, figure }: DeskProps) {
   const puff = useRef<ReturnType<typeof steamer>>(null);
   const sheet = useRef<HTMLDivElement>(null);
   const scribble = useRef<SVGPathElement>(null);
+  const penDown = useRef<HTMLImageElement>(null);
+  const hand = useRef("pen"); // what my right hand is holding: "pen", "empty" or "cup"
   const s = useRef({
     on: true, still: false, away: true,
     w: 0, h: 0, then: 0,
@@ -273,6 +284,7 @@ export function Desk({ ref, figure }: DeskProps) {
     const k = (figure.current?.offsetWidth ?? 0) / PHOTO.w;
     let angle = 0, x: number = CUP.x, y: number = CUP.y, tilt = 0;
     let sipping = false;
+    let holdsCup = false;
 
     if (g.sip) {
       let t = now - g.sip;
@@ -302,6 +314,8 @@ export function Desk({ ref, figure }: DeskProps) {
         const hx = ELBOW.x + gx * Math.cos(a) - gy * Math.sin(a) + 32;
         const hy = ELBOW.y + gx * Math.sin(a) + gy * Math.cos(a) - 55 + hold;
         const inHand = hop - back;
+        // Once the cup reaches my hand I'm holding it, until I start putting it back.
+        holdsCup = hop >= 1 && back <= 0;
         x = mix(CUP.x, hx, inHand);
         y = mix(CUP.y, hy, inHand) - Math.sin(inHand * Math.PI) * 160 * (raised > 0 ? 0 : 1);
         tilt = -52 * ease(gulp * 4) * (1 - down) * raised + Math.sin(inHand * Math.PI) * 25 * (raised > 0 ? 0 : 1);
@@ -334,10 +348,28 @@ export function Desk({ ref, figure }: DeskProps) {
       if (t > CARRY.grab + CARRY.swing + CARRY.back + 0.1) g.carry = null;
     }
 
+    // To drink I set the pen down and pick the cup up in the same hand. The espresso
+    // cup is in the photo of my hand; the mug and the pint still fly to it.
+    const inHand = holdsCup && g.drink === "espresso";
+    const holding = !sipping ? "pen" : inHand ? "cup" : "empty";
+    if (holding !== hand.current) {
+      hand.current = holding;
+      arms.current?.dress(1, `/hero/desk/right-arm-${holding === "pen" ? g.pen : holding}.webp`);
+    }
+    if (penDown.current) {
+      const [px, py, pw, ph] = PEN_DOWN[g.pen] ?? PEN_DOWN.marker;
+      if (penDown.current.dataset.pen !== g.pen) {
+        penDown.current.dataset.pen = g.pen;
+        Object.assign(penDown.current.style, share(px, py, pw, ph));
+        penDown.current.src = `/hero/desk/pen-${g.pen}.webp`;
+      }
+      penDown.current.style.opacity = sipping ? "1" : "0";
+    }
     arms.current?.draw([bent, [angle]]);
     if (cup.current) {
       cup.current.style.transform = `translate(${(x - CUP.x) * k}px, ${(y - CUP.y) * k}px) rotate(${tilt}deg)`;
       cup.current.classList.toggle("flying", sipping);
+      cup.current.style.visibility = inHand ? "hidden" : "";
     }
     // A drink just picked under the hood starts empty.
     const l = engine.drink === g.drink ? g.level : 0;
@@ -446,7 +478,7 @@ export function Desk({ ref, figure }: DeskProps) {
       }
       if (engine.pen !== g.pen) {
         g.pen = engine.pen;
-        arms.current?.dress(1, `/hero/desk/right-arm-${g.pen}.webp`);
+        if (hand.current === "pen") arms.current?.dress(1, `/hero/desk/right-arm-${g.pen}.webp`);
       }
       const after = g.buzzed > 0 && now - g.buzzed < BUZZ;
       const buzzing = after && g.drink === "espresso";
@@ -495,6 +527,9 @@ export function Desk({ ref, figure }: DeskProps) {
     const canvas = limbs.current;
     if (!canvas) return;
     if (steam.current) puff.current = steamer(steam.current);
+    // Load the pictures of my hand setting the pen down and holding the cup ahead of
+    // time, so the first sip doesn't wait on them.
+    ["empty", "cup"].forEach((n) => (new Image().src = `/hero/desk/right-arm-${n}.webp`));
     arms.current = puppet(canvas, PHOTO, LIMBS, () => canvas.classList.add("ready"));
     // If the browser takes the graphics away (it can, when another 3D scene starts),
     // the pictures of my arms come back at once, and the bending ones are rebuilt when
@@ -637,6 +672,8 @@ export function Desk({ ref, figure }: DeskProps) {
         <img src="/hero/desk/saucer.webp" alt="" className="desk-saucer" style={share(850, 830, 173, 170)} />
         <div aria-hidden="true" className="desk-coaster" style={share(878, 892, 150, 84)} />
         <div ref={sheet} aria-hidden="true" className="desk-sheet" style={share(SHEET.x - SHEET.w / 2, SHEET.y - SHEET.w / 2, SHEET.w, SHEET.w)} />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img ref={penDown} src="/hero/desk/pen-marker.webp" alt="" aria-hidden="true" className="desk-pen-down" style={share(...PEN_DOWN.marker)} />
         {LIMBS.map(({ src, box }) => (
           // eslint-disable-next-line @next/next/no-img-element
           <img key={src} src={src} alt="" className="desk-arm" style={share(...box)} />
