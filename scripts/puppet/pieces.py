@@ -17,7 +17,11 @@ from PIL import Image
 
 D = "public/hero/desk/"
 W, H = 1023, 1100
-RIM = 3.2  # photo px; about 2 screen px at the hero's size
+import os
+
+# Photo px; about 2 screen px at the hero's size. 0 = no wood rim: the pieces read
+# from their shadows and pins alone. PLY_RIM=3.2 brings the wood edge back.
+RIM = float(os.environ.get("PLY_RIM", 0))
 SHOULDER, SHOULDER_R = (118, 585), 80  # the pin, in the middle of the rounded top of my arm
 ELBOW, ELBOW_R = (200, 815), 72  # the pin, in the middle of my arm at the elbow
 LEFT_ELBOW = (630, 475)
@@ -79,6 +83,8 @@ HAIR = np.array([120, 86, 52], np.float32)
 
 def mount(piece):
     """Put the piece on its ply: an even rim of wood all the way around."""
+    if RIM <= 0:
+        return piece
     a = piece[..., 3] / 255
     solid = (a > 0.5).astype(np.uint8)
     dist = cv2.distanceTransform(1 - solid, cv2.DIST_L2, 5)

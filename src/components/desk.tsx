@@ -63,9 +63,9 @@ const UPPER = Math.hypot(ELBOW.x - SHOULDER.x, ELBOW.y - SHOULDER.y);
 const FORE = Math.hypot(NIB.x - ELBOW.x, NIB.y - ELBOW.y);
 // Boxes come from scripts/puppet/pieces.py, which cuts the pieces and mounts them.
 const PIECES: Record<"rUp" | "rFo" | "lFo", { src: string; box: Box; pivot: { x: number; y: number } }> = {
-  rUp: { src: "r-upper", box: [16, 414, 254, 471], pivot: SHOULDER },
-  rFo: { src: "r-fore-marker", box: [131, 709, 663, 190], pivot: ELBOW },
-  lFo: { src: "l-fore", box: [583, 428, 292, 320], pivot: LEFT_ELBOW },
+  rUp: { src: "r-upper", box: [18, 416, 250, 467], pivot: SHOULDER },
+  rFo: { src: "r-fore-marker", box: [133, 711, 659, 186], pivot: ELBOW },
+  lFo: { src: "l-fore", box: [585, 430, 288, 316], pivot: LEFT_ELBOW },
 };
 // Degrees my left forearm swings to shove a sheet onto the pile
 const REACH = -34;
