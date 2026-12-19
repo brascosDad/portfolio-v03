@@ -427,6 +427,12 @@ body {
 .hood-well { position: absolute; inset: 0; border-radius: 0 0 var(--radius-md) var(--radius-md); background: var(--color-accent); }
 .hood-well::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(rgb(0 0 0 / 0.45), transparent 85%); }
 .hood-paddle { --pull: var(--hood-ajar); position: absolute; left: 0; right: 0; top: 0; height: 58px; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 10px; border-radius: 0 0 var(--radius-md) var(--radius-md); background: var(--color-bg-primary); color: var(--color-text-primary); transform-origin: 50% 0; transform: rotateX(calc(var(--pull) * 1deg)); transition: transform 0.22s cubic-bezier(0.3, 1.4, 0.5, 1); box-shadow: -3px 12px 14px rgb(0 0 0 / 0.28), 0 0 0 1px rgb(0 0 0 / 0.05); animation: hood-wiggle calc(var(--hood-wiggle) * 1s) 2; }
+/* The first try: a T-handle on a cable in the same slot. --pull past ajar slides it out. */
+.hood-slide { --pull: var(--hood-ajar); --slide: calc(max(0, var(--pull) - var(--hood-ajar)) * 1.3px); position: absolute; inset: 0; }
+.handle:hover .hood-slide:not([style*="--pull"]) { --pull: calc(var(--hood-ajar) + 14); }
+.hood-cable { position: absolute; left: calc(50% - 2px); top: 0; width: 4px; height: calc(20px + var(--slide)); border-radius: 2px; background: var(--color-text-primary); }
+.hood-knob { position: absolute; left: 14px; right: 14px; top: 18px; height: 34px; display: flex; align-items: center; justify-content: center; gap: 6px; border-radius: 17px; background: var(--color-bg-primary); transform: translateY(var(--slide)); box-shadow: -3px 12px 14px rgb(0 0 0 / 0.28), 0 0 0 1px rgb(0 0 0 / 0.05); }
+.hood-knob i { display: block; width: 2px; height: 14px; border-radius: 1px; background: var(--color-border); }
 /* The wiggle is the first part of each round; the rest is the wait */
 @keyframes hood-wiggle {
   0%, 36%, 100% { transform: rotateX(calc(var(--pull) * 1deg)); }

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { DRINKS, engine, PENS, PICKS } from "@/lib/engine";
@@ -69,6 +69,12 @@ const SETTLED = HIT + 0.3;
 export function Hood() {
   const [open, setOpen] = useState(false);
   const [chosen, setChosen] = useState({ pick: "surprise", pen: "marker", drink: "espresso" });
+  // The first latch I tried, kept to show it: /?latch=pull
+  const latch = useSyncExternalStore(
+    () => () => {},
+    () => (new URLSearchParams(location.search).get("latch") === "pull" ? "pull" : "flap"),
+    () => "flap" as const,
+  );
   const canvas = useRef<HTMLCanvasElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const white = useRef<HTMLDivElement>(null);
@@ -433,7 +439,7 @@ export function Hood() {
       <div ref={white} aria-hidden="true" className="hood-white" />
 
       <div aria-hidden="true" className="hood-break" />
-      <HoodHandle open={open} paddle={paddle} className="hood-pull" {...pull} />
+      <HoodHandle open={open} paddle={paddle} kind={latch} className="hood-pull" {...pull} />
     </>
   );
 }
