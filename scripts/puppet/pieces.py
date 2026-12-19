@@ -18,8 +18,8 @@ from PIL import Image
 D = "public/hero/desk/"
 W, H = 1023, 1100
 RIM = 3.2  # photo px; about 2 screen px at the hero's size
-SHOULDER = (100, 500)
-ELBOW = (168, 795)  # the right elbow's pin, at the centre of the cut arc
+SHOULDER, SHOULDER_R = (118, 585), 80  # the pin, in the middle of the rounded top of my arm
+ELBOW, ELBOW_R = (200, 815), 72  # the pin, in the middle of my arm at the elbow
 LEFT_ELBOW = (630, 475)
 VARIANTS = ["marker", "ballpoint", "highlighter", "pencil", "empty", "cup"]
 
@@ -104,9 +104,19 @@ def save(arr, name, box=None):
     return box
 
 
-base = rgba("base")
-left = place(rgba("left-arm"), 430, 270)
-fore = {v: place(rgba(f"right-arm-{v}"), 150, 600) for v in VARIANTS}
+def strip(img):
+    """Take off the photo's white paper-cutout border; the wood is the edge now."""
+    solid = (img[..., 3] > 128).astype(np.uint8)
+    inside = cv2.distanceTransform(solid, cv2.DIST_L2, 5)
+    border = (inside < 16) & (img[..., :3].min(2) >= 248)
+    out = img.copy()
+    out[..., 3] = np.where(border, 0, img[..., 3])
+    return out
+
+
+base = strip(rgba("base"))
+left = strip(place(rgba("left-arm"), 430, 270))
+fore = {v: strip(place(rgba(f"right-arm-{v}"), 150, 600)) for v in VARIANTS}
 
 # The new hands were shot crisper and harder than the café photo: soften them to match.
 for v in ["empty", "cup"]:
@@ -116,28 +126,44 @@ for v in ["empty", "cup"]:
     mean = soft.mean()
     soft = (soft - mean) * 0.88 + mean + 6
     f[..., :3] = f[..., :3] * (1 - hand) + soft * hand
-rest = over(fore["marker"], over(left, base))
+body = over(left, base)
+rest = over(fore["marker"], body)
 
-# Right upper arm: the sleeve's seam at the top, the sleeve and the arm's inside
-# edge against my side, and at the bottom an arc around the elbow pin that runs
-# from the crease of the elbow to its point.
-CREASE, POINT = (253, 765), (175, 885)
-ARC = float(np.hypot(CREASE[0] - ELBOW[0], CREASE[1] - ELBOW[1]))
+# The chair: its own piece, cut along where it meets me like a jigsaw piece, so the
+# orange shell and the dark of the seat inside it mate up to my body.
+orange = ((base[..., 0] - base[..., 1] > 50) & (base[..., 3] > 128)).astype(np.uint8)
+dark = ((base[..., :3].max(2) < 38) & (base[..., 3] > 128) & (fore["marker"][..., 3] < 60)).astype(np.uint8)
+both = np.maximum(orange, dark)
+n, lab = cv2.connectedComponents(both)
+touching = set(np.unique(lab[(cv2.dilate(orange, np.ones((9, 9), np.uint8)) > 0) & (both > 0)])) - {0}
+chair = np.isin(lab, list(touching)).astype(np.uint8)
+k15 = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (15, 15))
+chair = cv2.morphologyEx(cv2.morphologyEx(chair, cv2.MORPH_CLOSE, k15), cv2.MORPH_OPEN, k15)
+chair = (cv2.GaussianBlur(chair.astype(np.float32), (0, 0), 7) > 0.5).astype(np.float32)
+me = 1 - chair  # everything that isn't the chair
+
+# Right upper arm: a rounded top at the shoulder with the pin in the middle of it,
+# the sleeve and the arm's inside edge against my side, and a rounded end at the
+# elbow that the forearm lies over.
+CREASE, POINT = (253, 765), (165, 885)
 upper_outline = poly([(30, 415), (50, 430), (120, 490), (185, 545), (200, 585), (235, 685), (253, 765),
-                      (ELBOW[0] + 60, ELBOW[1] + 60), (175, 885), (167, 880), (157, 850), (140, 807),
-                      (123, 763), (100, 720), (80, 717), (55, 700), (35, 600), (20, 480)])
-upper = np.minimum(upper_outline + disk(ELBOW, ARC) * (fore["marker"][..., 3] > 128), 1) * (rest[..., 3] / 255)
-upper = smooth(upper)
+                      (175, 885), (165, 885), (155, 860), (130, 790), (100, 720), (80, 717), (55, 700),
+                      (35, 600), (20, 480)])
+arm = np.maximum(upper_outline, (fore["marker"][..., 3] > 128).astype(np.float32))
+upper = np.maximum(upper_outline, disk(SHOULDER, SHOULDER_R)) * (1 - side(CREASE, POINT))
+upper = np.maximum(upper, disk(ELBOW, ELBOW_R - 6) * arm)
+upper = smooth(upper * (body[..., 3] / 255) * me)
 r_up = rest.copy()
 r_up[..., 3] = upper * 255
 
-# Right forearm: the whole forearm, its near end tucked under the upper arm's arc.
-under = np.maximum(disk(ELBOW, ARC - 6), side(CREASE, POINT))
-fbox = None
+# Right forearm: on top of the upper arm, its near end rounded around the elbow pin.
+# A disc turning about its own centre covers the same ground, so the upper arm's
+# end never shows from under it.
 pieces_f = {}
 for v in VARIANTS:
-    f = fore[v].copy()
-    f[..., 3] = smooth(f[..., 3] / 255 * under) * 255
+    f = over(fore[v], body)
+    reach_ = np.maximum(side(CREASE, POINT) * (fore[v][..., 3] / 255), disk(ELBOW, ELBOW_R) * arm)
+    f[..., 3] = smooth(reach_ * (f[..., 3] / 255) * me) * 255
     pieces_f[v] = mount(f)
 
 # Left forearm: hinges at the elbow, its rounded end over the upper arm.
@@ -146,20 +172,19 @@ toward = np.array([800.0, 660.0]) - LEFT_ELBOW
 cut = ((xx - LEFT_ELBOW[0]) * toward[0] + (yy - LEFT_ELBOW[1]) * toward[1] > 0).astype(np.float32)
 lf[..., 3] = smooth(left[..., 3] / 255 * np.maximum(cut, disk(LEFT_ELBOW, 44))) * 255
 
-# Torso: me with both upper arms' photo in place, minus the right upper arm, whose
-# spot is filled in for the sliver that shows when the arm swings. The left upper
-# arm stays part of me: it doesn't move, so there's nothing to cut.
-# Under my right forearm, the photo has only a rough patch where the arm was taken
-# out; fill it from the shirt and notebook around it, for when I lift my arm to drink.
+# Torso: me with my left upper arm in place (it doesn't move, so it isn't cut), minus
+# my right upper arm, whose spot is filled in for the sliver that shows when it swings.
 l_up = left.copy()
 l_up[..., 3] *= 1 - cut
 torso = over(l_up, base)
+# Under my right forearm, the photo has only a rough patch where the arm was taken
+# out; fill it from the shirt and notebook around it, for when I lift my arm to drink.
 # Only the shirt needs it; the notebook under my hand is already whole.
 hole = ((upper > 0.05) | ((fore["marker"][..., 3] > 128) & (xx < 490))).astype(np.uint8)
 hole = cv2.dilate(hole, np.ones((7, 7), np.uint8))
 # Fill from the shirt around it (not the notebook), soft as an out-of-focus patch,
 # with a heathered grain like the shirt's.
-valid = (1 - hole).astype(np.float32) * (torso[..., 3] > 200) * (xx < 480)
+valid = (1 - hole).astype(np.float32) * (torso[..., 3] > 200) * (xx < 480) * me
 filled = np.zeros_like(torso[..., :3])
 for sigma in (60, 24, 10):
     num = cv2.GaussianBlur(torso[..., :3] * valid[..., None], (0, 0), sigma)
@@ -172,7 +197,10 @@ n, lab, stats, _ = cv2.connectedComponentsWithStats((torso[..., 3] > 128).astype
 keep = np.isin(lab, [i for i in range(1, n) if stats[i, cv2.CC_STAT_AREA] > 2000])
 torso[..., 3] *= keep
 
-save(mount(torso), "torso", [0, 0, W, H])
+chair_piece = torso.copy()
+chair_piece[..., 3] = smooth(torso[..., 3] / 255 * chair) * 255
+torso[..., 3] = smooth(torso[..., 3] / 255 * me) * 255
+save(over(mount(torso), mount(chair_piece)), "torso", [0, 0, W, H])
 save(mount(r_up), "r-upper")
 save(mount(lf), "l-fore")
 allf = np.max([p[..., 3] for p in pieces_f.values()], axis=0)
