@@ -203,10 +203,11 @@ n, lab, stats, _ = cv2.connectedComponentsWithStats((torso[..., 3] > 128).astype
 keep = np.isin(lab, [i for i in range(1, n) if stats[i, cv2.CC_STAT_AREA] > 2000])
 torso[..., 3] *= keep
 
+whole = torso.copy()  # before the chair is cut out, for when there's no rim to show the seam
 chair_piece = torso.copy()
 chair_piece[..., 3] = smooth(torso[..., 3] / 255 * chair) * 255
 torso[..., 3] = smooth(torso[..., 3] / 255 * me) * 255
-save(over(mount(torso), mount(chair_piece)), "torso", [0, 0, W, H])
+save(over(mount(torso), mount(chair_piece)) if RIM > 0 else whole, "torso", [0, 0, W, H])
 save(mount(r_up), "r-upper")
 save(mount(lf), "l-fore")
 allf = np.max([p[..., 3] for p in pieces_f.values()], axis=0)

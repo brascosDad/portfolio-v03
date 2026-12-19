@@ -347,17 +347,20 @@ export function createBay(canvas: HTMLCanvasElement, l: BayLayout, onPick: (p: B
   };
 
   // Everything that reaches up through the hood lines up with what it moves in the photo
-  // above: my drawing elbow, my other elbow, the cup and the spout.
+  // above: my right shoulder, my other elbow, the cup and the spout.
+  // My drawing arm is a two-joint robot arm (SCARA): both of its motors live down here at
+  // the shoulder. One turns the upper arm; the other turns a shaft up the middle of the
+  // first, and a belt along the back of my upper arm carries that to the elbow.
   const P = (x: number, y: number): [number, number] => [l.photo.left + x * l.photo.scale, l.photo.top + y * l.photo.scale];
-  const [erx, ery] = P(238, 822);
+  const [erx, ery] = P(118, 585); // the shoulder pin (desk.tsx's SHOULDER)
   const [elx, ely] = P(630, 475);
   // On a phone the spout's spot is past the bay's right wall (there's no spout there), so
   // the pump moves in just far enough to sit inside it
   const [irx, iry] = ((x, y) => [Math.min(x, bw - 64 * unit * 1.3 - 16), y])(...P(1095, 930));
   const [cupX, cupY] = P(945, 900);
 
-  // Motor and gearhead, right under my elbow. The lid carries a toothed socket over the
-  // elbow; when the hood shuts the motor's gear slides up into it and drives my arm.
+  // Motor and gearhead, right under my shoulder. The lid carries a toothed socket over the
+  // shoulder; when the hood shuts the motor's gear slides up into it and swings my arm.
   const M = 118 * unit;
   const motorX = erx;
   const motorY = ery;
@@ -366,7 +369,7 @@ export function createBay(canvas: HTMLCanvasElement, l: BayLayout, onPick: (p: B
   // showing either side, where it grips the rail
   washerPlate(mx, my, M * 2.24, M * 2.24, false);
   [-1, 1].forEach((k) => add(bay, new RoundedBoxGeometry(14 * unit, 44 * unit, 12, 2, 3), dark, mx + k * (M * 1.12 + 6 * unit), my, -DEPTH + 12));
-  tag("DRAWING ARM", mx, my - M * 1.12 - 22 * unit, -DEPTH + 10, 150 * unit);
+  tag("SHOULDER", mx, my - M * 1.12 - 22 * unit, -DEPTH + 10, 150 * unit);
   const motor = new THREE.Group();
   motor.position.set(mx, my, 0);
   bay.add(motor);
@@ -400,8 +403,28 @@ export function createBay(canvas: HTMLCanvasElement, l: BayLayout, onPick: (p: B
   gear.position.z = -DEPTH + 165;
   motor.add(gear);
   const gearBody = add(gear, new THREE.ExtrudeGeometry(gearShape(18, 82 * unit, 15 * unit), { depth: 26, bevelEnabled: true, bevelSize: 2, bevelThickness: 2, bevelSegments: 2 }), orange);
-  // The shaft's hollow: the ink comes up through the middle of it, into my arm
-  add(gear, new THREE.TorusGeometry(27 * unit, 6 * unit, 16, 40), steel, 0, 0, 32);
+  // The elbow's shaft comes up the middle of the shoulder's, with its own small gear on
+  // top, and the ink comes up the middle of that, into my arm. Its pulley sits just under
+  // the shoulder gear, where the belt from the elbow motor comes in.
+  const elbowDrive = new THREE.Group();
+  motor.add(elbowDrive);
+  add(elbowDrive, new THREE.ExtrudeGeometry(gearShape(12, 36 * unit, 23 * unit), { depth: 12, bevelEnabled: true, bevelSize: 1.5, bevelThickness: 1.5, bevelSegments: 2 }), steel, 0, 0, -DEPTH + 193);
+  const PULLEY = 40 * unit;
+  const pulley = (parent: THREE.Object3D, z: number) => {
+    const g = new THREE.Group();
+    g.position.z = z;
+    parent.add(g);
+    const d = add(g, new THREE.CylinderGeometry(PULLEY, PULLEY, 14, 40), steel);
+    d.rotation.x = Math.PI / 2;
+    [-8, 8].forEach((f) => {
+      const flange = add(g, new THREE.CylinderGeometry(PULLEY + 5 * unit, PULLEY + 5 * unit, 2, 40), steel, 0, 0, f);
+      flange.rotation.x = Math.PI / 2;
+    });
+    // A mark on the flange, so you can see it turn
+    add(g, new THREE.BoxGeometry(PULLEY * 0.9, 4 * unit, 2), orange, PULLEY * 0.45, 0, 9);
+    return g;
+  };
+  pulley(elbowDrive, -DEPTH + 152);
   const inkCore = disc(21 * unit, 40, 16, new THREE.MeshPhysicalMaterial({ color: 0x222222, roughness: 0.15, clearcoat: 1 }), gear);
   clickable(gearBody, { kind: "gear", id: "" });
   anchor("motor", 0, -M * 1.5, -DEPTH + 60, motor);
@@ -528,6 +551,43 @@ export function createBay(canvas: HTMLCanvasElement, l: BayLayout, onPick: (p: B
   add(gear2, new THREE.ExtrudeGeometry(gearShape(14, 52 * unit, 11 * unit), { depth: 20, bevelEnabled: true, bevelSize: 2, bevelThickness: 2, bevelSegments: 2 }), orange);
   disc(18 * unit, 34, 12, steel, gear2);
 
+  // The elbow motor, beside the shoulder's on its own rail. A toothed belt runs from its
+  // pulley to the one on the shoulder shaft.
+  const M3 = M * 0.62;
+  const e2X = motorX + plateHalf + M3 * 1.12 + 40 * unit;
+  const e2Y = motorY + 150 * unit;
+  rail(e2Y, e2X - M3 * 1.12 - 30 * unit, e2X + M3 * 1.12 + 30 * unit);
+  const [ex2, ey2] = at(e2X, e2Y);
+  washerPlate(ex2, ey2, M3 * 2.24, M3 * 2.24, false);
+  tag("ELBOW", ex2, ey2 - M3 * 1.12 - 20 * unit, F + 10, 110 * unit);
+  const motor3 = new THREE.Group();
+  motor3.position.set(ex2, ey2, 0);
+  bay.add(motor3);
+  const slab3 = (half: number, deep: number, z: number, material: THREE.Material) =>
+    add(motor3, new THREE.ExtrudeGeometry(square(half, half * 0.22), { depth: deep, bevelEnabled: true, bevelSize: 3, bevelThickness: 3, bevelSegments: 2 }), material, 0, 0, z);
+  slab3(M3, 24, F + 14, steel);
+  slab3(M3 * 0.96, 50, F + 40, dark);
+  slab3(M3, 18, F + 92, steel);
+  disc(10 * unit, 50, F + 130, steel, motor3); // the shaft up to the belt's height
+  const elbowPulley = pulley(motor3, -DEPTH + 152);
+  // The belt: two straight runs and the wraps round each pulley, seen from above
+  {
+    const [dx, dy] = [ex2 - mx, ey2 - my];
+    const len = Math.hypot(dx, dy);
+    const band = (r: number) => {
+      const sh = new THREE.Shape();
+      sh.absarc(0, 0, r, Math.PI / 2, Math.PI * 1.5, false);
+      sh.absarc(len, 0, r, -Math.PI / 2, Math.PI / 2, false);
+      sh.closePath();
+      return sh;
+    };
+    const belt = band(PULLEY + 8 * unit);
+    const inside = band(PULLEY);
+    belt.holes.push(new THREE.Path(inside.getPoints(48).reverse()));
+    const b = add(bay, new THREE.ExtrudeGeometry(belt, { depth: 12, bevelEnabled: false, curveSegments: 32 }), paint(0x1c1c1e, 0.7), mx, my, -DEPTH + 146);
+    b.rotation.z = Math.atan2(dy, dx);
+  }
+
   // Power and every control live in one panel across the top: the ink buttons, the
   // drawing dial and the drink selector, left to right, the way you'd reach for them.
   // Plenty of panel around every control, as a real one would have.
@@ -620,8 +680,8 @@ export function createBay(canvas: HTMLCanvasElement, l: BayLayout, onPick: (p: B
     return { id, color, lineMat, cap, lamp, z: panelTop + 6 };
   });
   // The waste jar beside the motor, and the flush line into it
-  const jarX = motorX + plateHalf + 54 * unit;
-  const jarY = motorY + 40 * unit;
+  const jarX = motorX + plateHalf + 44 * unit;
+  const jarY = motorY - 40 * unit;
   const [jx, jy] = at(jarX, jarY);
   const jarGlass = add(bay, new THREE.CylinderGeometry(30 * unit, 30 * unit, 80, 40, 1, true), new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.05, transparent: true, opacity: 0.28, clearcoat: 1, side: THREE.DoubleSide, depthWrite: false }), jx, jy, F + 40);
   jarGlass.rotation.x = Math.PI / 2;
@@ -639,6 +699,9 @@ export function createBay(canvas: HTMLCanvasElement, l: BayLayout, onPick: (p: B
   const drop = Math.min(left + 8 * unit, onPlate);
   pair(drop, (x) => [[x, panelEdge], [x, plateTop - 30 * unit - (x - drop)], [onPlate + (x - drop), plateTop - 30 * unit - (x - drop)], [onPlate + (x - drop), plateTop]]);
   pair(arm2X - 24 * unit, (x) => [[x, panelEdge], [x, arm2Y - M2 * 1.12 - 4]]);
+  // The elbow motor's come off the shoulder motor's, a short jumper across
+  const jx0 = motorX + plateHalf * 0.72;
+  pair(jx0, (x) => [[x, motorY + plateHalf + 4], [x, e2Y + (x - jx0) - 8 * unit], [e2X - M3 * 1.12 - 4, e2Y + (x - jx0) - 8 * unit]]);
 
   // The drawing dial, in the middle of the panel
   const [kx, dialY] = narrow ? at(left + section.pick[0], section.pick[1] + 128 * lp) : [at(left + section.pick[0], railY)[0], pcy - 24 * unit];
@@ -886,6 +949,8 @@ export function createBay(canvas: HTMLCanvasElement, l: BayLayout, onPick: (p: B
   // The gear on my arm, waiting in its hole for the motor's
   const armGear = add(lid, new THREE.ExtrudeGeometry(socketShape(18, 82 * unit, 12 * unit), { depth: 22, bevelEnabled: true, bevelSize: 2, bevelThickness: 2, curveSegments: 24 }), orange, gearHole.x, gearHole.y, -36);
   add(lid, new THREE.BoxGeometry(gearHole.r * 2.1, 12, 8), steel, gearHole.x, gearHole.y, -12);
+  // and in its middle, the elbow shaft's socket, which turns the belt up my arm
+  const elbowSocket = add(lid, new THREE.ExtrudeGeometry(socketShape(12, 36 * unit, 6 * unit), { depth: 14, bevelEnabled: true, bevelSize: 1.5, bevelThickness: 1.5, curveSegments: 24 }), steel, gearHole.x, gearHole.y, -30);
   // And the one on my other arm
   const arm2Gear = add(lid, new THREE.ExtrudeGeometry(socketShape(14, 52 * unit, 10 * unit), { depth: 18, bevelEnabled: true, bevelSize: 2, bevelThickness: 2, curveSegments: 24 }), orange, arm2Hole.x, arm2Hole.y, -32);
   add(lid, new THREE.BoxGeometry(arm2Hole.r * 2.1, 10, 8), steel, arm2Hole.x, arm2Hole.y, -12);
@@ -1060,6 +1125,11 @@ export function createBay(canvas: HTMLCanvasElement, l: BayLayout, onPick: (p: B
       waste.scale.y = 1 + ink.waste * 40;
       waste.position.z = F + 2 + ink.waste * 20;
       gear2.rotation.z = Math.sin(seconds * 0.9) * 0.35 * clamp01(p.gray / 18);
+      // The elbow works with the shoulder: its own strokes, a little out of step
+      const bend = (Math.sin(seconds * 4.1 + 1) * 0.22 + Math.sin(seconds * 1.3) * 0.18) * meeting;
+      elbowDrive.rotation.z = bend; // the inner shaft, its gear and the shoulder's pulley
+      elbowPulley.rotation.z = bend;
+      elbowSocket.rotation.z = shut ? bend : 0;
       arm2Gear.rotation.z = shut ? gear2.rotation.z : 0;
       const tap = DRINKS.findIndex((d) => d.id === chosen.drink) - 1;
       valve.rotation.z += (-tap * rad(TAP) - valve.rotation.z) * settle;

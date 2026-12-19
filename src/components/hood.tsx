@@ -29,7 +29,7 @@ const LENS = 2600;
 const WHITE = { open: 99, after: 0.7, speed: 2 };
 const GRAY = { open: 92, after: 3.4, speed: 2.4 };
 const PHOTO = 1023; // the café photo's width; my elbow is this far across it
-const ELBOW = 238;
+const ELBOW = 118; // my right shoulder, where the drawing arm is driven from
 
 
 // Pops, sits ajar for a beat, then rises like it's on gas struts: slow to start, slow
