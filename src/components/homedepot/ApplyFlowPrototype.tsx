@@ -1,5 +1,7 @@
 "use client";
 
+import { useChoice } from "@/lib/use-choice";
+
 import { useState, useEffect } from "react";
 import { motion, LayoutGroup } from "motion/react";
 
@@ -450,6 +452,8 @@ function Screen4({ onReset }: { onReset: () => void }) {
 
 export function ApplyFlowPrototype() {
   const [pulseActive, setPulseActive] = useState(true);
+  // The ring only if the site's interactive cue is set to the old pulse
+  const pulseOn = useChoice("--interactive-cue", "pill") === "pulse";
 
   // Card expand / collapse (Screen 0 ↔ detail overlay)
   const [detailOpen, setDetailOpen] = useState(false);
@@ -681,7 +685,7 @@ export function ApplyFlowPrototype() {
           <div className="relative flex-1 overflow-hidden">
             {/* Job list — always rendered underneath */}
             <div className="absolute inset-0">
-              <Screen1 onViewJob={handleViewJob} pulseActive={pulseActive} selectedJob={selectedJob} detailOpen={detailOpen} />
+              <Screen1 onViewJob={handleViewJob} pulseActive={pulseOn && pulseActive} selectedJob={selectedJob} detailOpen={detailOpen} />
             </div>
 
             {/* Detail overlay — card expands via layoutId */}

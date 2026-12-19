@@ -1,5 +1,7 @@
 "use client";
 
+import { useChoice } from "@/lib/use-choice";
+
 import { useEffect, useRef, useState } from "react";
 import { FONTS } from "./tokens";
 
@@ -52,6 +54,8 @@ function formatTimer(ms: number): string {
 const STRIP_HEIGHT = 64;
 
 export function StoryStrip({ state, onReplay }: StoryStripProps) {
+  // The arrows bounce only if the site's interactive cue is set to the old pulse
+  const nudge = useChoice("--interactive-cue", "pill") === "pulse";
   const { eyebrow, text, timerMs, emphasize } = state;
 
   const [displayed, setDisplayed] = useState({ eyebrow, text, emphasize });
@@ -148,7 +152,7 @@ export function StoryStrip({ state, onReplay }: StoryStripProps) {
               fontSize: 18,
               fontWeight: 700,
               marginLeft: 4,
-              animation: "yonasStoryArrow 1.6s ease-in-out infinite",
+              animation: nudge ? "yonasStoryArrow 1.6s ease-in-out infinite" : "none",
             }}
           >
             →
@@ -195,7 +199,7 @@ export function StoryStrip({ state, onReplay }: StoryStripProps) {
               style={{
                 display: "inline-block",
                 fontSize: 13,
-                animation: "yonasReplayArrow 1.6s ease-in-out infinite",
+                animation: nudge ? "yonasReplayArrow 1.6s ease-in-out infinite" : "none",
               }}
             >
               ↓

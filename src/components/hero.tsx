@@ -1,152 +1,173 @@
 "use client";
 
-import { useRef } from "react";
-import Image from "next/image";
-import { motion, useScroll, useTransform } from "motion/react";
+import { useEffect, useRef } from "react";
+import { hero } from "@/data/hero";
+import { clamp, mix } from "@/lib/motion";
+import { TOKENS_CHANGED } from "@/lib/tokens";
+import { Desk, type DeskHandle } from "./desk";
+import { Hood } from "./hood";
+import { Window } from "./window";
+import { WordToys } from "./word-toys";
+const HEADER = 72;
+const SMALL = 340; // how short design gets on its own
 
-const heroTextStyle = {
-  lineHeight: 0.72,
-  color: "#737373",
-  opacity: 0.6,
-  letterSpacing: "-0.02em",
-  textBoxTrim: "both" as const,
-  textBoxEdge: "cap alphabetic" as const,
-}as unknown as React.CSSProperties;
-
-const infoTextStyle = {
-  lineHeight: 0.72,
-  textBoxTrim: "both" as const,
-  textBoxEdge: "cap alphabetic" as const,
-}as unknown as React.CSSProperties;
-
+// Two mirrored windows: same person, different source. Design
+// opens alone, centered on the screen at any size. Scrolling brings music up
+// under it, one pixel per pixel, with Wheelhouse already inside. The moment it
+// arrives the page scrolls on, so there's never anything to wait for.
+// On phones and short windows nothing is pinned. The music window can be turned
+// off (--hero-music). Then the page holds while design shrinks to just its words, so
+// the work arrives at twice the speed of the scroll.
 export function Hero() {
-  const sectionRef = useRef<HTMLElement>(null);
-  const { scrollYProgress } = useScroll({
-    target: sectionRef,
-    offset: ["start start", "end start"],
-  });
+  const section = useRef<HTMLElement>(null);
+  const cafe = useRef<HTMLDivElement>(null);
+  const guitar = useRef<HTMLImageElement>(null);
+  const desk = useRef<DeskHandle>(null);
 
-  // Image parallax — all move up faster than content
-  const cafeY = useTransform(scrollYProgress, [0, 1], [0, -160]);    // 30% faster
-  const boatY = useTransform(scrollYProgress, [0, 1], [0, -80]);     // 15% faster
-  const guitarY = useTransform(scrollYProgress, [0, 1], [0, -250]);  // 50% faster
+  useEffect(() => {
+    const root = section.current;
+    if (!root) return;
+    const $ = (s: string) => root.querySelector<HTMLElement>(s)!;
+    const bento = $(".hero-bento");
+    const designBox = $(".hero-design");
+    const musicBox = $(".hero-music");
+    const still = matchMedia("(prefers-reduced-motion: reduce)");
+    const pinned = matchMedia("(min-width: 768px) and (min-height: 720px)");
+    const track = root.closest<HTMLElement>("[data-hero-track]");
+    const runway = track?.querySelector<HTMLElement>(".hero-runway");
 
-  // Hero words — alternating left/right slide
-  const slideLeft = useTransform(scrollYProgress, [0, 1], [0, -120]);
-  const slideRight = useTransform(scrollYProgress, [0, 1], [0, 120]);
-  const slideLeftFast = useTransform(scrollYProgress, [0, 1], [0, -240]);   // Innovator
-  const slideRightFast = useTransform(scrollYProgress, [0, 1], [0, 240]);   // Designer
+    let solo = false;
+    let g = { room: 0, gap: 0, first: 0, second: 0, top: 0, rest: 0, offscreen: 0, travel: 0 };
+    const measure = () => {
+      solo = getComputedStyle(musicBox).display === "none";
+      root.style.height = "";
+      const room = bento.clientHeight;
+      const gap = parseFloat(getComputedStyle(bento).rowGap) || 0;
+      const second = Math.max((room - gap) / 2, 320);
+      // Centered on the whole screen. The header is see-through, so it reads as
+      // empty space; the same amount goes below.
+      const margin = HEADER + Math.max(24, innerHeight * 0.03);
+      const first = Math.min(innerHeight - margin * 2, bento.clientWidth * 0.7, 920);
+      if (pinned.matches) bento.style.setProperty("--second", `${second}px`);
+      else ["--first", "--second"].forEach((name) => bento.style.removeProperty(name));
+      const rest = bento.offsetTop;
+      // Music starts just below the bottom of the screen, however tall that is.
+      const offscreen = Math.max(40, innerHeight - (rest + first + gap) + 20);
+      const travel = solo ? Math.max(1, (first - SMALL) / 2) : first + offscreen - (room - second - gap);
+      if (runway) runway.style.height = pinned.matches && !still.matches ? `${travel}px` : "0px";
+      g = {
+        room, gap, first, second, offscreen, travel, rest,
+        top: (innerHeight - first) / 2 - rest,
+      };
+      desk.current?.measure();
+    };
+
+    const layout = () => {
+      if (!pinned.matches) {
+        designBox.style.transform = musicBox.style.transform = "";
+        return;
+      }
+      const scrolled = -(track?.getBoundingClientRect().top ?? 0);
+      if (solo) {
+        // Alone, the hero ends where its one window does.
+        const k = still.matches ? 0 : clamp(scrolled / g.travel);
+        const height = mix(g.first, Math.min(g.first, SMALL), k);
+        const top = mix(g.top, HEADER + 24 - g.rest, k);
+        bento.style.setProperty("--first", `${height}px`);
+        designBox.style.transform = `translateY(${top}px)`;
+        root.style.height = `${g.rest + top + height}px`;
+          desk.current?.measure();
+        return;
+      }
+      const k = still.matches ? 1 : clamp(scrolled / g.travel);
+      bento.style.setProperty("--first", `${mix(g.first, g.room - g.second - g.gap, k)}px`);
+      designBox.style.transform = `translateY(${(1 - k) * g.top}px)`;
+      musicBox.style.transform = `translateY(${(1 - k) * g.offscreen}px)`;
+      desk.current?.measure();
+    };
+
+    const drawDesk = () => desk.current?.draw();
+
+    const follow = () => {
+      if (pinned.matches && !still.matches) layout();
+      drawDesk();
+    };
+    const remeasure = () => {
+      designBox.style.transform = musicBox.style.transform = "";
+      measure();
+      layout();
+      drawDesk();
+    };
+
+    let frame = 0;
+    const drift = () => {
+      drawDesk();
+      frame = requestAnimationFrame(drift);
+    };
+    const seen = new IntersectionObserver(([entry]) => {
+      cancelAnimationFrame(frame);
+      if (entry.isIntersecting && !still.matches) frame = requestAnimationFrame(drift);
+    });
+
+    remeasure();
+    seen.observe(root);
+    document.fonts?.ready.then(remeasure);
+    const photos = [cafe.current?.querySelector("img"), guitar.current];
+    photos.forEach((photo) => photo?.addEventListener("load", remeasure));
+    addEventListener("scroll", follow, { passive: true });
+    addEventListener("resize", remeasure);
+    addEventListener(TOKENS_CHANGED, remeasure);
+    return () => {
+      seen.disconnect();
+      cancelAnimationFrame(frame);
+      photos.forEach((photo) => photo?.removeEventListener("load", remeasure));
+      removeEventListener("scroll", follow);
+      removeEventListener("resize", remeasure);
+      removeEventListener(TOKENS_CHANGED, remeasure);
+    };
+  }, []);
 
   return (
-    <section
-      ref={sectionRef}
-      className="w-full bg-bg-primary pt-100 md:pt-[160px] lg:pt-[240px] pb-[140px] md:pb-80 lg:pb-[100px]"
-    >
-      <div className="relative overflow-visible h-[310px] md:h-[220px] lg:h-[270px] max-w-[1440px] mx-auto">
+    <section ref={section} className="hero">
+      <div className="hero-bento">
+        <Window className="hero-design">
+          <Desk ref={desk} figure={cafe} />
+          <div className="hero-greeting">
+            <h1 className="max-w-[12em] text-balance text-h1 text-text-primary"><WordToys text={hero.greeting} /></h1>
+            <p className="mt-10 max-w-[24em] text-balance text-body text-text-primary md:mt-20">{hero.line}</p>
+            <p className="mt-10 max-w-[30em] text-balance text-small text-text-muted md:mt-20">{hero.proof}</p>
+            <div className="hero-loves mt-20 md:mt-30">
+              <h2 className="text-body font-bold text-text-primary">{hero.loves}</h2>
+              <ul className="mt-5 text-body text-text-primary">
+                {hero.wheelhouse.items.map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </Window>
 
-        {/* === Photos === */}
-        {/* Cafe - ErnInProof (moves faster — up) */}
-        <motion.div
-          className="absolute left-[6%] md:left-[30px] lg:left-[60px] top-[5px] md:top-[5px] w-[110px] h-[110px] md:w-[168px] md:h-[168px] lg:w-[210px] lg:h-[210px] -rotate-3"
-          style={{ y: cafeY }}
-        >
-          <Image src="/photos/ErnInProof.png" alt="Ernest woodworking" fill className="object-contain" sizes="(max-width: 768px) 110px, (max-width: 1024px) 168px, 210px" />
-        </motion.div>
-        {/* Fishing - RowingErn (moves slower — lags) */}
-        <motion.div
-          className="absolute left-[87%] md:left-[57%] top-[153px] md:top-[55px] lg:top-[85px] w-[143px] h-[143px] md:w-[150px] md:h-[150px] lg:w-[188px] lg:h-[188px] -translate-x-1/2 -rotate-[4deg] z-10"
-          style={{ y: boatY }}
-        >
-          <Image src="/photos/RowingErn.png" alt="Ernest rowing" fill className="object-contain" sizes="(max-width: 768px) 143px, (max-width: 1024px) 150px, 188px" />
-        </motion.div>
-        {/* Guitar - SingingErn (moves slower — lags more, overflows) */}
-        <motion.div
-          className="absolute left-[10px] md:left-auto md:right-[30px] lg:right-[60px] top-[300px] md:top-[145px] lg:top-[185px] w-[176px] h-[176px] md:w-[120px] md:h-[120px] lg:w-[150px] lg:h-[150px] rotate-2 z-20"
-          style={{ y: guitarY }}
-        >
-          <Image src="/photos/SingingErn.png" alt="Ernest at a concert" fill className="object-contain" sizes="(max-width: 768px) 176px, (max-width: 1024px) 120px, 150px" />
-        </motion.div>
-
-        {/* === Hero words === */}
-        {/* Innovator — slides left */}
-        <motion.span
-          className="absolute font-heading font-black select-none text-[66px] md:text-[96px] lg:text-[120px] left-[22%] md:left-[160px] lg:left-[200px] top-[80px] md:top-[33px]"
-          style={{ ...heroTextStyle, x: slideLeftFast }}
-        >
-          Innovator
-        </motion.span>
-
-        {/* Researcher — slides right */}
-        <motion.span
-          className="absolute font-heading font-black select-none text-[66px] md:text-[96px] lg:text-[120px] right-[20%] md:right-[30px] lg:right-[60px] top-[116px] md:top-[33px]"
-          style={{ ...heroTextStyle, x: slideRight }}
-        >
-          Researcher
-        </motion.span>
-
-        {/* Strategist — slides left */}
-        <motion.span
-          className="absolute font-heading font-black select-none text-[66px] md:text-[96px] lg:text-[120px] right-[25%] md:right-auto md:left-[170px] lg:left-[210px] top-[152px] md:top-[88px] lg:top-[105px]"
-          style={{ ...heroTextStyle, x: slideLeft }}
-        >
-          Strategist
-        </motion.span>
-
-        {/* Designer — slides right */}
-        <motion.span
-          className="absolute font-heading font-black select-none text-[66px] md:text-[96px] lg:text-[120px] right-[35%] md:right-[30px] lg:right-[60px] top-[188px] md:top-[88px] lg:top-[105px]"
-          style={{ ...heroTextStyle, x: slideRightFast }}
-        >
-          Designer
-        </motion.span>
-
-        {/* Builder — slides left */}
-        <motion.span
-          className="absolute font-heading font-black select-none text-[66px] md:text-[96px] lg:text-[120px] left-[29%] md:left-[30px] lg:left-[60px] top-[224px] md:top-[143px] lg:top-[177px]"
-          style={{ ...heroTextStyle, x: slideLeft }}
-        >
-          Builder
-        </motion.span>
-
-        {/* Collaborator — slides right */}
-        <motion.span
-          className="absolute font-heading font-black select-none text-[66px] md:text-[96px] lg:text-[120px] left-[100px] md:left-auto md:right-[20px] lg:right-[210px] top-[260px] md:top-[143px] lg:top-[177px]"
-          style={{ ...heroTextStyle, x: slideRight }}
-        >
-          Collaborator
-        </motion.span>
-
-        {/* === Info bar — desktop/tablet === */}
-        {/* DECISION: left offset is tied to the cafe photo's right edge (198px on md, 270px on lg)
-           plus ~20px breathing, instead of a uniform "1/6 of viewport" — percentage values don't
-           clear the photo at every breakpoint because the photo is fixed-size per breakpoint.
-           Top-aligned with "Innovator" / "Researcher" at top-[33px]; z-30 keeps the row above the
-           big words and the photos so they animate underneath. */}
-        <div className="hidden md:flex absolute z-30 items-start justify-between top-[33px] left-[220px] lg:left-[290px] right-[36px] lg:right-[66px]">
-          <span className="font-sans text-[16px] lg:text-[18px] font-semibold text-text-primary" style={infoTextStyle}>
-            Ernest Son
-          </span>
-          <span className="font-sans text-[16px] lg:text-[18px] font-semibold text-text-primary" style={infoTextStyle}>
-            Lead Product Designer
-          </span>
-          <span className="font-sans text-[16px] lg:text-[18px] font-semibold text-text-primary" style={infoTextStyle}>
-            10 years in B2C &amp; B2B/Enterprise
-          </span>
-          <span className="font-sans text-[16px] lg:text-[18px] font-semibold text-text-primary" style={infoTextStyle}>
-            Atlanta, GA
-          </span>
-        </div>
-
-        {/* === Info bar — mobile (right-justified; bottom aligns with cap-top of "Innovator") === */}
-        {/* bottom-[230px] = h-[310px] − Innovator's top-[80px], so the cap-alphabetic baseline of
-           the last line meets Innovator's cap-top. gap-5 condenses the previously 28px stack. */}
-        <div className="md:hidden absolute z-30 right-[10px] bottom-[230px] flex flex-col items-end gap-10 font-sans text-[14px] font-bold text-text-primary">
-          <span style={infoTextStyle}>Ernest Son</span>
-          <span style={infoTextStyle}>Lead Product Designer</span>
-          <span className="whitespace-nowrap" style={infoTextStyle}>10 yrs · B2C &amp; B2B</span>
-          <span style={infoTextStyle}>Atlanta, GA</span>
-        </div>
+        <Window className="hero-music">
+          <div className="hero-list">
+            <h2 className="text-h2" style={{ color: "var(--wheelhouse-color)" }}>{hero.wheelhouse.heading}</h2>
+            <ul className="mt-5 text-body text-text-primary md:mt-10">
+              {hero.wheelhouse.items.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
+            </ul>
+          </div>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            ref={guitar}
+            src="/hero/ernest-guitar.webp"
+            alt="Ernest singing and playing guitar"
+            width={951}
+            height={1960}
+            className="hero-guitar"
+          />
+        </Window>
       </div>
+      <Hood />
     </section>
   );
 }

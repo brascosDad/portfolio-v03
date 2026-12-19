@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { Beat3Tool, BuildPiece } from "./Beat3Tool";
-import { ArtistId } from "./data";
+import { ARTISTS, type ArtistId } from "./data";
 import { COLORS, NATIVE_HEIGHT, NATIVE_WIDTH } from "./tokens";
 
 // Mobile fallback for YonasReel / YonasPrototype. Renders the Beat 3
@@ -11,7 +11,7 @@ import { COLORS, NATIVE_HEIGHT, NATIVE_WIDTH } from "./tokens";
 // screenshot. Aspect ratio matches NATIVE_WIDTH × NATIVE_HEIGHT so a
 // swap between this and the live reel incurs no layout shift.
 const PLACED_PIECES: Set<BuildPiece> = new Set(["nav", "sidebar", "head", "metrics", "table"]);
-const SELECTED_ARTISTS: Set<ArtistId> = new Set(["cora", "jonah", "marcel"]);
+const SELECTED_ARTISTS = new Set<ArtistId>(ARTISTS.map((a) => a.id));
 
 const noop = () => {};
 
@@ -48,9 +48,9 @@ export function YonasStatic() {
       >
         <Beat3Tool
           placedPieces={PLACED_PIECES}
-          selectedMonthIdx={0}
-          rangeStart={{ monthIdx: 0, day: 10 }}
-          rangeEnd={{ monthIdx: 0, day: 25 }}
+          selectedMonthIdx={2}
+          rangeStart={{ monthIdx: 2, day: 1 }}
+          rangeEnd={null}
           pendingCommit={false}
           selectedArtists={SELECTED_ARTISTS}
           interactiveMode={false}

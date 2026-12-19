@@ -18,7 +18,7 @@ export function Marquee() {
   return (
     <section className="overflow-hidden border-y border-border py-10">
       <motion.div
-        className="flex items-center gap-[60px] whitespace-nowrap"
+        className="flex items-center gap-60 whitespace-nowrap"
         animate={{ x: ["0%", "-50%"] }}
         transition={{
           x: {

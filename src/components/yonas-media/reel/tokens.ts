@@ -66,7 +66,7 @@ export const COLORS = {
 };
 
 export const FONTS = {
-  // Fonts are loaded via next/font/google in app/layout.tsx and exposed as CSS vars.
+  // Fonts are loaded via next/font/local in app/layout.tsx and exposed as CSS vars.
   display: "var(--font-space-grotesk), 'Helvetica Neue', sans-serif",
   body: "var(--font-inter), 'Helvetica Neue', sans-serif",
   google: "system-ui, -apple-system, 'Segoe UI', sans-serif",

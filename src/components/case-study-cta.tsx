@@ -18,40 +18,40 @@ export function CaseStudyCta({ caseStudySlug, nextSlug, nextTitle, ctaText, ctaB
     trackCtaClick(caseStudySlugToAnalyticsId(caseStudySlug));
   };
   return (
-    <div className="mt-[80px] border-t border-border pt-[40px]">
+    <div className="mt-80 border-t border-border pt-40">
       {ctaText ? (
-        <p className="text-[16px] md:text-[18px] lg:text-[20px] text-text-muted leading-snug">
+        <p className="text-body text-text-muted">
           {ctaText}
         </p>
       ) : (
         <>
-          <h3 className="text-[16px] md:text-[18px] lg:text-[20px] font-medium text-text-primary">
+          <h3 className="text-h2 text-text-primary">
             Want to hear more?
           </h3>
-          <p className="mt-[5px] text-[16px] md:text-[18px] lg:text-[20px] text-text-muted">
+          <p className="mt-5 text-body text-text-muted">
             Let&apos;s talk.
           </p>
         </>
       )}
-      <div className="mt-[20px] flex gap-[10px]">
+      <div className="mt-20 flex gap-10">
         <a
           href={ctaButtonHref || `mailto:${siteData.email}`}
           onClick={handleCtaClick}
-          className="inline-flex items-center rounded-[16px] bg-accent px-[20px] py-[10px] text-[16px] md:text-[18px] lg:text-[20px] font-medium text-white transition-colors hover:bg-accent-hover"
+          className="inline-flex items-center rounded-sm bg-accent px-20 py-10 text-body font-bold text-white transition-colors hover:bg-accent-hover"
         >
           {ctaButtonLabel || "Email me"}
         </a>
         {nextSlug ? (
           <Link
             href={`/${nextSlug}`}
-            className="inline-flex items-center rounded-[16px] border border-border px-[20px] py-[10px] text-[16px] md:text-[18px] lg:text-[20px] font-medium text-text-primary transition-colors hover:bg-bg-secondary"
+            className="inline-flex items-center rounded-sm border border-border px-20 py-10 text-body font-bold text-text-primary transition-colors hover:bg-bg-secondary"
           >
             Next case study &rarr;
           </Link>
         ) : (
           <Link
             href="/"
-            className="inline-flex items-center rounded-[16px] border border-border px-[20px] py-[10px] text-[16px] md:text-[18px] lg:text-[20px] font-medium text-text-primary transition-colors hover:bg-bg-secondary"
+            className="inline-flex items-center rounded-sm border border-border px-20 py-10 text-body font-bold text-text-primary transition-colors hover:bg-bg-secondary"
           >
             Back to home
           </Link>
