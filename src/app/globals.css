@@ -157,6 +157,15 @@
   --ink-pencil: #5c5c5c;
   --ink-highlighter: #ffd21f;
   --ink-wood: #e3bd8b;
+  /* The puppet: my photo, cut apart and mounted on 1/4" plywood. Sizes are photo pixels
+     (the photo is 1100 tall); --k turns them into the screen's. */
+  --ply-thick: 7; /* 1/4 inch at the photo's scale */
+  --ply-lift: 12; /* how far each layer floats over the one under it */
+  --ply-face: #d9b17f; /* the outer veneer */
+  --ply-core: #a8743f; /* the glue line between plies */
+  --ply-shade: rgb(0 0 0 / 0.32);
+  --ply-brass: #c9a14a;
+  --ply-brass-dark: #6e5420;
   --word-toys: 2; /* designer and builds: 0 plain, 1 typefaces and blocks, 2 "builds" underlined by hand */
   --hero-loves: none; /* "Things I love doing" */
   --hero-music: none; /* the guitar window */
@@ -356,9 +365,20 @@ body {
 
 .hero-design { cursor: crosshair; user-select: none; }
 
-.desk-arm { position: absolute; max-width: none; }
+.ply { position: absolute; inset: 0; pointer-events: none; }
+.ply, .ply-torso {
+  /* Seen from above, light from the top: the edge of the ply shows below each piece,
+     three plies thick, and the piece casts a soft shadow on the layer under it. */
+  --e: calc(var(--k, 0.3px) * var(--ply-thick) / 3);
+  filter:
+    drop-shadow(calc(var(--e) * -0.3) var(--e) 0 var(--ply-face))
+    drop-shadow(calc(var(--e) * -0.3) var(--e) 0 var(--ply-core))
+    drop-shadow(calc(var(--e) * -0.3) var(--e) 0 var(--ply-face))
+    drop-shadow(calc(var(--k, 0.3px) * var(--ply-lift) * -0.3) calc(var(--k, 0.3px) * var(--ply-lift)) calc(var(--k, 0.3px) * var(--ply-lift)) var(--ply-shade));
+}
+.ply img { position: absolute; max-width: none; will-change: transform; }
+.ply-pin { position: absolute; width: 2%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; background: radial-gradient(circle at 35% 30%, var(--color-bg-primary), var(--ply-brass) 35%, var(--ply-brass-dark)); pointer-events: none; }
 .desk-pen-down { position: absolute; max-width: none; opacity: 0; pointer-events: none; transition: opacity 0.12s; }
-.desk-arm:has(~ canvas.ready) { visibility: hidden; }
 .desk-sheet { position: absolute; rotate: -4deg; background: var(--color-bg-primary); border-radius: 2px; box-shadow: 0 1px 3px rgb(0 0 0 / 0.3); opacity: 0; transition: opacity 0.15s; }
 .desk-sheet svg { display: block; width: 100%; height: 100%; }
 
