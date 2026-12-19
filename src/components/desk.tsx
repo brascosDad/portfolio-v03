@@ -45,7 +45,7 @@ interface Art {
 
 // Everything on the photo is in the photo's own pixels.
 const PHOTO = { w: 1023, h: 1100 };
-const ELBOW = { x: 238, y: 822 };
+const ELBOW = { x: 168, y: 795 };
 const GRIP = { x: 700, y: 800 };
 const CUP = { x: 944, y: 903 };
 const SHEET = { x: 752, y: 788, w: 150 }; // the paper being drawn on
@@ -56,16 +56,16 @@ const FINGERS = { x: 810, y: 735 };
 // on the page. To drink, the shoulder holds still and only the elbow swings.
 // My left arm has one hinge, at the elbow, and shoves finished sheets onto the pile.
 type Box = [number, number, number, number];
-const SHOULDER = { x: 150, y: 470 };
+const SHOULDER = { x: 100, y: 500 };
 const LEFT_ELBOW = { x: 630, y: 475 };
 const NIB = { x: 655, y: 760 }; // the pen's tip, at rest
 const UPPER = Math.hypot(ELBOW.x - SHOULDER.x, ELBOW.y - SHOULDER.y);
 const FORE = Math.hypot(NIB.x - ELBOW.x, NIB.y - ELBOW.y);
-const PIECES: Record<"rUp" | "lUp" | "rFo" | "lFo", { src: string; box: Box; pivot: { x: number; y: number } }> = {
-  rUp: { src: "r-upper", box: [62, 382, 242, 506], pivot: SHOULDER },
-  lUp: { src: "l-upper", box: [432, 272, 246, 251], pivot: LEFT_ELBOW },
-  rFo: { src: "r-fore-marker", box: [184, 710, 608, 187], pivot: ELBOW },
-  lFo: { src: "l-fore", box: [586, 432, 297, 318], pivot: LEFT_ELBOW },
+// Boxes come from scripts/puppet/pieces.py, which cuts the pieces and mounts them.
+const PIECES: Record<"rUp" | "rFo" | "lFo", { src: string; box: Box; pivot: { x: number; y: number } }> = {
+  rUp: { src: "r-upper", box: [16, 414, 247, 475], pivot: SHOULDER },
+  rFo: { src: "r-fore-marker", box: [158, 709, 636, 190], pivot: ELBOW },
+  lFo: { src: "l-fore", box: [583, 428, 299, 321], pivot: LEFT_ELBOW },
 };
 // Degrees my left forearm swings to shove a sheet onto the pile
 const REACH = -34;
@@ -709,8 +709,9 @@ export function Desk({ ref, figure }: DeskProps) {
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img ref={penDown} src="/hero/desk/pen-marker.webp" alt="" aria-hidden="true" className="desk-pen-down" style={share(...PEN_DOWN.marker)} />
         {/* Each piece on its own layer, so its plywood edge and shadow fall straight down
-            however it turns. Upper arms first, forearms on top. */}
-        {(["rUp", "lUp", "rFo", "lFo"] as const).map((name) => {
+            however it turns. My right forearm tucks under the upper arm at the elbow; my
+            left forearm lies over its upper arm, which is part of me. */}
+        {(["rFo", "rUp", "lFo"] as const).map((name) => {
           const { src, box, pivot } = PIECES[name];
           return (
             <div key={name} aria-hidden="true" className="ply">
