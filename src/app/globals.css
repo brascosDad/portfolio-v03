@@ -369,6 +369,9 @@ body {
 .ply img { position: absolute; max-width: none; will-change: transform; }
 /* A Phillips pan-head screw on a washer at each joint (rendered by scripts/puppet/pin.py) */
 .ply-pin { position: absolute; width: 3.9%; aspect-ratio: 1; translate: -50% -50%; background: url("/hero/desk/pin.webp") center / contain no-repeat; pointer-events: none; }
+/* The drawing arm's ink runs up through its shafts: a tiny hole in the middle of those
+   screws shows whichever ink is loaded */
+.ply-pin-ink::after { content: ""; position: absolute; left: 50%; top: 50%; width: 13%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; background: var(--ink); box-shadow: inset 0 0.5px 1px color-mix(in srgb, var(--color-text-primary) 70%, transparent); transition: background-color 0.3s; }
 .desk-pen-down { position: absolute; max-width: none; opacity: 0; pointer-events: none; transition: opacity 0.12s; }
 .desk-sheet { position: absolute; background: var(--color-bg-primary); border-radius: 2px; box-shadow: 0 1px 3px rgb(0 0 0 / 0.3); opacity: 0; }
 .desk-sheet svg { display: block; width: 100%; height: 100%; }

@@ -52,7 +52,9 @@ export function useNarrow(ref: React.RefObject<HTMLElement | null>, below = 400)
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    const look = new ResizeObserver(([e]) => setNarrow(e.contentRect.width < below));
+    // The outer width, padding included: a card whose padding changes when it's narrow
+    // would otherwise flip between the two layouts every frame (the Leftover tasks flicker)
+    const look = new ResizeObserver(([e]) => setNarrow((e.borderBoxSize?.[0]?.inlineSize ?? el.offsetWidth) < below));
     look.observe(el);
     return () => look.disconnect();
   }, [ref, below]);

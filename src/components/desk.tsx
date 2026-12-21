@@ -440,6 +440,8 @@ export function Desk({ ref, figure }: DeskProps) {
       const [px, py, pw, ph] = PEN_DOWN[g.pen] ?? PEN_DOWN.marker;
       if (penDown.current.dataset.pen !== g.pen) {
         penDown.current.dataset.pen = g.pen;
+        // and the ink showing in the middle of the drawing arm's screws
+        penDown.current.parentElement?.querySelectorAll<HTMLElement>(".ply-pin-ink").forEach((p) => { p.dataset.pen = g.pen; });
         Object.assign(penDown.current.style, share(px, py, pw, ph));
         penDown.current.src = `/hero/desk/pen-${g.pen}.webp`;
       }
@@ -726,8 +728,8 @@ export function Desk({ ref, figure }: DeskProps) {
             </div>
           );
         })}
-        <span aria-hidden="true" className="ply-pin" style={pin(SHOULDER)} />
-        <span ref={elbowPin} aria-hidden="true" className="ply-pin" style={pin(ELBOW)} />
+        <span aria-hidden="true" className="ply-pin ply-pin-ink" data-pen="pencil" style={pin(SHOULDER)} />
+        <span ref={elbowPin} aria-hidden="true" className="ply-pin ply-pin-ink" data-pen="pencil" style={pin(ELBOW)} />
         <span aria-hidden="true" className="ply-pin" style={pin(LEFT_ELBOW)} />
         <div ref={cup} className="desk-cup" style={share(899, 853, 111, 94)}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
