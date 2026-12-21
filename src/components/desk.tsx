@@ -4,7 +4,7 @@ import { useEffect, useImperativeHandle, useRef } from "react";
 import { drawnSoFar, fromPath, inkLength, toPath, type Point } from "@/lib/ink";
 import { DESK_DRAWN, engine } from "@/lib/engine";
 import { clamp, ease, mix } from "@/lib/motion";
-import { IRIS, Spout, TALL, type SpoutHandle } from "./spout";
+import { TALL } from "./spout";
 import { steamer } from "@/lib/steam";
 import { readToken } from "@/lib/tokens";
 
@@ -48,7 +48,9 @@ const PHOTO = { w: 1023, h: 1100 };
 const ELBOW = { x: 200, y: 815 };
 const GRIP = { x: 700, y: 800 };
 const CUP = { x: 944, y: 903 };
-const SHEET = { x: 752, y: 788, w: 150 }; // the paper being drawn on
+// The paper being drawn on: an index card where my pencil rests, small enough that
+// my shoulder only nudges to reach every corner of it (about 10° either way)
+const SHEET = { x: 655, y: 785, w: 100, turn: -4 };
 const FINGERS = { x: 810, y: 735 };
 // I'm a puppet: the photo cut apart and mounted on plywood, pinned at the joints. My
 // right arm works like a robot's (a SCARA arm): a motor at the shoulder swings the upper
@@ -63,16 +65,20 @@ const UPPER = Math.hypot(ELBOW.x - SHOULDER.x, ELBOW.y - SHOULDER.y);
 const FORE = Math.hypot(NIB.x - ELBOW.x, NIB.y - ELBOW.y);
 // Boxes come from scripts/puppet/pieces.py, which cuts the pieces and mounts them.
 const PIECES: Record<"rUp" | "rFo" | "lFo", { src: string; box: Box; pivot: { x: number; y: number } }> = {
-  rUp: { src: "r-upper", box: [18, 416, 250, 467], pivot: SHOULDER },
-  rFo: { src: "r-fore-marker", box: [133, 711, 659, 186], pivot: ELBOW },
+  rUp: { src: "r-upper", box: [36, 500, 232, 383], pivot: SHOULDER },
+  rFo: { src: "r-fore-pencil", box: [133, 711, 659, 186], pivot: ELBOW },
   lFo: { src: "l-fore", box: [585, 430, 288, 316], pivot: LEFT_ELBOW },
 };
 // Degrees my left forearm swings to shove a sheet onto the pile
 const REACH = -34;
-// How far the pen travels across the page, in photo pixels per unit of a drawing's
-// 100-unit square. The ink lands on the sheet at its own size; the hand just has to
-// look like it's making it.
-const STROKE = { x: 0.55, y: 0.4 };
+// A point of a drawing (its viewBox runs -8 to 108) to where it is on the sheet, in
+// photo pixels: the pen goes exactly where the ink goes.
+const onSheet = (u: number, v: number) => {
+  const k = SHEET.w / 116;
+  const [lx, ly] = [(u + 8) * k - SHEET.w / 2, (v + 8) * k - SHEET.w / 2];
+  const a = (SHEET.turn * Math.PI) / 180;
+  return { x: SHEET.x + lx * Math.cos(a) - ly * Math.sin(a), y: SHEET.y + lx * Math.sin(a) + ly * Math.cos(a) };
+};
 const deg = (r: number) => (r * 180) / Math.PI;
 // Where the elbow goes so the pen reaches a point: the two circles around the shoulder
 // and the pen cross in two places, and the one nearer where the elbow was wins.
@@ -115,8 +121,8 @@ const VESSELS: Record<string, { tall: number; empty: number; full: number; hold:
   beer: { tall: 195, empty: 14, full: 186, hold: 62, mouth: 7 },
 };
 const FRAMES = 11; // pictures of the mug and the glass, empty to full
-const PEEK = 1.6; // seconds the iris stays cracked open when you check the drink
-const FILL = { iris: 0.5, up: 0.35, bend: 0.85, pour: 1.9, stop: 3.9, back: 4.2, down: 4.7, shut: 5.6, done: 6.2 };
+// An empty cup fills from the bottom, by itself: nothing comes out of the table.
+const FILL = { pour: 0.4, stop: 2.2, done: 2.5 };
 const BUZZ = 6; // seconds a drink lasts
 const MOST = 12; // sheets on the pile
 const PAPER = 0.17; // a sheet's width, as a share of the window's height
@@ -157,8 +163,6 @@ export function Desk({ ref, figure }: DeskProps) {
   const coffee = useRef<SVGEllipseElement>(null);
   const steam = useRef<HTMLCanvasElement>(null);
   const vessel = useRef<HTMLDivElement>(null);
-  const spout = useRef<SpoutHandle>(null);
-  const note = useRef<HTMLSpanElement>(null);
   const puff = useRef<ReturnType<typeof steamer>>(null);
   const sheet = useRef<HTMLDivElement>(null);
   const scribble = useRef<SVGPathElement>(null);
@@ -172,8 +176,8 @@ export function Desk({ ref, figure }: DeskProps) {
     queue: 0, next: 0,
     drawing: null as null | { art: Art; began: number; seconds: number }, tip: [50, 50] as Point,
     nib: { x: NIB.x, y: NIB.y }, elbow: { x: ELBOW.x, y: ELBOW.y },
-    carry: null as null | { paper: Paper | null; began: number; from: number },
-    sip: 0, level: 0, buzzed: 0, drink: "espresso", fill: 0, pen: "marker", peek: 0,
+    carry: null as null | { paper: Paper | null; began: number; from: number; held?: SVGElement | null; most?: number },
+    sip: 0, level: 0, buzzed: 0, drink: "espresso", fill: 0, pen: "pencil",
   });
 
   // The photo's pixels to the window's, without getBoundingClientRect: that's wrong
@@ -302,14 +306,20 @@ export function Desk({ ref, figure }: DeskProps) {
     ink(sheet.current, g.drawing.art, 1);
     g.drawing = null;
     dispatchEvent(new Event(DESK_DRAWN));
-    sheet.current.style.opacity = "0";
     const at = spot(SHEET.x, SHEET.y);
     const small = (SHEET.w * at.k) / (PAPER * g.h);
-    const paper = add(done, { x: at.x, y: at.y, turn: -4, size: small });
-    // On coffee there's no time to be neat.
-    if (rushed) paper.pile = slot(0.1);
-    else g.carry = { paper, began: now, from: small };
-    place(paper);
+    // On coffee there's no time to be neat: it goes straight to the pile.
+    if (rushed) {
+      sheet.current.style.opacity = "0";
+      const paper = add(done, { x: at.x, y: at.y, turn: SHEET.turn, size: small });
+      paper.pile = slot(0.1);
+      place(paper);
+      return;
+    }
+    // Otherwise my left hand shoves it across the notebook. It stays where it is in the
+    // picture, under my hand, and only leaves for the pile once the hand is back.
+    sheet.current.style.opacity = "1";
+    g.carry = { paper: null, began: now, from: small, held: done, most: 0 };
   };
 
   const pose = (now: number) => {
@@ -362,10 +372,11 @@ export function Desk({ ref, figure }: DeskProps) {
     // between them how to get it there.
     let [tx, ty] = [NIB.x, NIB.y];
     if (g.drawing) {
-      tx += (g.tip[0] - 50) * STROKE.x + Math.sin(now * 31) * 1.2;
-      ty += (g.tip[1] - 50) * STROKE.y + Math.cos(now * 27) * 1.2;
+      const at = onSheet(g.tip[0], g.tip[1]);
+      tx = at.x + Math.sin(now * 31) * 0.5;
+      ty = at.y + Math.cos(now * 27) * 0.5;
     }
-    const follow = g.still ? 1 : g.drawing ? 0.45 : 0.12;
+    const follow = g.still ? 1 : g.drawing ? 0.6 : 0.12;
     g.nib.x = mix(g.nib.x, tx, follow);
     g.nib.y = mix(g.nib.y, ty, follow);
     const e = (g.elbow = reach(g.nib.x, g.nib.y, g.elbow));
@@ -380,6 +391,22 @@ export function Desk({ ref, figure }: DeskProps) {
       const back = ease((t - CARRY.grab - CARRY.swing) / CARRY.back);
       const late = ease((t - CARRY.grab - 0.12) / CARRY.swing) - ease((t - CARRY.grab - CARRY.swing - 0.1) / CARRY.back);
       left = REACH * (0.6 * (swing - back) + 0.4 * late);
+      const sh = sheet.current;
+      if (g.carry.held && sh) {
+        // Pushed as far as my hand went, and left there
+        const most = (g.carry.most = Math.min(g.carry.most ?? 0, left));
+        sh.style.transformOrigin = `${((LEFT_ELBOW.x - (SHEET.x - SHEET.w / 2)) / SHEET.w) * 100}% ${((LEFT_ELBOW.y - (SHEET.y - SHEET.w / 2)) / SHEET.w) * 100}%`;
+        sh.style.transform = `rotate(${most}deg)`;
+        if (t > CARRY.grab + CARRY.swing + CARRY.back) {
+          const c = turn(SHEET.x, SHEET.y, LEFT_ELBOW, most);
+          const at = spot(c.x, c.y);
+          const p = add(g.carry.held, { x: at.x, y: at.y, turn: SHEET.turn + most, size: from });
+          place(p);
+          sh.style.opacity = "0";
+          sh.style.transform = "";
+          g.carry.held = null;
+        }
+      }
       if (paper && (back > 0 || !paper.pile)) g.carry.paper = null; // let go
       else if (paper) {
         const f = turn(FINGERS.x, FINGERS.y, LEFT_ELBOW, left);
@@ -444,22 +471,6 @@ export function Desk({ ref, figure }: DeskProps) {
       steam.current.style.opacity = l > 0.8 && !sipping && engine.drink !== "beer" ? "1" : "0";
       steam.current.style.translate = `0 ${-(v.tall - 60) * TALL * k}px`;
     }
-    const t = g.fill ? now - g.fill : 99;
-    const ramp = (from: number, to: number) => ease((t - from) / (to - from));
-    const rim = IRIS.y - v.tall * TALL;
-    const surface = IRIS.y - mix(v.empty, v.full, l) * TALL;
-    // Click the iris while there's still a drink and it opens a crack to check, then shuts
-    const p = g.peek ? now - g.peek : 99;
-    const peeking = p < PEEK ? ease(p / 0.35) * 0.45 * (1 - ease((p - PEEK + 0.4) / 0.4)) : 0;
-    spout.current?.draw({
-      iris: Math.max(peeking, ramp(0, FILL.iris) - ramp(FILL.shut, FILL.done)),
-      up: ramp(FILL.up, FILL.up + 1) - ramp(FILL.down, FILL.down + 1),
-      bend: ramp(FILL.bend, FILL.bend + 0.9) - ramp(FILL.back, FILL.back + 0.9),
-      pour: clamp((t - FILL.pour) / (FILL.stop - FILL.pour)),
-      over: v.tall + 62,
-      // Each cup's own opening, not the drink's surface, so it always pours in from the top
-      to: rim + VESSELS[g.drink].mouth,
-    });
     if (!g.still) puff.current?.(now, 1);
   };
 
@@ -590,7 +601,7 @@ export function Desk({ ref, figure }: DeskProps) {
       .then((all: Record<string, { x: number; y: number; w: number; h: number; pen: number; d: string }>) => {
         Object.entries(all).forEach(([id, { d, pen, ...box }]) => {
           const lines = fromPath(d);
-          s.current.art[id] = { lines, length: inkLength(lines), seconds: 3.5, ink: { src: `art-${id}`, nib: pen, ...box } };
+          s.current.art[id] = { lines, length: inkLength(lines), seconds: 7, ink: { src: `art-${id}`, nib: pen, ...box } };
         });
       })
       .catch(() => {});
@@ -667,24 +678,6 @@ export function Desk({ ref, figure }: DeskProps) {
     finish(true, now);
     g.sip = now;
   };
-  // Click the iris: it fills an empty cup, and otherwise peeks and says how much is left
-  const check = () => {
-    const g = s.current;
-    const now = performance.now() / 1000;
-    if (g.fill || g.sip) return;
-    if (g.level < 0.05) {
-      g.fill = now;
-      return;
-    }
-    g.peek = now;
-    const left = g.level > 0.85 ? "Still full" : g.level > 0.6 ? "Still ¾ full" : g.level > 0.35 ? "Still half full" : "Still ¼ full";
-    const el = note.current;
-    if (!el) return;
-    el.textContent = `${left}. I refill it when it's empty.`;
-    el.classList.add("shown");
-    clearTimeout(Number(el.dataset.t));
-    el.dataset.t = String(setTimeout(() => el.classList.remove("shown"), 2200));
-  };
   const idea = () => {
     const g = s.current;
     if (!g.still) {
@@ -708,7 +701,7 @@ export function Desk({ ref, figure }: DeskProps) {
         <div aria-hidden="true" className="desk-coaster" style={share(878, 892, 150, 84)} />
         <div ref={sheet} aria-hidden="true" className="desk-sheet" style={share(SHEET.x - SHEET.w / 2, SHEET.y - SHEET.w / 2, SHEET.w, SHEET.w)} />
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img ref={penDown} src="/hero/desk/pen-marker.webp" alt="" aria-hidden="true" className="desk-pen-down" style={share(...PEN_DOWN.marker)} />
+        <img ref={penDown} src="/hero/desk/pen-pencil.webp" alt="" aria-hidden="true" className="desk-pen-down" style={share(...PEN_DOWN.pencil)} />
         {/* Each piece on its own layer, so its plywood edge and shadow fall straight down
             however it turns. Each forearm lies over its upper arm, rounded around the
             elbow pin. My left upper arm is part of me; it doesn't move. */}
@@ -729,7 +722,6 @@ export function Desk({ ref, figure }: DeskProps) {
         <span aria-hidden="true" className="ply-pin" style={pin(SHOULDER)} />
         <span ref={elbowPin} aria-hidden="true" className="ply-pin" style={pin(ELBOW)} />
         <span aria-hidden="true" className="ply-pin" style={pin(LEFT_ELBOW)} />
-        <Spout ref={spout} photo={PHOTO}>
         <div ref={cup} className="desk-cup" style={share(899, 853, 111, 94)}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/hero/desk/cup.webp" alt="" className="desk-espresso absolute inset-0 h-full w-full" />
@@ -739,13 +731,9 @@ export function Desk({ ref, figure }: DeskProps) {
             <ellipse ref={coffee} cx="944.5" cy="928" rx="26" ry="18.7" clipPath="url(#cup-inside)" className="desk-coffee" />
           </svg>
         </div>
-        </Spout>
         <canvas ref={steam} aria-hidden="true" className="desk-steam" style={share(844, 590, 200, 310)} />
         <button type="button" onClick={idea} aria-label="Draw a new idea" className="desk-toy" style={share(490, 690, 365, 195)}>
           <span className="desk-tip text-small">Draw</span>
-        </button>
-        <button type="button" onClick={check} aria-label="Check the drink" className="desk-toy desk-iris" style={share(IRIS.x - 55, IRIS.y - 55, 110, 110)}>
-          <span ref={note} aria-live="polite" className="desk-tip desk-note text-small" />
         </button>
         <button type="button" onClick={drink} aria-label="Drink" className="desk-toy" style={share(862, 800, 160, 180)}>
           <span className="desk-tip text-small">Drink</span>

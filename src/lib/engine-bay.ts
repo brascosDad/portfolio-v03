@@ -1041,7 +1041,7 @@ export function createBay(canvas: HTMLCanvasElement, l: BayLayout, onPick: (p: B
   // waits there until the hood shuts
   const reset = { pick: "", parked: false };
   const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
-  const chosen = { pick: "surprise", pen: "marker", drink: "espresso" };
+  const chosen = { pick: "surprise", pen: "pencil", drink: "espresso" };
   const lit = new THREE.Color(l.color("--color-accent"));
   let then = 0;
 

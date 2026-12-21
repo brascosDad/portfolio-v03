@@ -152,11 +152,13 @@ me = 1 - chair  # everything that isn't the chair
 # the sleeve and the arm's inside edge against my side, and a rounded end at the
 # elbow that the forearm lies over.
 CREASE, POINT = (253, 765), (165, 885)
-upper_outline = poly([(30, 415), (50, 430), (120, 490), (185, 545), (200, 585), (235, 685), (253, 765),
+# The top is a round cap centred on the shoulder pin, so the sleeve above it stays on
+# my body and nothing comes to a point.
+upper_outline = poly([(150, 500), (185, 545), (200, 585), (235, 685), (253, 765),
                       (175, 885), (165, 885), (155, 860), (130, 790), (100, 720), (80, 717), (55, 700),
-                      (35, 600), (20, 480)])
+                      (35, 640), (28, 585)])
 arm = np.maximum(upper_outline, (fore["marker"][..., 3] > 128).astype(np.float32))
-upper = np.maximum(upper_outline, disk(SHOULDER, SHOULDER_R)) * (1 - side(CREASE, POINT))
+upper = np.maximum(upper_outline, disk(SHOULDER, SHOULDER_R) * (yy > SHOULDER[1] - SHOULDER_R)) * (1 - side(CREASE, POINT))
 upper = np.maximum(upper, disk(ELBOW, ELBOW_R - 6) * arm)
 upper = smooth(upper * (body[..., 3] / 255) * me)
 r_up = rest.copy()
@@ -187,17 +189,41 @@ torso = over(l_up, base)
 # out; fill it from the shirt and notebook around it, for when I lift my arm to drink.
 # Only the shirt needs it; the notebook under my hand is already whole.
 hole = ((upper > 0.05) | ((fore["marker"][..., 3] > 128) & (xx < 490))).astype(np.uint8)
+hole = np.maximum(hole, cv2.dilate(hole * (xx < 490).astype(np.uint8), np.ones((20, 1), np.uint8), anchor=(0, 0)))
 hole = cv2.dilate(hole, np.ones((7, 7), np.uint8))
 # Fill from the shirt around it (not the notebook), soft as an out-of-focus patch,
 # with a heathered grain like the shirt's.
 valid = (1 - hole).astype(np.float32) * (torso[..., 3] > 200) * (xx < 480) * me
-filled = np.zeros_like(torso[..., :3])
-for sigma in (60, 24, 10):
+# Shading from the shirt around the hole: fine where there's shirt close by, broader
+# further in, blended by how much shirt each scale saw, so there are no contour lines.
+acc = np.zeros_like(torso[..., :3]); wsum = np.zeros((H, W, 1), np.float32)
+for sigma in (10, 24, 60, 140):
     num = cv2.GaussianBlur(torso[..., :3] * valid[..., None], (0, 0), sigma)
     den = cv2.GaussianBlur(valid, (0, 0), sigma)[..., None]
-    filled = np.where(den > 0.03, num / np.maximum(den, 1e-4), filled)
-filled += cv2.GaussianBlur(rng.normal(0, 9, (H, W)).astype(np.float32), (0, 0), 0.7)[..., None]
-torso[..., :3] = np.where(hole[..., None] > 0, filled, torso[..., :3])
+    w = den ** 2 * (0.02 if sigma == 140 else 1)
+    acc += num / np.maximum(den, 1e-4) * w
+    wsum += w
+filled = acc / np.maximum(wsum, 1e-6)
+# The smooth fill gives the shading; the shirt's own weave, lifted from my chest and
+# tiled, goes on top so it reads as cloth, not a smudge.
+# A heather made to measure, no tiles: fine grain as strong as the shirt's, with the
+# odd light fleck, so nothing repeats and no button or seam gets copied.
+chest = torso[460:560, 300:370, :3].mean(2)
+amount = float((chest - cv2.GaussianBlur(chest, (0, 0), 5)).std())
+g1 = cv2.GaussianBlur(rng.normal(0, 1, (H, W)).astype(np.float32), (0, 0), 0.9)
+flecks = cv2.GaussianBlur((rng.random((H, W)) > 0.985).astype(np.float32), (0, 0), 0.7)
+weave = g1 / g1.std() * amount * 0.32 + flecks / max(flecks.max(), 1e-6) * amount * 0.7
+filled = filled + weave[..., None]
+# Right under the edge of each moving piece the photo stays as it was, so at rest
+# there's no seam, and a small swing shows a sliver of the same photo, not a patch.
+forearm = ((fore["marker"][..., 3] > 128) & (xx < 490)).astype(np.uint8)
+# The photo has my forearm's shadow on my lap just below it: fill that too, or it shows
+# as a dark band when the arm lifts.
+shadow_band = cv2.dilate(forearm, np.ones((18, 1), np.uint8), anchor=(0, 0))
+pieces_now = ((upper > 0.5) | (forearm > 0)).astype(np.uint8)
+core = np.maximum(cv2.erode(pieces_now, np.ones((3, 3), np.uint8), iterations=3), shadow_band * (1 - pieces_now))
+blend = np.clip(cv2.GaussianBlur(core.astype(np.float32), (0, 0), 1.2) * 1.6 - 0.3, 0, 1)[..., None]
+torso[..., :3] = torso[..., :3] * (1 - blend) + filled * blend
 # Drop stray specks from the cut-out
 n, lab, stats, _ = cv2.connectedComponentsWithStats((torso[..., 3] > 128).astype(np.uint8))
 keep = np.isin(lab, [i for i in range(1, n) if stats[i, cv2.CC_STAT_AREA] > 2000])

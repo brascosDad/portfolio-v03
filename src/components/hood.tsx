@@ -63,11 +63,11 @@ const HIT = EASE_DOWN + DROP;
 const SETTLED = HIT + 0.3;
 // The first-visit intro. Seconds, except the flutter's [milliseconds, latch angle] steps.
 const INTRO = {
-  after: 1.1 * 1000, // once the hero has opened up
-  crack: 20, // degrees the hood sits up before it drops
-  rise: 0.22,
-  hold: 0.5,
-  nudge: 12 * 1000, // the latch flutters again if you still haven't opened it
+  after: 0.9 * 1000, // once the hero has opened up
+  white: { ...WHITE, after: 0.1, speed: 5 }, // it swings up quickly...
+  gray: { ...GRAY, after: 0.45, speed: 5 },
+  show: 2.6, // ...stays open this long so you see what's under it, then drops
+  nudge: 14 * 1000, // the latch flutters again if you still haven't opened it
   flutter: [[0, 88], [170, 24], [330, 72], [480, 30], [620, 56]] as [number, number][],
 };
 
@@ -77,7 +77,7 @@ const INTRO = {
 // a drink, a pen and a drawing, shut the hood, and that's what I do.
 export function Hood() {
   const [open, setOpen] = useState(false);
-  const [chosen, setChosen] = useState({ pick: "surprise", pen: "marker", drink: "espresso" });
+  const [chosen, setChosen] = useState({ pick: "surprise", pen: "pencil", drink: "espresso" });
   // The first latch I tried, kept to show it: /?latch=pull
   const latch = useSyncExternalStore(
     () => () => {},
@@ -95,6 +95,8 @@ export function Hood() {
   const building = useRef<Promise<unknown> | null>(null);
   const picked = useRef<(p: BayPick) => void>(() => {});
   const quick = useRef(false);
+  const intro = useRef(false); // this opening is the first-visit show
+  const flutter = useRef(() => {});
 
   const router = useRouter();
   const choose = (kind: string, id: string) => {
@@ -198,61 +200,38 @@ export function Hood() {
     return () => watch.disconnect();
   }, []);
 
-  // On a first visit the hood is still settling when you arrive: it sits up a crack,
-  // drops shut with the same thud as when you close it, and the latch flutters. Easy to
-  // scroll past a handle; hard to miss the page closing itself. Once a visit, and only
-  // where the hood can be opened. If you still haven't opened it a while later, the
-  // latch flutters once more.
+  // On a first visit the hood is open when you arrive: it swings up to show the
+  // machinery for a moment, drops shut with its thud, and the latch flutters. Easy to
+  // scroll past a handle; hard to miss the page closing itself. Once a visit, only
+  // where the hood can be opened, and never if you've asked for less motion. If you
+  // still haven't opened it a while later, the latch flutters once more.
   useEffect(() => {
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     try {
       if (sessionStorage.getItem("hood-intro")) return;
       sessionStorage.setItem("hood-intro", "1");
     } catch { /* private mode: just play it */ }
-    const box = document.querySelector<HTMLElement>(".hero .hero-design");
     const handle = document.querySelector<HTMLElement>(".hood-pull");
-    if (!box || !handle || !handle.offsetParent) return;
+    if (!handle || !handle.offsetParent) return;
     const timers: number[] = [];
-    let frame = 0;
-    const flutter = () => {
+    flutter.current = () => {
       const flap = paddle.current;
       if (!flap || engine.open) return;
       flap.style.animation = "none";
       INTRO.flutter.forEach(([at, pull]) => timers.push(window.setTimeout(() => flap.style.setProperty("--pull", String(pull)), at)));
       timers.push(window.setTimeout(() => { flap.style.removeProperty("--pull"); flap.style.animation = ""; }, INTRO.flutter.at(-1)![0] + 260));
     };
-    const play = () => {
+    timers.push(window.setTimeout(() => {
       if (scrollY > 40 || engine.open) return;
-      const base = box.style.transform;
-      const top = box.getBoundingClientRect().top;
-      const c = innerHeight / 2 - top;
-      const start = performance.now();
-      let fluttered = false;
-      const step = (now: number) => {
-        const s = (now - start) / 1000;
-        // Up a crack, held there, then let go
-        const up = INTRO.crack * ease(s / INTRO.rise);
-        const k = s - INTRO.rise - INTRO.hold;
-        const degrees = k < 0 ? up : fall(EASE_DOWN + k, INTRO.crack);
-        const hit = k - DROP;
-        const shake = hit > 0 ? 4 * Math.exp(-hit * 14) * Math.cos(hit * 70) : 0;
-        const lifted = degrees / INTRO.crack;
-        box.style.transformOrigin = "50% 0";
-        box.style.transform = `${base} translateY(${c}px) perspective(${LENS}px) translateY(${-c}px) rotateX(${degrees}deg) translateY(${shake}px)`;
-        box.style.filter = degrees > 0.05 ? `brightness(${1 - 0.08 * lifted}) drop-shadow(0 ${26 * lifted}px ${30 * lifted}px color-mix(in srgb, var(--color-text-primary) ${Math.round(38 * lifted)}%, transparent))` : "";
-        if (hit > 0 && !fluttered) { fluttered = true; flutter(); }
-        if (k < SETTLED + 0.2) frame = requestAnimationFrame(step);
-        else { box.style.transform = base; box.style.transformOrigin = box.style.filter = ""; }
-      };
-      frame = requestAnimationFrame(step);
-    };
-    // After the hero has opened up on load
-    timers.push(window.setTimeout(play, INTRO.after));
-    timers.push(window.setTimeout(() => { if (scrollY < 200) flutter(); }, INTRO.nudge));
-    return () => {
-      cancelAnimationFrame(frame);
-      timers.forEach(clearTimeout);
-    };
+      // Built first, so it opens onto the machinery, not an empty bay
+      void prepare()?.then(() => {
+        if (scrollY > 40 || engine.open) return;
+        intro.current = true;
+        setOpen(true);
+      });
+    }, INTRO.after));
+    timers.push(window.setTimeout(() => { if (scrollY < 200) flutter.current(); }, INTRO.nudge));
+    return () => timers.forEach(clearTimeout);
   }, []);
 
   useEffect(() => {
@@ -385,18 +364,24 @@ export function Hood() {
     let then = performance.now();
     let s = 0;
     let waited = 0;
+    let closing = false;
     const step = (t: number) => {
       const dt = (t - then) / 1000;
       then = t;
       if (failed) return setOpen(false); // no 3D here: just shut it again
-      const hold = WHITE.after - 0.05;
+      const hold = (intro.current ? INTRO.white : WHITE).after - 0.05;
       // Built, and either its graphics are ready or it's had a moment to get there
       const ready = !!bay.current && (!building.current || waited > 1.5);
       if (s + dt >= hold && !ready) waited += dt;
       s = ready || s + dt < hold ? s + dt : Math.max(s, hold);
-      const gray = both ? GRAY : { ...GRAY, after: WHITE.after };
+      const w = intro.current ? INTRO.white : WHITE;
+      const gray = both ? (intro.current ? INTRO.gray : GRAY) : { ...(intro.current ? INTRO.gray : GRAY), after: w.after };
       if (still) lift(both ? WHITE.open : 0, GRAY.open, CAMERA);
-      else lift(both ? swing(s, WHITE) : 0, s > gray.after - 0.5 ? swing(s, gray) : 0, CAMERA * ease((s - WHITE.after) / 3));
+      else lift(both ? swing(s, w) : 0, s > gray.after - 0.5 ? swing(s, gray) : 0, CAMERA * ease((s - w.after) / (intro.current ? 1 : 3)));
+      if (intro.current && s > gray.after + INTRO.show && !closing) {
+        closing = true;
+        setOpen(false);
+      }
       engine.arm = (bay.current?.turn() ?? 0) * 8;
       frame = requestAnimationFrame(step);
     };
@@ -433,6 +418,10 @@ export function Hood() {
         track.style.translate = nav.style.translate = view.style.translate = "";
         track.classList.remove("hood");
         rest.forEach((c) => { c.inert = false; });
+        if (intro.current) {
+          intro.current = false;
+          flutter.current();
+        }
       };
       requestAnimationFrame(shut);
     };

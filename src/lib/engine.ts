@@ -33,7 +33,7 @@ export const engine = {
   left: 0,
   ideas: 0, // drawings I owe
   pick: "surprise",
-  pen: "marker",
+  pen: "pencil",
   drink: "espresso",
   open: false, // the hood
   sip: false, // the cup servo was pressed: take a sip once the hood shuts
