@@ -226,6 +226,30 @@ shadow_band = cv2.dilate(forearm, np.ones((18, 1), np.uint8), anchor=(0, 0))
 pieces_now = ((upper > 0.5) | (forearm > 0)).astype(np.uint8)
 core = np.maximum(cv2.erode(pieces_now, np.ones((3, 3), np.uint8), iterations=3), shadow_band * (1 - pieces_now))
 blend = np.clip(cv2.GaussianBlur(core.astype(np.float32), (0, 0), 1.2) * 1.6 - 0.3, 0, 1)[..., None]
+# Across my stomach, above the forearm, the gap is filled with the real shirt: the rows
+# just above the arm, mirrored down into it, so the folds and grain carry on with no
+# edge. Elsewhere (under the arm, in shadow) the made-up fill is fine.
+photo = torso[..., :3].copy()
+mirror = filled.copy()
+use = np.zeros((H, W), np.float32)
+for x in range(250, 490):
+    col = forearm[:, x]
+    rows = np.nonzero(col)[0]
+    if not len(rows):
+        continue
+    top = rows[0]
+    ys = np.arange(max(0, top - 12), min(H, rows[-1] + 22))
+    src = np.clip(2 * (top - 12) - ys - 1, top - 122, top - 13)
+    mirror[ys, x] = photo[src, x]
+    use[ys, x] = 1
+use = cv2.GaussianBlur(use, (0, 0), 3)[..., None]
+# Here the whole gap is filled, the arm's old edge included, and the bottom fades softly
+# into my lap.
+band = np.zeros((H, W), np.uint8)
+band[:, 250:490] = 1
+edge = cv2.dilate(forearm, np.ones((25, 9), np.uint8)) * band
+blend = np.maximum(blend, cv2.GaussianBlur(edge.astype(np.float32), (0, 0), 1.5)[..., None])
+filled = filled * (1 - use) + mirror * use
 torso[..., :3] = torso[..., :3] * (1 - blend) + filled * blend
 # Drop stray specks from the cut-out
 n, lab, stats, _ = cv2.connectedComponentsWithStats((torso[..., 3] > 128).astype(np.uint8))

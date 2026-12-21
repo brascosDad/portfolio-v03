@@ -28,9 +28,8 @@ const RIPPLE = { swells: 2, crest: 0.35, trough: 0.08, wobble: 8, time: 1.9 };
 type Drop = { id: number; open: boolean; origin: [number, number] };
 
 // One stone in the water: the new color spreading, and its swells
-// On a phone the water skips its live filter (moving noise, displacement and a blur over
-// the whole card): phones draw SVG filters on the processor every frame, which made it
-// slow and jerky. The color still spreads and the swells still roll out, just smooth.
+// The water skips its live filter (moving noise, displacement and a blur over the whole
+// card) everywhere now: phones drew it slow and jerky, and desktop browsers flickered. The color still spreads and the swells still roll out, just smooth.
 // Memo, so the demo's clock ticking every frame doesn't redraw the water.
 const Ripple = memo(function Ripple({ drop, look, k, card, plain }: { drop: Drop; look: typeof RIPPLE; k: number; card: string; plain?: boolean }) {
   const id = `water-${card}-${drop.id}`;
@@ -140,7 +139,7 @@ export function TaskCard({ open, origin, done, hover, onOpen, onToggle, onHover,
     >
       {/* The water: each stone's color and swells, the newest on top */}
       <svg aria-hidden style={{ position: "absolute", inset: 0, width: "100%", height: "100%", pointerEvents: "none" }}>
-        {drops.map((d) => <Ripple key={d.id} drop={d} look={look} k={k} card={card} plain={narrow} />)}
+        {drops.map((d) => <Ripple key={d.id} drop={d} look={look} k={k} card={card} plain />)}
       </svg>
       {/* The warning sign stays, quieter once it's been read */}
       <div aria-hidden style={{ position: "absolute", right: -18 * k, top: "50%", transform: `translateY(-50%) scale(${k})`, transformOrigin: "100% 50%", opacity: open ? 0.1 : left ? 0.32 : 0.12, color: "#705d00", transition: "opacity .5s" }}>
