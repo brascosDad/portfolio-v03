@@ -207,7 +207,10 @@ export function Hood() {
   // still haven't opened it a while later, the latch flutters once more.
   useEffect(() => {
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    if (new URLSearchParams(location.search).get("intro") === "off") return; // for recording the page
+    // Off for recording the page (?intro=off) and for automated tests, which would
+    // otherwise have to wait out the show on every page (?intro=on brings it back)
+    const ask = new URLSearchParams(location.search).get("intro");
+    if (ask === "off" || (navigator.webdriver && ask !== "on")) return;
     const handle = document.querySelector<HTMLElement>(".hood-pull");
     if (!handle || !handle.offsetParent) return;
     const timers: number[] = [];

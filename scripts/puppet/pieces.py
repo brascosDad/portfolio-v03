@@ -253,11 +253,10 @@ edge = cv2.dilate(forearm, np.ones((25, 9), np.uint8)) * band
 blend = np.maximum(blend, cv2.GaussianBlur(edge.astype(np.float32), (0, 0), 1.5)[..., None])
 filled = filled * (1 - use) + mirror * use
 torso[..., :3] = torso[..., :3] * (1 - blend) + filled * blend
-# Ernest's call (Dec 21): under the forearm, keep this fill's coloring but mix it half and
-# half with the original image; around the elbow screw, go back to the original image.
+# Around the elbow screw, and everywhere under the forearm, the original image.
 under_fore = cv2.GaussianBlur((cv2.dilate(forearm, np.ones((31, 9), np.uint8)) * (xx < 490)).astype(np.float32), (0, 0), 3)[..., None]
-soft_photo = cv2.GaussianBlur(photo, (0, 0), 5)  # its coloring, without the old patch's hard edge
-torso[..., :3] = torso[..., :3] * (1 - 0.5 * under_fore) + soft_photo * 0.5 * under_fore
+# Ernest, later (Dec 21): nothing under the forearm but the original image.
+torso[..., :3] = torso[..., :3] * (1 - under_fore) + photo * under_fore
 elbow_zone = cv2.GaussianBlur(disk(ELBOW, 62).astype(np.float32), (0, 0), 6)[..., None]
 torso[..., :3] = torso[..., :3] * (1 - elbow_zone) + photo * elbow_zone
 # Drop stray specks from the cut-out
