@@ -69,6 +69,37 @@ test.describe("home page", () => {
     expect([...heights]).toHaveLength(1);
   });
 
+  test("on load the hood opens by itself, then shuts", async ({ page }) => {
+    // Noted the moment it happens, since it can open and shut before the page settles
+    await page.addInitScript(() => {
+      new MutationObserver(() => {
+        if (document.querySelector('[aria-label="Shut the hood"][aria-expanded="true"]')) Object.assign(window, { hoodOpened: true });
+      }).observe(document, { subtree: true, attributes: true, attributeFilter: ["aria-expanded"], childList: true });
+    });
+    await page.goto("/?intro=on");
+    const gl = await page.evaluate(() => !!(document.createElement("canvas").getContext("webgl2") || document.createElement("canvas").getContext("webgl")));
+    test.skip(!gl, "no 3D graphics on this machine; the hood can't build its engine bay");
+    await expect.poll(() => page.evaluate(() => "hoodOpened" in window), { timeout: 20_000 }).toBe(true);
+    await expect(page.getByRole("button", { name: "Open the hood", exact: true })).toBeVisible({ timeout: 15_000 });
+  });
+
+  test("the Leftover tasks demo keeps one layout (no flicker)", async ({ page }) => {
+    await page.goto("/", { waitUntil: "networkidle" });
+    const demo = page.locator("[role=img][aria-label^='Leftover tasks']").first();
+    await demo.evaluate((e) => e.scrollIntoView({ block: "center" }));
+    // Its narrow layout once flipped on and off every frame at full width
+    const flips = await demo.evaluate(async (d: HTMLElement) => {
+      let n = 0;
+      let last = d.style.padding;
+      for (let i = 0; i < 90; i++) {
+        await new Promise((r) => requestAnimationFrame(r));
+        if (d.style.padding !== last) { n++; last = d.style.padding; }
+      }
+      return n;
+    });
+    expect(flips).toBe(0);
+  });
+
   test("Leftover Tasks opens, checks off, and closes", async ({ page }, info) => {
     test.skip(info.project.name === "phone", "the monitor is a still picture on phones");
     await page.goto("/", { waitUntil: "networkidle" });
