@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
-import { DRINKS, PENS, PICKS } from "./engine";
+import { DRINKS, engine, PENS, PICKS } from "./engine";
 
 // The engine bay, in 3D. One unit is one pixel and the camera sits exactly where CSS
 // puts it, so the real page and this scene line up. Loaded the first time someone
@@ -1093,8 +1093,15 @@ export function createBay(canvas: HTMLCanvasElement, l: BayLayout, onPick: (p: B
       // (which can't turn by itself) meets it tooth to tooth
       const meeting = clamp01(p.gray / 18);
       state.turn = reset.parked ? state.turn * Math.exp(-dt * 4) + pushed : drawing * meeting;
-      gear.rotation.z = state.turn;
-      armGear.rotation.z = shut ? state.turn : 0; // only driven once it's meshed
+      // The gears show my arm's real angles. The shoulder motor turns the upper arm. The
+      // elbow shaft runs up the middle of the shoulder's and drives a 1:1 belt along the
+      // upper arm, so it has to turn by the shoulder's angle plus the elbow's: that is,
+      // the forearm's own angle on the page. Pushing the motor round moves my forearm.
+      const toBay = (degrees: number) => -rad(degrees) * meeting;
+      const shoulderTurn = toBay(engine.shoulder);
+      const elbowTurn = toBay(engine.fore);
+      gear.rotation.z = shoulderTurn;
+      armGear.rotation.z = shut ? shoulderTurn : 0; // only driven once it's meshed
       const slot = PICKS.findIndex((x) => x.id === chosen.pick) - 2;
       state.knob += (slot - state.knob) * (1 - Math.exp(-dt * 14));
       knob.rotation.z = rad(-state.knob * spread);
@@ -1124,12 +1131,10 @@ export function createBay(canvas: HTMLCanvasElement, l: BayLayout, onPick: (p: B
       if (flushing) ink.waste = Math.min(1, ink.waste + dt * 0.04);
       waste.scale.y = 1 + ink.waste * 40;
       waste.position.z = F + 2 + ink.waste * 20;
-      gear2.rotation.z = Math.sin(seconds * 0.9) * 0.35 * clamp01(p.gray / 18);
-      // The elbow works with the shoulder: its own strokes, a little out of step
-      const bend = (Math.sin(seconds * 4.1 + 1) * 0.22 + Math.sin(seconds * 1.3) * 0.18) * meeting;
-      elbowDrive.rotation.z = bend; // the inner shaft, its gear and the shoulder's pulley
-      elbowPulley.rotation.z = bend;
-      elbowSocket.rotation.z = shut ? bend : 0;
+      gear2.rotation.z = toBay(engine.left);
+      elbowDrive.rotation.z = elbowTurn; // the inner shaft, its gear and the shoulder's pulley
+      elbowPulley.rotation.z = elbowTurn;
+      elbowSocket.rotation.z = shut ? elbowTurn : 0;
       arm2Gear.rotation.z = shut ? gear2.rotation.z : 0;
       const tap = DRINKS.findIndex((d) => d.id === chosen.drink) - 1;
       valve.rotation.z += (-tap * rad(TAP) - valve.rotation.z) * settle;

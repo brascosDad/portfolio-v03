@@ -61,6 +61,15 @@ const fall = (seconds: number, from: number) => {
 };
 const HIT = EASE_DOWN + DROP;
 const SETTLED = HIT + 0.3;
+// The first-visit intro. Seconds, except the flutter's [milliseconds, latch angle] steps.
+const INTRO = {
+  after: 1.1 * 1000, // once the hero has opened up
+  crack: 20, // degrees the hood sits up before it drops
+  rise: 0.22,
+  hold: 0.5,
+  nudge: 12 * 1000, // the latch flutters again if you still haven't opened it
+  flutter: [[0, 88], [170, 24], [330, 72], [480, 30], [620, 56]] as [number, number][],
+};
 
 // Pull the handle and the page opens the way it's made: the white sheet, hinged on
 // the line under the navigation, then the gray one beneath it, which comes to rest on
@@ -187,6 +196,63 @@ export function Hood() {
     const watch = new ResizeObserver(measure);
     [hero, hero.querySelector(".hero-design")].forEach((el) => el && watch.observe(el));
     return () => watch.disconnect();
+  }, []);
+
+  // On a first visit the hood is still settling when you arrive: it sits up a crack,
+  // drops shut with the same thud as when you close it, and the latch flutters. Easy to
+  // scroll past a handle; hard to miss the page closing itself. Once a visit, and only
+  // where the hood can be opened. If you still haven't opened it a while later, the
+  // latch flutters once more.
+  useEffect(() => {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    try {
+      if (sessionStorage.getItem("hood-intro")) return;
+      sessionStorage.setItem("hood-intro", "1");
+    } catch { /* private mode: just play it */ }
+    const box = document.querySelector<HTMLElement>(".hero .hero-design");
+    const handle = document.querySelector<HTMLElement>(".hood-pull");
+    if (!box || !handle || !handle.offsetParent) return;
+    const timers: number[] = [];
+    let frame = 0;
+    const flutter = () => {
+      const flap = paddle.current;
+      if (!flap || engine.open) return;
+      flap.style.animation = "none";
+      INTRO.flutter.forEach(([at, pull]) => timers.push(window.setTimeout(() => flap.style.setProperty("--pull", String(pull)), at)));
+      timers.push(window.setTimeout(() => { flap.style.removeProperty("--pull"); flap.style.animation = ""; }, INTRO.flutter.at(-1)![0] + 260));
+    };
+    const play = () => {
+      if (scrollY > 40 || engine.open) return;
+      const base = box.style.transform;
+      const top = box.getBoundingClientRect().top;
+      const c = innerHeight / 2 - top;
+      const start = performance.now();
+      let fluttered = false;
+      const step = (now: number) => {
+        const s = (now - start) / 1000;
+        // Up a crack, held there, then let go
+        const up = INTRO.crack * ease(s / INTRO.rise);
+        const k = s - INTRO.rise - INTRO.hold;
+        const degrees = k < 0 ? up : fall(EASE_DOWN + k, INTRO.crack);
+        const hit = k - DROP;
+        const shake = hit > 0 ? 4 * Math.exp(-hit * 14) * Math.cos(hit * 70) : 0;
+        const lifted = degrees / INTRO.crack;
+        box.style.transformOrigin = "50% 0";
+        box.style.transform = `${base} translateY(${c}px) perspective(${LENS}px) translateY(${-c}px) rotateX(${degrees}deg) translateY(${shake}px)`;
+        box.style.filter = degrees > 0.05 ? `brightness(${1 - 0.08 * lifted}) drop-shadow(0 ${26 * lifted}px ${30 * lifted}px color-mix(in srgb, var(--color-text-primary) ${Math.round(38 * lifted)}%, transparent))` : "";
+        if (hit > 0 && !fluttered) { fluttered = true; flutter(); }
+        if (k < SETTLED + 0.2) frame = requestAnimationFrame(step);
+        else { box.style.transform = base; box.style.transformOrigin = box.style.filter = ""; }
+      };
+      frame = requestAnimationFrame(step);
+    };
+    // After the hero has opened up on load
+    timers.push(window.setTimeout(play, INTRO.after));
+    timers.push(window.setTimeout(() => { if (scrollY < 200) flutter(); }, INTRO.nudge));
+    return () => {
+      cancelAnimationFrame(frame);
+      timers.forEach(clearTimeout);
+    };
   }, []);
 
   useEffect(() => {

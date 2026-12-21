@@ -26,6 +26,11 @@ export const DESK_DRAWN = "desk:drawn";
 
 export const engine = {
   arm: 0, // how far the motor has pushed my drawing arm, in degrees
+  // Where my arm pieces are turned right now, in degrees as the page turns them
+  // (clockwise). The bay reads these so its gears show what the arm is really doing.
+  shoulder: 0,
+  fore: 0, // the forearm's angle on the page, which is also the elbow shaft's: the belt is 1:1
+  left: 0,
   ideas: 0, // drawings I owe
   pick: "surprise",
   pen: "marker",

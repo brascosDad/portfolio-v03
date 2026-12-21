@@ -418,6 +418,7 @@ export function Desk({ ref, figure }: DeskProps) {
     move("rUp", 0, 0, shoulder);
     move("rFo", e.x - ELBOW.x, e.y - ELBOW.y, fore);
     move("lFo", 0, 0, left);
+    Object.assign(engine, { shoulder, fore, left });
     if (elbowPin.current) Object.assign(elbowPin.current.style, { left: `${(e.x / PHOTO.w) * 100}%`, top: `${(e.y / PHOTO.h) * 100}%` });
     figure.current?.style.setProperty("--k", `${k}px`);
     if (cup.current) {
