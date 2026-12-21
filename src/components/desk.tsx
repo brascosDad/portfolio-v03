@@ -65,7 +65,7 @@ const UPPER = Math.hypot(ELBOW.x - SHOULDER.x, ELBOW.y - SHOULDER.y);
 const FORE = Math.hypot(NIB.x - ELBOW.x, NIB.y - ELBOW.y);
 // Boxes come from scripts/puppet/pieces.py, which cuts the pieces and mounts them.
 const PIECES: Record<"rUp" | "rFo" | "lFo", { src: string; box: Box; pivot: { x: number; y: number } }> = {
-  rUp: { src: "r-upper", box: [24, 476, 244, 407], pivot: SHOULDER },
+  rUp: { src: "r-upper", box: [29, 476, 239, 407], pivot: SHOULDER },
   rFo: { src: "r-fore-pencil", box: [133, 712, 659, 185], pivot: ELBOW },
   lFo: { src: "l-fore", box: [585, 430, 288, 316], pivot: LEFT_ELBOW },
 };

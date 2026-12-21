@@ -9,7 +9,8 @@ import { Hood } from "./hood";
 import { Window } from "./window";
 import { WordToys } from "./word-toys";
 const HEADER = 72;
-const SMALL = 340; // how short design gets on its own
+const SMALL = 340; // the least design shrinks to on its own; never shorter than its words
+const ROOM = 56; // space kept above and below the words once it has shrunk
 
 // Two mirrored windows: same person, different source. Design
 // opens alone, centered on the screen at any size. Scrolling brings music up
@@ -37,7 +38,7 @@ export function Hero() {
     const runway = track?.querySelector<HTMLElement>(".hero-runway");
 
     let solo = false;
-    let g = { room: 0, gap: 0, first: 0, second: 0, top: 0, rest: 0, offscreen: 0, travel: 0 };
+    let g = { room: 0, gap: 0, first: 0, second: 0, top: 0, rest: 0, offscreen: 0, travel: 0, small: SMALL };
     const measure = () => {
       solo = getComputedStyle(musicBox).display === "none";
       root.style.height = "";
@@ -53,10 +54,15 @@ export function Hero() {
       const rest = bento.offsetTop;
       // Music starts just below the bottom of the screen, however tall that is.
       const offscreen = Math.max(40, innerHeight - (rest + first + gap) + 20);
-      const travel = solo ? Math.max(1, (first - SMALL) / 2) : first + offscreen - (room - second - gap);
+      // Shrunk, it still holds every word, measured, since the copy can change
+      const words = [...$(".hero-greeting").children].filter((c) => getComputedStyle(c).display !== "none");
+      const said = words.length ? words.at(-1)!.getBoundingClientRect().bottom - words[0].getBoundingClientRect().top : 0;
+      const small = Math.max(SMALL, Math.ceil(said + ROOM * 2));
+      // A third of the scroll it saves, so the work comes up quickly
+      const travel = solo ? Math.max(1, (first - small) / 3) : first + offscreen - (room - second - gap);
       if (runway) runway.style.height = pinned.matches && !still.matches ? `${travel}px` : "0px";
       g = {
-        room, gap, first, second, offscreen, travel, rest,
+        room, gap, first, second, offscreen, travel, rest, small,
         top: (innerHeight - first) / 2 - rest,
       };
       desk.current?.measure();
@@ -71,7 +77,7 @@ export function Hero() {
       if (solo) {
         // Alone, the hero ends where its one window does.
         const k = still.matches ? 0 : clamp(scrolled / g.travel);
-        const height = mix(g.first, Math.min(g.first, SMALL), k);
+        const height = mix(g.first, Math.min(g.first, g.small), k);
         const top = mix(g.top, HEADER + 24 - g.rest, k);
         bento.style.setProperty("--first", `${height}px`);
         designBox.style.transform = `translateY(${top}px)`;

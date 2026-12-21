@@ -160,7 +160,10 @@ upper_outline = poly([(150, 500), (185, 545), (200, 585), (235, 685), (253, 765)
 arm = np.maximum(upper_outline, (fore["marker"][..., 3] > 128).astype(np.float32))
 upper = np.maximum(upper_outline, disk(SHOULDER, SHOULDER_R) * (yy > SHOULDER[1] - SHOULDER_R)) * (1 - side(CREASE, POINT))
 upper = np.maximum(upper, disk(ELBOW, ELBOW_R - 6) * arm)
-upper = smooth(upper * (body[..., 3] / 255) * me)
+# A few pixels inside my outline, so it doesn't carry the photo's old white cutout edge
+# or a notch of the chair's shadow at my back, which swung out like a thorn
+inside = cv2.erode(((body[..., 3] > 128) * me > 0.5).astype(np.uint8), cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (13, 13)))
+upper = smooth(upper * (body[..., 3] / 255) * me * inside)
 r_up = rest.copy()
 r_up[..., 3] = upper * 255
 
