@@ -224,7 +224,7 @@ forearm = ((fore["marker"][..., 3] > 128) & (xx < 490)).astype(np.uint8)
 # as a dark band when the arm lifts.
 shadow_band = cv2.dilate(forearm, np.ones((18, 1), np.uint8), anchor=(0, 0))
 pieces_now = ((upper > 0.5) | (forearm > 0)).astype(np.uint8)
-core = np.maximum(cv2.erode(pieces_now, np.ones((3, 3), np.uint8), iterations=3), shadow_band * (1 - pieces_now))
+core = np.maximum(pieces_now, shadow_band)  # right to the edge: a kept sliver of photo showed as a line
 blend = np.clip(cv2.GaussianBlur(core.astype(np.float32), (0, 0), 1.2) * 1.6 - 0.3, 0, 1)[..., None]
 # Across my stomach, above the forearm, the gap is filled with the real shirt: the rows
 # just above the arm, mirrored down into it, so the folds and grain carry on with no
@@ -239,7 +239,9 @@ for x in range(250, 490):
         continue
     top = rows[0]
     ys = np.arange(max(0, top - 12), min(H, rows[-1] + 22))
-    src = np.clip(2 * (top - 12) - ys - 1, top - 122, top - 13)
+    d = ys - (top - 12)
+    bounce = np.where(d % 220 < 110, d % 220, 220 - d % 220)  # mirror back and forth: no smeared rows
+    src = np.clip(top - 13 - bounce, 0, H - 1)
     mirror[ys, x] = photo[src, x]
     use[ys, x] = 1
 use = cv2.GaussianBlur(use, (0, 0), 3)[..., None]
@@ -251,6 +253,13 @@ edge = cv2.dilate(forearm, np.ones((25, 9), np.uint8)) * band
 blend = np.maximum(blend, cv2.GaussianBlur(edge.astype(np.float32), (0, 0), 1.5)[..., None])
 filled = filled * (1 - use) + mirror * use
 torso[..., :3] = torso[..., :3] * (1 - blend) + filled * blend
+# Ernest's call (Dec 21): under the forearm, keep this fill's coloring but mix it half and
+# half with the original image; around the elbow screw, go back to the original image.
+under_fore = cv2.GaussianBlur((cv2.dilate(forearm, np.ones((31, 9), np.uint8)) * (xx < 490)).astype(np.float32), (0, 0), 3)[..., None]
+soft_photo = cv2.GaussianBlur(photo, (0, 0), 5)  # its coloring, without the old patch's hard edge
+torso[..., :3] = torso[..., :3] * (1 - 0.5 * under_fore) + soft_photo * 0.5 * under_fore
+elbow_zone = cv2.GaussianBlur(disk(ELBOW, 62).astype(np.float32), (0, 0), 6)[..., None]
+torso[..., :3] = torso[..., :3] * (1 - elbow_zone) + photo * elbow_zone
 # Drop stray specks from the cut-out
 n, lab, stats, _ = cv2.connectedComponentsWithStats((torso[..., 3] > 128).astype(np.uint8))
 keep = np.isin(lab, [i for i in range(1, n) if stats[i, cv2.CC_STAT_AREA] > 2000])
