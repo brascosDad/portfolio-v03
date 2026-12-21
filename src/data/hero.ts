@@ -1,7 +1,7 @@
 export const hero = {
-  greeting: "I’m Ernest, a designer who builds with AI.",
-  line: "I love making complex tools feel easy for the people who rely on them.",
-  proof: "Lead product designer. Home Depot, AKQA, Cardlytics, Autotrader.",
+  greeting: "Designer who builds with AI.",
+  line: "I started out as a mechanical engineer and moved into UX ten years ago. Since then I’ve designed B2B, B2C and enterprise products for Home Depot, Honeywell, AKQA and Cardlytics. What I love most is discovery: working with people to find the problems most worth solving, then exploring several ways to solve them.",
+  proof: "Lead product designer, open to staff and principal roles.",
   loves: "Things I love doing",
   wheelhouse: {
     heading: "Wheelhouse",
