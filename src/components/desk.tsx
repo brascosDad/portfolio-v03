@@ -48,9 +48,9 @@ const PHOTO = { w: 1023, h: 1100 };
 const ELBOW = { x: 200, y: 815 };
 const GRIP = { x: 700, y: 800 };
 const CUP = { x: 944, y: 903 };
-// The paper being drawn on: an index card where my pencil rests, small enough that
-// my shoulder only nudges to reach every corner of it (about 10° either way)
-const SHEET = { x: 655, y: 785, w: 100, turn: -4 };
+// The paper being drawn on: a fresh page over the notepad, the same size, tucked under
+// my left hand's fingers. The drawing fills its height.
+const SHEET = { x: 668, y: 780, w: 330, h: 172, turn: -2 };
 const FINGERS = { x: 810, y: 735 };
 // I'm a puppet: the photo cut apart and mounted on plywood, pinned at the joints. My
 // right arm works like a robot's (a SCARA arm): a motor at the shoulder swings the upper
@@ -65,8 +65,8 @@ const UPPER = Math.hypot(ELBOW.x - SHOULDER.x, ELBOW.y - SHOULDER.y);
 const FORE = Math.hypot(NIB.x - ELBOW.x, NIB.y - ELBOW.y);
 // Boxes come from scripts/puppet/pieces.py, which cuts the pieces and mounts them.
 const PIECES: Record<"rUp" | "rFo" | "lFo", { src: string; box: Box; pivot: { x: number; y: number } }> = {
-  rUp: { src: "r-upper", box: [36, 500, 232, 383], pivot: SHOULDER },
-  rFo: { src: "r-fore-pencil", box: [133, 711, 659, 186], pivot: ELBOW },
+  rUp: { src: "r-upper", box: [24, 476, 244, 407], pivot: SHOULDER },
+  rFo: { src: "r-fore-pencil", box: [133, 712, 659, 185], pivot: ELBOW },
   lFo: { src: "l-fore", box: [585, 430, 288, 316], pivot: LEFT_ELBOW },
 };
 // Degrees my left forearm swings to shove a sheet onto the pile
@@ -74,8 +74,8 @@ const REACH = -34;
 // A point of a drawing (its viewBox runs -8 to 108) to where it is on the sheet, in
 // photo pixels: the pen goes exactly where the ink goes.
 const onSheet = (u: number, v: number) => {
-  const k = SHEET.w / 116;
-  const [lx, ly] = [(u + 8) * k - SHEET.w / 2, (v + 8) * k - SHEET.w / 2];
+  const k = SHEET.h / 116; // the drawing's square sits in the middle of the page
+  const [lx, ly] = [(u + 8) * k - SHEET.h / 2, (v + 8) * k - SHEET.h / 2];
   const a = (SHEET.turn * Math.PI) / 180;
   return { x: SHEET.x + lx * Math.cos(a) - ly * Math.sin(a), y: SHEET.y + lx * Math.sin(a) + ly * Math.cos(a) };
 };
@@ -307,7 +307,7 @@ export function Desk({ ref, figure }: DeskProps) {
     g.drawing = null;
     dispatchEvent(new Event(DESK_DRAWN));
     const at = spot(SHEET.x, SHEET.y);
-    const small = (SHEET.w * at.k) / (PAPER * g.h);
+    const small = (SHEET.h * at.k) / (PAPER * g.h);
     // On coffee there's no time to be neat: it goes straight to the pile.
     if (rushed) {
       sheet.current.style.opacity = "0";
@@ -393,15 +393,22 @@ export function Desk({ ref, figure }: DeskProps) {
       left = REACH * (0.6 * (swing - back) + 0.4 * late);
       const sh = sheet.current;
       if (g.carry.held && sh) {
-        // Pushed as far as my hand went, and left there
+        // The page is under my fingers, so it turns with my hand as I shove it, then
+        // keeps sliding the way it was going, the same size, and fades as it goes.
         const most = (g.carry.most = Math.min(g.carry.most ?? 0, left));
-        sh.style.transformOrigin = `${((LEFT_ELBOW.x - (SHEET.x - SHEET.w / 2)) / SHEET.w) * 100}% ${((LEFT_ELBOW.y - (SHEET.y - SHEET.w / 2)) / SHEET.w) * 100}%`;
-        sh.style.transform = `rotate(${most}deg)`;
-        if (t > CARRY.grab + CARRY.swing + CARRY.back) {
-          const c = turn(SHEET.x, SHEET.y, LEFT_ELBOW, most);
-          const at = spot(c.x, c.y);
-          const p = add(g.carry.held, { x: at.x, y: at.y, turn: SHEET.turn + most, size: from });
-          place(p);
+        const c = turn(SHEET.x, SHEET.y, LEFT_ELBOW, most);
+        const after = t - CARRY.grab - CARRY.swing;
+        let [ox, oy] = [0, 0];
+        if (after > 0) {
+          const a = turn(FINGERS.x, FINGERS.y, LEFT_ELBOW, most);
+          const b = turn(FINGERS.x, FINGERS.y, LEFT_ELBOW, most - 1);
+          const len = Math.hypot(b.x - a.x, b.y - a.y) || 1;
+          const go = 700 * after; // photo pixels a second, the speed it left my hand at
+          [ox, oy] = [((b.x - a.x) / len) * go, ((b.y - a.y) / len) * go];
+        }
+        sh.style.transform = `translate(${(c.x - SHEET.x + ox) * k}px, ${(c.y - SHEET.y + oy) * k}px) rotate(${most}deg)`;
+        sh.style.opacity = String(1 - clamp(after / 0.45));
+        if (after > 0.45) {
           sh.style.opacity = "0";
           sh.style.transform = "";
           g.carry.held = null;
@@ -699,7 +706,7 @@ export function Desk({ ref, figure }: DeskProps) {
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/hero/desk/saucer.webp" alt="" className="desk-saucer" style={share(850, 830, 173, 170)} />
         <div aria-hidden="true" className="desk-coaster" style={share(878, 892, 150, 84)} />
-        <div ref={sheet} aria-hidden="true" className="desk-sheet" style={share(SHEET.x - SHEET.w / 2, SHEET.y - SHEET.w / 2, SHEET.w, SHEET.w)} />
+        <div ref={sheet} aria-hidden="true" className="desk-sheet" style={{ ...share(SHEET.x - SHEET.w / 2, SHEET.y - SHEET.h / 2, SHEET.w, SHEET.h), rotate: `${SHEET.turn}deg` }} />
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img ref={penDown} src="/hero/desk/pen-pencil.webp" alt="" aria-hidden="true" className="desk-pen-down" style={share(...PEN_DOWN.pencil)} />
         {/* Each piece on its own layer, so its plywood edge and shadow fall straight down

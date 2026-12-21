@@ -200,17 +200,14 @@ export function Hood() {
     return () => watch.disconnect();
   }, []);
 
-  // On a first visit the hood is open when you arrive: it swings up to show the
+  // Every time the page loads, the hood is open when you arrive: it swings up to show the
   // machinery for a moment, drops shut with its thud, and the latch flutters. Easy to
-  // scroll past a handle; hard to miss the page closing itself. Once a visit, only
-  // where the hood can be opened, and never if you've asked for less motion. If you
+  // scroll past a handle; hard to miss the page closing itself. Only at the top of the
+  // page, only where the hood can be opened, and never if you've asked for less motion. If you
   // still haven't opened it a while later, the latch flutters once more.
   useEffect(() => {
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    try {
-      if (sessionStorage.getItem("hood-intro")) return;
-      sessionStorage.setItem("hood-intro", "1");
-    } catch { /* private mode: just play it */ }
+    if (new URLSearchParams(location.search).get("intro") === "off") return; // for recording the page
     const handle = document.querySelector<HTMLElement>(".hood-pull");
     if (!handle || !handle.offsetParent) return;
     const timers: number[] = [];

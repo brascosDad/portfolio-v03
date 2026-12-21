@@ -22,7 +22,7 @@ import os
 # Photo px; about 2 screen px at the hero's size. 0 = no wood rim: the pieces read
 # from their shadows and pins alone. PLY_RIM=3.2 brings the wood edge back.
 RIM = float(os.environ.get("PLY_RIM", 0))
-SHOULDER, SHOULDER_R = (118, 585), 80  # the pin, in the middle of the rounded top of my arm
+SHOULDER, SHOULDER_R = (118, 585), 108  # the cap's edge runs along the crease in my sleeve  # the pin, in the middle of the rounded top of my arm
 ELBOW, ELBOW_R = (200, 815), 72  # the pin, in the middle of my arm at the elbow
 LEFT_ELBOW = (630, 475)
 VARIANTS = ["marker", "ballpoint", "highlighter", "pencil", "empty", "cup"]
@@ -155,7 +155,7 @@ CREASE, POINT = (253, 765), (165, 885)
 # The top is a round cap centred on the shoulder pin, so the sleeve above it stays on
 # my body and nothing comes to a point.
 upper_outline = poly([(150, 500), (185, 545), (200, 585), (235, 685), (253, 765),
-                      (175, 885), (165, 885), (155, 860), (130, 790), (100, 720), (80, 717), (55, 700),
+                      (190, 868), (168, 860), (150, 842), (130, 790), (100, 720), (80, 717), (55, 700),
                       (35, 640), (28, 585)])
 arm = np.maximum(upper_outline, (fore["marker"][..., 3] > 128).astype(np.float32))
 upper = np.maximum(upper_outline, disk(SHOULDER, SHOULDER_R) * (yy > SHOULDER[1] - SHOULDER_R)) * (1 - side(CREASE, POINT))
@@ -171,7 +171,10 @@ pieces_f = {}
 for v in VARIANTS:
     f = over(fore[v], body)
     reach_ = np.maximum(side(CREASE, POINT) * (fore[v][..., 3] / 255), disk(ELBOW, ELBOW_R) * arm)
-    f[..., 3] = smooth(reach_ * (f[..., 3] / 255) * me) * 255
+    # Opened wide so no spike of the rough outline is left hanging off the elbow
+    m = (reach_ * (f[..., 3] / 255) * me > 0.5).astype(np.uint8)
+    m = cv2.morphologyEx(m, cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (19, 19)))
+    f[..., 3] = smooth(m.astype(np.float32)) * 255
     pieces_f[v] = mount(f)
 
 # Left forearm: hinges at the elbow, its rounded end over the upper arm.
