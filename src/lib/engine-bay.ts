@@ -425,7 +425,9 @@ export function createBay(canvas: HTMLCanvasElement, l: BayLayout, onPick: (p: B
     return g;
   };
   pulley(elbowDrive, -DEPTH + 152);
-  const inkCore = disc(21 * unit, 40, 16, new THREE.MeshPhysicalMaterial({ color: 0x222222, roughness: 0.15, clearcoat: 1 }), gear);
+  // The ink rides up the very middle, inside the elbow's shaft: it shows as a small,
+  // glossy core in the centre of the elbow's gear, the colour of whatever ink is loaded.
+  const inkCore = disc(12 * unit, 18, -DEPTH + 200, new THREE.MeshPhysicalMaterial({ color: 0x222222, roughness: 0.15, clearcoat: 1 }), elbowDrive);
   clickable(gearBody, { kind: "gear", id: "" });
   anchor("motor", 0, -M * 1.5, -DEPTH + 60, motor);
   // Reservoirs, pump and the tube that fills my cup
@@ -833,26 +835,19 @@ export function createBay(canvas: HTMLCanvasElement, l: BayLayout, onPick: (p: B
 
   // The owner's manual, left in the bay. Take it out and it opens the page about how
   // this site is made.
-  const manualArt = document.createElement("canvas");
-  manualArt.width = 360;
-  manualArt.height = 500;
-  const mc = manualArt.getContext("2d")!;
-  mc.fillStyle = "#f4f4f2";
-  mc.fillRect(0, 0, 360, 500);
-  mc.fillStyle = l.color("--color-accent");
-  mc.fillRect(0, 0, 34, 500);
-  mc.fillStyle = "#222";
+  // Landscape, with the accent band down the spine; the cover is its own leaf, so it can
+  // peel back a little now and then and show the first page, which invites a click.
   const typeface = getComputedStyle(document.body).fontFamily;
-  mc.font = `700 50px ${typeface}`;
-  mc.fillText("Owner’s", 66, 120);
-  mc.fillText("manual", 66, 176);
-  mc.font = `400 26px ${typeface}`;
-  mc.fillStyle = "#555";
-  mc.fillText("How this page", 66, 236);
-  mc.fillText("is made", 66, 270);
-  mc.font = `700 22px ${typeface}`;
-  mc.fillStyle = l.color("--color-accent");
-  mc.fillText("Open it  →", 66, 440);
+  const printed = (w: number, h: number, draw: (c: CanvasRenderingContext2D) => void) => {
+    const art = document.createElement("canvas");
+    art.width = w;
+    art.height = h;
+    draw(art.getContext("2d")!);
+    const map = new THREE.CanvasTexture(art);
+    map.colorSpace = THREE.SRGBColorSpace;
+    map.anisotropy = 8;
+    return new THREE.MeshStandardMaterial({ map, roughness: 0.6 });
+  };
   const logoDots: [number, number, number][] = [[78, 78, 46], [68, 188, 36], [0, 132, 20], [188, 68, 36], [178, 178, 46], [256, 128, 20], [128, 0, 16], [128, 256, 16]];
   const drawLogo = (c: CanvasRenderingContext2D, x: number, y: number, size: number, color: string) => {
     c.fillStyle = color;
@@ -862,26 +857,58 @@ export function createBay(canvas: HTMLCanvasElement, l: BayLayout, onPick: (p: B
       c.fill();
     });
   };
-  drawLogo(mc, 266, 400, 60, l.color("--color-accent"));
-  const manualMap = new THREE.CanvasTexture(manualArt);
-  manualMap.colorSpace = THREE.SRGBColorSpace;
-  manualMap.anisotropy = 8;
-  // A real manual is portrait. It lies in the open strip right of the drink cables, as
-  // big as the strip allows; on a narrow bay it goes in the bottom corner.
-  const BOOK_W = 126 * unit;
-  const BOOK_H = 175 * unit;
+  const accent = l.color("--color-accent");
+  const coverMat = printed(720, 500, (c) => {
+    c.fillStyle = "#f4f4f2";
+    c.fillRect(0, 0, 720, 500);
+    c.fillStyle = accent;
+    c.fillRect(0, 0, 44, 500);
+    c.fillStyle = "#222";
+    c.font = `700 78px ${typeface}`;
+    c.fillText("Owner’s manual", 90, 170);
+    c.font = `400 36px ${typeface}`;
+    c.fillStyle = "#555";
+    c.fillText("How this page is made", 92, 228);
+    c.font = `700 32px ${typeface}`;
+    c.fillStyle = accent;
+    c.fillText("Open it  →", 92, 430);
+    drawLogo(c, 560, 330, 110, accent);
+  });
+  const insideMat = printed(720, 500, (c) => {
+    c.fillStyle = "#fbfbf9";
+    c.fillRect(0, 0, 720, 500);
+    c.fillStyle = "#222";
+    c.font = `700 40px ${typeface}`;
+    c.fillText("Contents", 70, 100);
+    c.font = `400 28px ${typeface}`;
+    c.fillStyle = "#555";
+    ["1  The hood and its latch", "2  The arm: shafts, belt, gears", "3  Pens and the ink line", "4  Drinks and the pump", "5  The design system"].forEach((t, i) => c.fillText(t, 70, 170 + i * 56));
+  });
+  // As big as the strip right of the drink cables allows; on a narrow bay it goes in the
+  // bottom corner.
+  const BOOK_W = 210 * unit;
+  const BOOK_H = 146 * unit;
   const stripLeft = roomRight ? pumpRun + 16 * unit + 26 * unit : 0;
   const stripW = bw - 40 * unit - stripLeft;
-  const inStrip = roomRight && stripW > BOOK_W * 0.9;
-  const bookScale = inStrip ? Math.min(1.25, stripW / (BOOK_W * 1.08)) : 0.8;
-  const [bookX, bookY] = inStrip ? at(stripLeft + stripW / 2, mixTo(panelEdge, bh, 0.5)) : at(110 * unit, bh - 110 * unit);
-  const book = add(bay, new THREE.BoxGeometry(BOOK_W, BOOK_H, 16), [white, white, white, white, new THREE.MeshStandardMaterial({ map: manualMap, roughness: 0.6 }), white] as unknown as THREE.Material, bookX, bookY, F + 12);
+  const inStrip = roomRight && stripW > BOOK_W * 0.7;
+  const bookScale = inStrip ? Math.min(1.35, stripW / (BOOK_W * 1.06)) : 0.75;
+  const [bookX, bookY] = inStrip ? at(stripLeft + stripW / 2, mixTo(panelEdge, bh, 0.5)) : at(100 * unit + (BOOK_W * 0.75) / 2, bh - 90 * unit);
+  const book = new THREE.Group();
+  book.position.set(bookX, bookY, F + 4);
   book.scale.set(bookScale, bookScale, 1);
-  book.rotation.z = rad(3);
+  book.rotation.z = rad(2);
+  bay.add(book);
+  // The pages, with the first one showing on top
+  const pages = add(book, new THREE.BoxGeometry(BOOK_W, BOOK_H, 14), [white, white, white, white, insideMat, white] as unknown as THREE.Material, 0, 0, 7);
+  // The cover hinges on the spine, its left edge
+  const hinge = new THREE.Group();
+  hinge.position.set(-BOOK_W / 2, 0, 15);
+  book.add(hinge);
+  const cover = add(hinge, new THREE.BoxGeometry(BOOK_W, BOOK_H, 2), [white, white, white, white, coverMat, white] as unknown as THREE.Material, BOOK_W / 2, 0, 1);
   // The page's own link over the book matches its size
   document.documentElement.style.setProperty("--hood-manual-w", `${Math.round(BOOK_W * bookScale)}px`);
   document.documentElement.style.setProperty("--hood-manual-h", `${Math.round(BOOK_H * bookScale)}px`);
-  clickable(book, { kind: "manual", id: "" });
+  [pages, cover].forEach((o) => clickable(o, { kind: "manual", id: "" }));
   anchor("manual", bookX, bookY, F + 22);
 
 
@@ -1131,6 +1158,11 @@ export function createBay(canvas: HTMLCanvasElement, l: BayLayout, onPick: (p: B
       if (flushing) ink.waste = Math.min(1, ink.waste + dt * 0.04);
       waste.scale.y = 1 + ink.waste * 40;
       waste.position.z = F + 2 + ink.waste * 20;
+      // Every few seconds the cover lifts off the pages a little and settles back
+      const beat = (seconds % 3.6) / 3.6;
+      const smooth = (x: number) => x * x * (3 - 2 * x);
+      const lift = beat < 0.22 ? smooth(beat / 0.22) : beat < 0.45 ? 1 : beat < 0.62 ? 1 - smooth((beat - 0.45) / 0.17) : 0;
+      hinge.rotation.y = -rad(4 + 50 * lift) * clamp01(p.gray / 40);
       gear2.rotation.z = toBay(engine.left);
       elbowDrive.rotation.z = elbowTurn; // the inner shaft, its gear and the shoulder's pulley
       elbowPulley.rotation.z = elbowTurn;

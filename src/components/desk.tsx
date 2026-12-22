@@ -66,7 +66,7 @@ const FORE = Math.hypot(NIB.x - ELBOW.x, NIB.y - ELBOW.y);
 // Boxes come from scripts/puppet/pieces.py, which cuts the pieces and mounts them.
 const PIECES: Record<"rUp" | "rFo" | "lFo", { src: string; box: Box; pivot: { x: number; y: number } }> = {
   rUp: { src: "r-upper", box: [29, 476, 239, 407], pivot: SHOULDER },
-  rFo: { src: "r-fore-pencil", box: [133, 712, 659, 185], pivot: ELBOW },
+  rFo: { src: "r-fore-pencil", box: [136, 711, 656, 186], pivot: ELBOW },
   lFo: { src: "l-fore", box: [585, 430, 288, 316], pivot: LEFT_ELBOW },
 };
 // Degrees my left forearm swings to shove a sheet onto the pile
@@ -106,7 +106,7 @@ const PEN_DOWN: Record<string, [number, number, number, number]> = {
   highlighter: [581, 716, 93, 62],
   pencil: [554, 710, 114, 68],
 };
-const LIFT = -66; // degrees the forearm turns to reach my mouth
+const LIFT = -55; // degrees the forearm turns to sip: about 3/4 of the old lift, not up into my face
 const SIP = { hop: 0.5, lift: 0.65, drink: 1.2, lower: 0.55, back: 0.5 };
 const SIP_LENGTH = Object.values(SIP).reduce((a, b) => a + b);
 const CARRY = { grab: 0.2, swing: 0.6, back: 0.8 };

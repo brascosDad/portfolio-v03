@@ -18,6 +18,7 @@ from PIL import Image
 D = "public/hero/desk/"
 W, H = 1023, 1100
 import os
+HERE = os.path.dirname(os.path.abspath(__file__))
 
 # Photo px; about 2 screen px at the hero's size. 0 = no wood rim: the pieces read
 # from their shadows and pins alone. PLY_RIM=3.2 brings the wood edge back.
@@ -175,8 +176,15 @@ for v in VARIANTS:
     f = over(fore[v], body)
     reach_ = np.maximum(side(CREASE, POINT) * (fore[v][..., 3] / 255), disk(ELBOW, ELBOW_R) * arm)
     # Opened wide so no spike of the rough outline is left hanging off the elbow
-    m = (reach_ * (f[..., 3] / 255) * me > 0.5).astype(np.uint8)
-    m = cv2.morphologyEx(m, cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (19, 19)))
+    whole = (reach_ * (f[..., 3] / 255) * me > 0.5).astype(np.uint8)
+    m = cv2.morphologyEx(whole, cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (19, 19)))
+    # Rounded off (thin slivers and steps along the outline go) and pulled in a little,
+    # so no dark edge of the photo comes with it
+    m = (cv2.GaussianBlur(m.astype(np.float32), (0, 0), 5) > 0.5).astype(np.uint8)
+    m = cv2.erode(m, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (5, 5)))
+    # Only the arm, up to the wrist: the hand keeps its exact outline, or the pen, which is
+    # thin, gets rounded away with the slivers
+    m = np.where(xx < 450, m, whole).astype(np.uint8)
     f[..., 3] = smooth(m.astype(np.float32)) * 255
     pieces_f[v] = mount(f)
 
@@ -262,6 +270,26 @@ under_fore = cv2.GaussianBlur((cv2.dilate(forearm, np.ones((31, 9), np.uint8)) *
 torso[..., :3] = torso[..., :3] * (1 - under_fore) + photo * under_fore
 elbow_zone = cv2.GaussianBlur(disk(ELBOW, 62).astype(np.float32), (0, 0), 6)[..., None]
 torso[..., :3] = torso[..., :3] * (1 - elbow_zone) + photo * elbow_zone
+# The clean plate (Dec 21): Ernest had Nano Banana paint the original café photo with my
+# right arm removed. Lined up on my face and shirt, with its tones matched to this photo,
+# it gives the real shirt and lap under the whole right arm. Not its sleeve, though,
+# which hangs empty: the sleeve area keeps what's above.
+plate_src = cv2.imread(os.path.join(HERE, "source", "clean-plate.jpg"), cv2.IMREAD_GRAYSCALE)
+if plate_src is not None:
+    gray = photo.mean(2)
+    k1, d1 = (sift := cv2.SIFT_create(6000)).detectAndCompute(gray.clip(0, 255).astype(np.uint8), ((torso[..., 3] > 200) & (yy < 560)).astype(np.uint8) * 255)
+    k2, d2 = sift.detectAndCompute(plate_src, None)
+    good = [m for m, n2 in cv2.BFMatcher().knnMatch(d1, d2, k=2) if m.distance < 0.7 * n2.distance]
+    M, _ = cv2.estimateAffinePartial2D(np.float32([k2[m.trainIdx].pt for m in good]), np.float32([k1[m.queryIdx].pt for m in good]), method=cv2.RANSAC, ransacReprojThreshold=3)
+    plate = cv2.warpAffine(plate_src, M, (W, H), flags=cv2.INTER_CUBIC).astype(np.float32)
+    # Match its tones to this photo on the shirt they share
+    shared = (torso[..., 3] > 200) & (yy > 430) & (yy < 640) & (xx > 220) & (xx < 480)
+    slope, offset = np.polyfit(plate[shared], gray[shared], 1)
+    plate = plate * slope + offset
+    sleeve = (upper > 0.05) & (yy < 700)
+    under_arm = ((hole > 0) | (cv2.dilate(forearm, np.ones((31, 9), np.uint8)) * (xx < 490) > 0)) & ~sleeve
+    w = np.clip(cv2.GaussianBlur(under_arm.astype(np.float32), (0, 0), 12) * 1.4, 0, 1)[..., None]  # wide, so the sleeve area fades in
+    torso[..., :3] = torso[..., :3] * (1 - w) + plate[..., None] * w
 # Drop stray specks from the cut-out
 n, lab, stats, _ = cv2.connectedComponentsWithStats((torso[..., 3] > 128).astype(np.uint8))
 keep = np.isin(lab, [i for i in range(1, n) if stats[i, cv2.CC_STAT_AREA] > 2000])
