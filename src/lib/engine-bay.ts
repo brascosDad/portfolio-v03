@@ -73,7 +73,7 @@ function socketShape(teeth: number, radius: number, rim: number) {
   return shape;
 }
 
-function gearShape(teeth: number, radius: number, bore: number) {
+function gearShape(teeth: number, radius: number, bore: number, lighten = true) {
   const s = new THREE.Shape();
   const pitch = (Math.PI * 2) / teeth;
   const [inner, outer] = [radius * 0.87, radius * 1.08];
@@ -86,7 +86,8 @@ function gearShape(teeth: number, radius: number, bore: number) {
   }
   s.closePath();
   s.holes.push(circle(0, 0, bore));
-  for (let i = 0; i < 5; i++) {
+  // Lightening holes only where they clear the bore: overlapping holes tear the model
+  for (let i = 0; lighten && i < 5; i++) {
     const a = (i / 5) * Math.PI * 2;
     s.holes.push(circle(Math.cos(a) * radius * 0.54, Math.sin(a) * radius * 0.54, radius * 0.15));
   }
@@ -408,7 +409,22 @@ export function createBay(canvas: HTMLCanvasElement, l: BayLayout, onPick: (p: B
   // the shoulder gear, where the belt from the elbow motor comes in.
   const elbowDrive = new THREE.Group();
   motor.add(elbowDrive);
-  add(elbowDrive, new THREE.ExtrudeGeometry(gearShape(12, 36 * unit, 23 * unit), { depth: 12, bevelEnabled: true, bevelSize: 1.5, bevelThickness: 1.5, bevelSegments: 2 }), steel, 0, 0, -DEPTH + 193);
+  // A solid gear: its only bore is the ink's passage
+  const INK_R = 10 * unit;
+  add(elbowDrive, new THREE.ExtrudeGeometry(gearShape(12, 36 * unit, INK_R + 3 * unit, false), { depth: 12, bevelEnabled: true, bevelSize: 1.5, bevelThickness: 1.5, bevelSegments: 2 }), steel, 0, 0, -DEPTH + 193);
+  // The ink tube stands a little proud of the gear: a short collar with a lip, and the
+  // channel down its middle that the ink rises in.
+  const inkCollar = new THREE.Shape();
+  inkCollar.absarc(0, 0, INK_R + 3.5 * unit, 0, Math.PI * 2, false);
+  inkCollar.holes.push(circle(0, 0, INK_R));
+  add(elbowDrive, new THREE.ExtrudeGeometry(inkCollar, { depth: 7, bevelEnabled: true, bevelSize: 0.8, bevelThickness: 0.8, bevelSegments: 2, curveSegments: 40 }), steel, 0, 0, -DEPTH + 206);
+  const lip = new THREE.Shape();
+  lip.absarc(0, 0, INK_R + 4.5 * unit, 0, Math.PI * 2, false);
+  lip.holes.push(circle(0, 0, INK_R));
+  add(elbowDrive, new THREE.ExtrudeGeometry(lip, { depth: 1.5, bevelEnabled: false, curveSegments: 40 }), steel, 0, 0, -DEPTH + 213);
+  // The channel's wall, dark inside, so it reads as a hole going down
+  const inkBore = add(elbowDrive, new THREE.CylinderGeometry(INK_R, INK_R, 24, 32, 1, true), new THREE.MeshStandardMaterial({ color: 0x1a1c1f, side: THREE.BackSide, roughness: 0.6 }), 0, 0, -DEPTH + 202);
+  inkBore.rotation.x = Math.PI / 2;
   const PULLEY = 40 * unit;
   const pulley = (parent: THREE.Object3D, z: number) => {
     const g = new THREE.Group();
@@ -427,7 +443,8 @@ export function createBay(canvas: HTMLCanvasElement, l: BayLayout, onPick: (p: B
   pulley(elbowDrive, -DEPTH + 152);
   // The ink rides up the very middle, inside the elbow's shaft: it shows as a small,
   // glossy core in the centre of the elbow's gear, the colour of whatever ink is loaded.
-  const inkCore = disc(12 * unit, 18, -DEPTH + 200, new THREE.MeshPhysicalMaterial({ color: 0x222222, roughness: 0.15, clearcoat: 1 }), elbowDrive);
+  // The ink itself, inside the channel, its surface a little below the lip
+  const inkCore = disc(INK_R * 0.98, 18, -DEPTH + 203.5, new THREE.MeshPhysicalMaterial({ color: 0x222222, roughness: 0.15, clearcoat: 1 }), elbowDrive);
   clickable(gearBody, { kind: "gear", id: "" });
   anchor("motor", 0, -M * 1.5, -DEPTH + 60, motor);
   // Reservoirs, pump and the tube that fills my cup
