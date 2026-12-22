@@ -9,7 +9,11 @@ const chrome = { launchOptions: { args: gl, ...(process.env.CHROME_PATH ? { exec
 
 export default defineConfig({
   testDir: "tests",
-  timeout: 45_000,
+  // GitHub's machines draw the 3D engine bay in software. Two pages doing that at once starve
+  // each other until ordinary clicks time out, so there it's one at a time, with more patience.
+  timeout: process.env.CI ? 120_000 : 45_000,
+  expect: { timeout: process.env.CI ? 20_000 : 5_000 },
+  workers: process.env.CI ? 1 : undefined,
   fullyParallel: true,
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? [["github"], ["html", { open: "never" }]] : [["list"]],

@@ -14,7 +14,7 @@ test.describe("home page", () => {
         lis.map((li) => [li.querySelector("[data-number]")?.textContent?.trim(), li.querySelector(".sr-only")?.textContent?.trim()]),
       );
       for (const [shown, real] of pairs) expect(shown).toBe(real);
-    }).toPass({ timeout: 8000 });
+    }).toPass({ timeout: 20_000 });
   });
 
   test("the hood opens and shuts", async ({ page }) => {
@@ -79,8 +79,8 @@ test.describe("home page", () => {
     await page.goto("/?intro=on");
     const gl = await page.evaluate(() => !!(document.createElement("canvas").getContext("webgl2") || document.createElement("canvas").getContext("webgl")));
     test.skip(!gl, "no 3D graphics on this machine; the hood can't build its engine bay");
-    await expect.poll(() => page.evaluate(() => "hoodOpened" in window), { timeout: 20_000 }).toBe(true);
-    await expect(page.getByRole("button", { name: "Open the hood", exact: true })).toBeVisible({ timeout: 15_000 });
+    await expect.poll(() => page.evaluate(() => "hoodOpened" in window), { timeout: 45_000 }).toBe(true);
+    await expect(page.getByRole("button", { name: "Open the hood", exact: true })).toBeVisible({ timeout: 30_000 });
 
     // Only the first landing: coming back from a case study leaves it shut
     await page.goto("/work/yonas-media");
