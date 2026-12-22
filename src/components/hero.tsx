@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { BriefcaseBusiness, MapPin } from "lucide-react";
 import { hero } from "@/data/hero";
 import { clamp, mix } from "@/lib/motion";
 import { TOKENS_CHANGED } from "@/lib/tokens";
@@ -9,6 +10,7 @@ import { Hood } from "./hood";
 import { Window } from "./window";
 import { WordToys } from "./word-toys";
 const HEADER = 72;
+const STATUS = [[MapPin, hero.status.place], [BriefcaseBusiness, hero.status.roles]] as const;
 const SMALL = 340; // the least design shrinks to on its own; never shorter than its words
 const ROOM = 56; // space kept above and below the words once it has shrunk
 
@@ -143,7 +145,15 @@ export function Hero() {
             {hero.lines.map((line) => (
               <p key={line} className="mt-10 max-w-[24em] text-balance text-body text-text-primary md:mt-20">{line}</p>
             ))}
-            <p className="mt-10 max-w-[30em] text-balance text-small text-text-muted md:mt-20">{hero.proof}</p>
+            <ul className="mt-15 space-y-5 text-small text-text-muted md:mt-20">
+              {STATUS.map(([Icon, line]) => (
+                // The icon is as tall as one line of text, so it stays level with the first if the words wrap
+                <li key={line} className="flex gap-10">
+                  <Icon aria-hidden strokeWidth={1.75} className="h-[1lh] w-[1.15em] shrink-0" />
+                  <span className="text-balance">{line}</span>
+                </li>
+              ))}
+            </ul>
             <div className="hero-loves mt-20 md:mt-30">
               <h2 className="text-body font-bold text-text-primary">{hero.loves}</h2>
               <ul className="mt-5 text-body text-text-primary">
