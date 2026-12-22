@@ -63,6 +63,7 @@ const HIT = EASE_DOWN + DROP;
 const SETTLED = HIT + 0.3;
 // The first-visit intro. Seconds, except the flutter's [milliseconds, latch angle] steps.
 const INTRO = {
+  seen: "hood-intro-seen", // set the first time you land, so coming back from a case study doesn't replay it
   after: 0.9 * 1000, // once the hero has opened up
   white: { ...WHITE, after: 0.1, speed: 5 }, // it swings up quickly...
   gray: { ...GRAY, after: 0.45, speed: 5 },
@@ -200,7 +201,7 @@ export function Hood() {
     return () => watch.disconnect();
   }, []);
 
-  // Every time the page loads, the hood is open when you arrive: it swings up to show the
+  // The first time you land on the home page in a visit, the hood is open when you arrive: it swings up to show the
   // machinery for a moment, drops shut with its thud, and the latch flutters. Easy to
   // scroll past a handle; hard to miss the page closing itself. Only at the top of the
   // page, only where the hood can be opened, and never if you've asked for less motion. If you
@@ -222,6 +223,11 @@ export function Hood() {
       timers.push(window.setTimeout(() => { flap.style.removeProperty("--pull"); flap.style.animation = ""; }, INTRO.flutter.at(-1)![0] + 260));
     };
     timers.push(window.setTimeout(() => {
+      // Storage can be blocked; then it just plays
+      try {
+        if (sessionStorage.getItem(INTRO.seen)) return;
+        sessionStorage.setItem(INTRO.seen, "1");
+      } catch {}
       if (scrollY > 40 || engine.open) return;
       // Built first, so it opens onto the machinery, not an empty bay
       void prepare()?.then(() => {

@@ -140,7 +140,9 @@ export function Hero() {
           <Desk ref={desk} figure={cafe} />
           <div className="hero-greeting">
             <h1 className="max-w-[12em] text-balance text-h1 text-text-primary"><WordToys text={hero.greeting} /></h1>
-            <p className="mt-10 max-w-[24em] text-balance text-body text-text-primary md:mt-20">{hero.line}</p>
+            {hero.lines.map((line) => (
+              <p key={line} className="mt-10 max-w-[24em] text-balance text-body text-text-primary md:mt-20">{line}</p>
+            ))}
             <p className="mt-10 max-w-[30em] text-balance text-small text-text-muted md:mt-20">{hero.proof}</p>
             <div className="hero-loves mt-20 md:mt-30">
               <h2 className="text-body font-bold text-text-primary">{hero.loves}</h2>

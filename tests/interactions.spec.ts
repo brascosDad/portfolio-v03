@@ -69,7 +69,7 @@ test.describe("home page", () => {
     expect([...heights]).toHaveLength(1);
   });
 
-  test("on load the hood opens by itself, then shuts", async ({ page }) => {
+  test("on the first landing the hood opens by itself, then shuts, and stays shut when you come back", async ({ page }) => {
     // Noted the moment it happens, since it can open and shut before the page settles
     await page.addInitScript(() => {
       new MutationObserver(() => {
@@ -81,6 +81,12 @@ test.describe("home page", () => {
     test.skip(!gl, "no 3D graphics on this machine; the hood can't build its engine bay");
     await expect.poll(() => page.evaluate(() => "hoodOpened" in window), { timeout: 20_000 }).toBe(true);
     await expect(page.getByRole("button", { name: "Open the hood", exact: true })).toBeVisible({ timeout: 15_000 });
+
+    // Only the first landing: coming back from a case study leaves it shut
+    await page.goto("/work/yonas-media");
+    await page.goto("/?intro=on");
+    await page.waitForTimeout(8000);
+    expect(await page.evaluate(() => "hoodOpened" in window)).toBe(false);
   });
 
   test("the Leftover tasks demo keeps one layout (no flicker)", async ({ page }) => {
