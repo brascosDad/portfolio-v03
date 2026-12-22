@@ -724,7 +724,6 @@ body {
 
 /* Reading measure: body copy wraps at about 65 characters */
 .case-study p.text-body { max-width: 65ch; }
-.about-cafe { filter: drop-shadow(1px 4px 5px rgb(0 0 0 / 0.25)); } /* lifted off the paper, like the hero */
 
 /* Interactive: on anything you can click or tap. Steps aside after the first touch.
    --interactive-cue picks the style: pill, ink, pulse (the old ring) or none. */
@@ -816,39 +815,19 @@ body {
 }
 .sprint-board .sticky-plain { box-shadow: none; }
 
-/* About page options: two photos and four short pieces of copy, on one screen */
-.about-screen { min-height: max(640px, calc(100svh - 120px)); }
-.about-sky { background: linear-gradient(rgb(0 0 0 / 0.6), rgb(0 0 0 / 0.45) 50%, transparent); }
-.about-shade { background: linear-gradient(transparent, rgb(0 0 0 / 0.72) 55%, rgb(0 0 0 / 0.86)); }
-/* A magazine cover's title: part of the picture, not a type style for the page */
-.about-cover-title { font-size: clamp(3rem, 7vw, 6.5rem); line-height: 0.95; letter-spacing: -0.04em; font-weight: 700; }
-/* The two photos dissolve into each other over black: top to bottom on a phone, side by side from tablet up */
-.about-blend { background: black; min-height: 1220px; }
-.about-blend-row, .about-blend-stage { position: absolute; inset-inline: 0; }
-.about-blend-row { top: 0; height: 400px; mask-image: linear-gradient(black 60%, transparent); }
-.about-blend-stage { top: 300px; height: 420px; mask-image: linear-gradient(transparent, black 22%, black 75%, transparent); }
-@media (width >= 48rem) {
-  .about-blend { min-height: max(640px, calc(100svh - 120px)); }
-  .about-blend-row, .about-blend-stage { top: 0; height: 100%; }
-  .about-blend-row { inset-inline: 0 52%; mask-image: linear-gradient(90deg, black 68%, transparent 94%); }
-  .about-blend-stage { inset-inline: 36% 0; mask-image: linear-gradient(90deg, transparent, black 10%); }
-}
-.about-notes { display: grid; gap: 10px; }
-.about-notes > .cutout { min-height: 360px; }
-.about-notes .raised { margin-inline: 10px; }
-.about-notes-title { order: -1; margin-block: 10px; }
-.about-notes-c, .about-notes-a { margin-top: -60px; }
-.about-notes-c { order: 1; } .about-notes-d { order: 5; }
-.about-notes-stage { order: 2; } .about-notes-a { order: 3; } .about-notes-b { order: 4; }
-@media (width >= 64rem) {
-  .about-notes { grid-template: repeat(12, minmax(0, 1fr)) / repeat(24, minmax(0, 1fr)); gap: 0; height: max(720px, calc(100svh - 120px)); }
-  .about-notes > .cutout { min-height: 0; }
-  .about-notes .raised { margin: 0; align-self: start; }
-  .about-notes-row { grid-area: 1 / 1 / 11 / 14; }
-  .about-notes-stage { grid-area: 4 / 13 / 13 / 25; }
-  .about-notes-title { grid-area: 1 / 15 / 4 / 25; align-self: center; margin: 0; }
-  .about-notes-c { grid-area: 8 / 2 / 13 / 8; }
-  .about-notes-a { grid-area: 9 / 9 / 13 / 16; }
-  .about-notes-b { grid-area: 6 / 19 / 9 / 25; margin-inline-end: 20px !important; }
-  .about-notes-d { grid-area: 9 / 18 / 13 / 24; }
-}
+/* About page: two photos set like magazine covers. The title is sized and placed as a share
+   of the photo's width (cqi), so the letters meet the cutouts at the same spot on every
+   screen. It's part of the picture, not a sixth type style. */
+.about-cover { display: flex; flex-direction: column; justify-content: flex-end; background: black; }
+.about-picture { position: absolute; inset: 0 0 auto; aspect-ratio: 0.85; container-type: inline-size; }
+.about-picture::after { content: ""; position: absolute; inset: 30% 0 -1px; background: linear-gradient(transparent, rgb(0 0 0 / 0.75) 55%, black); }
+.about-sky { background: linear-gradient(rgb(0 0 0 / 0.5), rgb(0 0 0 / 0.35) 60%, transparent); }
+.about-title { position: absolute; margin: 0; font-size: 16cqi; line-height: 0.95; letter-spacing: -0.04em; font-weight: 700; white-space: nowrap; }
+.about-title-stage { z-index: 1; left: 5cqi; top: 51cqi; }
+/* Everything in here is cut away wherever I am in the stage photo */
+.about-behind { position: absolute; inset: 0; z-index: 1; mask: url("/about/stage-front.webp") 0 0 / 100% 100%, linear-gradient(black 0 0); mask-composite: exclude; }
+.about-stem { display: inline-block; clip-path: inset(0 24% 0 0); } /* the l's little tail is behind my leg too */
+.about-title-river { inset-inline: 0; top: 11cqi; font-size: 14.4cqi; text-align: center; }
+.about-words { position: relative; z-index: 10; display: grid; gap: 20px; margin-top: 88%; padding: 0 20px 20px; }
+@media (width >= 40rem) { .about-words { grid-template-columns: 1fr 1fr; gap: 30px; padding: 0 30px 30px; } }
+@media (width >= 64rem) { .about-covers { min-height: calc(100svh - 120px); } }
