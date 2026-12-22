@@ -8,12 +8,25 @@ import { setToken, TokenSlider, type TokenControl } from "./token-slider";
 // browser, and copies them as CSS to paste into globals.css.
 // The number goes up when saved tweaks become the defaults, so old ones
 // don't cover new work.
-const KEY = "tweaks-5";
+const KEY = "tweaks-6";
 
 // Only what's being decided right now. Everything else is settled in globals.css.
-const GROUPS: { title: string; controls: TokenControl[] }[] = [];
-
-
+const GROUPS: { title: string; controls: TokenControl[] }[] = [
+  {
+    title: "Plays well with others",
+    controls: [
+      { token: "--about-title-top", label: "Title height", min: 40, max: 66, step: 0.5, unit: "cqi" },
+      { token: "--about-slide", label: "Slide photo", min: -17, max: 0, step: 0.2, unit: "cqi" },
+    ],
+  },
+  {
+    title: "Fade to dark",
+    controls: [
+      { token: "--about-fade-start", label: "Starts at", min: 20, max: 78, step: 1, unit: "%" },
+      { token: "--about-fade-dark", label: "Darkness", min: 0.3, max: 1, step: 0.05 },
+    ],
+  },
+];
 
 const TOKENS = [...GROUPS.flatMap((g) => g.controls.map((c) => c.token)), ...CHOICES.map((c) => c.token)];
 

@@ -1,6 +1,12 @@
 export const about = {
-  music: { title: ["Plays well", "with others"] },
-  river: { title: "Now streaming" },
+  music: {
+    title: ["Plays well", "with others"],
+    photo: { src: "/about/stage.webp", front: "/about/stage-front.webp", alt: "Ernest singing and playing electric guitar with his band" },
+  },
+  river: {
+    title: ["Now streaming"],
+    photo: { src: "/about/rowing.webp", front: "/about/rowing-front.webp", alt: "Ernest rowing a boat on a mountain lake" },
+  },
   blocks: {
     got: {
       heading: "How I got here",

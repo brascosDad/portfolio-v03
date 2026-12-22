@@ -149,7 +149,7 @@ test.describe("Home Depot case study", () => {
 test("every Tweak option renders without errors", async ({ page }, info) => {
   test.skip(info.project.name === "phone", "once is enough");
   test.setTimeout(180_000);
-  for (const path of ["/", "/work/homedepot", "/work/yonas-media", "/work/atqt"]) {
+  for (const path of ["/", "/about", "/work/homedepot", "/work/yonas-media", "/work/atqt"]) {
     const errors = watchErrors(page);
     await page.goto(path, { waitUntil: "networkidle" });
     for (const { token, options } of CHOICES) {
