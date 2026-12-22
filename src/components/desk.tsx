@@ -165,7 +165,6 @@ export function Desk({ ref, figure }: DeskProps) {
   const vessel = useRef<HTMLDivElement>(null);
   const puff = useRef<ReturnType<typeof steamer>>(null);
   const sheet = useRef<HTMLDivElement>(null);
-  const scribble = useRef<SVGPathElement>(null);
   const penDown = useRef<HTMLImageElement>(null);
   const hand = useRef("pen"); // what my right hand is holding: "pen", "empty" or "cup"
   const s = useRef({
@@ -616,70 +615,6 @@ export function Desk({ ref, figure }: DeskProps) {
       .catch(() => {});
   }, []);
 
-  // Draw anywhere on the gray and it becomes a paper too. Mouse and pen only: on a
-  // touch screen, dragging is scrolling.
-  useEffect(() => {
-    const paper = air.current?.parentElement;
-    const path = scribble.current;
-    if (!paper || !path) return;
-    let lines: Point[][] = [];
-    let drawing = false;
-    let done: ReturnType<typeof setTimeout>;
-    const here = (e: PointerEvent): Point => {
-      const b = paper.getBoundingClientRect();
-      return [e.clientX - b.left, e.clientY - b.top];
-    };
-    const keep = () => {
-      const all = lines.flat();
-      const xs = all.map(([x]) => x);
-      const ys = all.map(([, y]) => y);
-      const size = Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys), 1);
-      if (all.length > 5 && size > 12) {
-        const x = (Math.max(...xs) + Math.min(...xs)) / 2;
-        const y = (Math.max(...ys) + Math.min(...ys)) / 2;
-        const scaled = lines.map((l) => l.map(([a, b]): Point => [50 + ((a - x) / size) * 100, 50 + ((b - y) / size) * 100]));
-        const art: Art = { lines: scaled, length: 0, seconds: 0 };
-        const p = add(artwork(art), { x, y, wait: 0.7 });
-        ink(p.el, art, 1);
-        p.size = Math.max(0.4, size / (PAPER * s.current.h));
-        place(p);
-        if (s.current.still) settle(1);
-      }
-      lines = [];
-      path.setAttribute("d", "");
-    };
-    const down = (e: PointerEvent) => {
-      if (!s.current.on || e.pointerType === "touch" || e.button || (e.target as Element).closest("button, .paper, .typefaces, .blocks")) return;
-      e.preventDefault();
-      clearTimeout(done);
-      drawing = true;
-      paper.setPointerCapture(e.pointerId);
-      lines.push([here(e)]);
-    };
-    const move = (e: PointerEvent) => {
-      if (!drawing) return;
-      lines[lines.length - 1].push(here(e));
-      path.setAttribute("d", toPath(lines));
-    };
-    const up = () => {
-      if (!drawing) return;
-      drawing = false;
-      done = setTimeout(keep, 900); // time to start another line
-    };
-    paper.addEventListener("pointerdown", down);
-    paper.addEventListener("pointermove", move);
-    paper.addEventListener("pointerup", up);
-    paper.addEventListener("pointercancel", up);
-    return () => {
-      clearTimeout(done);
-      paper.removeEventListener("pointerdown", down);
-      paper.removeEventListener("pointermove", move);
-      paper.removeEventListener("pointerup", up);
-      paper.removeEventListener("pointercancel", up);
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
   const drink = () => {
     const g = s.current;
     const now = performance.now() / 1000;
@@ -755,7 +690,7 @@ export function Desk({ ref, figure }: DeskProps) {
             <feColorMatrix in="grain" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -5 3.4" result="holes" />
             <feComposite in="SourceGraphic" in2="holes" operator="in" />
           </filter>
-          <path ref={scribble} className="desk-scribble" />
+          
         </svg>
       </div>
     </>

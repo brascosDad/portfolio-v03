@@ -359,7 +359,7 @@ body {
 .desk-toy:focus-visible { outline: 2px solid var(--color-accent); }
 :root[style*="--desk-toys: 0"] :is(.desk-toy, .desk-steam) { display: none; }
 
-.hero-design { cursor: crosshair; user-select: none; }
+.hero-design { user-select: none; }
 
 .ply { position: absolute; inset: 0; pointer-events: none; }
 .ply, .ply-torso {
@@ -381,8 +381,7 @@ body {
 [data-pen="ballpoint"] { --ink: var(--ink-ballpoint); --nib: 1.1; --flow: 0.85; }
 [data-pen="pencil"] { --ink: var(--ink-pencil); --nib: 2; --feel: url("#graphite"); }
 [data-pen="highlighter"] { --ink: var(--ink-highlighter); --nib: 8; }
-.ink-line, .desk-scribble { fill: none; stroke: var(--ink, var(--color-accent)); stroke-width: var(--nib, 4.5); opacity: var(--flow, 1); filter: var(--feel, none); stroke-linecap: round; stroke-linejoin: round; }
-.desk-scribble { stroke-width: calc(var(--nib, 4.5) * 1.6px); }
+.ink-line { fill: none; stroke: var(--ink, var(--color-accent)); stroke-width: var(--nib, 4.5); opacity: var(--flow, 1); filter: var(--feel, none); stroke-linecap: round; stroke-linejoin: round; }
 .ink-fill { fill: var(--ink, var(--color-accent)); opacity: var(--flow, 1); }
 [data-drink="espresso"], .hero-design { --drink: var(--drink-espresso); }
 [data-drink="matcha"] { --drink: var(--drink-matcha); }

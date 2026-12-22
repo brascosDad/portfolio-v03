@@ -362,7 +362,10 @@ export function createBay(canvas: HTMLCanvasElement, l: BayLayout, onPick: (p: B
 
   // Motor and gearhead, right under my shoulder. The lid carries a toothed socket over the
   // shoulder; when the hood shuts the motor's gear slides up into it and swings my arm.
-  const M = 118 * unit;
+  // The drive train is sized so the lid's gears sit well inside the hood's frame, clear
+  // of its rim and the struts
+  const G = 0.66;
+  const M = 118 * unit * G;
   const motorX = erx;
   const motorY = ery;
   const [mx, my] = at(motorX, motorY);
@@ -399,19 +402,19 @@ export function createBay(canvas: HTMLCanvasElement, l: BayLayout, onPick: (p: B
     return d;
   };
   disc(M * 0.62, 12, -DEPTH + 138, paint(0x9b9fa5, 0.35, 0.9));
-  disc(15 * unit, 30, -DEPTH + 150, steel); // shaft, hollow: it ends under the gear
+  disc(15 * unit * G, 30, -DEPTH + 150, steel); // shaft, hollow: it ends under the gear
   const gear = new THREE.Group();
   gear.position.z = -DEPTH + 165;
   motor.add(gear);
-  const gearBody = add(gear, new THREE.ExtrudeGeometry(gearShape(18, 82 * unit, 15 * unit), { depth: 26, bevelEnabled: true, bevelSize: 2, bevelThickness: 2, bevelSegments: 2 }), orange);
+  const gearBody = add(gear, new THREE.ExtrudeGeometry(gearShape(18, 82 * unit * G, 15 * unit * G), { depth: 26, bevelEnabled: true, bevelSize: 2, bevelThickness: 2, bevelSegments: 2 }), orange);
   // The elbow's shaft comes up the middle of the shoulder's, with its own small gear on
   // top, and the ink comes up the middle of that, into my arm. Its pulley sits just under
   // the shoulder gear, where the belt from the elbow motor comes in.
   const elbowDrive = new THREE.Group();
   motor.add(elbowDrive);
   // A solid gear: its only bore is the ink's passage
-  const INK_R = 10 * unit;
-  add(elbowDrive, new THREE.ExtrudeGeometry(gearShape(12, 36 * unit, INK_R + 3 * unit, false), { depth: 12, bevelEnabled: true, bevelSize: 1.5, bevelThickness: 1.5, bevelSegments: 2 }), steel, 0, 0, -DEPTH + 193);
+  const INK_R = 8 * unit;
+  add(elbowDrive, new THREE.ExtrudeGeometry(gearShape(12, 36 * unit * G, INK_R + 3 * unit, false), { depth: 12, bevelEnabled: true, bevelSize: 1.5, bevelThickness: 1.5, bevelSegments: 2 }), steel, 0, 0, -DEPTH + 193);
   // The ink tube stands a little proud of the gear: a short collar with a lip, and the
   // channel down its middle that the ink rises in.
   const inkCollar = new THREE.Shape();
@@ -425,7 +428,7 @@ export function createBay(canvas: HTMLCanvasElement, l: BayLayout, onPick: (p: B
   // The channel's wall, dark inside, so it reads as a hole going down
   const inkBore = add(elbowDrive, new THREE.CylinderGeometry(INK_R, INK_R, 24, 32, 1, true), new THREE.MeshStandardMaterial({ color: 0x1a1c1f, side: THREE.BackSide, roughness: 0.6 }), 0, 0, -DEPTH + 202);
   inkBore.rotation.x = Math.PI / 2;
-  const PULLEY = 40 * unit;
+  const PULLEY = 40 * unit * G;
   const pulley = (parent: THREE.Object3D, z: number) => {
     const g = new THREE.Group();
     g.position.z = z;
@@ -484,7 +487,7 @@ export function createBay(canvas: HTMLCanvasElement, l: BayLayout, onPick: (p: B
   collar.castShadow = false;
   // The gooseneck that comes up through the iris, seen from straight above: its rings
   // stacked, the nozzle, and the drink down the middle
-  const pipeTop = -28;
+  const pipeTop = F + 162; // it stops in the bay: nothing comes up through the hood here
   for (let z = F + 136; z < pipeTop; z += 9) {
     const ringOf = add(bay, new THREE.CylinderGeometry(25 * unit, 25 * unit, 6.5, 40, 1), steel, ux, uy, z);
     ringOf.rotation.x = Math.PI / 2;
@@ -567,8 +570,8 @@ export function createBay(canvas: HTMLCanvasElement, l: BayLayout, onPick: (p: B
   const gear2 = new THREE.Group();
   gear2.position.z = F + 116;
   motor2.add(gear2);
-  add(gear2, new THREE.ExtrudeGeometry(gearShape(14, 52 * unit, 11 * unit), { depth: 20, bevelEnabled: true, bevelSize: 2, bevelThickness: 2, bevelSegments: 2 }), orange);
-  disc(18 * unit, 34, 12, steel, gear2);
+  add(gear2, new THREE.ExtrudeGeometry(gearShape(14, 52 * unit * G, 11 * unit * G), { depth: 20, bevelEnabled: true, bevelSize: 2, bevelThickness: 2, bevelSegments: 2 }), orange);
+  disc(18 * unit * G, 34, 12, steel, gear2);
 
   // The elbow motor, beside the shoulder's on its own rail. A toothed belt runs from its
   // pulley to the one on the shoulder shaft.
@@ -953,13 +956,12 @@ export function createBay(canvas: HTMLCanvasElement, l: BayLayout, onPick: (p: B
 
   const lid = sheet(py(box.top));
   lid.position.x = cx;
-  const gearHole = { x: at(erx, ery)[0], y: at(erx, ery)[1] - bh / 2, r: 106 * unit };
-  const tubeHole = { x: ux, y: uy - bh / 2, r: 60 * unit };
+  const gearHole = { x: at(erx, ery)[0], y: at(erx, ery)[1] - bh / 2, r: 106 * unit * G };
   // One clearance hole for each thing that reaches up through the hood: the gear on my
-  // drawing arm, the pipe that fills the cup, and the lever on my other arm
+  // drawing arm, the cup's lift, and the gear on my other arm
   const servoHole = { x: at(cupX, cupY)[0], y: at(cupX, cupY)[1] - bh / 2, r: 40 * unit };
-  const arm2Hole = { x: at(elx, ely)[0], y: at(elx, ely)[1] - bh / 2, r: 72 * unit };
-  const holes = [gearHole, tubeHole, servoHole, arm2Hole];
+  const arm2Hole = { x: at(elx, ely)[0], y: at(elx, ely)[1] - bh / 2, r: 72 * unit * G };
+  const holes = [gearHole, servoHole, arm2Hole];
   const skin = roundedRect(new THREE.Shape(), -bw / 2, -bh, bw, bh, box.radius);
   holes.forEach(({ x, y, r }) => skin.holes.push(circle(x, y, r)));
   // Clean white underneath, so it looks like the table itself opened
@@ -979,37 +981,58 @@ export function createBay(canvas: HTMLCanvasElement, l: BayLayout, onPick: (p: B
   holes.forEach(({ x, y, r }) => add(lid, new THREE.TorusGeometry(r + 4, 6, 16, 60), paint(0xd9d9d9, 0.6), x, y, -12));
   const cupLever = add(lid, new RoundedBoxGeometry(14 * unit, servoHole.r * 1.5, 8, 2, 4), orange, servoHole.x, servoHole.y, -20);
   cupLever.castShadow = false;
-  // The iris the pipe comes up through
-  for (let k = 0; k < 8; k++) {
-    const blade = new THREE.Shape();
-    const R = tubeHole.r;
-    blade.moveTo(R * 0.34, -R * 0.14);
-    blade.lineTo(R, -R * 0.5);
-    blade.absarc(0, 0, R * 1.12, -0.46, 0.5, false);
-    blade.closePath();
-    const b = add(lid, new THREE.ExtrudeGeometry(blade, { depth: 2, bevelEnabled: false }), paint(0x6b6f75, 0.35, 0.8), tubeHole.x, tubeHole.y, -22 - k * 1.2);
-    b.rotation.z = (k / 8) * Math.PI * 2;
-  }
   // The gear on my arm, waiting in its hole for the motor's
-  const armGear = add(lid, new THREE.ExtrudeGeometry(socketShape(18, 82 * unit, 12 * unit), { depth: 22, bevelEnabled: true, bevelSize: 2, bevelThickness: 2, curveSegments: 24 }), orange, gearHole.x, gearHole.y, -36);
+  const armGear = add(lid, new THREE.ExtrudeGeometry(socketShape(18, 82 * unit * G, 12 * unit * G), { depth: 22, bevelEnabled: true, bevelSize: 2, bevelThickness: 2, curveSegments: 24 }), orange, gearHole.x, gearHole.y, -36);
   add(lid, new THREE.BoxGeometry(gearHole.r * 2.1, 12, 8), steel, gearHole.x, gearHole.y, -12);
   // and in its middle, the elbow shaft's socket, which turns the belt up my arm
-  const elbowSocket = add(lid, new THREE.ExtrudeGeometry(socketShape(12, 36 * unit, 6 * unit), { depth: 14, bevelEnabled: true, bevelSize: 1.5, bevelThickness: 1.5, curveSegments: 24 }), steel, gearHole.x, gearHole.y, -30);
+  const elbowSocket = add(lid, new THREE.ExtrudeGeometry(socketShape(12, 36 * unit * G, 6 * unit * G), { depth: 14, bevelEnabled: true, bevelSize: 1.5, bevelThickness: 1.5, curveSegments: 24 }), steel, gearHole.x, gearHole.y, -30);
   // And the one on my other arm
-  const arm2Gear = add(lid, new THREE.ExtrudeGeometry(socketShape(14, 52 * unit, 10 * unit), { depth: 18, bevelEnabled: true, bevelSize: 2, bevelThickness: 2, curveSegments: 24 }), orange, arm2Hole.x, arm2Hole.y, -32);
+  const arm2Gear = add(lid, new THREE.ExtrudeGeometry(socketShape(14, 52 * unit * G, 10 * unit * G), { depth: 18, bevelEnabled: true, bevelSize: 2, bevelThickness: 2, curveSegments: 24 }), orange, arm2Hole.x, arm2Hole.y, -32);
   add(lid, new THREE.BoxGeometry(arm2Hole.r * 2.1, 10, 8), steel, arm2Hole.x, arm2Hole.y, -12);
   const latch = add(lid, new THREE.TorusGeometry(26, 6, 12, 30), steel, 0, -bh + 60, -60);
   latch.rotation.y = Math.PI / 2;
   clickable(lid.children[0], { kind: "lid", id: "" });
   clickable(lid.children[1], { kind: "lid", id: "" });
 
-  // Gas struts
+  // Gas struts. Each end turns on a pin through a clevis: one bracket riveted to the
+  // bay's side wall, one on the hood's frame. The strut ends at its pin, short of the hood.
+  const STRUT = { x: bw / 2 - 34, foot: -bh * 0.36, footZ: -60, head: -bh * 0.3, headZ: -58 };
+  const pinAlongX = (parent: THREE.Object3D, x: number, y: number, z: number, r: number, len: number, material: THREE.Material) => {
+    const m = add(parent, new THREE.CylinderGeometry(r, r, len, 20), material, x, y, z);
+    m.rotation.z = Math.PI / 2;
+    return m;
+  };
+  const rivet = (parent: THREE.Object3D, x: number, y: number, z: number, r = 6) => {
+    const d = add(parent, new THREE.SphereGeometry(r, 18, 10), steel, x, y, z);
+    d.scale.x = 0.45;
+    return d;
+  };
+  // Two cheeks either side of the strut's eye, a base joining them, and the pin through
+  // all three with a rivet head on each end
+  const clevis = (parent: THREE.Object3D, x: number, y: number, z: number, back: number) => {
+    add(parent, new RoundedBoxGeometry(26, 24, 4, 2, 1), steel, x, y, z + back * 14);
+    [-1, 1].forEach((k) => add(parent, new RoundedBoxGeometry(4, 20, 22, 2, 1.5), steel, x + k * 9, y, z + back * 4));
+    pinAlongX(parent, x, y, z, 3, 26, steel);
+    [-1, 1].forEach((k) => rivet(parent, x + k * 13, y, z));
+  };
+  const feet = new THREE.Group();
+  page.add(feet);
   const struts = [-1, 1].map((side) => {
+    const x = cx + side * STRUT.x;
+    // At the foot, an angle bracket riveted to the side wall
+    const footY = py(box.top) + STRUT.foot;
+    clevis(feet, x, footY, STRUT.footZ, -1);
+    add(feet, new RoundedBoxGeometry(34, 22, 5, 2, 1.5), steel, x + side * 20, footY, STRUT.footZ - 12);
+    add(feet, new RoundedBoxGeometry(4, 34, 36, 2, 1.5), steel, cx + side * (bw / 2 - 3), footY, STRUT.footZ - 6);
+    [-1, 1].forEach((k) => rivet(feet, cx + side * (bw / 2 - 5), footY + k * 10, STRUT.footZ - 6, 4));
+    // At the head, a clevis screwed to the frame on the hood's underside
+    clevis(lid, side * STRUT.x, STRUT.head, STRUT.headZ, 1);
     const g = new THREE.Group();
     page.add(g);
     const barrel = add(g, new THREE.CylinderGeometry(11, 11, 1, 24), dark);
-    const piston = add(g, new THREE.CylinderGeometry(6, 6, 1, 20), steel);
-    return { side, barrel, piston };
+    const piston = add(g, new THREE.CylinderGeometry(5, 5, 1, 20), steel);
+    const eyes = [0, 1].map(() => pinAlongX(g, 0, 0, 0, 8, 12, dark));
+    return { side, barrel, piston, eyes };
   });
   const stretch = (m: THREE.Mesh, a: THREE.Vector3, b: THREE.Vector3) => {
     m.position.copy(a).lerp(b, 0.5);
@@ -1116,14 +1139,20 @@ export function createBay(canvas: HTMLCanvasElement, l: BayLayout, onPick: (p: B
       wholeShadow.visible = shut;
       show(0, p.whiteFlipped);
       show(1, p.grayFlipped);
-      struts.forEach(({ side, barrel, piston }) => {
-        const foot = new THREE.Vector3(cx + side * (bw / 2 - 34), py(box.top) - bh * 0.36, -60);
-        const reach = bh * 0.3;
-        const head = new THREE.Vector3(cx + side * (bw / 2 - 34), py(box.top) - reach * Math.cos(rad(p.gray)), reach * Math.sin(rad(p.gray)) - 14);
+      feet.visible = bay.visible;
+      struts.forEach(({ side, barrel, piston, eyes }) => {
+        const x = cx + side * STRUT.x;
+        const foot = new THREE.Vector3(x, py(box.top) + STRUT.foot, STRUT.footZ);
+        // The head's pin rides on the hood, so it turns with it
+        const [c, sn] = [Math.cos(rad(p.gray)), Math.sin(rad(p.gray))];
+        const head = new THREE.Vector3(x, py(box.top) + STRUT.head * c + STRUT.headZ * sn, -STRUT.head * sn + STRUT.headZ * c);
         const halfway = foot.clone().lerp(head, 0.58);
         stretch(barrel, foot, halfway);
-        stretch(piston, foot, head);
+        stretch(piston, halfway.clone().lerp(foot, 0.1), head);
+        eyes[0].position.copy(foot);
+        eyes[1].position.copy(head);
         barrel.visible = piston.visible = p.gray > 12;
+        eyes.forEach((e) => (e.visible = p.gray > 12));
       });
 
       // Back and forth, the way a hand draws: short strokes with a longer one now and then.
