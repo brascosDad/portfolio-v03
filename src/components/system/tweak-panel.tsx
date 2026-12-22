@@ -15,7 +15,7 @@ const GROUPS: { title: string; controls: TokenControl[] }[] = [
   {
     title: "Plays well with others",
     controls: [
-      { token: "--about-title-top", label: "Title height", min: 40, max: 66, step: 0.5, unit: "cqi" },
+      { token: "--about-title-y", label: "Title height", min: 40, max: 88, step: 0.5 },
       { token: "--about-slide", label: "Slide photo", min: -17, max: 0, step: 0.2, unit: "cqi" },
     ],
   },
