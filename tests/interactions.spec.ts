@@ -48,7 +48,7 @@ test.describe("home page", () => {
     await page.goto("/", { waitUntil: "networkidle" });
     const card = page.locator("#work .group").first();
     await card.scrollIntoViewIfNeeded();
-    const phone = info.project.name === "phone";
+    const phone = info.project.name.startsWith("phone");
     await expect(card.locator("[inert]")).toHaveCount(phone ? 3 : 0);
     await expect(card.locator(".interactive-cue")).toHaveCount(phone ? 0 : 1);
     // The Yonas booking tool is only live (and only says so) on desktop
@@ -56,7 +56,7 @@ test.describe("home page", () => {
   });
 
   test("the Yonas card doesn't change height while it plays", async ({ page }, info) => {
-    test.skip(info.project.name === "phone", "desktop layout");
+    test.skip(info.project.name.startsWith("phone"), "desktop layout");
     await page.goto("/", { waitUntil: "networkidle" });
     const venue = page.locator("[aria-label^='Pick a venue']").first();
     await venue.evaluate((e) => e.scrollIntoView({ block: "center" }));
@@ -107,7 +107,7 @@ test.describe("home page", () => {
   });
 
   test("Leftover Tasks opens, checks off, and closes", async ({ page }, info) => {
-    test.skip(info.project.name === "phone", "the monitor is a still picture on phones");
+    test.skip(info.project.name.startsWith("phone"), "the monitor is a still picture on phones");
     await page.goto("/", { waitUntil: "networkidle" });
     const card = page.getByRole("button", { name: "Leftover tasks 3" });
     await card.scrollIntoViewIfNeeded();
@@ -147,7 +147,7 @@ test.describe("Home Depot case study", () => {
 
 // Every Tweak option, on every page it could touch, without breaking anything
 test("every Tweak option renders without errors", async ({ page }, info) => {
-  test.skip(info.project.name === "phone", "once is enough");
+  test.skip(info.project.name.startsWith("phone"), "once is enough");
   test.setTimeout(180_000);
   for (const path of ["/", "/about", "/work/homedepot", "/work/yonas-media", "/work/atqt"]) {
     const errors = watchErrors(page);
