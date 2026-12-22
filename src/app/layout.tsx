@@ -50,10 +50,15 @@ const montserrat = localFont({
   display: "swap",
 });
 
+// The picture in a shared link is src/app/opengraph-image.jpg: the hood open on the engine bay
+const DESCRIPTION = "I’m a designer who builds with AI. Mechanical engineer turned product designer, ten years in.";
+
 export const metadata: Metadata = {
   title: "Ernest Son — Lead Product Designer",
-  description:
-    "Portfolio of Ernest Son, a Lead Product Designer who designs systems that people and AI agents can both follow.",
+  description: DESCRIPTION,
+  metadataBase: new URL("https://ernestleeson.com"),
+  openGraph: { title: "Ernest Son — Lead Product Designer", description: DESCRIPTION, url: "/", siteName: "Ernest Son", type: "website" },
+  twitter: { card: "summary_large_image" },
   icons: {
     icon: "/logo.svg",
   },

@@ -815,3 +815,40 @@ body {
   .sprint-arrow path { stroke-dashoffset: 0; }
 }
 .sprint-board .sticky-plain { box-shadow: none; }
+
+/* About page options: two photos and four short pieces of copy, on one screen */
+.about-screen { min-height: max(640px, calc(100svh - 120px)); }
+.about-sky { background: linear-gradient(rgb(0 0 0 / 0.6), rgb(0 0 0 / 0.45) 50%, transparent); }
+.about-shade { background: linear-gradient(transparent, rgb(0 0 0 / 0.72) 55%, rgb(0 0 0 / 0.86)); }
+/* A magazine cover's title: part of the picture, not a type style for the page */
+.about-cover-title { font-size: clamp(3rem, 7vw, 6.5rem); line-height: 0.95; letter-spacing: -0.04em; font-weight: 700; }
+/* The two photos dissolve into each other over black: top to bottom on a phone, side by side from tablet up */
+.about-blend { background: black; min-height: 1220px; }
+.about-blend-row, .about-blend-stage { position: absolute; inset-inline: 0; }
+.about-blend-row { top: 0; height: 400px; mask-image: linear-gradient(black 60%, transparent); }
+.about-blend-stage { top: 300px; height: 420px; mask-image: linear-gradient(transparent, black 22%, black 75%, transparent); }
+@media (width >= 48rem) {
+  .about-blend { min-height: max(640px, calc(100svh - 120px)); }
+  .about-blend-row, .about-blend-stage { top: 0; height: 100%; }
+  .about-blend-row { inset-inline: 0 52%; mask-image: linear-gradient(90deg, black 68%, transparent 94%); }
+  .about-blend-stage { inset-inline: 36% 0; mask-image: linear-gradient(90deg, transparent, black 10%); }
+}
+.about-notes { display: grid; gap: 10px; }
+.about-notes > .cutout { min-height: 360px; }
+.about-notes .raised { margin-inline: 10px; }
+.about-notes-title { order: -1; margin-block: 10px; }
+.about-notes-c, .about-notes-a { margin-top: -60px; }
+.about-notes-c { order: 1; } .about-notes-d { order: 5; }
+.about-notes-stage { order: 2; } .about-notes-a { order: 3; } .about-notes-b { order: 4; }
+@media (width >= 64rem) {
+  .about-notes { grid-template: repeat(12, minmax(0, 1fr)) / repeat(24, minmax(0, 1fr)); gap: 0; height: max(720px, calc(100svh - 120px)); }
+  .about-notes > .cutout { min-height: 0; }
+  .about-notes .raised { margin: 0; align-self: start; }
+  .about-notes-row { grid-area: 1 / 1 / 11 / 14; }
+  .about-notes-stage { grid-area: 4 / 13 / 13 / 25; }
+  .about-notes-title { grid-area: 1 / 15 / 4 / 25; align-self: center; margin: 0; }
+  .about-notes-c { grid-area: 8 / 2 / 13 / 8; }
+  .about-notes-a { grid-area: 9 / 9 / 13 / 16; }
+  .about-notes-b { grid-area: 6 / 19 / 9 / 25; margin-inline-end: 20px !important; }
+  .about-notes-d { grid-area: 9 / 18 / 13 / 24; }
+}
