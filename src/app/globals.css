@@ -9,6 +9,12 @@
   /* ── Colors: Accent ────────────────────────── */
   --color-accent: #F23505;
   --color-accent-hover: #F23205;
+  /* The accent only reads at AA when text is large (bold, 18.66px and up). Small text uses
+     accent-ink. Bold body text uses accent-bold, which is the ink until the fluid body size
+     is large enough, then the brand orange (see the media query after this block). */
+  --color-accent-ink: #CE2D04;
+  --color-accent-bold: #CE2D04;
+  --color-accent-bold-hover: #B92804;
 
   /* ── Colors: Background ────────────────────── */
   --color-bg-primary: #FFFFFF;
@@ -83,6 +89,11 @@
   --radius-lg: 30px;
   --radius-phone: 44px; /* device frames */
   --radius-phone-screen: 36px;
+}
+
+/* From here up, bold body text is at least 18.66px: large enough for the brand orange */
+@media (width >= 68rem) {
+  :root { --color-accent-bold: var(--color-accent); --color-accent-bold-hover: var(--color-accent-hover); }
 }
 
 /* ── Tokens the Tweak panel can change live ──────────────────────────
@@ -819,7 +830,7 @@ body {
    share of the photo's width (cqi), so the letters meet the cutouts at the same spot on
    every screen. They're part of the picture, not a sixth type style. */
 :root {
-  --about-title-top: 51cqi; /* "Plays well with others" */
+  --about-title-y: 51; /* how far down "Plays well with others" sits, as a % of the photo's width */
   --about-slide: -10.4cqi; /* the stage photo is wider than its cover; this slides it */
   --about-tuck: 1; /* how many of its last letters go behind me: 0, 1, 2, or 3 for the whole title */
   --about-fade-start: 45%; /* where the photo starts to darken */
@@ -828,8 +839,8 @@ body {
 }
 @media (width >= 64rem) {
   :root {
-    --about-title-top: 58cqi;
-    --about-slide: -3.6cqi;
+    --about-title-y: 66;
+    --about-slide: -9cqi;
     --about-tuck: 2;
     --about-fade-start: 58%;
     --about-fade-dark: 0.65;
@@ -846,7 +857,7 @@ body {
 .about-stage .about-layer { inset-inline: var(--about-slide) auto; width: 117.5cqi; }
 .about-sky { background: linear-gradient(rgb(0 0 0 / 0.5), rgb(0 0 0 / 0.35) 60%, transparent); }
 .about-title { position: absolute; margin: 0; font-size: 16cqi; line-height: 0.95; letter-spacing: -0.04em; font-weight: 700; white-space: nowrap; }
-.about-stage .about-title { z-index: 1; left: 5cqi; top: var(--about-title-top); }
+.about-stage .about-title { z-index: 1; left: 5cqi; top: calc(var(--about-title-y) * 1cqi); }
 .about-river .about-title { inset-inline: 0; top: 11cqi; font-size: 14.4cqi; text-align: center; }
 /* Cut away wherever I am in the photo. Each letter is drawn twice, in front and in here;
    --about-tuck decides which one shows. */
@@ -857,11 +868,10 @@ body {
 .about-title > [class^="about-letter"] { opacity: calc(1 - var(--tucked)); }
 .about-behind [class^="about-letter"] { opacity: var(--tucked) !important; }
 @media (width < 64rem) { .about-behind .about-letter-1 { display: inline-block; clip-path: inset(0 24% 0 0); } } /* on its own, the l's tail would poke out past my leg */
-.about-words { position: relative; z-index: 10; grid-row: 2; display: grid; align-content: start; gap: 20px; margin-top: 88%; padding: 0 20px var(--about-words-bottom); }
+.about-words { position: relative; z-index: 10; grid-row: 2; display: grid; align-content: start; gap: 20px; margin-top: max(88%, var(--about-title-y) * 1% + 35%); /* the title is 30% tall; the words keep 5% clear of it, however low it goes */ padding: 0 20px var(--about-words-bottom); }
 @media (width >= 40rem) { .about-words { grid-template-columns: 1fr 1fr; gap: 30px; padding-inline: 30px; } }
 @media (width >= 48rem) { .about-covers { gap: 20px; } }
 @media (width >= 64rem) {
-  .about-covers { grid-template: 1fr auto / 1fr 1fr; gap: 0 20px; min-height: calc(100svh - 120px); }
+  .about-covers { grid-template: 1fr auto / 1fr 1fr; gap: 0 20px; }
   .about-cover { grid-row: 1 / 3; grid-template-rows: subgrid; }
-  .about-words { margin-top: 93%; }
 }

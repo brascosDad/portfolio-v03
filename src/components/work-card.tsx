@@ -311,7 +311,7 @@ export function WorkCard({ study }: WorkCardProps) {
           <div data-color={media[0].color} className="cutout md:col-span-2">
             <span className="grain" />
             {phonesLive && <InteractiveCue />}
-            <div className="flex snap-x gap-20 overflow-x-auto p-30 pt-80 md:gap-30 md:overflow-visible md:p-40 md:pt-100">
+            <div {...(!phonesLive && { tabIndex: 0, role: "group", "aria-label": "Screens, scroll sideways to see them all" })} className="flex snap-x gap-20 overflow-x-auto p-30 pt-80 md:gap-30 md:overflow-visible md:p-40 md:pt-100">
               {media.map((item) => (
                 <div key={item.componentId} className="w-[82%] shrink-0 snap-center md:w-auto md:min-w-0 md:flex-1 md:shrink">
                   <BentoCell media={item} still={!phonesLive} />
@@ -428,7 +428,7 @@ export function WorkCard({ study }: WorkCardProps) {
       <Link
         href={`/${study.slug}`}
         aria-label={`More details about ${study.meta.company}`}
-        className="mt-20 inline-flex items-center gap-10 text-body font-bold text-accent hover:underline"
+        className="mt-20 inline-flex items-center gap-10 text-body font-bold text-accent-bold hover:underline"
       >
         More details
         <svg width="16" height="16" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">

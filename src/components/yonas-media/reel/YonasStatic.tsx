@@ -40,6 +40,7 @@ export function YonasStatic() {
       className="relative w-full overflow-hidden"
       style={{ background: COLORS.bg, pointerEvents: "none" }}
       aria-hidden
+      inert
     >
       <div
         ref={scalerRef}

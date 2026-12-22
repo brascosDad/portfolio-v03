@@ -25,8 +25,10 @@ This project uses Tailwind v4's CSS-first approach. All design tokens live in `s
 | `text-text-secondary` | `#696969` | Subtitles, labels              |
 | `text-text-muted`     | `#676767` | Body copy, descriptions        |
 | `text-accent`         | `#F23505` | Links, highlights              |
-| `bg-accent`           | `#F23505` | CTA buttons                    |
+| `bg-accent`           | `#F23505` | Shapes and icons (not under text) |
 | `bg-accent-hover`     | `#F23205` | Hover state on accent buttons  |
+| `*-accent-bold`       | responsive | Bold body text in or on orange (buttons, links): passes AA at every width |
+| `text-accent-ink`     | `#CE2D04` | Small orange text              |
 | `bg-bg-primary`       | `#FFFFFF` | Page background, card surfaces |
 | `bg-bg-secondary`     | `#F7F7F7` | Alternate section backgrounds  |
 | `border-border`       | `#E5E5E5` | Dividers, card borders         |

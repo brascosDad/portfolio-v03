@@ -15,7 +15,7 @@ export function CopyBlock({ id }: CopyBlockProps) {
       {id === "connect" && (
         <a
           href={`mailto:${siteData.email}`}
-          className="mt-15 inline-flex whitespace-nowrap rounded-sm bg-accent px-20 py-10 text-body font-bold text-bg-primary hover:bg-accent-hover"
+          className="mt-15 inline-flex whitespace-nowrap rounded-sm bg-accent-bold px-20 py-10 text-body font-bold text-bg-primary hover:bg-accent-bold-hover"
         >
           Send me an email
         </a>

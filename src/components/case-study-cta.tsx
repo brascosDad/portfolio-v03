@@ -37,7 +37,7 @@ export function CaseStudyCta({ caseStudySlug, nextSlug, nextTitle, ctaText, ctaB
         <a
           href={ctaButtonHref || `mailto:${siteData.email}`}
           onClick={handleCtaClick}
-          className="inline-flex items-center rounded-sm bg-accent px-20 py-10 text-body font-bold text-white transition-colors hover:bg-accent-hover"
+          className="inline-flex items-center rounded-sm bg-accent-bold px-20 py-10 text-body font-bold text-white transition-colors hover:bg-accent-bold-hover"
         >
           {ctaButtonLabel || "Email me"}
         </a>

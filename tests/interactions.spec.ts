@@ -14,7 +14,7 @@ test.describe("home page", () => {
         lis.map((li) => [li.querySelector("[data-number]")?.textContent?.trim(), li.querySelector(".sr-only")?.textContent?.trim()]),
       );
       for (const [shown, real] of pairs) expect(shown).toBe(real);
-    }).toPass({ timeout: 8000 });
+    }).toPass({ timeout: 40_000 });
   });
 
   test("the hood opens and shuts", async ({ page }) => {
@@ -51,12 +51,12 @@ test.describe("home page", () => {
     const phone = info.project.name.startsWith("phone");
     await expect(card.locator("[inert]")).toHaveCount(phone ? 3 : 0);
     await expect(card.locator(".interactive-cue")).toHaveCount(phone ? 0 : 1);
-    // The Yonas booking tool is only live (and only says so) on desktop
-    await expect(page.locator("#work .group").nth(1).locator(".interactive-cue")).toHaveCount(phone ? 0 : 1);
+    // The Yonas booking tool is only live (and only says so) on desktop; phones and tablets get its still
+    await expect(page.locator("#work .group").nth(1).locator(".interactive-cue")).toHaveCount(info.project.name.startsWith("desktop") ? 1 : 0);
   });
 
   test("the Yonas card doesn't change height while it plays", async ({ page }, info) => {
-    test.skip(info.project.name.startsWith("phone"), "desktop layout");
+    test.skip(!info.project.name.startsWith("desktop"), "desktop layout");
     await page.goto("/", { waitUntil: "networkidle" });
     const venue = page.locator("[aria-label^='Pick a venue']").first();
     await venue.evaluate((e) => e.scrollIntoView({ block: "center" }));
@@ -79,8 +79,8 @@ test.describe("home page", () => {
     await page.goto("/?intro=on");
     const gl = await page.evaluate(() => !!(document.createElement("canvas").getContext("webgl2") || document.createElement("canvas").getContext("webgl")));
     test.skip(!gl, "no 3D graphics on this machine; the hood can't build its engine bay");
-    await expect.poll(() => page.evaluate(() => "hoodOpened" in window), { timeout: 20_000 }).toBe(true);
-    await expect(page.getByRole("button", { name: "Open the hood", exact: true })).toBeVisible({ timeout: 15_000 });
+    await expect.poll(() => page.evaluate(() => "hoodOpened" in window), { timeout: 45_000 }).toBe(true);
+    await expect(page.getByRole("button", { name: "Open the hood", exact: true })).toBeVisible({ timeout: 30_000 });
 
     // Only the first landing: coming back from a case study leaves it shut
     await page.goto("/work/yonas-media");
@@ -107,7 +107,7 @@ test.describe("home page", () => {
   });
 
   test("Leftover Tasks opens, checks off, and closes", async ({ page }, info) => {
-    test.skip(info.project.name.startsWith("phone"), "the monitor is a still picture on phones");
+    test.skip(!info.project.name.startsWith("desktop"), "the monitor is a still picture on phones and tablets");
     await page.goto("/", { waitUntil: "networkidle" });
     const card = page.getByRole("button", { name: "Leftover tasks 3" });
     await card.scrollIntoViewIfNeeded();

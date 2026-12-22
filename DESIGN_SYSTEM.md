@@ -21,6 +21,9 @@
 | ---------------------- | --------- | -------------------- | ---------------------------------- |
 | `--color-accent`         | `#F23505` | `text-accent` `bg-accent` | CTAs, links, highlights, selection |
 | `--color-accent-hover`   | `#F23205` | `bg-accent-hover`    | Hover/active states on accent      |
+| `--color-accent-ink`     | `#CE2D04` | `text-accent-ink`    | Accent text at `text-small`, any screen. 5.2:1 on white, 4.5:1 on the cutout gray |
+| `--color-accent-bold`    | ink, then `#F23505` from 1088px | `text-accent-bold` `bg-accent-bold` | Bold body text in or on the accent (buttons, "More details"). Below 1088px body text is too small for the brand orange to read at AA |
+| `--color-accent-bold-hover` | `#B92804`, then `#F23205` | `bg-accent-bold-hover` | Hover on those buttons |
 
 ### Background
 
