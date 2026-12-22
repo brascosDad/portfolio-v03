@@ -9,6 +9,12 @@
   /* ── Colors: Accent ────────────────────────── */
   --color-accent: #F23505;
   --color-accent-hover: #F23205;
+  /* The accent only reads at AA when text is large (bold, 18.66px and up). Small text uses
+     accent-ink. Bold body text uses accent-bold, which is the ink until the fluid body size
+     is large enough, then the brand orange (see the media query after this block). */
+  --color-accent-ink: #CE2D04;
+  --color-accent-bold: #CE2D04;
+  --color-accent-bold-hover: #B92804;
 
   /* ── Colors: Background ────────────────────── */
   --color-bg-primary: #FFFFFF;
@@ -83,6 +89,11 @@
   --radius-lg: 30px;
   --radius-phone: 44px; /* device frames */
   --radius-phone-screen: 36px;
+}
+
+/* From here up, bold body text is at least 18.66px: large enough for the brand orange */
+@media (width >= 68rem) {
+  :root { --color-accent-bold: var(--color-accent); --color-accent-bold-hover: var(--color-accent-hover); }
 }
 
 /* ── Tokens the Tweak panel can change live ──────────────────────────

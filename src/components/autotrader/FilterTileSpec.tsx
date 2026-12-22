@@ -57,7 +57,7 @@ export function FilterTileSpec() {
   }, []);
   const t = TILE * S;
   return (
-    <div ref={ref} role="img" aria-label="Spec for the suggested filter tile, unsponsored and sponsored, with measurements and design-system names, then the tiles in use" style={{ fontFamily: C.font, color: C.text, background: C.board, backgroundImage: `radial-gradient(${C.dot} 1px, transparent 1px)`, backgroundSize: "16px 16px", borderRadius: 12, padding: "40px 24px 36px", overflowX: "auto" }}>
+    <div ref={ref} tabIndex={0} role="img" aria-label="Spec for the suggested filter tile, unsponsored and sponsored, with measurements and design-system names, then the tiles in use" style={{ fontFamily: C.font, color: C.text, background: C.board, backgroundImage: `radial-gradient(${C.dot} 1px, transparent 1px)`, backgroundSize: "16px 16px", borderRadius: 12, padding: "40px 24px 36px", overflowX: "auto" }}>
       <div style={{ display: "flex", justifyContent: "center", gap: 120, minWidth: 820 }}>
         {/* Unsponsored, with its redlines */}
         <div>

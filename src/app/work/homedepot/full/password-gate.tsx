@@ -51,13 +51,13 @@ export function PasswordGate() {
           />
 
           {error && (
-            <p className="mt-10 text-small text-accent">{error}</p>
+            <p className="mt-10 text-small text-accent-ink">{error}</p>
           )}
 
           <button
             type="submit"
             disabled={loading}
-            className="mt-15 w-full rounded-sm bg-accent px-20 py-10 text-body font-bold text-white transition-colors hover:bg-accent-hover disabled:opacity-60"
+            className="mt-15 w-full rounded-sm bg-accent-bold px-20 py-10 text-body font-bold text-white transition-colors hover:bg-accent-bold-hover disabled:opacity-60"
           >
             {loading ? "Checking..." : "Continue"}
           </button>

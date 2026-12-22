@@ -44,7 +44,7 @@ function Question({ onPick }: { onPick: (id: string) => void }) {
             <span className="block text-body font-bold text-text-primary">{name}</span>
             <span className="mt-5 block text-body text-text-muted">Electrical, painting</span>
             <span className="block text-body text-text-muted">10 years of experience</span>
-            <span className="mt-15 block text-body font-bold text-accent">Call {name}</span>
+            <span className="mt-15 block text-body font-bold text-accent-bold">Call {name}</span>
           </button>
         ))}
       </div>
@@ -139,7 +139,7 @@ function Concepts() {
               </div>
             ))}
           </dl>
-          <button type="button" autoFocus onClick={() => setChose("")} className="mt-40 cursor-pointer text-body font-bold text-accent">
+          <button type="button" autoFocus onClick={() => setChose("")} className="mt-40 cursor-pointer text-body font-bold text-accent-bold">
             Back to the case study
           </button>
         </div>
@@ -173,7 +173,7 @@ export function YearsHood() {
         <div className="years-file mt-40 rounded-md bg-bg-primary p-20 md:p-30">
           <p className="text-eyebrow uppercase text-text-secondary">Decision record · Path to Pro · {picked ? "declassified" : "redacted"}</p>
           <div className="mt-15"><Answer picked={picked} shown={!!picked} /></div>
-          {!picked && <button type="button" className="mt-20 cursor-pointer text-small font-bold text-accent" onClick={() => setPicked("none")}>Lift the bars</button>}
+          {!picked && <button type="button" className="mt-20 cursor-pointer text-small font-bold text-accent-ink" onClick={() => setPicked("none")}>Lift the bars</button>}
         </div>
       </div>
     );

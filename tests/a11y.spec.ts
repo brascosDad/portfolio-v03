@@ -6,8 +6,7 @@ import { PAGES } from "./helpers";
 // screen reader (role="img", each with a description), so they're checked as pictures,
 // not as text: the products' own colors aren't the site's to change.
 for (const path of PAGES) {
-  test(`${path} passes an accessibility scan`, async ({ page }, info) => {
-    test.skip(info.project.name === "phone", "once per page is enough");
+  test(`${path} passes an accessibility scan`, async ({ page }) => {
     await page.goto(path, { waitUntil: "networkidle" });
     const results = await new AxeBuilder({ page })
       .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
