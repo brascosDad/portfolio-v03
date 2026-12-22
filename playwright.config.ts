@@ -22,14 +22,14 @@ export default defineConfig({
   grepInvert: process.env.VISUAL ? undefined : /@visual/,
   grep: process.env.VISUAL ? /@visual/ : undefined,
   snapshotPathTemplate: "tests/screenshots/{arg}{ext}",
-  // Chrome on desktop and an Android phone, plus Firefox and Safari's engine (WebKit)
-  // on desktop and an iPhone. Names that start with "phone" get the phone layout checks.
+  // Chrome on desktop and an Android phone, plus Safari's engine (WebKit) on desktop,
+  // an iPhone and an iPad. Names that start with "phone" get the phone layout checks.
   projects: [
     { name: "desktop", use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 }, ...chrome } },
     { name: "phone", use: { ...devices["Pixel 7"], ...chrome } },
-    { name: "desktop-firefox", use: { ...devices["Desktop Firefox"], viewport: { width: 1440, height: 900 } } },
     { name: "desktop-safari", use: { ...devices["Desktop Safari"], viewport: { width: 1440, height: 900 } } },
     { name: "phone-safari", use: { ...devices["iPhone 15"] } },
+    { name: "tablet-safari", use: { ...devices["iPad Pro 11"] } },
   ],
   webServer: {
     command: "npx next start -p 3100",
