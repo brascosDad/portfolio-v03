@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { DRINKS, engine, PENS, PICKS } from "@/lib/engine";
+import { DRINKS, engine, PEN_CHOSEN, PENS, PICKS } from "@/lib/engine";
 import type { BayPick, BayPose, createBay } from "@/lib/engine-bay";
 import { clamp, ease } from "@/lib/motion";
 import { HoodHandle } from "./hood-handle";
@@ -236,6 +236,7 @@ export function Hood() {
 
   useEffect(() => {
     Object.assign(engine, chosen);
+    dispatchEvent(new Event(PEN_CHOSEN));
     const hero = document.querySelector(".hero-design");
     hero?.setAttribute("data-pen", chosen.pen);
     hero?.setAttribute("data-drink", chosen.drink);

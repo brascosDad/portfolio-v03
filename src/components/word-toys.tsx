@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { readToken, TOKENS_CHANGED } from "@/lib/tokens";
-import { DESK_DRAWN, engine } from "@/lib/engine";
+import { DESK_DRAWN, engine, PEN_CHOSEN } from "@/lib/engine";
 
 const FONTS = ["playfair-display", "bebas-neue", "pacifico", "monoton", "special-elite", "bungee-shade", "permanent-marker", "silkscreen", "unifrakturcook"];
 
@@ -110,18 +110,23 @@ export function Typefaces() {
   );
 }
 
-// "builds", underlined once by hand in whatever ink is loaded under the hood, right
-// after my hand finishes its first drawing.
+// "builds", underlined once by hand right after my hand finishes its first drawing: in
+// pencil to start, and restyled (same line) whenever another pen is loaded.
 export function Underline() {
   const [drawn, setDrawn] = useState(false);
-  const [pen, setPen] = useState("marker");
+  const [pen, setPen] = useState("pencil");
+
+  useEffect(() => {
+    const follow = () => setPen(engine.pen);
+    addEventListener(PEN_CHOSEN, follow);
+    return () => removeEventListener(PEN_CHOSEN, follow);
+  }, []);
 
   useEffect(() => {
     let done = false;
     const draw = () => {
       if (done) return;
       done = true;
-      setPen(engine.pen);
       setDrawn(true);
     };
     const still = matchMedia("(prefers-reduced-motion: reduce)").matches;

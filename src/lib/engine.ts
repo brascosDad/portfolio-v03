@@ -23,6 +23,7 @@ export const DRINKS = [
 
 // Fired by the desk when my hand finishes a drawing.
 export const DESK_DRAWN = "desk:drawn";
+export const PEN_CHOSEN = "desk:pen"; // a different pen was loaded under the hood
 
 export const engine = {
   arm: 0, // how far the motor has pushed my drawing arm, in degrees
