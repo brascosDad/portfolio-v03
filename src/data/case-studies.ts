@@ -3,7 +3,7 @@ import type { CaseStudy } from "@/lib/types";
 export const caseStudies: CaseStudy[] = [
   {
     slug: "work/homedepot",
-    opener: { color: "homedepot", photo: { src: "/images/openers/homedepot-scene.webp", width: 914, height: 756 }, shot: { src: "/images/openers/homedepot-phones.webp", width: 1740, height: 1760 } },
+    opener: { color: "homedepot", mosaic: "/images/openers/homedepot-mosaic.webp", shot: { src: "/images/openers/homedepot-phones.webp", width: 1740, height: 1760 } },
     outcomes: [
       { trend: "down", from: 0, to: 65, unit: "percent", label: "less time on task" },
       { trend: "up", from: 1, to: 4, outOf: 5, label: "customer confidence", note: "Up from 1" },

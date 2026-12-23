@@ -339,7 +339,7 @@ body {
 /* A case study opens on the work. Full width under the navigation on a phone; from tablet
    up it sits inside the page's margins like everything else. The screen fills most of
    the picture and is the only sharp thing in it; the rest just shows from behind it. A
-   mosaic is eight tiles by five and repeats: --tile is one tile's size, about as wide as the
+   mosaic is eight tiles by five (Home Depot twelve) and repeats: --tile is one tile's size, about as wide as the
    strip beside the screen, so you see whole ones. --shot-* place the screen: left edge, top
    edge, width and turn. A turn stays small enough to read without tilting your head. Each
    project is framed differently: Yonas runs off the right, AKQA off the left, Cardlytics
@@ -347,10 +347,10 @@ body {
    leaning ones. */
 .case-opener-frame { padding-top: 44px; }
 .case-opener { --tile: 56px; position: relative; overflow: hidden; height: clamp(230px, 35svh, 320px); background: var(--opener-color); }
-.case-opener-mosaic { position: absolute; inset: 0; background-size: calc(var(--tile) * 8) auto; background-position: var(--mosaic-x, 0) calc(var(--tile) * -1); }
+.case-opener-mosaic { position: absolute; inset: 0; background-size: calc(var(--tile) * var(--mosaic-columns, 8)) auto; background-position: var(--mosaic-x, 0) calc(var(--tile) * -1); }
 .case-opener-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: var(--photo-at, 50% 50%); }
 .case-opener-shot { position: absolute; left: var(--shot-x); top: var(--shot-y); width: var(--shot-w); max-width: none; height: auto; rotate: var(--shot-turn, 0deg); transform-origin: 0 0; filter: drop-shadow(-6px 18px 22px rgb(0 0 0 / 0.45)); }
-.case-opener[data-color="homedepot"] { --opener-color: var(--color-accent); --photo-at: 4% 50%; --shot-x: 1%; --shot-y: -14%; --shot-w: 99%; }
+.case-opener[data-color="homedepot"] { --opener-color: var(--color-accent); --mosaic-columns: 12; --shot-x: 1%; --shot-y: -14%; --shot-w: 99%; }
 .case-opener[data-color="yonas"] { --opener-color: var(--color-project-yonas); --shot-x: 14%; --shot-y: 12%; --shot-w: 150%; }
 .case-opener[data-color="akqa"] { --opener-color: var(--color-project-akqa); --mosaic-x: 100%; --shot-x: -4%; --shot-y: 15%; --shot-w: 91%; }
 .case-opener[data-color="cardlytics"] { --opener-color: var(--color-project-cardlytics); --mosaic-x: 50%; --shot-x: 6%; --shot-y: 3%; --shot-w: 94%; --shot-turn: 4deg; }
@@ -358,7 +358,7 @@ body {
 @media (min-width: 768px) {
   .case-opener-frame { width: 100%; max-width: 1440px; margin-inline: auto; padding: 100px 30px 0; }
   .case-opener { --tile: clamp(66px, 8.2vw, 116px); height: clamp(300px, 33vw, 470px); border-radius: var(--radius-lg); }
-  .case-opener[data-color="homedepot"] { --photo-at: 50% 36%; --shot-x: 14%; --shot-y: -16%; --shot-w: 71%; }
+  .case-opener[data-color="homedepot"] { --shot-x: 14%; --shot-y: -16%; --shot-w: 71%; }
   .case-opener[data-color="yonas"] { --shot-x: 9%; --shot-y: 11%; --shot-w: 100%; }
   .case-opener[data-color="akqa"] { --shot-x: -3.5%; --shot-y: 11%; --shot-w: 95%; }
   .case-opener[data-color="cardlytics"] { --shot-x: 18%; --shot-y: -11%; --shot-w: 68%; --shot-turn: 4deg; }
