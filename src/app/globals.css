@@ -484,7 +484,11 @@ body {
 .hood .hero-bento { position: relative; z-index: 3; pointer-events: none; }
 .hood-stage.over { z-index: 3; pointer-events: none; } /* only casting the white sheet's shadow */
 .hood-stage.open { z-index: 5; }
-.hood-stage.shutting.shutting :is(.hood-label, .hood-shut, .hood-title) { opacity: 0; transition-duration: 0.15s; }
+/* Shutting: the button goes at once, but the labels stay on the machinery until the hood,
+   which passes in front of them, has covered it */
+.hood-stage.shutting.shutting :is(.hood-label, .hood-title) { opacity: 1; }
+.hood-stage.over.shutting.shutting :is(.hood-label, .hood-title) { opacity: 0; transition: none; } /* shut: this layer comes to the front to cast the white sheet's shadow */
+.hood-stage.shutting.shutting .hood-shut { opacity: 0; transition-duration: 0.15s; }
 .hood-white { z-index: 4; background: var(--color-bg-primary); pointer-events: none; }
 /* A panel gap, so you can see the gray opens too */
 .hood .hero-design { outline: 2px solid rgb(0 0 0 / 0.3); cursor: default; }

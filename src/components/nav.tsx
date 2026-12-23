@@ -1,13 +1,15 @@
 import Link from "next/link";
 import { siteData } from "@/data/site";
 
+// Sized and spaced from the text it follows: as tall as its small letters, and close to it
 function ArrowUpRight() {
   return (
     <svg
-      viewBox="0 0 12 12"
+      viewBox="1.75 1.75 8.5 8.5"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
-      className="inline-block ml-5 md:ml-5 w-[12px] h-[12px] md:w-[14px] md:h-[14px] lg:w-[16px] lg:h-[16px]"
+      aria-hidden
+      className="ml-[0.2em] inline-block size-[0.45em] align-[0.12em]"
     >
       <path
         d="M3.5 2.5H9.5V8.5M9.5 2.5L2.5 9.5"
