@@ -123,7 +123,13 @@ def strip(img):
 
 base = strip(rgba("base"))
 left = strip(place(rgba("left-arm"), 430, 270))
-fore = {v: strip(place(rgba(f"right-arm-{v}"), 150, 600)) for v in VARIANTS}
+fore = {}
+for v in VARIANTS:
+    whole_arm = place(rgba(f"right-arm-{v}"), 150, 600)
+    fore[v] = strip(whole_arm)
+    # The new hands never had a paper border: stripping one ate into the bright fingertips
+    if v in ("empty", "cup"):
+        fore[v][..., 3] = np.where(xx > 600, whole_arm[..., 3], fore[v][..., 3])
 
 # The new hands were shot crisper and harder than the café photo: soften them to match.
 for v in ["empty", "cup"]:

@@ -138,10 +138,11 @@ export function Outcomes({ items }: { items: Outcome[] }) {
         <li key={item.label} className="raised flex items-start gap-20 p-20">
           <Symbol trend={item.trend} />
           <p>
-            <span data-number aria-hidden="true" className="block text-h1 tabular-nums text-text-primary">
-              {show(item.to, item.unit)}
+            <span aria-hidden="true" className="block text-h1 tabular-nums text-text-primary">
+              <span data-number>{show(item.to, item.unit)}</span>
+              {item.outOf && <span className="text-h2 font-normal text-text-muted">/{item.outOf}</span>}
             </span>
-            <span className="sr-only">{show(item.to, item.unit)} </span>
+            <span className="sr-only">{show(item.to, item.unit)}{item.outOf && ` out of ${item.outOf}`} </span>
             <span className="block text-body text-text-primary">{item.label}</span>
             {item.note && <span className="block text-small text-text-muted">{item.note}</span>}
           </p>

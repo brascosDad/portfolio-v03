@@ -26,22 +26,24 @@ function ArrowUpRight() {
 
 export function Footer() {
   return (
-    <footer className="page pt-20 pb-10 md:pt-20 md:pb-10">
-      <h2 className="text-h2 text-text-primary">
-        Let&apos;s work together
-      </h2>
-      <p className="mt-10 max-w-lg text-body text-text-muted">
-        Do you have a problem you need to solve or a creative idea you need to bring to fruition? Let&apos;s talk!
-      </p>
-      <a
-        href={`mailto:${siteData.email}`}
-        onClick={() => trackCtaClick("home")}
-        className="mt-30 inline-flex items-center rounded-sm bg-accent-bold px-20 py-10 text-body font-bold text-white transition-colors hover:bg-accent-bold-hover"
-      >
-        Send me an email
-        <ArrowUpRight />
-      </a>
-      <div className="mt-160 text-small text-text-muted">
+    <footer className="footer page pt-20 pb-10">
+      <div className="footer-ask">
+        <h2 className="text-h2 text-text-primary">
+          Let&apos;s work together
+        </h2>
+        <p className="mt-10 max-w-lg text-body text-text-muted">
+          Do you have a problem you need to solve or a creative idea you need to bring to fruition? Let&apos;s talk!
+        </p>
+        <a
+          href={`mailto:${siteData.email}`}
+          onClick={() => trackCtaClick("home")}
+          className="mt-30 inline-flex items-center rounded-sm bg-accent-bold px-20 py-10 text-body font-bold text-white transition-colors hover:bg-accent-bold-hover"
+        >
+          Send me an email
+          <ArrowUpRight />
+        </a>
+      </div>
+      <div className="footer-end mt-160 text-small text-text-muted">
         <p>&copy; {new Date().getFullYear()} {siteData.name}</p>
       </div>
     </footer>

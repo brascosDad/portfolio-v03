@@ -103,7 +103,7 @@ Orange rings that run under the paper. Add `waves` to a `<Window>`, wrap the gro
 | Hood | Pull the handle, which hangs open and wiggles (`--hood-ajar`, `--hood-wiggle`). The white sheet opens on the navigation line, then the gray one opens and rests on it. The engine is 3D (`src/lib/engine-bay.ts`, three.js, loaded on first use): pick a drink, a pen and a drawing, then shut it (`--hood`). Not on phones or short windows. Shutting it, each printed label stays until the hood's front edge passes over it. |
 | Case study hood | `<CaseHood>` puts the same lid and handle on a case study, over the story behind a decision. Works on phones. |
 | Page | The `page` class sets the width and side margins everywhere. Space inside it comes from one scale: 5, 10, 15, 20, 30, 40, 50, 60, 80, 100, 120, 160, 200. The build fails on anything else. |
-| Spacing | `--hero-below`, `--section-gap` and `--case-gap` set the space between big sections and between case studies. Every section break on the home page (hero, walkthroughs, case studies, beyond the screen) is the same 200 px at every size, measured from the last thing you see to the next section title; case studies sit 160 px apart, always less than a section break, so the sections read as groups. |
+| Spacing | `--hero-below`, `--section-gap` and `--case-gap` set the space between big sections and between case studies. Every section break on the home page (hero, walkthroughs, case studies, beyond the screen) is the same, measured from the last thing you see to the next section title: 200 px, or 160 px on a phone. Case studies sit exactly half that apart, 100 px or 80 px on a phone, so the sections read as groups. |
 | Word toys | “designer” tries on typefaces, “builds” is made of blocks (`--word-toys`). The one exception to the single-typeface rule. |
 | Guitar box off | The default. One window, nothing pinned (`--hero-music`).                 |
 | Always         | Rings drift slowly out of the notebook and the guitar at the same speed (`--wave-drift`). |
@@ -123,6 +123,8 @@ The results on each home page card. The numbers count once, the first time they'
 | `down`  | Same, the other way                                       |
 | `fewer` | Five dots, four go poof, number counts down               |
 | Reduced motion | Finished state, no animation                       |
+
+Labels name the result, not the feature: "backlog reduction", "team adoption". A score sets `outOf`, which shows a big 4 and a small, regular-weight `/5`.
 
 ### Tweak panel
 
@@ -225,6 +227,12 @@ Company and years sit on the right, across from the title (768px and up). Where 
 - **No badges** (Delta / AKQA): company and years sit on the title's last line (`.card-head`, `align-items: last baseline`), so a title that wraps still lines up at the bottom.
 
 On phones they stack above the title either way.
+
+## Case study opening (`case-study-opener.tsx`, `opener` in each case study)
+
+The work comes first: one or more screens in their devices, on the project's color, cut off by the edge so it reads as a picture and not something to study. Full width under the navigation on a phone, about a third of the screen; inside the margins with `--radius-lg` from tablet up. Phones and most screens tilt; Autotrader's sits straight. It's decorative, so it's hidden from screen readers.
+
+Under it, on a phone: company and year, title, role, results. The labeled Company / Role / Type / Year row appears from tablet up. Images live in `public/images/openers` with transparent corners, so the color behind them is always the token.
 
 ## Project colors
 

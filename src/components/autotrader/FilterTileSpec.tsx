@@ -47,18 +47,59 @@ const NOTES = [
   ["Image / Logo", "{brand} · X-Sm · {brand-color}"],
 ];
 
+// Below a laptop's width: one tile with everything on it, the same notes, and two in use.
+// It fits a phone's screen without scrolling sideways.
+const K = 1.25;
+function CompactSpec({ on }: { on: boolean }) {
+  const t = TILE * K;
+  const tall = (TILE + 28) * K;
+  return (
+    <div className="max-[359px]:[zoom:0.85] lg:hidden">
+      <div style={{ position: "relative", width: t, margin: "30px auto 0", left: 38 }}>
+        <Tile car="/images/autotrader/car-crv.webp" name="CR-V" sponsored scale={K} />
+        <Dim x={-60} y={0} length={tall} vertical label="168 px" on={on} delay={0.1} />
+        <Dim x={-14} y={0} length={28 * K} vertical label="28 px" on={on} delay={0.2} />
+        <Dim x={-14} y={38 * K} length={IMG_H * K} vertical label="77 px" on={on} delay={0.3} />
+        <Dim x={0} y={tall + 18} length={t} label="140 px" on={on} delay={0.4} />
+        <Callout n={1} x={t + 24} y={(38 + IMG_H / 2) * K} on={on} delay={0.6} />
+        <Callout n={2} x={t + 24} y={tall - 22 * K} on={on} delay={0.7} />
+        <Callout n={3} x={32 * K} y={-20} on={on} delay={0.8} />
+        <Callout n={4} x={112 * K} y={-20} on={on} delay={0.9} />
+      </div>
+      <div style={{ display: "grid", gap: 12, width: "fit-content", margin: "64px auto 0" }}>
+        {NOTES.map(([name, detail], i) => <Note key={name} n={i + 1} name={name} detail={detail} on={on} />)}
+      </div>
+      <div style={{ marginTop: 32, display: "flex", justifyContent: "center", alignItems: "flex-end", gap: 12, opacity: on ? 1 : 0, transition: "opacity .5s ease 1.5s" }}>
+        <Tile car="/images/autotrader/car-hrv.webp" name="HR-V" sponsored scale={0.95} />
+        <Tile car="/images/autotrader/car-civic.webp" name="Civic" scale={0.95} />
+      </div>
+    </div>
+  );
+}
+
+function Note({ n, name, detail, on }: { n: number; name: string; detail: string; on: boolean }) {
+  return (
+    <div style={{ display: "flex", gap: 10, alignItems: "flex-start", opacity: on ? 1 : 0, transition: `opacity .4s ease ${0.9 + n * 0.1}s` }}>
+      <span style={{ flex: "none", width: 22, height: 22, borderRadius: 11, background: C.red, color: "#fff", fontSize: 12, fontWeight: 700, display: "grid", placeItems: "center" }}>{n}</span>
+      <span style={{ fontSize: 14, lineHeight: "20px" }}><b>{name}</b><br /><span style={{ color: C.soft }}>{detail}</span></span>
+    </div>
+  );
+}
+
 export function FilterTileSpec() {
   const ref = useRef<HTMLDivElement>(null);
   const [on, setOn] = useState(false);
   useEffect(() => {
-    const watch = new IntersectionObserver(([e]) => e.isIntersecting && setOn(true), { threshold: 0.35 });
+    const watch = new IntersectionObserver(([e]) => e.isIntersecting && setOn(true), { threshold: 0.2 });
     if (ref.current) watch.observe(ref.current);
     return () => watch.disconnect();
   }, []);
   const t = TILE * S;
   return (
-    <div ref={ref} tabIndex={0} role="img" aria-label="Spec for the suggested filter tile, unsponsored and sponsored, with measurements and design-system names, then the tiles in use" style={{ fontFamily: C.font, color: C.text, background: C.board, backgroundImage: `radial-gradient(${C.dot} 1px, transparent 1px)`, backgroundSize: "16px 16px", borderRadius: 12, padding: "40px 24px 36px", overflowX: "auto" }}>
-      <div style={{ display: "flex", justifyContent: "center", gap: 120, minWidth: 820 }}>
+    <div ref={ref} role="img" aria-label="Spec for the suggested filter tile, unsponsored and sponsored, with measurements and design-system names, then the tiles in use" style={{ fontFamily: C.font, color: C.text, background: C.board, backgroundImage: `radial-gradient(${C.dot} 1px, transparent 1px)`, backgroundSize: "16px 16px", borderRadius: 12, padding: "40px 24px 36px" }}>
+      <CompactSpec on={on} />
+      <div className="hidden lg:block">
+      <div style={{ display: "flex", justifyContent: "center", gap: 120 }}>
         {/* Unsponsored, with its redlines */}
         <div>
           <div style={{ textAlign: "center", fontSize: 18, marginBottom: 52, paddingLeft: 110 }}>Unsponsored</div>
@@ -84,20 +125,18 @@ export function FilterTileSpec() {
         </div>
       </div>
       {/* What each part is, by its design-system name */}
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(4, auto)", justifyContent: "center", gap: "0 48px", marginTop: 52, minWidth: 820 }}>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(4, auto)", justifyContent: "center", gap: "0 48px", marginTop: 52 }}>
         {NOTES.map(([name, detail], i) => (
-          <div key={name} style={{ display: "flex", gap: 10, alignItems: "flex-start", opacity: on ? 1 : 0, transition: `opacity .4s ease ${1 + i * 0.1}s` }}>
-            <span style={{ flex: "none", width: 22, height: 22, borderRadius: 11, background: C.red, color: "#fff", fontSize: 12, fontWeight: 700, display: "grid", placeItems: "center" }}>{i + 1}</span>
-            <span style={{ fontSize: 14, lineHeight: "20px" }}><b>{name}</b><br /><span style={{ color: C.soft }}>{detail}</span></span>
-          </div>
+          <Note key={name} n={i + 1} name={name} detail={detail} on={on} />
         ))}
       </div>
       {/* In use */}
-      <div style={{ marginTop: 48, display: "flex", justifyContent: "center", alignItems: "flex-end", gap: 14, minWidth: 820, opacity: on ? 1 : 0, transform: on ? "none" : "translateY(10px)", transition: "opacity .5s ease 1.5s, transform .5s ease 1.5s" }}>
+      <div style={{ marginTop: 48, display: "flex", justifyContent: "center", alignItems: "flex-end", gap: 14, opacity: on ? 1 : 0, transform: on ? "none" : "translateY(10px)", transition: "opacity .5s ease 1.5s, transform .5s ease 1.5s" }}>
         <Tile car="/images/autotrader/car-crv.webp" name="CR-V" />
         <Tile car="/images/autotrader/car-hrv.webp" name="HR-V" sponsored />
         <Tile car="/images/autotrader/car-civic.webp" name="Civic" />
         <Tile car="/images/autotrader/car-accord.webp" name="Accord" />
+      </div>
       </div>
     </div>
   );

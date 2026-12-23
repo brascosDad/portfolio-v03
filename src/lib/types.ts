@@ -80,11 +80,20 @@ export interface Outcome {
   from: number;
   to: number;
   unit?: "percent" | "clock";
+  outOf?: number; // a score: 4 out of 5 shows as a big 4 and a small /5
   label: string;
   note?: string;
 }
 
+/** The picture a case study opens with. One screen, or two or more phones. */
+export interface CaseStudyOpener {
+  color: "homedepot" | "yonas" | "akqa" | "cardlytics" | "autotrader";
+  tilted?: boolean;
+  shots: { src: string; width: number; height: number }[];
+}
+
 export interface CaseStudy {
+  opener?: CaseStudyOpener;
   outcomes?: Outcome[];
   slug: string;
   title: string;
@@ -139,6 +148,9 @@ export interface Walkthrough {
   duration: string;
   /** Loom share id (the part after loom.com/share/). Empty until recorded. */
   loomId?: string;
+  /** Our own copy of the video, under /public or a full address. Plays at once with sound
+      in every browser; Safari won't start Loom's player without a second tap. */
+  file?: string;
   /** Poster image under /public. Falls back to a plain surface. */
   poster?: string;
 }

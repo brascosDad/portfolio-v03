@@ -191,12 +191,18 @@
   --card-meta-place: beside; /* above, below or beside the title */
   --card-badges-gap: 20px; /* title to badges */
   --card-media-gap: 40px; /* badges to pictures */
-  --section-gap: 200px; /* between the big sections (hero, walkthroughs, case studies, beyond the screen): always more than --case-gap, so the sections read as groups */
-  --case-gap: 160px; /* between case studies */
+  --section-gap: 200px; /* between the big sections (hero, walkthroughs, case studies, beyond the screen): always twice --case-gap, so the sections read as groups */
+  --case-gap: 100px; /* between case studies: half a section break */
   --footer-gap: 200px; /* above "Let's work together" */
   --wheelhouse-color: var(--color-text-primary);
 
   --gradient-ai: linear-gradient(120deg, #F23505 0%, #F80064 22%, #EA00AB 42%, #AD49FF 66%, #806BFF 82%, #3E7FFF 100%); /* AI tool badges: every stop has the accent's lightness (0.625 in OKLCH) */
+}
+
+/* On a phone the big gaps are most of a screen, so they come down: a section break stays twice
+   the gap between case studies, so the sections still read as groups */
+@media (max-width: 767px) {
+  :root { --hero-below: var(--spacing-160); --section-gap: var(--spacing-160); --footer-gap: 0px; --case-gap: var(--spacing-80); }
 }
 
 /* The page: one width and one set of side margins, everywhere */
@@ -322,6 +328,38 @@ body {
 
 /* Case study results. Grouped on the left, off the two-column line above, so they
    read as the project's results and not as captions. */
+/* On a phone "Let's work together" gets a screen to itself, in the middle of it, so it's
+   the last thing you land on. Its own space stands in for --footer-gap. */
+@media (max-width: 767px) {
+  .footer { display: flex; flex-direction: column; min-height: 100lvh; }
+  .footer-ask { margin-block: auto; }
+  .footer-end { margin-top: 0; }
+}
+
+/* A case study opens on the work. Full width under the navigation on a phone; from tablet
+   up it sits inside the page's margins like everything else. */
+.case-opener-frame { padding-top: 44px; }
+.case-opener { position: relative; overflow: hidden; height: clamp(230px, 35svh, 320px); background: var(--opener-color); }
+.case-opener[data-color="homedepot"] { --opener-color: var(--color-accent); }
+.case-opener[data-color="yonas"] { --opener-color: var(--color-project-yonas); }
+.case-opener[data-color="akqa"] { --opener-color: var(--color-project-akqa); }
+.case-opener[data-color="cardlytics"] { --opener-color: var(--color-project-cardlytics); }
+.case-opener[data-color="autotrader"] { --opener-color: var(--color-project-autotrader); }
+.case-opener-shots { position: absolute; display: flex; transform-origin: 0 0; }
+.case-opener-shots img { display: block; flex: none; width: 100%; max-width: none; height: auto; filter: drop-shadow(-6px 18px 18px rgb(0 0 0 / 0.35)); }
+.case-opener-screen { left: 8%; top: 13%; width: 122%; }
+.case-opener-screen.case-opener-tilted { left: 5%; top: 26%; transform: rotate(-7deg); }
+.case-opener-phones { left: -5%; top: 26%; gap: 6%; width: 50%; transform: rotate(-10deg); }
+.case-opener-phones img:nth-child(even) { margin-top: -14%; }
+@media (min-width: 768px) {
+  .case-opener-frame { width: 100%; max-width: 1440px; margin-inline: auto; padding: 100px 30px 0; }
+  .case-opener { height: clamp(280px, 32vw, 440px); border-radius: var(--radius-lg); }
+  .case-opener-screen { left: 16%; width: 78%; }
+  .case-opener-screen.case-opener-tilted { left: 14%; top: 30%; width: 80%; }
+  .case-opener-phones { left: 13%; top: 30%; width: 22%; gap: 14%; }
+}
+@media (min-width: 1024px) { .case-opener-frame { padding-inline: 60px; } }
+
 .outcomes { display: grid; gap: 20px; }
 @media (min-width: 768px) {
   .outcomes { grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 30px; }
@@ -491,8 +529,12 @@ body {
 .hood-stage.shutting.shutting .hood-shut { opacity: 0; transition-duration: 0.15s; }
 .hood-white { z-index: 4; background: var(--color-bg-primary); pointer-events: none; }
 /* A panel gap, so you can see the gray opens too */
-.hood .hero-design { outline: 2px solid rgb(0 0 0 / 0.3); cursor: default; }
-.hood .hero-design::after { box-shadow: none; }
+/* Its edge carries on under the white sheet, so nothing is clipped at the opening. The
+   last pixel is the gap around it. */
+.hood .hero-design { overflow: visible; clip-path: inset(calc(var(--hood-lap, 6px) * -1 - 1px) round calc(var(--radius-md) + var(--hood-lap, 6px) + 1px)); box-shadow: 0 0 0 var(--hood-lap, 6px) var(--color-bg-secondary), 0 0 0 calc(var(--hood-lap, 6px) + 1px) rgb(0 0 0 / 0.3); cursor: default; }
+.hood .hero-design::after { box-shadow: none; inset: calc(var(--hood-lap, 6px) * -1); border-radius: calc(var(--radius-md) + var(--hood-lap, 6px)); }
+.hood-white::after { content: ""; position: absolute; inset: 0; }
+.hood .hood-white::after, .hood .hero-design::after { background: rgb(0 0 0); opacity: var(--shade, 0); will-change: opacity; }
 .hood-label, .hood-shut, .hood-title { opacity: 0; transition: opacity 0.4s; }
 .hood-stage:not(.open) .hood-manual { visibility: hidden; }
 .hood-stage.open :is(.hood-label, .hood-shut, .hood-title) { opacity: 1; }
@@ -513,6 +555,7 @@ body {
 .hood-manual:focus-visible { opacity: 1; }
 .hood-manual:focus-visible span { outline: 2px solid var(--color-accent); outline-offset: 2px; }
 .hood-shut { position: absolute; left: 50%; bottom: 24px; translate: -50% 0; white-space: nowrap; /* centered at the bottom, where your eye ends up */ padding: 12px 24px; border-radius: var(--radius-sm); background: var(--color-accent); color: var(--color-bg-primary); cursor: pointer; }
+@media (max-width: 767px) { .hood-shut { bottom: auto; top: var(--shut-top, auto); translate: -50% -50%; } } /* between the panel and the drinks */
 
 .part-cup { position: relative; display: block; width: 62px; height: 52px; margin: 70px 30px 0; }
 

@@ -8,7 +8,7 @@ import { VideoViewer } from "./video-viewer";
 
 function PlayIcon() {
   return (
-    <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" className="ml-5">
+    <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
       <path d="M8 5v14l11-7z" fill="currentColor" />
     </svg>
   );
@@ -68,7 +68,7 @@ export function WalkthroughCard({ item }: { item: Walkthrough }) {
         <p className="text-body text-text-muted">{item.subtitle}</p>
       </div>
       {playing && item.loomId && (
-        <VideoViewer loomId={item.loomId} title={item.title} onClose={() => setPlaying(false)} />
+        <VideoViewer loomId={item.loomId} file={item.file} title={item.title} onClose={() => setPlaying(false)} />
       )}
     </article>
   );
