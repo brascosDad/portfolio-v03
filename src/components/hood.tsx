@@ -9,7 +9,13 @@ import { clamp, ease } from "@/lib/motion";
 import { HoodHandle } from "./hood-handle";
 import { IRIS } from "./spout";
 
-const NAV = 72;
+// Where the navigation ends, which is where the white sheet hinges. It's shorter on a
+// phone, so it's measured.
+const navEnd = () => Math.round(document.querySelector("nav")?.getBoundingClientRect().bottom ?? 72);
+// The gray sheet is cut bigger than the opening in the white one, so the white laps over
+// its edge all the way round, like a door over its frame. Shut, you never see the gap;
+// open, the gray's hinge sits up behind the white's edge, clear of the white's own hinge.
+const lapFor = (gutter: number) => Math.min(10, Math.max(4, gutter - 4));
 // The white land under the gray matches the land above it, so the opening sits centered
 // in its frame, the way you'd cut it.
 // The gray box sits on the bottom of the hero and grows up from it. Work its top out from
@@ -19,9 +25,8 @@ const land = () => {
   const hero = document.querySelector<HTMLElement>(".hero");
   const box = hero?.querySelector<HTMLElement>(".hero-design");
   if (!hero || !box) return 14;
-  const nav = document.querySelector("nav")?.getBoundingClientRect().bottom ?? NAV;
   const top = hero.getBoundingClientRect().top + hero.offsetHeight - box.offsetHeight;
-  return Math.max(14, Math.round(top - nav));
+  return Math.max(14, Math.round(top - navEnd()));
 };
 const CAMERA = 90; // how far you step back to look in
 const LENS = 2600;
@@ -131,12 +136,13 @@ export function Hood() {
     if (!hero || !box || !photo || !art) return building.current ?? Promise.resolve();
     const b = box.getBoundingClientRect();
     const p = photo.getBoundingClientRect();
+    const lap = lapFor(b.left);
     const layout = {
-      width: document.documentElement.clientWidth, height: innerHeight, nav: NAV, foot: b.bottom + land(), lens: LENS,
-      box: { left: b.left, top: b.top, width: b.width, height: b.height, radius: 20 },
-      elbow: p.left - b.left + (ELBOW / PHOTO) * p.width,
-      iris: p.left - b.left + (IRIS.x / PHOTO) * p.width,
-      photo: { left: p.left - b.left, top: p.top - b.top, scale: p.width / PHOTO },
+      width: document.documentElement.clientWidth, height: innerHeight, nav: navEnd(), lap, foot: b.bottom + land(), lens: LENS,
+      box: { left: b.left - lap, top: b.top - lap, width: b.width + lap * 2, height: b.height + lap * 2, radius: 20 + lap },
+      elbow: p.left - b.left + lap + (ELBOW / PHOTO) * p.width,
+      iris: p.left - b.left + lap + (IRIS.x / PHOTO) * p.width,
+      photo: { left: p.left - b.left + lap, top: p.top - b.top + lap, scale: p.width / PHOTO },
     };
     const key = JSON.stringify(layout, (_, v) => (typeof v === "number" ? Math.round(v) : v));
     if (bay.current && bayKey.current === key) return Promise.resolve();
@@ -282,24 +288,33 @@ export function Hood() {
     };
     const foot = b.bottom + land();
     const both = getComputedStyle(document.documentElement).getPropertyValue("--hood-sheets").trim() === "both";
-    const tall = foot - NAV;
-    size(top, NAV, tall);
-    size(floor, NAV, tall);
+    const hinge = navEnd();
+    const lap = lapFor(b.left);
+    const tall = foot - hinge;
+    size(top, hinge, tall);
+    size(floor, hinge, tall);
+    hero.style.setProperty("--hood-lap", `${lap}px`);
     size(view, 0, innerHeight);
     view.style.setProperty("--shut", `${Math.max(34, innerHeight - b.bottom - CAMERA + 48)}px`);
-    const [x0, y0, x1, y1, r] = [b.left, b.top - NAV, b.right, b.bottom - NAV, 20];
+    const [x0, y0, x1, y1, r] = [b.left, b.top - hinge, b.right, b.bottom - hinge, 20];
     const hole = `M${x0 + r} ${y0}H${x1 - r}a${r} ${r} 0 0 1 ${r} ${r}V${y1 - r}a${r} ${r} 0 0 1 ${-r} ${r}H${x0 + r}a${r} ${r} 0 0 1 ${-r} ${-r}V${y0 + r}a${r} ${r} 0 0 1 ${r} ${-r}Z`;
     top.style.clipPath = `path(evenodd, "M0 0H${wide}V${tall}H0Z${hole}")`;
 
     // Past edge-on, you're looking at the bottom of it.
-    const flap = (part: HTMLElement, hinge: number, degrees: number, before = "") => {
-      const c = innerHeight / 2 - hinge;
+    const flap = (part: HTMLElement, y: number, degrees: number, before = "", above = 0) => {
+      const c = innerHeight / 2 - y;
       const flipped = c > 0 && degrees > (Math.atan(LENS / c) * 180) / Math.PI;
-      part.style.transformOrigin = "50% 0";
+      part.style.transformOrigin = `50% ${-above}px`;
       part.style.transform = `${before} translateY(${c}px) perspective(${LENS}px) translateY(${-c}px) rotateX(${degrees}deg)`;
       part.style.visibility = flipped ? "hidden" : "";
       return flipped;
     };
+    // Standing open, the gray sheet's far edge comes toward you and looks taller. It stops
+    // where that edge is just under the navigation, so it never cuts across the links.
+    const far = b.height + lap * 2;
+    const down = innerHeight / 2 - (b.top - lap + CAMERA);
+    const lean = ((hinge + 6 - innerHeight / 2) * (LENS - far)) / LENS + down;
+    const grayOpen = Math.min(GRAY.open, Math.max(87, (Math.acos(Math.max(-1, Math.min(1, lean / far))) * 180) / Math.PI));
     let pose: BayPose = { white: 0, gray: 0, camera: 0, whiteFlipped: false, grayFlipped: false };
     const lift = (w: number, g: number, camera: number) => {
       // The page steps back so you can see in; the navigation stays where it is
@@ -307,17 +322,21 @@ export function Hood() {
       view.style.translate = `0 ${-camera}px`;
       pose = {
         white: w, gray: g, camera,
-        whiteFlipped: flap(top, NAV + camera, w),
-        grayFlipped: flap(box, b.top + camera, g, base),
+        whiteFlipped: flap(top, hinge + camera, w),
+        grayFlipped: flap(box, b.top - lap + camera, g, base, lap),
       };
-      // Tipped away from the light, they darken
-      top.style.filter = `brightness(${1 - 0.2 * Math.sin((Math.min(w, 90) * Math.PI) / 180)})`;
-      box.style.filter = g > 0 ? `brightness(${1 - 0.24 * Math.sin((Math.min(g, 90) * Math.PI) / 180)})` : "";
+      // Tipped away from the light, they darken. It's a layer of shade fading in, not a
+      // filter: a filter redraws the whole sheet every frame, which a phone can't keep up with.
+      top.style.setProperty("--shade", String(0.2 * Math.sin((Math.min(w, 90) * Math.PI) / 180)));
+      box.style.setProperty("--shade", String(0.24 * Math.sin((clamp(g / 90) * Math.PI) / 2)));
       view.classList.toggle("over", g <= 0);
-      view.classList.toggle("open", g > GRAY.open * 0.93);
+      view.classList.toggle("open", g > grayOpen * 0.93);
       const t = performance.now() / 1000;
       bay.current?.render(pose, t);
       const spots = bay.current?.where() ?? {};
+      // On a phone the button goes in the gap between the panel and the drinks, so it
+      // never covers them, however tall the browser's bars leave the window
+      if (spots.shut) view.style.setProperty("--shut-top", `${Math.min(spots.shut.y, innerHeight - 40)}px`);
       view.querySelectorAll<HTMLElement>("[data-at]").forEach((el) => {
         const spot = spots[el.dataset.at!];
         if (!spot) return;
@@ -385,8 +404,8 @@ export function Hood() {
       if (s + dt >= hold && !ready) waited += dt;
       s = ready || s + dt < hold ? s + dt : Math.max(s, hold);
       const w = intro.current ? INTRO.white : WHITE;
-      const gray = both ? (intro.current ? INTRO.gray : GRAY) : { ...(intro.current ? INTRO.gray : GRAY), after: w.after };
-      if (still) lift(both ? WHITE.open : 0, GRAY.open, CAMERA);
+      const gray = { ...(intro.current ? INTRO.gray : GRAY), open: grayOpen, ...(both ? {} : { after: w.after }) };
+      if (still) lift(both ? w.open : 0, gray.open, CAMERA);
       else lift(both ? swing(s, w) : 0, s > gray.after - 0.5 ? swing(s, gray) : 0, CAMERA * ease((s - w.after) / (intro.current ? 1 : 3)));
       if (intro.current && s > gray.after + INTRO.show && !closing) {
         closing = true;
@@ -422,7 +441,8 @@ export function Hood() {
         view.classList.remove("shutting");
         engine.open = false;
         engine.ideas = 1; // draw whatever the dial's on
-        box.style.filter = top.style.filter = "";
+        box.style.removeProperty("--shade");
+        top.style.removeProperty("--shade");
         box.style.transform = base;
         box.style.transformOrigin = box.style.visibility = top.style.transform = top.style.visibility = "";
         track.style.translate = nav.style.translate = view.style.translate = "";

@@ -5,7 +5,7 @@ export const caseStudies: CaseStudy[] = [
     slug: "work/homedepot",
     outcomes: [
       { trend: "down", from: 0, to: 65, unit: "percent", label: "less time on task" },
-      { trend: "up", from: 1, to: 4, label: "out of 5 for confidence", note: "Up from 1" },
+      { trend: "up", from: 1, to: 4, outOf: 5, label: "customer confidence", note: "Up from 1" },
     ],
     title: "The Home Depot \u2014 Rethinking Job Search for Skilled Tradespeople",
     subtitle: "Identifying and validating opportunity areas for the Path to Pro Network candidate experience.",
@@ -73,7 +73,7 @@ export const caseStudies: CaseStudy[] = [
     outcomes: [
       { trend: "down", from: 780, to: 70, unit: "clock", label: "to book", note: "Down from 13 minutes" },
       { trend: "down", from: 75, to: 5, unit: "clock", label: "to enter a contract", note: "Down from 1:15" },
-      { trend: "up", from: 0, to: 90, unit: "percent", label: "use it every day" },
+      { trend: "up", from: 0, to: 90, unit: "percent", label: "team adoption", note: "Used every day" },
     ],
     title: "Yonas Media \u2014 Collapsing a 13-Minute Workflow for a Music Booking Team",
     subtitle: "A custom booking system replacing 15 spreadsheets and two disconnected venue databases for a music management company\u2019s full team.",
@@ -256,8 +256,8 @@ export const caseStudies: CaseStudy[] = [
   {
     slug: "work/cdlxqt",
     outcomes: [
-      { trend: "up", from: 0, to: 75, unit: "percent", label: "more efficient" },
-      { trend: "down", from: 0, to: 45, unit: "percent", label: "smaller backlog" },
+      { trend: "up", from: 0, to: 75, unit: "percent", label: "higher task efficiency" },
+      { trend: "down", from: 0, to: 45, unit: "percent", label: "backlog reduction" },
     ],
     title: "Cardlytics \u2014 Streamlining Validation for Data Scientists",
     subtitle: "Transforming raw transaction data into actionable marketing insights.",
@@ -325,7 +325,7 @@ export const caseStudies: CaseStudy[] = [
     slug: "work/atqt",
     outcomes: [
       { trend: "up", from: 0, to: 10, unit: "percent", label: "more conversions" },
-      { trend: "up", from: 0, to: 8, unit: "percent", label: "more filter use" },
+      { trend: "up", from: 0, to: 8, unit: "percent", label: "higher filter engagement" },
       { trend: "down", from: 0, to: 3, unit: "percent", label: "lower bounce rate" },
     ],
     title: "Autotrader — Improving Filter Discoverability for Car Buyers",

@@ -124,6 +124,8 @@ The results on each home page card. The numbers count once, the first time they'
 | `fewer` | Five dots, four go poof, number counts down               |
 | Reduced motion | Finished state, no animation                       |
 
+Labels name the result, not the feature: "backlog reduction", "team adoption". A score sets `outOf`, which shows a big 4 and a small, regular-weight `/5`.
+
 ### Tweak panel
 
 On preview deploys and local dev, the Tweak button changes these tokens live. Copy settings gives CSS to paste into the `:root` block of `globals.css`. It never appears in production.
