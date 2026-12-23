@@ -85,10 +85,11 @@ export interface Outcome {
   note?: string;
 }
 
-/** The picture a case study opens with: the product's screen (`shot`) over a blurred photo
-    of where it gets used. */
+/** The picture a case study opens with: the product's screen (`shot`) over a soft mosaic of
+    close-ups from its world, or a blurred photo. */
 export interface CaseStudyOpener {
   color: "homedepot" | "yonas" | "akqa" | "cardlytics" | "autotrader";
+  mosaic?: string;
   photo?: { src: string; width: number; height: number };
   shot?: { src: string; width: number; height: number };
 }

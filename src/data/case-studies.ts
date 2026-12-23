@@ -71,7 +71,7 @@ export const caseStudies: CaseStudy[] = [
   },
   {
     slug: "work/yonas-media",
-    opener: { color: "yonas", photo: { src: "/images/openers/yonas-scene.webp", width: 1074, height: 756 }, shot: { src: "/images/openers/yonas.webp", width: 1800, height: 1152 } },
+    opener: { color: "yonas", mosaic: "/images/openers/yonas-mosaic.webp", shot: { src: "/images/openers/yonas.webp", width: 1800, height: 1152 } },
     outcomes: [
       { trend: "down", from: 780, to: 70, unit: "clock", label: "to book", note: "Down from 13 minutes" },
       { trend: "down", from: 75, to: 5, unit: "clock", label: "to enter a contract", note: "Down from 1:15" },
@@ -197,7 +197,7 @@ export const caseStudies: CaseStudy[] = [
   },
   {
     slug: "work/akqaqt",
-    opener: { color: "akqa", photo: { src: "/images/openers/akqa-scene.webp", width: 1344, height: 756 }, shot: { src: "/images/openers/akqa.webp", width: 1800, height: 1177 } },
+    opener: { color: "akqa", mosaic: "/images/openers/akqa-mosaic.webp", shot: { src: "/images/openers/akqa.webp", width: 1800, height: 1177 } },
     outcomes: [
       { trend: "fewer", from: 5, to: 1, label: "step to find miles", note: "Down from 5" },
     ],
@@ -258,7 +258,7 @@ export const caseStudies: CaseStudy[] = [
   },
   {
     slug: "work/cdlxqt",
-    opener: { color: "cardlytics", photo: { src: "/images/openers/cardlytics-scene.webp", width: 1600, height: 1000 }, shot: { src: "/images/openers/cardlytics.webp", width: 1800, height: 1341 } },
+    opener: { color: "cardlytics", mosaic: "/images/openers/cardlytics-mosaic.webp", shot: { src: "/images/openers/cardlytics.webp", width: 1800, height: 1341 } },
     outcomes: [
       { trend: "up", from: 0, to: 75, unit: "percent", label: "higher task efficiency" },
       { trend: "down", from: 0, to: 45, unit: "percent", label: "backlog reduction" },
