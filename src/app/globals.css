@@ -336,6 +336,30 @@ body {
   .footer-end { margin-top: 0; }
 }
 
+/* A case study opens on the work. Full width under the navigation on a phone; from tablet
+   up it sits inside the page's margins like everything else. */
+.case-opener-frame { padding-top: 44px; }
+.case-opener { position: relative; overflow: hidden; height: clamp(230px, 35svh, 320px); background: var(--opener-color); }
+.case-opener[data-color="homedepot"] { --opener-color: var(--color-accent); }
+.case-opener[data-color="yonas"] { --opener-color: var(--color-project-yonas); }
+.case-opener[data-color="akqa"] { --opener-color: var(--color-project-akqa); }
+.case-opener[data-color="cardlytics"] { --opener-color: var(--color-project-cardlytics); }
+.case-opener[data-color="autotrader"] { --opener-color: var(--color-project-autotrader); }
+.case-opener-shots { position: absolute; display: flex; transform-origin: 0 0; }
+.case-opener-shots img { display: block; flex: none; width: 100%; max-width: none; height: auto; filter: drop-shadow(-6px 18px 18px rgb(0 0 0 / 0.35)); }
+.case-opener-screen { left: 8%; top: 13%; width: 122%; }
+.case-opener-screen.case-opener-tilted { left: 5%; top: 26%; transform: rotate(-7deg); }
+.case-opener-phones { left: -5%; top: 26%; gap: 6%; width: 50%; transform: rotate(-10deg); }
+.case-opener-phones img:nth-child(even) { margin-top: -14%; }
+@media (min-width: 768px) {
+  .case-opener-frame { width: 100%; max-width: 1440px; margin-inline: auto; padding: 100px 30px 0; }
+  .case-opener { height: clamp(280px, 32vw, 440px); border-radius: var(--radius-lg); }
+  .case-opener-screen { left: 16%; width: 78%; }
+  .case-opener-screen.case-opener-tilted { left: 14%; top: 30%; width: 80%; }
+  .case-opener-phones { left: 13%; top: 30%; width: 22%; gap: 14%; }
+}
+@media (min-width: 1024px) { .case-opener-frame { padding-inline: 60px; } }
+
 .outcomes { display: grid; gap: 20px; }
 @media (min-width: 768px) {
   .outcomes { grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 30px; }

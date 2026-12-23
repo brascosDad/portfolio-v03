@@ -175,6 +175,24 @@ test("the hero never gets shorter than its words, however short the window", asy
   }
 });
 
+test("every case study opens on the work, with its results on a phone's first screen", async ({ page }, info) => {
+  for (const slug of ["homedepot", "yonas-media", "akqaqt", "cdlxqt", "atqt"]) {
+    await page.goto(`/work/${slug}`, { waitUntil: "load" });
+    const at = await page.evaluate(async () => {
+      const shots = [...document.querySelectorAll<HTMLImageElement>(".case-opener img")];
+      await Promise.all(shots.map((i) => i.decode()));
+      const box = document.querySelector(".case-opener")!.getBoundingClientRect();
+      const results = document.querySelector("h1 ~ ul")!.getBoundingClientRect();
+      return { shots: shots.length, top: box.top, share: box.height / innerHeight, results: results.bottom / innerHeight, sideways: document.documentElement.scrollWidth - innerWidth };
+    });
+    expect(at.shots, slug).toBeGreaterThan(0);
+    expect(at.top, slug).toBeGreaterThanOrEqual(40); // clear of the navigation
+    expect(at.share, slug).toBeLessThan(0.56);
+    expect(at.sideways, slug).toBeLessThanOrEqual(0);
+    if (info.project.name === "phone") expect(at.results, slug).toBeLessThanOrEqual(1);
+  }
+});
+
 test("the hood's handle stays clear of the next section, and the coffee clear of the words", async ({ page }, info) => {
   test.skip(info.project.name !== "desktop", "once is enough");
   for (const [width, height] of [[768, 1024], [820, 1180], [1024, 768], [1024, 1366], [1440, 900], [1520, 1245], [2560, 1440]]) {

@@ -85,7 +85,15 @@ export interface Outcome {
   note?: string;
 }
 
+/** The picture a case study opens with. One screen, or two or more phones. */
+export interface CaseStudyOpener {
+  color: "homedepot" | "yonas" | "akqa" | "cardlytics" | "autotrader";
+  tilted?: boolean;
+  shots: { src: string; width: number; height: number }[];
+}
+
 export interface CaseStudy {
+  opener?: CaseStudyOpener;
   outcomes?: Outcome[];
   slug: string;
   title: string;

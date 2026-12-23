@@ -50,6 +50,37 @@ function Dots({ filled }: { filled: number }) {
   );
 }
 
+// A phone has no room for four columns and their notes. It gets the whole answer at a
+// glance instead: our score beside the best of the other three. Nothing scrolls or moves.
+function ScoresAtAGlance() {
+  const gap = (dots: number[]) => dots.every((d) => !d);
+  const line = (r: (typeof ROWS)[number]) => (
+    <tr key={r.name} className="border-t border-text-primary/15">
+      <th scope="row" className="py-10 pr-10 font-bold">{r.name}</th>
+      <td className="px-10 py-10"><Dots filled={r.dots[0]} /></td>
+      <td className="py-10 pl-10"><Dots filled={Math.max(...r.dots.slice(1))} /></td>
+    </tr>
+  );
+  return (
+    <div className="cutout p-20 md:hidden">
+      <table className="w-full text-left text-small text-text-primary">
+        <thead>
+          <tr className="align-bottom">
+            <th scope="col" className="pb-10"><span className="sr-only">What we compared</span></th>
+            <th scope="col" className="px-10 pb-10 font-bold">Path to Pro</th>
+            <th scope="col" className="pb-10 pl-10 font-bold">Best of three rivals</th>
+          </tr>
+        </thead>
+        <tbody>{ROWS.filter((r) => !gap(r.dots)).map(line)}</tbody>
+        <tbody className="bg-bg-primary [&_td:last-child]:pr-10 [&_th]:pl-10">{ROWS.filter((r) => gap(r.dots)).map(line)}</tbody>
+      </table>
+      <div className="mt-20 flex flex-wrap gap-x-20 gap-y-10 text-small text-text-muted" aria-hidden="true">
+        {[3, 2, 1].map((n) => <span key={n} className="flex items-center gap-10"><Dots filled={n} />{WORDS[n]}</span>)}
+      </div>
+    </div>
+  );
+}
+
 // Pick a column and it opens up, with what each of its scores means under the dots.
 // Left alone, it moves across the four by itself.
 export function CompetitiveGrid() {
@@ -78,7 +109,8 @@ export function CompetitiveGrid() {
 
   return (
     <div>
-      <div ref={box} className="cutout p-20 md:p-30">
+      <ScoresAtAGlance />
+      <div ref={box} className="cutout hidden p-30 md:block">
         <div className="relative overflow-x-auto">
           <div role="table" aria-label="How Path to Pro compared with three competitors" className="min-w-[640px] text-left text-small text-text-primary">
             <div role="row" className="grid transition-[grid-template-columns] duration-500" style={{ gridTemplateColumns: columns }}>
