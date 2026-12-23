@@ -348,7 +348,7 @@ body {
 .case-opener[data-color="yonas"] { --opener-color: var(--color-project-yonas); --photo-at: 47% 30%; --shot-x: 14%; --shot-y: 56%; --shot-w: 72%; }
 .case-opener[data-color="akqa"] { --opener-color: var(--color-project-akqa); --photo-at: 26% 60%; --shot-x: 44%; --shot-y: 46%; --shot-w: 92%; --shot-turn: -9deg; }
 .case-opener[data-color="cardlytics"] { --opener-color: var(--color-project-cardlytics); --photo-at: 30% 40%; }
-.case-opener[data-color="autotrader"] { --opener-color: var(--color-project-autotrader); --shot-x: 8%; --shot-y: 13%; --shot-w: 122%; }
+.case-opener[data-color="autotrader"] { --opener-color: var(--color-project-autotrader); --photo-at: 8% 60%; --shot-x: 44%; --shot-y: 12%; --shot-w: 90%; }
 @media (min-width: 768px) {
   .case-opener-frame { width: 100%; max-width: 1440px; margin-inline: auto; padding: 100px 30px 0; }
   .case-opener { height: clamp(300px, 33vw, 470px); border-radius: var(--radius-lg); }
@@ -356,7 +356,7 @@ body {
   .case-opener[data-color="yonas"] { --photo-at: 50% 34%; --shot-x: 24%; --shot-y: 56%; --shot-w: 52%; }
   .case-opener[data-color="akqa"] { --photo-at: 50% 62%; --shot-x: 53%; --shot-y: 32%; --shot-w: 56%; }
   .case-opener[data-color="cardlytics"] { --photo-at: 50% 30%; }
-  .case-opener[data-color="autotrader"] { --shot-x: 16%; --shot-w: 78%; }
+  .case-opener[data-color="autotrader"] { --photo-at: 50% 62%; --shot-x: 52%; --shot-y: 9%; --shot-w: 47%; }
 }
 @media (min-width: 1024px) { .case-opener-frame { padding-inline: 60px; } }
 

@@ -327,7 +327,7 @@ export const caseStudies: CaseStudy[] = [
   },
   {
     slug: "work/atqt",
-    opener: { color: "autotrader", shot: { src: "/images/openers/autotrader.webp", width: 1800, height: 1248 } },
+    opener: { color: "autotrader", photo: { src: "/images/openers/autotrader-scene.webp", width: 1344, height: 756 }, shot: { src: "/images/openers/autotrader-phones.webp", width: 1470, height: 1500 } },
     outcomes: [
       { trend: "up", from: 0, to: 10, unit: "percent", label: "more conversions" },
       { trend: "up", from: 0, to: 8, unit: "percent", label: "higher filter engagement" },
