@@ -13,7 +13,7 @@ test.describe("home page", () => {
       const pairs = await list.locator("li").evaluateAll((lis) =>
         lis.map((li) => [li.querySelector("[data-number]")?.textContent?.trim(), li.querySelector(".sr-only")?.textContent?.trim()]),
       );
-      for (const [shown, real] of pairs) expect(shown).toBe(real);
+      for (const [shown, real] of pairs) expect(real?.split(" out of ")[0]).toBe(shown); // "4 out of 5" is read out, 4 is what counts up
     }).toPass({ timeout: 20_000 });
   });
 
@@ -23,6 +23,18 @@ test.describe("home page", () => {
     test.skip(!gl, "no 3D graphics on this machine; the hood can't build its engine bay");
     await page.getByRole("button", { name: "Open the hood", exact: true }).click();
     await expect(page.getByRole("button", { name: "Shut the hood", exact: true })).toHaveAttribute("aria-expanded", "true");
+    // The white sheet hinges at the navigation and laps over the gray one, whose hinge is
+    // clear of it. (On phones both once hinged on nearly the same line.)
+    const sheets = await page.evaluate(() => {
+      const white = document.querySelector<HTMLElement>(".hood-white")!;
+      const hero = document.querySelector<HTMLElement>(".hero")!;
+      const gray = document.querySelector<HTMLElement>(".hero-design")!;
+      const lap = parseFloat(hero.style.getPropertyValue("--hood-lap"));
+      return { lap, hinge: parseFloat(gray.style.transformOrigin.split(" ")[1]), apart: gray.offsetTop + (gray.offsetParent === hero ? 0 : (gray.offsetParent as HTMLElement).offsetTop) - lap - parseFloat(white.style.top) };
+    });
+    expect(sheets.lap).toBeGreaterThanOrEqual(4);
+    expect(sheets.hinge).toBe(-sheets.lap);
+    expect(sheets.apart).toBeGreaterThanOrEqual(12);
     await page.locator(".hood-shut").click();
     await expect(page.getByRole("button", { name: "Open the hood", exact: true })).toBeVisible();
   });
@@ -49,6 +61,20 @@ test.describe("home page", () => {
     if (first > second + 2) expect(g.underHandle).toBeLessThan(60);
     expect(Math.abs(second - (page.viewportSize()!.width < 768 ? 160 : 200))).toBeLessThanOrEqual(2);
     for (const c of g.cards) expect(c * 2).toBeLessThanOrEqual(second + 4);
+  });
+
+  test("on a phone the page ends on Let's work together, by itself in the middle of the screen", async ({ page }, info) => {
+    test.skip(info.project.name !== "phone", "phone layout");
+    await page.goto("/", { waitUntil: "networkidle" });
+    await page.evaluate(() => scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" }));
+    await page.waitForTimeout(600);
+    const at = await page.evaluate(() => {
+      const ask = document.querySelector(".footer-ask")!.getBoundingClientRect();
+      const last = document.querySelector("#hardware")!.getBoundingClientRect();
+      return { middle: (ask.top + ask.bottom) / 2 / innerHeight, before: last.bottom };
+    });
+    expect(Math.abs(at.middle - 0.5)).toBeLessThan(0.06);
+    expect(at.before).toBeLessThanOrEqual(44); // under the navigation, out of sight
   });
 
   test("on a phone the Home Depot prototypes are screens; from tablet up they play", async ({ page }, info) => {

@@ -12,7 +12,8 @@ export interface BayLayout {
   height: number;
   nav: number; // where the white sheet hinges
   foot: number; // and where it ends
-  box: { left: number; top: number; width: number; height: number; radius: number };
+  lap: number; // how far the white laps over the gray, all the way round
+  box: { left: number; top: number; width: number; height: number; radius: number }; // the gray sheet, lap included
   elbow: number; // across the box, in pixels: my drawing arm, then the iris
   iris: number;
   photo: { left: number; top: number; scale: number }; // the café photo, inside the box
@@ -302,7 +303,8 @@ export function createBay(canvas: HTMLCanvasElement, l: BayLayout, onPick: (p: B
   page.add(floorShadow);
 
   // While only the white sheet's moving, its shadow falls on the gray one too.
-  const wholeShadow = new THREE.Mesh(new THREE.PlaneGeometry(l.width * 2, l.height * 3), floorShadow.material);
+  // It fades as the sheet stands up, so it's gone before the gray one starts to move.
+  const wholeShadow = new THREE.Mesh(new THREE.PlaneGeometry(l.width * 2, l.height * 3), new THREE.ShadowMaterial({ opacity: 0.26 }));
   wholeShadow.receiveShadow = true;
   page.add(wholeShadow);
 
@@ -796,6 +798,7 @@ export function createBay(canvas: HTMLCanvasElement, l: BayLayout, onPick: (p: B
   const tankY = iry - U * 1.15 - (narrow ? 285 : 165) * unit;
   const rowX = Math.min(irx, bw - 110 * unit - JAR - 72 * unit); // room on the right for the pump's cables
   const tankX = (i: number) => rowX + (i - 1) * JAR;
+  if (narrow) anchor("shut", 0, at(0, (panelEdge + tankY - JAR / 2) / 2)[1], panelTop);
   // The cup servo is part of the drink module: a short jumper from the pump's side into the
   // servo's underside carries its power and data, clear of the jars and the cup lever.
   const servoIn = servoX - 8 * unit;
@@ -949,7 +952,7 @@ export function createBay(canvas: HTMLCanvasElement, l: BayLayout, onPick: (p: B
   topShape.lineTo(l.width / 2, 0);
   topShape.lineTo(l.width / 2, -tall);
   topShape.lineTo(-l.width / 2, -tall);
-  topShape.holes.push(roundedRect(new THREE.Path(), cx - bw / 2, py(box.top + bh) - py(l.nav), bw, bh, box.radius));
+  topShape.holes.push(roundedRect(new THREE.Path(), cx - bw / 2 + l.lap, py(box.top + bh) - py(l.nav) + l.lap, bw - l.lap * 2, bh - l.lap * 2, box.radius - l.lap));
   add(top, new THREE.ExtrudeGeometry(topShape, { depth: 6, bevelEnabled: false, curveSegments: 20 }), paint(0xffffff, 0.8), 0, 0, 0);
   top.children.at(-1)!.userData.cap = true;
   top.children.at(-1)!.renderOrder = -1; // the mask has to be in the depth buffer before what it hides
@@ -1142,6 +1145,8 @@ export function createBay(canvas: HTMLCanvasElement, l: BayLayout, onPick: (p: B
       const shut = p.gray <= 0;
       bay.visible = lid.visible = floorShadow.visible = !shut;
       wholeShadow.visible = shut;
+      (wholeShadow.material as THREE.ShadowMaterial).opacity = 0.26 * clamp01((88 - p.white) / 45);
+      top.traverse((o) => { o.castShadow = shut; });
       show(0, p.whiteFlipped);
       show(1, p.grayFlipped);
       feet.visible = bay.visible;

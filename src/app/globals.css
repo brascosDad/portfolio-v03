@@ -202,7 +202,7 @@
 /* On a phone the big gaps are most of a screen, so they come down: a section break stays twice
    the gap between case studies, so the sections still read as groups */
 @media (max-width: 767px) {
-  :root { --hero-below: var(--spacing-160); --section-gap: var(--spacing-160); --footer-gap: var(--spacing-160); --case-gap: var(--spacing-80); }
+  :root { --hero-below: var(--spacing-160); --section-gap: var(--spacing-160); --footer-gap: 0px; --case-gap: var(--spacing-80); }
 }
 
 /* The page: one width and one set of side margins, everywhere */
@@ -328,6 +328,14 @@ body {
 
 /* Case study results. Grouped on the left, off the two-column line above, so they
    read as the project's results and not as captions. */
+/* On a phone "Let's work together" gets a screen to itself, in the middle of it, so it's
+   the last thing you land on. Its own space stands in for --footer-gap. */
+@media (max-width: 767px) {
+  .footer { display: flex; flex-direction: column; min-height: 100lvh; }
+  .footer-ask { margin-block: auto; }
+  .footer-end { margin-top: 0; }
+}
+
 .outcomes { display: grid; gap: 20px; }
 @media (min-width: 768px) {
   .outcomes { grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 30px; }
@@ -497,8 +505,12 @@ body {
 .hood-stage.shutting.shutting .hood-shut { opacity: 0; transition-duration: 0.15s; }
 .hood-white { z-index: 4; background: var(--color-bg-primary); pointer-events: none; }
 /* A panel gap, so you can see the gray opens too */
-.hood .hero-design { outline: 2px solid rgb(0 0 0 / 0.3); cursor: default; }
-.hood .hero-design::after { box-shadow: none; }
+/* Its edge carries on under the white sheet, so nothing is clipped at the opening. The
+   last pixel is the gap around it. */
+.hood .hero-design { overflow: visible; clip-path: inset(calc(var(--hood-lap, 6px) * -1 - 1px) round calc(var(--radius-md) + var(--hood-lap, 6px) + 1px)); box-shadow: 0 0 0 var(--hood-lap, 6px) var(--color-bg-secondary), 0 0 0 calc(var(--hood-lap, 6px) + 1px) rgb(0 0 0 / 0.3); cursor: default; }
+.hood .hero-design::after { box-shadow: none; inset: calc(var(--hood-lap, 6px) * -1); border-radius: calc(var(--radius-md) + var(--hood-lap, 6px)); }
+.hood-white::after { content: ""; position: absolute; inset: 0; }
+.hood .hood-white::after, .hood .hero-design::after { background: rgb(0 0 0); opacity: var(--shade, 0); will-change: opacity; }
 .hood-label, .hood-shut, .hood-title { opacity: 0; transition: opacity 0.4s; }
 .hood-stage:not(.open) .hood-manual { visibility: hidden; }
 .hood-stage.open :is(.hood-label, .hood-shut, .hood-title) { opacity: 1; }
@@ -519,6 +531,7 @@ body {
 .hood-manual:focus-visible { opacity: 1; }
 .hood-manual:focus-visible span { outline: 2px solid var(--color-accent); outline-offset: 2px; }
 .hood-shut { position: absolute; left: 50%; bottom: 24px; translate: -50% 0; white-space: nowrap; /* centered at the bottom, where your eye ends up */ padding: 12px 24px; border-radius: var(--radius-sm); background: var(--color-accent); color: var(--color-bg-primary); cursor: pointer; }
+@media (max-width: 767px) { .hood-shut { bottom: auto; top: var(--shut-top, auto); translate: -50% -50%; } } /* between the panel and the drinks */
 
 .part-cup { position: relative; display: block; width: 62px; height: 52px; margin: 70px 30px 0; }
 
