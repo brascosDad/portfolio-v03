@@ -336,27 +336,28 @@ body {
   .footer-end { margin-top: 0; }
 }
 
-/* A case study opens on the work, in the place it's used. Full width under the navigation
-   on a phone; from tablet up it sits inside the page's margins like everything else.
-   --photo-at is the part of the photo to keep. --shot-* place a device in front of it:
-   left edge, top edge, width and turn. Every project gets its own angle on purpose. */
+/* A case study opens on the work. Full width under the navigation on a phone; from tablet
+   up it sits inside the page's margins like everything else. The screen owns the picture
+   and is the only sharp thing in it. What's behind is out of focus: just enough light and
+   color to say where you are. --photo-at is the part of that to keep; --shot-* place the
+   screen: left edge, top edge, width and turn. Every project gets its own framing. */
 .case-opener-frame { padding-top: 44px; }
 .case-opener { position: relative; overflow: hidden; height: clamp(230px, 35svh, 320px); background: var(--opener-color); }
-.case-opener-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: var(--photo-at, 50% 50%); scale: var(--photo-zoom, 1); transform-origin: var(--photo-at, 50% 50%); }
+.case-opener-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: var(--photo-at, 50% 50%); }
 .case-opener-shot { position: absolute; left: var(--shot-x); top: var(--shot-y); width: var(--shot-w); max-width: none; height: auto; rotate: var(--shot-turn, 0deg); transform-origin: 0 0; filter: drop-shadow(-6px 18px 22px rgb(0 0 0 / 0.45)); }
-.case-opener[data-color="homedepot"] { --opener-color: var(--color-accent); --photo-at: 48% 42%; --photo-zoom: 1.35; }
-.case-opener[data-color="yonas"] { --opener-color: var(--color-project-yonas); --photo-at: 47% 30%; --shot-x: 14%; --shot-y: 56%; --shot-w: 72%; }
-.case-opener[data-color="akqa"] { --opener-color: var(--color-project-akqa); --photo-at: 26% 60%; --shot-x: 44%; --shot-y: 46%; --shot-w: 92%; --shot-turn: -9deg; }
-.case-opener[data-color="cardlytics"] { --opener-color: var(--color-project-cardlytics); --photo-at: 30% 40%; }
-.case-opener[data-color="autotrader"] { --opener-color: var(--color-project-autotrader); --photo-at: 8% 60%; --shot-x: 44%; --shot-y: 12%; --shot-w: 90%; }
+.case-opener[data-color="homedepot"] { --opener-color: var(--color-accent); --photo-at: 4% 50%; --shot-x: 4%; --shot-y: -14%; --shot-w: 93%; }
+.case-opener[data-color="yonas"] { --opener-color: var(--color-project-yonas); --photo-at: 0% 50%; --shot-x: 21%; --shot-y: 25%; --shot-w: 135%; }
+.case-opener[data-color="akqa"] { --opener-color: var(--color-project-akqa); --photo-at: 22% 60%; --shot-x: 17%; --shot-y: 35%; --shot-w: 130%; --shot-turn: -8deg; }
+.case-opener[data-color="cardlytics"] { --opener-color: var(--color-project-cardlytics); --photo-at: 50% 50%; --shot-x: -26%; --shot-y: 14%; --shot-w: 138%; --shot-turn: 5deg; }
+.case-opener[data-color="autotrader"] { --opener-color: var(--color-project-autotrader); --photo-at: 30% 60%; --shot-x: 5%; --shot-y: 8%; --shot-w: 104%; }
 @media (min-width: 768px) {
   .case-opener-frame { width: 100%; max-width: 1440px; margin-inline: auto; padding: 100px 30px 0; }
   .case-opener { height: clamp(300px, 33vw, 470px); border-radius: var(--radius-lg); }
-  .case-opener[data-color="homedepot"] { --photo-at: 50% 42%; --photo-zoom: 1; }
-  .case-opener[data-color="yonas"] { --photo-at: 50% 34%; --shot-x: 24%; --shot-y: 56%; --shot-w: 52%; }
-  .case-opener[data-color="akqa"] { --photo-at: 50% 62%; --shot-x: 53%; --shot-y: 32%; --shot-w: 56%; }
-  .case-opener[data-color="cardlytics"] { --photo-at: 50% 30%; }
-  .case-opener[data-color="autotrader"] { --photo-at: 50% 62%; --shot-x: 52%; --shot-y: 9%; --shot-w: 47%; }
+  .case-opener[data-color="homedepot"] { --photo-at: 50% 36%; --shot-x: 23%; --shot-y: -14%; --shot-w: 54%; }
+  .case-opener[data-color="yonas"] { --photo-at: 50% 38%; --shot-x: 25%; --shot-y: 17%; --shot-w: 82%; }
+  .case-opener[data-color="akqa"] { --photo-at: 50% 62%; --shot-x: 27%; --shot-y: 32%; --shot-w: 84%; --shot-turn: -7deg; }
+  .case-opener[data-color="cardlytics"] { --photo-at: 50% 50%; --shot-x: 13%; --shot-y: 8%; --shot-w: 74%; --shot-turn: 4deg; }
+  .case-opener[data-color="autotrader"] { --photo-at: 50% 62%; --shot-x: 22%; --shot-y: 7%; --shot-w: 60%; }
 }
 @media (min-width: 1024px) { .case-opener-frame { padding-inline: 60px; } }
 

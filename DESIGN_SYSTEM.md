@@ -230,9 +230,12 @@ On phones they stack above the title either way.
 
 ## Case study opening (`case-study-opener.tsx`, `opener` in each case study)
 
-The work comes first, in the place it gets used: a phone on a truck tailgate, a booking screen at a club rehearsal, an agent's laptop by an airport window, a data tool on an office desk, two phones in a car showroom. Each project has its own scene and its own angle; don't reuse one. Full width under the navigation on a phone, about a third of the screen; inside the margins with `--radius-lg` from tablet up. A project without a photo falls back to its color. It's decorative, so it's hidden from screen readers.
+The work comes first. Two rules:
 
-The Home Depot and Cardlytics screens are placed inside the photo. Yonas, AKQA and Autotrader are a photo with the device in front, positioned with the `--shot-*` values in `globals.css`. Photos are generated; their originals are in `source-images/case-study-openings` on Ernest's Mac.
+1. **The screen owns the picture.** It covers more than half of it and is the only sharp thing in it.
+2. **What's behind is out of focus.** It's light and color that say where you are (a job site, a club, an airport, a showroom, or a mosaic of sixteen kinds of payment). It never tries to pass as a sharp photo. No hands, no props, no fake desks.
+
+Each project has its own framing; don't reuse an angle. Full width under the navigation on a phone, about a third of the screen; inside the margins with `--radius-lg` from tablet up. It's decorative, so it's hidden from screen readers. Position and turn are the `--shot-*` values in `globals.css`. Originals are in `source-images/case-study-openings` on Ernest's Mac.
 
 Under it, on a phone: company and year, title, role, results. The labeled Company / Role / Type / Year row appears from tablet up. Images live in `public/images/openers`.
 

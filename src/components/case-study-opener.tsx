@@ -4,9 +4,9 @@ interface CaseStudyOpenerProps {
   opener: Opener;
 }
 
-// The work, before any words: the product in the place it gets used. It's there to balance
-// the text, not to be read, so it's hidden from screen readers. Each project has its own
-// framing and angle, set in globals.css (.case-opener[data-color]).
+// The work, before any words: the screen, sharp and large, over an out-of-focus picture of
+// where it gets used. It's there to balance the text, not to be read, so it's hidden from
+// screen readers. Each project's framing is in globals.css (.case-opener[data-color]).
 export function CaseStudyOpener({ opener: { color, photo, shot } }: CaseStudyOpenerProps) {
   return (
     <div className="case-opener-frame">
