@@ -1,264 +1,120 @@
 "use client";
 
-function ArrowIcon() {
-  return (
-    <svg className="w-[24px] h-[24px] text-[#ccc]" viewBox="0 0 24 24" fill="none">
-      <path
-        d="M5 12h14M13 6l6 6-6 6"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
+import { useEffect, useRef, useState } from "react";
+import { clsx } from "clsx";
+import { useChoice } from "@/lib/use-choice";
+
+const COLUMNS = [
+  {
+    title: "What we knew",
+    items: [
+      { title: "Our own site", body: "Every step a candidate takes, and where it hurts." },
+      { title: "Competitors", body: "How others help people find work." },
+      { title: "Past research", body: "Feedback and drop-off data we already had." },
+    ],
+  },
+  {
+    title: "What we did",
+    items: [
+      { title: "Mapped the gaps", body: "Where we fell furthest short." },
+      { title: "Scored the field", body: "Every platform, on nine measures." },
+      { title: "Ranked what was left", body: "The areas where all the evidence agreed." },
+    ],
+  },
+];
+
+const AREAS = ["Onboarding", "Profile building", "Job application"];
+
+// How the sprint got from what we knew to three things worth testing: the board
+// (default) or the three boxes, chosen in Tweak.
+export function SprintStructure() {
+  return useChoice("--sprint", "board") === "boxes" ? <SprintBoxes /> : <SprintBoard />;
 }
 
-const opportunityAreas = ["Onboarding", "Profile building", "Job application"];
+const TILT = [-1.6, 1.2, -0.6, 1.8, -1.2, 0.8];
 
-function OpportunityChips() {
+function Sticky({ title, body, color, delay, tilt }: { title: string; body?: string; color: string; delay: number; tilt: number }) {
   return (
-    <div className="flex items-center justify-center gap-[6px] flex-wrap mt-[10px] mb-[10px]">
-      {opportunityAreas.map((area) => (
-        <span
-          key={area}
-          className="bg-white border border-[#d0d0d0] rounded-full px-[10px] py-[3px] text-[10px] text-[#1a1a1a] whitespace-nowrap"
-        >
-          {area}
-        </span>
-      ))}
+    <div className={clsx("sticky rounded-sm p-15", color)} style={{ transitionDelay: `${delay}s`, rotate: `${tilt}deg` }}>
+      <p className="text-body font-bold text-text-primary">{title}</p>
+      {body && <p className="mt-5 text-small text-text-primary">{body}</p>}
     </div>
   );
 }
 
-const inputs = [
-  {
-    title: "Current state audit",
-    description:
-      "End-to-end mapping of the existing candidate journey — from landing page through job application — with friction points documented at each stage.",
-  },
-  {
-    title: "Competitive review",
-    description:
-      "Documentation of how comparable platforms handle onboarding, profile building, search, and job matching for candidates.",
-  },
-  {
-    title: "Existing research",
-    description:
-      "Prior user feedback, usability findings, and drop-off data collected across previous quarters — brought into the sprint as a third signal.",
-  },
-];
-
-const activities = [
-  {
-    title: "Opportunity mapping",
-    description:
-      "Used the current state audit as a baseline to identify where experience gaps were largest and where a future state could meaningfully diverge.",
-  },
-  {
-    title: "Competitive benchmarking",
-    description:
-      "Scored each platform across nine dimensions to surface experience gaps, shared pain points, and heuristic violations across the field.",
-  },
-  {
-    title: "Thematic research review",
-    description:
-      "Resurfaced recurring themes from prior user feedback — frustrations, unmet needs, and patterns that had appeared across multiple sessions but not yet been addressed.",
-  },
-];
-
-const anchorActivity = {
-  title: "Opportunity prioritization",
-  description:
-    "Ranked candidate areas by signal strength — where findings from the audit, competitive review, and existing research all pointed in the same direction.",
-};
-
-export function SprintStructure() {
+// The sprint as its board: notes go up column by column as it comes into view,
+// then an arrow, then the three areas worth testing
+function SprintBoard() {
+  const board = useRef<HTMLDivElement>(null);
+  const [played, setPlayed] = useState(false);
+  useEffect(() => {
+    const el = board.current;
+    if (!el) return;
+    const watch = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return;
+      setPlayed(true);
+      watch.disconnect();
+    }, { threshold: 0.35 });
+    watch.observe(el);
+    return () => watch.disconnect();
+  }, []);
   return (
-    <div style={{ fontFamily: "var(--font-roboto)" }} className="py-[1.5rem] max-w-[680px] bg-transparent">
-      <p className="text-[11px] text-[#999] mb-[1.5rem] tracking-[0.02em]">
-        Sprint structure — Path to Pro Network candidate experience, 2024
-      </p>
-
-      {/* Desktop: 3-column grid */}
-      <div className="hidden md:grid grid-cols-[1fr_36px_1fr_36px_1fr] gap-0 items-start">
-        {/* Inputs column */}
-        <div>
-          <div className="text-[10px] font-medium tracking-[0.07em] uppercase text-[#aaa] mb-[10px]">
-            Inputs
+    <div ref={board} data-played={played || undefined} className="cutout sprint-board p-20 md:p-30">
+      <div className="relative flex flex-wrap items-center justify-between gap-10">
+        <p className="text-body font-bold text-text-primary">Path to Pro design sprint</p>
+        <span className="raised flex items-center gap-10 rounded-full px-15 py-5 text-small text-text-primary">
+          <span aria-hidden="true" className="grid h-[24px] w-[24px] place-items-center rounded-full bg-text-primary text-small font-bold text-bg-primary">E</span>
+          Facilitated by Ernest
+        </span>
+      </div>
+      <div className="relative mt-30 grid gap-30 lg:grid-cols-[1fr_1fr_auto_1fr] lg:gap-20">
+        {COLUMNS.map((column, c) => (
+          <div key={column.title}>
+            <h4 className="text-eyebrow uppercase text-text-secondary">{column.title}</h4>
+            <div className="mt-15 grid gap-15">
+              {column.items.map((item, i) => (
+                <Sticky key={item.title} title={item.title} body={item.body} color={c ? "bg-sticky-blue" : "bg-sticky-yellow"} delay={0.15 + c * 0.9 + i * 0.18} tilt={TILT[c * 3 + i]} />
+              ))}
+            </div>
           </div>
-          <div className="flex flex-col gap-[8px]">
-            {inputs.map((item) => (
-              <div
-                key={item.title}
-                className="bg-white border border-[#e8e8e8] rounded-[6px] py-[12px] px-[14px]"
-              >
-                <div className="text-[12px] font-bold text-[#1a1a1a] mb-[3px]">
-                  {item.title}
-                </div>
-                <div className="text-[11px] text-[#888] leading-[1.5]">
-                  {item.description}
-                </div>
-              </div>
+        ))}
+        <svg className="sprint-arrow hidden self-center text-accent lg:block" width="56" height="60" viewBox="0 0 56 60" fill="none" aria-hidden="true">
+          <path d="M4 34c12-14 26-16 42-8m-9-9 10 9-12 5" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" style={{ transitionDelay: "2s" }} />
+        </svg>
+        <div>
+          <h4 className="text-eyebrow uppercase text-text-secondary">Where to start</h4>
+          <p className="sticky sticky-plain mt-10 text-h1 text-accent" style={{ transitionDelay: "2.5s" }}>3 areas</p>
+          <div className="mt-10 grid gap-15">
+            {AREAS.map((area, i) => (
+              <Sticky key={area} title={area} color="bg-sticky-orange" delay={2.7 + i * 0.22} tilt={TILT[5 - i]} />
             ))}
-          </div>
-        </div>
-
-        {/* Arrow */}
-        <div className="flex items-center justify-center pt-[56px]">
-          <ArrowIcon />
-        </div>
-
-        {/* Activities column */}
-        <div>
-          <div className="text-[10px] font-medium tracking-[0.07em] uppercase text-[#aaa] mb-[10px]">
-            Sprint activities
-          </div>
-          <div className="flex flex-col gap-[8px]">
-            {activities.map((item) => (
-              <div
-                key={item.title}
-                className="bg-[#f7f7f7] border border-[#e4e4e4] rounded-[6px] py-[12px] px-[14px]"
-              >
-                <div className="text-[12px] font-bold text-[#1a1a1a] mb-[3px]">
-                  {item.title}
-                </div>
-                <div className="text-[11px] text-[#888] leading-[1.5]">
-                  {item.description}
-                </div>
-              </div>
-            ))}
-            <div className="h-[1px] bg-[#e8e8e8] my-[6px]" />
-            <div className="bg-[#f7f7f7] border border-[#d0d0d0] rounded-[6px] py-[12px] px-[14px]">
-              <div className="text-[9px] font-medium tracking-[0.06em] uppercase text-[#bbb] mb-[5px]">
-                Draws from all three inputs
-              </div>
-              <div className="text-[12px] font-bold text-[#1a1a1a] mb-[3px]">
-                {anchorActivity.title}
-              </div>
-              <div className="text-[11px] text-[#888] leading-[1.5]">
-                {anchorActivity.description}
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Arrow */}
-        <div className="flex items-center justify-center pt-[56px]">
-          <ArrowIcon />
-        </div>
-
-        {/* Output column */}
-        <div>
-          <div className="text-[10px] font-medium tracking-[0.07em] uppercase text-[#aaa] mb-[10px]">
-            Output
-          </div>
-          <div className="bg-[#f7f7f7] border border-dashed border-[#d0d0d0] rounded-[6px] py-[20px] px-[14px] text-center">
-            <div className="text-[34px] font-bold text-[#1a1a1a] leading-none mb-[6px]">
-              3
-            </div>
-            <div className="text-[12px] font-medium text-[#1a1a1a] mb-[5px]">
-              Opportunity areas identified
-            </div>
-            <OpportunityChips />
-            <div className="text-[11px] text-[#999] leading-[1.45]">
-              Each backed by converging evidence from the current state, competitive landscape, and existing research.
-            </div>
           </div>
         </div>
       </div>
+    </div>
+  );
+}
 
-      {/* Mobile: stacked layout */}
-      <div className="md:hidden flex flex-col gap-[24px]">
-        {/* Inputs */}
-        <div>
-          <div className="text-[10px] font-medium tracking-[0.07em] uppercase text-[#aaa] mb-[10px]">
-            Inputs
-          </div>
-          <div className="flex flex-col gap-[8px]">
-            {inputs.map((item) => (
-              <div
-                key={item.title}
-                className="bg-white border border-[#e8e8e8] rounded-[6px] py-[12px] px-[14px]"
-              >
-                <div className="text-[12px] font-bold text-[#1a1a1a] mb-[3px]">
-                  {item.title}
-                </div>
-                <div className="text-[11px] text-[#888] leading-[1.5]">
-                  {item.description}
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        <div className="flex justify-center">
-          <ArrowIcon />
-        </div>
-
-        {/* Activities */}
-        <div>
-          <div className="text-[10px] font-medium tracking-[0.07em] uppercase text-[#aaa] mb-[10px]">
-            Sprint activities
-          </div>
-          <div className="flex flex-col gap-[8px]">
-            {activities.map((item) => (
-              <div
-                key={item.title}
-                className="bg-[#f7f7f7] border border-[#e4e4e4] rounded-[6px] py-[12px] px-[14px]"
-              >
-                <div className="text-[12px] font-bold text-[#1a1a1a] mb-[3px]">
-                  {item.title}
-                </div>
-                <div className="text-[11px] text-[#888] leading-[1.5]">
-                  {item.description}
-                </div>
-              </div>
-            ))}
-            <div className="h-[1px] bg-[#e8e8e8] my-[6px]" />
-            <div className="bg-[#f7f7f7] border border-[#d0d0d0] rounded-[6px] py-[12px] px-[14px]">
-              <div className="text-[9px] font-medium tracking-[0.06em] uppercase text-[#bbb] mb-[5px]">
-                Draws from all three inputs
-              </div>
-              <div className="text-[12px] font-bold text-[#1a1a1a] mb-[3px]">
-                {anchorActivity.title}
-              </div>
-              <div className="text-[11px] text-[#888] leading-[1.5]">
-                {anchorActivity.description}
-              </div>
+function SprintBoxes() {
+  return (
+    <div className="grid gap-20 lg:grid-cols-3">
+      {COLUMNS.map((column) => (
+        <div key={column.title} className="cutout p-20 md:p-30">
+          <h4 className="text-eyebrow uppercase text-text-secondary">{column.title}</h4>
+          {column.items.map((item) => (
+            <div key={item.title} className="mt-20">
+              <p className="text-body font-bold text-text-primary">{item.title}</p>
+              <p className="text-small text-text-muted">{item.body}</p>
             </div>
-          </div>
+          ))}
         </div>
-
-        <div className="flex justify-center">
-          <ArrowIcon />
-        </div>
-
-        {/* Output */}
-        <div>
-          <div className="text-[10px] font-medium tracking-[0.07em] uppercase text-[#aaa] mb-[10px]">
-            Output
-          </div>
-          <div className="bg-[#f7f7f7] border border-dashed border-[#d0d0d0] rounded-[6px] py-[20px] px-[14px] text-center">
-            <div className="text-[34px] font-bold text-[#1a1a1a] leading-none mb-[6px]">
-              3
-            </div>
-            <div className="text-[12px] font-medium text-[#1a1a1a] mb-[5px]">
-              Opportunity areas identified
-            </div>
-            <OpportunityChips />
-            <div className="text-[11px] text-[#999] leading-[1.45]">
-              Each backed by converging evidence from the current state, competitive landscape, and existing research.
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Footer line */}
-      <div className="mt-[1.25rem] border-l-2 border-accent py-[10px] px-[14px] rounded-r-[6px] bg-accent/[0.06]">
-        <p className="font-sans text-[12px] md:text-[14px] lg:text-[16px] text-text-primary leading-[1.5]">
-          The sprint didn&apos;t produce designs. It produced the right questions — three areas where the evidence was strong enough to prototype and test.
-        </p>
+      ))}
+      <div className="raised p-20 md:p-30">
+        <h4 className="text-eyebrow uppercase text-text-secondary">Where to start</h4>
+        <p className="mt-20 text-h1 text-accent">3 areas</p>
+        <ul className="mt-10 list-disc pl-20 text-body text-text-primary">
+          {AREAS.map((area) => <li key={area}>{area}</li>)}
+        </ul>
       </div>
     </div>
   );

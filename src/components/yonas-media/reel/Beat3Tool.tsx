@@ -15,6 +15,7 @@ import {
   formatDateKeyLong,
   formatDateKeyShort,
 } from "./data";
+import { LeftoverTasks } from "./LeftoverTasks";
 import { COLORS, FONTS, TIMING } from "./tokens";
 
 export type BuildPiece = "nav" | "sidebar" | "head" | "metrics" | "table";
@@ -117,7 +118,7 @@ export function Beat3Tool(props: Beat3ToolProps) {
           />
         </div>
         <div style={pieceStyle(props.placedPieces.has("metrics"))}>
-          <MetricsRow />
+          <MetricsRow interactiveMode={props.interactiveMode} rows={buildTableRows(props.selectedMonthIdx, props.rangeStart, props.rangeEnd, props.selectedArtists)} artists={props.selectedArtists.size} />
         </div>
         <div style={{ flex: 1, minHeight: 0, ...pieceStyle(props.placedPieces.has("table")) }}>
           <BookingsTable
@@ -198,6 +199,10 @@ function ToolNav() {
     </div>
   );
 }
+
+// The sidebar's two white cards sit a hair above the page instead of floating on it
+const CARD_EDGE = "1px solid rgba(0, 0, 0, 0.07)";
+const CARD_LIFT = "0 1px 2px rgba(0, 0, 0, 0.05), 0 8px 20px -6px rgba(0, 0, 0, 0.10)";
 
 function SidebarCalendar({
   monthIdx,
@@ -280,35 +285,14 @@ function SidebarCalendar({
   return (
     <div style={{ marginBottom: 24 }}>
       <div
-        style={{
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-          marginBottom: 10,
-          paddingLeft: 18,
-        }}
-      >
-        <span
-          style={{
-            fontFamily: FONTS.display,
-            fontSize: 11,
-            fontWeight: 600,
-            letterSpacing: "0.1em",
-            textTransform: "uppercase",
-            color: COLORS.onSurfaceVariant,
-          }}
-        >
-          Calendar
-        </span>
-      </div>
-      <div
         ref={cardRef}
         onMouseLeave={handleCardMouseLeave}
         onBlur={handleCardBlur}
         style={{
           background: COLORS.surfaceLowest,
           padding: 14,
-          border: `4px solid rgba(208, 198, 171, 0.12)`,
+          border: CARD_EDGE,
+          boxShadow: CARD_LIFT,
         }}
       >
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 10 }}>
@@ -399,6 +383,8 @@ function SidebarCalendar({
                 }}
                 type="button"
                 disabled={day === null}
+                aria-hidden={day === null || undefined}
+                tabIndex={day === null ? -1 : undefined}
                 onClick={() => {
                   if (day === null) return;
                   onAnyInteraction();
@@ -532,7 +518,8 @@ function SidebarRoster({
         style={{
           background: COLORS.surfaceLowest,
           padding: "6px 12px",
-          border: `4px solid rgba(208, 198, 171, 0.12)`,
+          border: CARD_EDGE,
+          boxShadow: CARD_LIFT,
           maxHeight: 360,
           overflowY: "auto",
         }}
@@ -555,7 +542,8 @@ function SidebarRoster({
                 padding: "8px 6px",
                 width: "100%",
                 border: "none",
-                background: checked ? "rgba(252, 212, 0, 0.18)" : "transparent",
+                // The checkbox says it; the row doesn't need to as well
+                background: "transparent",
                 color: COLORS.onSurface,
                 fontFamily: FONTS.body,
                 fontSize: 12,
@@ -650,22 +638,26 @@ function PageHead({
   );
 }
 
-function MetricsRow() {
+// What each artist brings in a month, so the total follows the roster. All fifteen
+// come to $24.2K.
+const MONTHLY = [2.4, 2.1, 1.9, 1.2, 2.0, 1.4, 1.8, 1.6, 1.5, 1.7, 1.3, 1.5, 1.4, 1.2, 1.2];
+
+function MetricsRow({ interactiveMode, rows, artists }: { interactiveMode: boolean; rows: TableRow[]; artists: number }) {
+  // The stats follow the roster: gigs in view, and what the checked artists bring in
+  const gigs = rows.filter((r) => r.booking).length;
+  const revenue = ARTISTS.reduce((sum, a, i) => sum + (rows.some((r) => r.artistId === a.id) ? MONTHLY[i] : 0), 0);
   return (
     <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr 1fr", gap: 16 }}>
       <DailyTasksCard />
+      {/* Opens over the table below it, so nothing on the page moves */}
+      <div style={{ position: "relative", minHeight: 140 }}>
+        <div style={{ position: "absolute", left: 0, right: 0, top: 0, zIndex: 5 }}>
+          <LeftoverTasks interactive={interactiveMode} />
+        </div>
+      </div>
       <MetricCard
-        label="Leftover tasks"
-        value="3"
-        bg={COLORS.secondaryContainer}
-        labelColor={COLORS.onSecondaryContainer}
-        valueColor={COLORS.onSecondaryContainer}
-        iconColor="#705d00"
-        icon={<WarningTriangleIcon />}
-      />
-      <MetricCard
-        label="Today's gigs"
-        value="5"
+        label={rows.length > artists ? "Gigs in range" : "Today's gigs"}
+        value={String(gigs)}
         bg={COLORS.surfaceLowest}
         labelColor={COLORS.onSurfaceVariant}
         valueColor={COLORS.onSurface}
@@ -674,7 +666,7 @@ function MetricsRow() {
       />
       <MetricCard
         label="Monthly revenue"
-        value="$24.2K"
+        value={`$${revenue.toFixed(1)}K`}
         bg={COLORS.surfaceLowest}
         labelColor={COLORS.onSurfaceVariant}
         valueColor={COLORS.onSurface}
@@ -694,7 +686,8 @@ function DailyTasksCard() {
       style={{
         background: COLORS.surfaceLowest,
         padding: 20,
-        border: `4px solid rgba(208, 198, 171, 0.12)`,
+        border: CARD_EDGE,
+          boxShadow: CARD_LIFT,
         display: "flex",
         alignItems: "center",
         gap: 14,
@@ -782,7 +775,8 @@ function MetricCard({
         overflow: "hidden",
         background: bg,
         padding: 20,
-        border: `4px solid rgba(208, 198, 171, 0.12)`,
+        border: CARD_EDGE,
+          boxShadow: CARD_LIFT,
         minHeight: 140,
       }}
     >
@@ -961,7 +955,8 @@ function BookingsTable({
     <div
       style={{
         background: COLORS.surfaceLowest,
-        border: `4px solid rgba(208, 198, 171, 0.12)`,
+        border: CARD_EDGE,
+          boxShadow: CARD_LIFT,
         height: "100%",
         overflow: "hidden",
         display: "flex",
@@ -1007,7 +1002,7 @@ function BookingsTable({
       )}
 
       {hasSelection && (
-        <div style={{ overflowY: "auto" }}>
+        <div style={{ overflowY: "auto" }} tabIndex={0} role="group" aria-label="Bookings">
           {rows.map((row, i) => (
             <BookingRow key={`${row.artistId}-${i}`} row={row} />
           ))}

@@ -25,17 +25,23 @@ This project uses Tailwind v4's CSS-first approach. All design tokens live in `s
 | `text-text-secondary` | `#696969` | Subtitles, labels              |
 | `text-text-muted`     | `#676767` | Body copy, descriptions        |
 | `text-accent`         | `#F23505` | Links, highlights              |
-| `bg-accent`           | `#F23505` | CTA buttons                    |
+| `bg-accent`           | `#F23505` | Shapes and icons (not under text) |
 | `bg-accent-hover`     | `#F23205` | Hover state on accent buttons  |
+| `*-accent-bold`       | responsive | Bold body text in or on orange (buttons, links): passes AA at every width |
+| `text-accent-ink`     | `#CE2D04` | Small orange text              |
 | `bg-bg-primary`       | `#FFFFFF` | Page background, card surfaces |
 | `bg-bg-secondary`     | `#F7F7F7` | Alternate section backgrounds  |
 | `border-border`       | `#E5E5E5` | Dividers, card borders         |
 
 ### Typography
 
-- **Hanken Grotesk** is the single typeface for the whole site. All three font tokens (`font-display`, `font-sans`, `font-heading`) alias to it via `--font-hanken`.
-- Loaded in `layout.tsx` via `next/font/google` (`Hanken_Grotesk`). A few additional families (Roboto, Alfa Slab One, Space Grotesk, Inter) are also wired up as CSS variables for ad-hoc use, but the design system defaults to Hanken Grotesk everywhere.
-- Do NOT apply `font-display` to general headings. It's reserved for the name/logo treatment in case it's ever swapped to a distinct display face.
+- **Hanken Grotesk** only. Five styles: `text-h1`, `text-h2`, `text-body`, `text-small`, `text-eyebrow uppercase`. Two weights: regular and `font-bold`.
+- The other families in `layout.tsx` exist for the product prototypes. Don't use them in the site.
+
+### Paper
+
+- Every gray surface is a cutout: `<Window>` or the `cutout` class. Its shadow is the `--shadow-cutout` token. Never write a shadow by hand.
+- Run `npm run check:design` before you finish. It also runs before every build and blocks the deploy.
 
 ### Radii
 
@@ -56,23 +62,24 @@ src/
 │       ├── akqaqt/page.tsx
 │       ├── atqt/page.tsx
 │       ├── cdlxqt/page.tsx
-│       ├── homedepot/page.tsx       # Password-gated full version at /work/homedepot/full
+│       ├── homedepot/page.tsx
 │       └── yonas-media/page.tsx
 ├── components/
 │   ├── nav.tsx                      # Sticky navigation
-│   ├── hero.tsx                     # Hero section: stacked role words + info bar
+│   ├── hero.tsx                     # Bento hero (words in data/hero.ts)
+│   ├── window.tsx                   # Paper cutout
+│   ├── waves.tsx, wave-field.tsx    # Orange rings under the paper
+│   ├── system/                      # Tweak panel and /system page pieces
 │   ├── work-section.tsx             # Case study grid
 │   ├── work-card.tsx                # Individual case study card
 │   ├── case-study-page.tsx          # Case study detail layout
 │   ├── case-study-block.tsx         # Content block within case study
 │   ├── case-study-meta.tsx          # Meta sidebar (company, role, etc.)
 │   ├── case-study-cta.tsx           # Bottom CTA on case studies
-│   ├── experience.tsx               # Work experience list
 │   ├── hardware-section.tsx         # Hardware/tools grid
 │   ├── hardware-card.tsx            # Individual hardware card
 │   ├── marquee.tsx                  # Scrolling text marquee
 │   ├── footer.tsx                   # Footer with contact CTA
-│   ├── section-wrapper.tsx          # Reusable section container
 │   ├── caption.tsx                  # Shared left-bordered caption block (bold label + body)
 │   ├── auto-carousel.tsx            # Auto-advancing carousel with per-slide caption + selection badge
 │   ├── lightbox.tsx                 # Modal full-size image viewer
@@ -82,7 +89,6 @@ src/
 ├── data/
 │   ├── site.ts                      # Site-wide data (name, email, links)
 │   ├── case-studies.ts              # Case study meta/sections
-│   ├── experience.ts
 │   ├── hardware.ts
 │   └── skills.ts
 └── lib/
@@ -97,7 +103,6 @@ src/
 - One exported component per file, named export (not default)
 - Use `interface` for props, defined in the same file
 - Use `clsx` for conditional/merged class names
-- `SectionWrapper` for consistent section spacing (`max-w-6xl px-6 py-16 md:py-24`)
 
 ### Styling
 - Use Tailwind utility classes. Avoid inline styles.

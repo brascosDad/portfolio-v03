@@ -20,6 +20,8 @@ export interface CaseStudySection {
   imageLabel?: string;
   imageSrc?: string;
   videoSrc?: string;
+  // A prototype rebuilt in code from the video; the Tweak panel can still show the video
+  videoRebuild?: "filter-scroll";
   quotes?: string[];
   portraitSrc?: string;
   images?: { src: string; label: string }[];
@@ -29,6 +31,8 @@ export interface CaseStudySection {
     selected?: boolean;
     caption?: { label: string; body: string };
   }[];
+  // Show the carousel's pictures side by side in a row instead (Tweak can switch back)
+  imageRow?: boolean;
   // "cover" (default) fills the slot and may crop; "contain" fits the
   // entire image with background padding so nothing is cropped.
   imageCarouselFit?: "cover" | "contain";
@@ -54,6 +58,10 @@ export interface BentoMediaItem {
   translateY?: number;
   loopDelay?: number;
   componentId?: string;
+  // Opens onto the project's own color instead of gray. One per card.
+  color?: "homedepot" | "yonas" | "akqa" | "cardlytics" | "autotrader";
+  // Shows a screen recording inside the device it ran on
+  frame?: "laptop" | "desktop" | "phone" | "baked"; // baked: the recording already shows its device
 }
 
 export interface SolutionImage {
@@ -66,7 +74,18 @@ export interface Metric {
   label: string;
 }
 
+// One result on a home page card. "fewer" is for things you can count going away.
+export interface Outcome {
+  trend: "up" | "down" | "fewer";
+  from: number;
+  to: number;
+  unit?: "percent" | "clock";
+  label: string;
+  note?: string;
+}
+
 export interface CaseStudy {
+  outcomes?: Outcome[];
   slug: string;
   title: string;
   subtitle: string;
@@ -86,12 +105,14 @@ export interface CaseStudy {
   solutionHeading?: string;
   solutionBody?: string;
   solutionImages?: SolutionImage[];
+  /** A live, coded version of the final design, in place of the images */
+  solutionComponent?: string;
   metrics?: Metric[];
   solutionInsertIndex?: number;
   // When set, bentoMedia[0] renders between sections at this index
   // instead of after all sections.
   mediaInsertIndex?: number;
-  bentoLayout?: "hero-split" | "hero-hero" | "hero-triple" | "side-by-side";
+  bentoLayout?: "phones" | "hero-split" | "hero-pair" | "hero-hero" | "hero-triple" | "side-by-side";
   bentoMedia?: BentoMediaItem[];
   aiTools?: string[];
   nextSlug?: string;
@@ -99,12 +120,6 @@ export interface CaseStudy {
   ctaText?: string;
   ctaButtonLabel?: string;
   ctaButtonHref?: string;
-}
-
-export interface ExperienceEntry {
-  title: string;
-  company: string;
-  period: string;
 }
 
 export interface HardwareEntry {
@@ -126,7 +141,4 @@ export interface Walkthrough {
   loomId?: string;
   /** Poster image under /public. Falls back to a plain surface. */
   poster?: string;
-  /** One-line summary shown under the card once the video is playing. */
-  details?: string;
-  link?: { label: string; href: string };
 }
