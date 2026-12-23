@@ -3,7 +3,11 @@ import type { CaseStudy } from "@/lib/types";
 export const caseStudies: CaseStudy[] = [
   {
     slug: "work/homedepot",
-    opener: { color: "homedepot", mosaic: "/images/openers/homedepot-mosaic.webp", shot: { src: "/images/openers/homedepot-phones.webp", width: 1740, height: 1880 } },
+    picture: {
+      src: "/images/openers/homedepot-title.webp", width: 1344, height: 756,
+      phone: { at: "78% 88%", zoom: 125, bright: 85, color: 115, circles: [[18, 62, 49.2, 83.4, 85], [62, 64, 56.6, 83.8, 90], [22, 82, 62.1, 72, 85], [64, 84, 12.6, 24.8, 90], [8, 100, 64.2, 37, 83], [50, 102, 12.9, 24.5, 90], [34, 38, 58.1, 82.6, 95]] },
+      desktop: { at: "50% 74%", bright: 80, color: 105, circles: [[10, 50, 26, 82, 80], [33, 38, 12, 24, 85], [57, 33, 46, 82, 90], [17, 86, 12, 24, 85], [43, 72, 12.2, 25, 90], [4, 104, 12, 25, 85], [31, 108, 12, 24, 95]] },
+    },
     outcomes: [
       { trend: "down", from: 0, to: 65, unit: "percent", label: "less time on task" },
       { trend: "up", from: 1, to: 4, outOf: 5, label: "customer confidence", note: "Up from 1" },
@@ -71,7 +75,11 @@ export const caseStudies: CaseStudy[] = [
   },
   {
     slug: "work/yonas-media",
-    opener: { color: "yonas", mosaic: "/images/openers/yonas-mosaic.webp", shot: { src: "/images/openers/yonas.webp", width: 1800, height: 1152 } },
+    picture: {
+      src: "/images/openers/yonas-title.webp", width: 1344, height: 756,
+      phone: { at: "50% 40%", zoom: 110, bright: 115, color: 105, circles: [[14, 40, 55, 82, 88], [55, 52, 56, 82, 92], [84, 60, 12, 24, 90], [20, 84, 12, 24, 85], [66, 96, 12, 24, 90], [4, 104, 12, 24, 88], [40, 20, 34, 28, 95]] },
+      desktop: { at: "50% 34%", zoom: 100, bright: 115, color: 105, circles: [[7, 44, 20, 49, 85], [26, 52, 22, 30, 88], [45, 36, 32, 82, 92], [68, 33, 12, 24, 92], [14, 92, 12, 24, 85], [36, 86, 12, 24, 90], [2, 110, 12, 24, 88]] },
+    },
     outcomes: [
       { trend: "down", from: 780, to: 70, unit: "clock", label: "to book", note: "Down from 13 minutes" },
       { trend: "down", from: 75, to: 5, unit: "clock", label: "to enter a contract", note: "Down from 1:15" },
@@ -197,7 +205,11 @@ export const caseStudies: CaseStudy[] = [
   },
   {
     slug: "work/akqaqt",
-    opener: { color: "akqa", mosaic: "/images/openers/akqa-mosaic.webp", shot: { src: "/images/openers/akqa.webp", width: 1800, height: 1177 } },
+    picture: {
+      src: "/images/openers/akqa-title.webp", width: 1344, height: 756,
+      phone: { at: "30% 45%", zoom: 110, bright: 95, color: 105, circles: [[12, 52, 48, 30, 86], [50, 44, 42, 30, 90], [78, 58, 36, 26, 92], [24, 88, 58, 36, 85], [60, 84, 40, 26, 90], [2, 106, 44, 20, 86], [36, 24, 34, 20, 95]] },
+      desktop: { at: "50% 40%", zoom: 100, bright: 95, color: 105, circles: [[8, 50, 21, 30, 82], [24, 62, 19, 30, 88], [42, 44, 20, 50, 91], [12, 96, 26, 36, 85], [34, 90, 22, 30, 90], [52, 70, 15, 32, 94], [0, 106, 14, 20, 86]] },
+    },
     outcomes: [
       { trend: "fewer", from: 5, to: 1, label: "step to find miles", note: "Down from 5" },
     ],
@@ -258,7 +270,11 @@ export const caseStudies: CaseStudy[] = [
   },
   {
     slug: "work/cdlxqt",
-    opener: { color: "cardlytics", mosaic: "/images/openers/cardlytics-mosaic.webp", shot: { src: "/images/openers/cardlytics.webp", width: 1800, height: 1341 } },
+    picture: {
+      src: "/images/openers/cardlytics-title.webp", width: 1800, height: 1125,
+      phone: { at: "0% 40%", zoom: 135, bright: 75, color: 100, circles: [[16, 46, 50, 76, 85], [56, 44, 52, 32, 90], [86, 40, 40, 42, 92], [18, 86, 58, 28, 85], [62, 92, 46, 42, 90], [4, 104, 37, 24, 86], [38, 26, 38, 32, 95]] },
+      desktop: { at: "50% 32%", bright: 78, color: 100, circles: [[9, 42, 20, 80, 82], [26, 30, 20, 30, 87], [43, 40, 12, 24, 91], [13, 88, 24, 36, 85], [34, 82, 20, 32, 90], [52, 60, 47, 80, 94], [3, 108, 24, 40, 86]] },
+    },
     outcomes: [
       { trend: "up", from: 0, to: 75, unit: "percent", label: "higher task efficiency" },
       { trend: "down", from: 0, to: 45, unit: "percent", label: "backlog reduction" },
@@ -327,7 +343,11 @@ export const caseStudies: CaseStudy[] = [
   },
   {
     slug: "work/atqt",
-    opener: { color: "autotrader", photo: { src: "/images/openers/autotrader-scene.webp", width: 1344, height: 756 }, shot: { src: "/images/openers/autotrader-phones.webp", width: 1470, height: 1500 } },
+    picture: {
+      src: "/images/openers/autotrader-title.webp", width: 1344, height: 756,
+      phone: { at: "30% 55%", zoom: 110, bright: 95, color: 105, circles: [[14, 48, 48, 62, 86], [54, 40, 50, 54, 90], [88, 50, 36, 46, 92], [20, 88, 53, 24, 85], [66, 90, 46, 30, 90], [92, 92, 38, 34, 88], [42, 28, 36, 64, 95]] },
+      desktop: { at: "50% 56%", bright: 88, color: 110, circles: [[8, 50, 34, 80, 82], [27, 34, 20, 38, 88], [45, 48, 20, 40, 91], [62, 36, 37, 80, 92], [14, 94, 12, 24, 85], [37, 86, 20, 32, 90], [56, 70, 12, 24, 92]] },
+    },
     outcomes: [
       { trend: "up", from: 0, to: 10, unit: "percent", label: "more conversions" },
       { trend: "up", from: 0, to: 8, unit: "percent", label: "higher filter engagement" },

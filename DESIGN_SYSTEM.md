@@ -228,17 +228,19 @@ Company and years sit on the right, across from the title (768px and up). Where 
 
 On phones they stack above the title either way.
 
-## Case study opening (`case-study-opener.tsx`, `opener` in each case study)
+## Case study title (`case-study-title.tsx`, `picture` in each case study)
 
-The work comes first. Three rules:
+The title block sits on a picture of the world the work is used in: a job site, a club, an airport, payments, a showroom. The product screens are already on the home page, so they don't repeat here.
 
-1. **The screen owns the picture.** It fills most of it (aim for 80% or more; two phones can't quite get there), and you can tell what's on it at a glance. It's the only sharp thing in the picture.
-2. **What's behind is out of focus.** There's just enough of it to say where you are: a mosaic of sixteen close-ups (the trades, payments, live music, air travel) or a blurred photo. Mosaics are black and white (a CSS filter; the files are in color), so the only color is on the screen. It never tries to pass as a sharp photo. No hands holding the phone, no fake desks.
-3. **Each one is framed differently.** Yonas runs off the right, AKQA stands right of center, Cardlytics leans, Home Depot is two upright phones, Autotrader two leaning ones. Leaning is playful; stop before anyone has to tilt their head to read it. An edge either clears the frame or clearly runs past it; never let one land almost on it.
+1. **Readable first.** Every line passes AA against the brightest spot behind it, from 320 to 1920 wide. A test measures it (`tests/interactions.spec.ts`); axe can't see text over a picture.
+2. **Sharp and in color.** No blur. The picture darkens only where there are words.
+3. **The dark is organic.** Seven soft circles, placed by hand and different for each picture, overlap behind the words. Never a straight gradient.
+4. **Short.** The words set the height: about 240px on a phone, 370px on a desktop, and they fill about three quarters of it.
+5. **Calm behind the words.** Put a picture's busiest or brightest part away from the text (the Cardlytics mosaic keeps its tiles without words on the left).
 
-Autotrader is the reference (Ernest, Dec 2026). Full width under the navigation on a phone, about a third of the screen; inside the margins with `--radius-lg` from tablet up. It's decorative, so it's hidden from screen readers. Positions are the `--shot-*` values in `globals.css`. Mosaics are drawn by `scripts/openers/mosaic.mjs`, or cut from a sheet of photos by `scripts/openers/grid.py` (Home Depot), and softened by `scripts/openers/soften.py`; photo originals are in `source-images/case-study-openings` on Ernest's Mac.
+Each picture has two settings, `phone` (below 768px) and `desktop`: `at` (what part shows), `zoom`, `bright`, `color`, and `circles` as `[x, y, size, darkness, softness]`. x and size are percents of the page's width (1440 at most), y a percent of the height. Inside `.case-title` the text tokens turn light (white, and 90% white for small text), so components need no dark version.
 
-Under it, on a phone: company and year, title, role, results. The labeled Company / Role / Type / Year row appears from tablet up. Images live in `public/images/openers`.
+Order: company (and year on a phone), title, role (with type and year from tablet up), results. Images are `public/images/openers/*-title.webp`; originals are in `source-images/case-study-openings` on Ernest's Mac. Cardlytics is drawn by `scripts/openers/mosaic.mjs payments-title`.
 
 ## Project colors
 

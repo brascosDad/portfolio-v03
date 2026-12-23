@@ -87,15 +87,27 @@ export interface Outcome {
 
 /** The picture a case study opens with: the product's screen (`shot`) over a soft mosaic of
     close-ups from its world, or a blurred photo. */
-export interface CaseStudyOpener {
-  color: "homedepot" | "yonas" | "akqa" | "cardlytics" | "autotrader";
-  mosaic?: string;
-  photo?: { src: string; width: number; height: number };
-  shot?: { src: string; width: number; height: number };
+// How the picture behind a case study's title is darkened, for one screen size
+export interface TitleShade {
+  // [x, y, size, darkness, softness]. x and size are percents of the page's width (1440 at
+  // most), y a percent of the picture's height; darkness and softness run 0 to 100.
+  circles: [number, number, number, number, number][];
+  at: string; // object-position
+  zoom?: number;
+  bright: number;
+  color?: number;
+}
+
+export interface CaseStudyPicture {
+  src: string;
+  width: number;
+  height: number;
+  phone: TitleShade;
+  desktop: TitleShade;
 }
 
 export interface CaseStudy {
-  opener?: CaseStudyOpener;
+  picture?: CaseStudyPicture;
   outcomes?: Outcome[];
   slug: string;
   title: string;

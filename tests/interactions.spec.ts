@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import sharp from "sharp";
 import { CHOICES } from "../src/data/tweak-choices";
 import { setToken, watchErrors } from "./helpers";
 
@@ -175,21 +176,46 @@ test("the hero never gets shorter than its words, however short the window", asy
   }
 });
 
-test("every case study opens on the work, with its results on a phone's first screen", async ({ page }, info) => {
-  for (const slug of ["homedepot", "yonas-media", "akqaqt", "cdlxqt", "atqt"]) {
-    await page.goto(`/work/${slug}`, { waitUntil: "load" });
-    const at = await page.evaluate(async () => {
-      const shots = [...document.querySelectorAll<HTMLImageElement>(".case-opener img")];
-      await Promise.all(shots.map((i) => i.decode()));
-      const box = document.querySelector(".case-opener")!.getBoundingClientRect();
-      const results = document.querySelector("h1 ~ ul")!.getBoundingClientRect();
-      return { shots: shots.length, top: box.top, share: box.height / innerHeight, results: results.bottom / innerHeight, sideways: document.documentElement.scrollWidth - innerWidth };
-    });
-    expect(at.shots, slug).toBeGreaterThan(0);
-    expect(at.top, slug).toBeGreaterThanOrEqual(40); // clear of the navigation
-    expect(at.share, slug).toBeLessThan(0.56);
-    expect(at.sideways, slug).toBeLessThanOrEqual(0);
-    if (info.project.name === "phone") expect(at.results, slug).toBeLessThanOrEqual(1);
+test("every case study's title is short, and readable over its picture", async ({ page }, info) => {
+  test.setTimeout(90_000);
+  const luminance = (c: number[]) => {
+    const [r, g, b] = c.map((v) => (v / 255 <= 0.04045 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4));
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  for (const width of info.project.name === "phone" ? [320, 393] : [768, 1024, 1440, 1920]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const slug of ["homedepot", "yonas-media", "akqaqt", "cdlxqt", "atqt"]) {
+      await page.goto(`/work/${slug}`, { waitUntil: "load" });
+      const at = await page.evaluate(async () => {
+        await document.querySelector<HTMLImageElement>(".case-title-picture")!.decode();
+        const words = document.querySelector<HTMLElement>(".case-title-words")!;
+        const lines: { text: string; big: boolean; x: number; y: number; w: number; h: number }[] = [];
+        const walk = document.createTreeWalker(words, NodeFilter.SHOW_TEXT);
+        for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+          const el = n.parentElement!;
+          if (!n.textContent!.trim() || !el.offsetParent || el.closest(".sr-only")) continue;
+          const range = document.createRange();
+          range.selectNodeContents(n);
+          for (const r of range.getClientRects()) if (r.width > 3) lines.push({ text: n.textContent!, big: parseFloat(getComputedStyle(el).fontSize) >= 24, x: r.x, y: r.y, w: r.width, h: r.height });
+        }
+        words.style.visibility = "hidden"; // what's left is what the words sit on
+        const box = document.querySelector(".case-title")!.getBoundingClientRect();
+        return { lines, top: box.top - document.querySelector("nav")!.getBoundingClientRect().bottom, height: box.height, sideways: document.documentElement.scrollWidth - innerWidth };
+      });
+      expect(Math.abs(at.top), `${slug} meets the navigation at ${width}`).toBeLessThanOrEqual(8);
+      expect(at.height, `${slug} is short at ${width}`).toBeLessThan(width < 768 ? 300 : 460);
+      expect(at.sideways, slug).toBeLessThanOrEqual(0);
+      const { data, info: shot } = await sharp(await page.screenshot({ scale: "css" })).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+      for (const l of at.lines) {
+        const behind: number[] = [];
+        for (let y = Math.floor(l.y); y < l.y + l.h; y++)
+          for (let x = Math.floor(l.x); x < Math.min(shot.width, l.x + l.w); x++) behind.push(luminance([...data.subarray((y * shot.width + x) * 3, (y * shot.width + x) * 3 + 3)]));
+        behind.sort((a, b) => a - b);
+        // The brightest spot behind the line, ignoring the odd speck. Small text is 90% white.
+        const contrast = ((l.big ? 1 : 0.8) + 0.05) / (behind[Math.floor(behind.length * 0.99)] + 0.05);
+        expect(contrast, `"${l.text}" on ${slug} at ${width}`).toBeGreaterThanOrEqual(l.big ? 3 : 4.5);
+      }
+    }
   }
 });
 

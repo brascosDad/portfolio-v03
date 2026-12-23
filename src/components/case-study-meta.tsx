@@ -6,20 +6,19 @@ interface CaseStudyMetaProps {
 
 export function CaseStudyMeta({ meta }: CaseStudyMetaProps) {
   const items = [
-    { label: "Company", value: meta.company },
     { label: "Role", value: meta.role },
     { label: "Type", value: meta.projectType },
     { label: "Year", value: meta.year },
   ];
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 lg:flex gap-30 md:gap-40 lg:gap-80">
+    <div className="flex flex-wrap gap-x-60 gap-y-20">
       {items.map((item) => (
         <div key={item.label}>
           <h4 className="text-eyebrow uppercase text-text-muted">
             {item.label}
           </h4>
-          <p className="mt-5 md:mt-10 text-body text-text-primary">
+          <p className="mt-5 text-body text-text-primary">
             {item.value}
           </p>
         </div>
