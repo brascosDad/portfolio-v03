@@ -66,15 +66,18 @@ test.describe("home page", () => {
   test("on a phone the page ends on Let's work together, by itself in the middle of the screen", async ({ page }, info) => {
     test.skip(info.project.name !== "phone", "phone layout");
     await page.goto("/", { waitUntil: "networkidle" });
-    await page.evaluate(() => scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" }));
-    await page.waitForTimeout(600);
-    const at = await page.evaluate(() => {
-      const ask = document.querySelector(".footer-ask")!.getBoundingClientRect();
-      const last = document.querySelector("#hardware")!.getBoundingClientRect();
-      return { middle: (ask.top + ask.bottom) / 2 / innerHeight, before: last.bottom };
-    });
-    expect(Math.abs(at.middle - 0.5)).toBeLessThan(0.06);
-    expect(at.before).toBeLessThanOrEqual(44); // under the navigation, out of sight
+    // Pictures on the way down can still be loading, so keep heading for the end until it's still
+    await expect(async () => {
+      await page.evaluate(() => scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" }));
+      await page.waitForTimeout(600);
+      const at = await page.evaluate(() => {
+        const ask = document.querySelector(".footer-ask")!.getBoundingClientRect();
+        const last = document.querySelector("#hardware")!.getBoundingClientRect();
+        return { middle: (ask.top + ask.bottom) / 2 / innerHeight, before: last.bottom };
+      });
+      expect(Math.abs(at.middle - 0.5)).toBeLessThan(0.06);
+      expect(at.before).toBeLessThanOrEqual(44); // under the navigation, out of sight
+    }).toPass({ timeout: 20_000 });
   });
 
   test("on a phone the Home Depot prototypes are screens; from tablet up they play", async ({ page }, info) => {
