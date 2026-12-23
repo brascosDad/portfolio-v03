@@ -123,6 +123,45 @@ test.describe("home page", () => {
   });
 });
 
+test("the hero never gets shorter than its words, however short the window", async ({ page }, info) => {
+  test.skip(info.project.name !== "desktop", "once is enough");
+  for (const [width, height] of [[1440, 800], [1366, 650], [1024, 720], [1024, 600], [1440, 400], [844, 390]]) {
+    await page.setViewportSize({ width, height });
+    await page.goto("/", { waitUntil: "load" });
+    await page.waitForTimeout(1200);
+    const room = await page.evaluate(() => {
+      const box = document.querySelector(".hero-design")!.getBoundingClientRect();
+      const words = [...document.querySelector(".hero-greeting")!.children].map((c) => c.getBoundingClientRect()).filter((r) => r.height);
+      return { above: words[0].top - box.top, below: box.bottom - words.at(-1)!.bottom, header: box.top - document.querySelector("nav")!.getBoundingClientRect().bottom };
+    });
+    expect(Math.min(room.above, room.below), `${width}×${height}`).toBeGreaterThan(20);
+    expect(room.header, `clear of the header at ${width}×${height}`).toBeGreaterThan(0);
+  }
+});
+
+test("the hood's handle stays clear of the next section, and the coffee clear of the words", async ({ page }, info) => {
+  test.skip(info.project.name !== "desktop", "once is enough");
+  for (const [width, height] of [[768, 1024], [820, 1180], [1024, 768], [1024, 1366], [1440, 900], [1520, 1245], [2560, 1440]]) {
+    await page.setViewportSize({ width, height });
+    await page.goto("/", { waitUntil: "load" });
+    await page.waitForTimeout(1200);
+    const gap = await page.evaluate(() => {
+      const box = (s: string) => document.querySelector(s)!.getBoundingClientRect();
+      const next = [...document.querySelectorAll("h2, p, span")].find((e) => /^walkthroughs$/i.test(e.textContent!.trim()))!;
+      return { below: next.getBoundingClientRect().top - box(".hood-pull").bottom, beside: box(".hero-greeting h1").left - box(".hero-cafe").right };
+    });
+    expect(gap.below, `handle at ${width}×${height}`).toBeGreaterThan(20);
+    expect(gap.beside, `coffee at ${width}×${height}`).toBeGreaterThan(0);
+  }
+});
+
+test("a broken link gets a page with a way back", async ({ page }) => {
+  await page.goto("/no-such-page");
+  await expect(page.getByRole("heading", { name: "Nothing under this hood." })).toBeVisible();
+  await page.getByRole("link", { name: "See my work" }).click();
+  await expect(page).toHaveURL(/\/$/);
+});
+
 test("the Yonas tour dates stack on phones and tablets, where nine columns don't fit", async ({ page }, info) => {
   await page.goto("/work/yonas-media", { waitUntil: "networkidle" });
   await page.getByText("Silverline Arena").last().scrollIntoViewIfNeeded();

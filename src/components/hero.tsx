@@ -50,23 +50,36 @@ export function Hero() {
       // Centered on the whole screen. The header is see-through, so it reads as
       // empty space; the same amount goes below.
       const margin = HEADER + Math.max(24, innerHeight * 0.03);
-      const first = Math.min(innerHeight - margin * 2, bento.clientWidth * 0.7, 920);
       if (pinned.matches) bento.style.setProperty("--second", `${second}px`);
       else ["--first", "--second"].forEach((name) => bento.style.removeProperty(name));
       const rest = bento.offsetTop;
-      // Music starts just below the bottom of the screen, however tall that is.
-      const offscreen = Math.max(40, innerHeight - (rest + first + gap) + 20);
-      // Shrunk, it still holds every word, measured, since the copy can change
+      // Its least height still holds every word, measured, since the copy can change
       const words = [...$(".hero-greeting").children].filter((c) => getComputedStyle(c).display !== "none");
       const said = words.length ? words.at(-1)!.getBoundingClientRect().bottom - words[0].getBoundingClientRect().top : 0;
       const small = Math.max(SMALL, Math.ceil(said + ROOM * 2));
+      designBox.style.setProperty("--hero-least", `${small}px`);
+      // and the photo's as big as it can be without the coffee reaching the words
+      const photo = $(".hero-cafe");
+      const right = $(".hero-greeting").offsetLeft - 12;
+      photo.style.removeProperty("max-height");
+      if (matchMedia("(min-width: 768px)").matches && photo.offsetHeight) {
+        const reach = 0.6 * (photo.offsetWidth / photo.offsetHeight); // how much of it is right of its anchor
+        photo.style.maxHeight = `${Math.round((right - photo.offsetLeft) / reach)}px`;
+      }
+      const first = Math.max(small, Math.min(innerHeight - margin * 2, bento.clientWidth * 0.7, 920));
+      // Music starts just below the bottom of the screen, however tall that is.
+      const offscreen = Math.max(40, innerHeight - (rest + first + gap) + 20);
       // A third of the scroll it saves, so the work comes up quickly
       const travel = solo ? Math.max(1, (first - small) / 3) : first + offscreen - (room - second - gap);
       if (runway) runway.style.height = pinned.matches && !still.matches ? `${travel}px` : "0px";
       g = {
         room, gap, first, second, offscreen, travel, rest, small,
-        top: (innerHeight - first) / 2 - rest,
+        top: Math.max(HEADER + 24, (innerHeight - first) / 2) - rest, // never up under the header
       };
+      // The hood's handle hangs as far under the window as the header is above it, so on a
+      // tall screen the next section starts lower, to stay clear of it
+      if (pinned.matches) root.style.setProperty("--hero-room", `${Math.round(g.top + rest - HEADER + 110)}px`);
+      else root.style.removeProperty("--hero-room");
       desk.current?.measure();
     };
 

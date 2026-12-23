@@ -60,7 +60,8 @@ export const metadata: Metadata = {
   openGraph: { title: "Ernest Son — Lead Product Designer", description: DESCRIPTION, url: "/", siteName: "Ernest Son", type: "website" },
   twitter: { card: "summary_large_image" },
   icons: {
-    icon: "/logo.svg",
+    icon: [{ url: "/favicon.ico", sizes: "32x32" }, { url: "/logo.svg", type: "image/svg+xml" }],
+    apple: "/apple-touch-icon.png",
   },
 };
 
