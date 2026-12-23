@@ -188,7 +188,7 @@ test("the hand that holds the espresso shows the whole cup", async ({ page }, in
 });
 
 test("the Yonas booking tool works in a narrower window with a mouse, and says how to get it back below that", async ({ page }, info) => {
-  const mouse = info.project.name === "desktop";
+  const mouse = info.project.name.startsWith("desktop"); // desktop Safari and Firefox too
   for (const [width, live] of [[1024, true], [950, mouse], [860, mouse], [800, false]] as const) {
     await page.setViewportSize({ width, height: 860 });
     await page.goto("/work/yonas-media");
