@@ -117,7 +117,7 @@ export const caseStudies: CaseStudy[] = [
         imageRow: true,
         imageCarousel: [
           {
-            src: "/images/yonas-media/sketch-calendar-first.png",
+            src: "/images/yonas-media/sketch-calendar-first.webp",
             alt: "Calendar-first layout direction",
             caption: {
               label: "Calendar-first layout.",
@@ -125,7 +125,7 @@ export const caseStudies: CaseStudy[] = [
             },
           },
           {
-            src: "/images/yonas-media/sketch-date-first.png",
+            src: "/images/yonas-media/sketch-date-first.webp",
             alt: "Date-first filter view",
             caption: {
               label: "Date-first filter.",
@@ -133,7 +133,7 @@ export const caseStudies: CaseStudy[] = [
             },
           },
           {
-            src: "/images/yonas-media/sketch-venue-search.png",
+            src: "/images/yonas-media/sketch-venue-search.webp",
             alt: "Venue name autocomplete directions",
             caption: {
               label: "Venue autocomplete.",
@@ -147,7 +147,7 @@ export const caseStudies: CaseStudy[] = [
         body: "We tried three looks.",
         imageCarousel: [
           {
-            src: "/images/yonas-media/visual-direction-1.png",
+            src: "/images/yonas-media/visual-direction-1.webp",
             alt: "Neo-Swiss visual direction",
             selected: false,
             caption: {
@@ -156,7 +156,7 @@ export const caseStudies: CaseStudy[] = [
             },
           },
           {
-            src: "/images/yonas-media/visual-direction-2.png",
+            src: "/images/yonas-media/visual-direction-2.webp",
             alt: "Cyber-tactical / gaming visual direction",
             selected: false,
             caption: {
@@ -165,7 +165,7 @@ export const caseStudies: CaseStudy[] = [
             },
           },
           {
-            src: "/images/yonas-media/visual-direction-3.png",
+            src: "/images/yonas-media/visual-direction-3.webp",
             alt: "Refined industrial visual direction — selected",
             selected: true,
             caption: {
@@ -229,25 +229,25 @@ export const caseStudies: CaseStudy[] = [
         heading: "In the Field",
         body: "In Dallas, I watched live calls and mapped every tool switch.",
         imageLabel: "Task analysis / research artifacts",
-        imageSrc: "/images/akqa/task-analysis.png",
+        imageSrc: "/images/akqa/task-analysis.webp",
       },
       {
         heading: "Laying the Groundwork",
         body: "One session matched what specialists needed with what the business needed.",
         imageLabel: "UX Strategy Blueprint",
-        imageSrc: "/images/akqa/ux-strategy-blueprint.png",
+        imageSrc: "/images/akqa/ux-strategy-blueprint.webp",
       },
       {
         heading: "Two Directions",
         body: "Show everything at once, or the right thing at the right moment?",
         imageLabel: "Early concept wireframes",
-        imageSrc: "/images/akqa/early-concepts.png",
+        imageSrc: "/images/akqa/early-concepts.webp",
       },
       {
         heading: "Specialists Set Us Straight",
         body: "Specialists didn’t mind a busy screen. They minded irrelevant information. The right thing at the right moment won.",
         imageLabel: "Annotated wireframes + feedback",
-        imageSrc: "/images/akqa/annotated-feedback.png",
+        imageSrc: "/images/akqa/annotated-feedback.webp",
       },
     ],
     nextSlug: "work/cdlxqt",
@@ -294,25 +294,25 @@ export const caseStudies: CaseStudy[] = [
         heading: "Choosing the Right Problem",
         body: "Design, product and engineering ranked problems by impact and effort.",
         imageLabel: "Impact / effort prioritization matrix",
-        imageSrc: "/images/cdlx/impact-effort-matrix.png",
+        imageSrc: "/images/cdlx/impact-effort-matrix.webp",
       },
       {
         heading: "Into the Work",
         body: "I watched data scientists work, and we mapped what was broken together.",
         imageLabel: "Journey map \u2014 Rate the Data Scientist",
-        imageSrc: "/images/cdlx/journey-map.png",
+        imageSrc: "/images/cdlx/journey-map.webp",
       },
       {
         heading: "Drawing Clear Lines",
         body: "Data scientists sorted what belonged in which tool, which ended the debates.",
         imageLabel: "Card sorting \u2014 Bin / Rabbit Queue / Turtle Queue",
-        imageSrc: "/images/cdlx/card-sort.png",
+        imageSrc: "/images/cdlx/card-sort.webp",
       },
       {
         heading: "Two Approaches",
         body: "Suggest a match, or walk people through each decision? We tested both.",
         imageLabel: "Use case concept screens",
-        imageSrc: "/images/cdlx/use-case-concepts.png",
+        imageSrc: "/images/cdlx/use-case-concepts.webp",
       },
     ],
     solutionHeading: "One Source of Truth",
@@ -366,7 +366,7 @@ export const caseStudies: CaseStudy[] = [
         heading: "Prioritizing the Right Problem",
         body: "Of the problems we could realistically fix, filters were one of the biggest.",
         imageLabel: "Bullseye / squad strategy diagram",
-        imageSrc: "/images/autotrader/bullseye-diagram.png",
+        imageSrc: "/images/autotrader/bullseye-diagram.webp",
       },
       {
         heading: "What the Data Told Us",
@@ -393,7 +393,7 @@ export const caseStudies: CaseStudy[] = [
     solutionHeading: "Final Design",
     solutionBody: "Suggested filters, starting with make and model. In testing, 80% of people used them first.",
     solutionImages: [
-      { src: "/images/autotrader/final-design.png", label: "Suggested filters \u2014 final design" },
+      { src: "/images/autotrader/final-design.webp", label: "Suggested filters \u2014 final design" },
     ],
     solutionInsertIndex: 4,
     nextSlug: "work/homedepot",

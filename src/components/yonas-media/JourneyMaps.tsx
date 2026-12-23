@@ -5,7 +5,7 @@ import { Lightbox } from "../lightbox";
 import { Caption } from "../caption";
 
 const map = {
-  src: "/images/yonas-media/journey-map-ben.png",
+  src: "/images/yonas-media/journey-map-ben.webp",
   alt: "Ben — current-state journey map (booking inquiry response)",
 };
 

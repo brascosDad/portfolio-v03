@@ -564,10 +564,10 @@ body {
 @keyframes block-fall { to { transform: translate(calc(var(--a) * 3em), 10em) rotate(calc(var(--b) * 400deg)); opacity: 0; } }
 .hero-list { padding: 30px 20px 0; }
 @media (min-width: 768px) {
-  .hero { margin-bottom: var(--hero-below); padding: calc(72px + var(--clear)) 30px 0; --clear: clamp(32px, 8svh, max(32px, var(--hero-top))); }
+  .hero { margin-bottom: max(var(--hero-below), var(--hero-room, 0px)); padding: calc(72px + var(--clear)) 30px 0; --clear: clamp(32px, 8svh, max(32px, var(--hero-top))); }
   .hero-bento { gap: 20px; }
   .hero-loves ul { columns: 2; column-gap: 30px; }
-  .hero-design { padding-bottom: 0; min-height: max(340px, calc(100svh - 144px - var(--clear) * 2)); }
+  .hero-design { padding-bottom: 0; min-height: max(var(--hero-least, 520px), calc(100svh - 144px - var(--clear) * 2)); } /* --hero-least: its words plus room, measured in hero.tsx */
   .hero-music { min-height: 380px; padding-bottom: 30px; }
   .hero-cafe { left: calc(var(--photo-x) * 1%); right: auto; bottom: calc(var(--photo-y) * 1%); margin: 0; height: calc(var(--photo-size) * 100%); translate: -40% 0; }
   .hero-greeting { position: absolute; left: calc((100% + 30px) * (var(--greeting-column) - 1) / 12); right: 30px; top: 0; bottom: 0; padding: 0; display: flex; flex-direction: column; justify-content: center; }
@@ -583,7 +583,8 @@ body {
   .hero { --hero-h: clamp(720px, 100svh, var(--hero-height)); }
   .hero { height: var(--hero-h); padding-bottom: 40px; position: relative; z-index: 1; }
   .hero-bento { --first: 100%; --second: 48%; height: 100%; }
-  .hero-design { flex: none; min-height: 0; height: var(--first); }
+  /* Until hero.tsx has measured it (or if it never does): the same size and place, from the window alone */
+  .hero-design { flex: none; min-height: 0; height: var(--first, clamp(560px, 100svh - 144px - max(48px, 6svh), 920px)); transform: translateY(calc(max(24px, 3svh) - var(--clear))); }
   .hero-music { flex: none; min-height: 0; height: var(--second); padding-bottom: 0; }
 }
 @keyframes hero-open { from { clip-path: inset(46% 0 round 20px); } to { clip-path: inset(0 round 20px); } }
