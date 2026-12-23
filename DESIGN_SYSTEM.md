@@ -233,8 +233,8 @@ On phones they stack above the title either way.
 The work comes first. Three rules:
 
 1. **The screen owns the picture.** It fills most of it (aim for 80% or more; two phones can't quite get there), and you can tell what's on it at a glance. It's the only sharp thing in the picture.
-2. **What's behind is out of focus.** There's just enough of it to say where you are: a mosaic of sixteen close-ups (the trades, payments, live music, air travel) or a blurred photo. It never tries to pass as a sharp photo. No hands holding the phone, no fake desks.
-3. **Each one is framed differently.** Yonas runs off the right, AKQA off the left, Cardlytics leans and runs off top and bottom, Home Depot is two upright phones, Autotrader two leaning ones. Leaning is playful; stop before anyone has to tilt their head to read it.
+2. **What's behind is out of focus.** There's just enough of it to say where you are: a mosaic of sixteen close-ups (the trades, payments, live music, air travel) or a blurred photo. Mosaics are black and white (a CSS filter; the files are in color), so the only color is on the screen. It never tries to pass as a sharp photo. No hands holding the phone, no fake desks.
+3. **Each one is framed differently.** Yonas runs off the right, AKQA stands right of center, Cardlytics leans, Home Depot is two upright phones, Autotrader two leaning ones. Leaning is playful; stop before anyone has to tilt their head to read it. An edge either clears the frame or clearly runs past it; never let one land almost on it.
 
 Autotrader is the reference (Ernest, Dec 2026). Full width under the navigation on a phone, about a third of the screen; inside the margins with `--radius-lg` from tablet up. It's decorative, so it's hidden from screen readers. Positions are the `--shot-*` values in `globals.css`. Mosaics are drawn by `scripts/openers/mosaic.mjs`, or cut from a sheet of photos by `scripts/openers/grid.py` (Home Depot), and softened by `scripts/openers/soften.py`; photo originals are in `source-images/case-study-openings` on Ernest's Mac.
 
