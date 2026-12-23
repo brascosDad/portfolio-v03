@@ -14,7 +14,7 @@ import { LazyVideo } from "./lazy-video";
 import { PlaceholderImage } from "./placeholder-image";
 import { ReelPoster } from "./yonas-media/reel/ReelPoster";
 import { useChoice } from "@/lib/use-choice";
-import { useIsLg } from "@/lib/use-is-lg";
+import { useCanPlay } from "@/lib/use-can-play";
 import { useIsMd } from "@/lib/use-is-md";
 import { trackPrototypeInteraction } from "@/lib/analytics";
 
@@ -48,14 +48,14 @@ const YonasStatic = dynamic(
 );
 
 function YonasBentoView() {
-  const isLg = useIsLg();
+  const live = useCanPlay() === "live";
   const reel = useChoice("--yonas", "tool") === "reel";
-  // SSR and below-lg viewports get the static snapshot so there's no
+  // SSR and smaller screens get the static snapshot so there's no
   // wasted animation work on mobile and no layout shift on swap.
   return (
     <div>
       <DeviceFrame kind="desktop" crop>
-        {isLg === true && reel ? <YonasReel /> : isLg === true ? <YonasPrototype /> : <YonasStatic />}
+        {live && reel ? <YonasReel /> : live ? <YonasPrototype /> : <YonasStatic />}
       </DeviceFrame>
     </div>
   );
@@ -258,9 +258,9 @@ export function WorkCard({ study }: WorkCardProps) {
   const media = original ? CARDLYTICS_ORIGINAL : two ? all.slice(1).reverse() : all;
   const place = useChoice("--card-meta-place", "beside");
   // Only say "Interactive" where the piece really is: the Home Depot phones from
-  // tablet up, the Yonas booking tool on desktop (smaller screens get its still)
+  // tablet up, the Yonas booking tool wherever there's room to use it (elsewhere it's a still)
   const isMd = useIsMd();
-  const isLg = useIsLg();
+  const live = useCanPlay() === "live";
   const phonesLive = isMd !== false;
   const chips = !!study.aiTools?.length;
   // Beside the title on a wide screen, company and years sit on the chips' line when
@@ -347,7 +347,7 @@ export function WorkCard({ study }: WorkCardProps) {
             className={clsx("md:col-span-2 cutout", media[0].color ? "aspect-[10/7]" : media[0].componentId === "yonas-reel" ? "px-10 pt-20 md:px-20 md:pt-30" : media[0].frame === "desktop" ? "px-20 pt-30 md:px-40 md:pt-50" : media[0].frame ? "px-20 py-30 md:px-60 md:py-50" : "px-20 pt-10 md:px-30 md:pt-20 pb-0")}
           >
             {/* The booking tool is yours to click once its demo finishes */}
-            {media[0].componentId === "yonas-reel" && isLg === true && <InteractiveCue />}
+            {media[0].componentId === "yonas-reel" && live && <InteractiveCue />}
             <BentoCell media={media[0]} />
           </div>
         )}

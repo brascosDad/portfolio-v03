@@ -191,12 +191,18 @@
   --card-meta-place: beside; /* above, below or beside the title */
   --card-badges-gap: 20px; /* title to badges */
   --card-media-gap: 40px; /* badges to pictures */
-  --section-gap: 200px; /* between the big sections (hero, walkthroughs, case studies, beyond the screen): always more than --case-gap, so the sections read as groups */
-  --case-gap: 160px; /* between case studies */
+  --section-gap: 200px; /* between the big sections (hero, walkthroughs, case studies, beyond the screen): always twice --case-gap, so the sections read as groups */
+  --case-gap: 100px; /* between case studies: half a section break */
   --footer-gap: 200px; /* above "Let's work together" */
   --wheelhouse-color: var(--color-text-primary);
 
   --gradient-ai: linear-gradient(120deg, #F23505 0%, #F80064 22%, #EA00AB 42%, #AD49FF 66%, #806BFF 82%, #3E7FFF 100%); /* AI tool badges: every stop has the accent's lightness (0.625 in OKLCH) */
+}
+
+/* On a phone the big gaps are most of a screen, so they come down: a section break stays twice
+   the gap between case studies, so the sections still read as groups */
+@media (max-width: 767px) {
+  :root { --hero-below: var(--spacing-160); --section-gap: var(--spacing-160); --footer-gap: var(--spacing-160); --case-gap: var(--spacing-80); }
 }
 
 /* The page: one width and one set of side margins, everywhere */

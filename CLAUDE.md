@@ -94,7 +94,7 @@ src/
 └── lib/
     ├── types.ts                     # Shared TypeScript interfaces
     ├── analytics.ts                 # GA4 helpers + measurement ID
-    └── use-is-lg.ts                 # Hook for lg-breakpoint media query
+    └── use-can-play.ts              # Whether the Yonas prototype has room (and a mouse) to be used
 ```
 
 ## Conventions

@@ -8,7 +8,7 @@ import { CaseStudyBlock } from "./case-study-block";
 import { CaseStudyCta } from "./case-study-cta";
 import { Lightbox } from "./lightbox";
 import { ReelPoster } from "./yonas-media/reel/ReelPoster";
-import { useIsLg } from "@/lib/use-is-lg";
+import { useCanPlay } from "@/lib/use-can-play";
 import { Caption } from "./caption";
 import { caseStudySlugToAnalyticsId, trackPrototypeInteraction, trackScrollDepth } from "@/lib/analytics";
 
@@ -33,7 +33,7 @@ interface CaseStudyPageProps {
 
 function MediaBlock({ media, label }: { media: BentoMediaItem; label?: string }) {
   const videoRef = useRef<HTMLVideoElement>(null);
-  const isLg = useIsLg();
+  const canPlay = useCanPlay();
 
   const handleEnded = useCallback(() => {
     if (media.loopDelay && videoRef.current) {
@@ -53,11 +53,11 @@ function MediaBlock({ media, label }: { media: BentoMediaItem; label?: string })
   }
 
   if (media.type === "component" && media.componentId === "yonas-reel") {
-    // Below the `lg` breakpoint the interactive prototype is replaced
+    // Where there isn't room to use it, the interactive prototype is replaced
     // with a frozen, non-interactive snapshot of the tool — same aspect,
     // same chrome, no layout shift. Interactivity reads poorly on small
     // screens and the reel is meant to be explored, not pecked at.
-    const showInteractive = isLg === true;
+    const showInteractive = canPlay === "live";
     return (
       <div>
         <div
@@ -68,7 +68,7 @@ function MediaBlock({ media, label }: { media: BentoMediaItem; label?: string })
         </div>
         {label && (
           <Caption label={showInteractive ? "Live prototype." : "Final prototype."} className="mt-15">
-            {showInteractive ? label : "Open this on a computer to click around."}
+            {showInteractive ? label : canPlay === "widen" ? "Widen the window to click around." : "Open this on a computer to click around."}
           </Caption>
         )}
       </div>
