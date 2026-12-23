@@ -798,7 +798,8 @@ export function createBay(canvas: HTMLCanvasElement, l: BayLayout, onPick: (p: B
   const tankY = iry - U * 1.15 - (narrow ? 285 : 165) * unit;
   const rowX = Math.min(irx, bw - 110 * unit - JAR - 72 * unit); // room on the right for the pump's cables
   const tankX = (i: number) => rowX + (i - 1) * JAR;
-  if (narrow) anchor("shut", 0, at(0, (panelEdge + tankY - JAR / 2) / 2)[1], panelTop);
+  // The gap between the panel and the drinks, for the button that shuts the hood
+  anchor("shut", at(narrow ? bw / 2 : rowX, 0)[0], at(0, (panelEdge + tankY - JAR / 2) / 2)[1], panelTop);
   // The cup servo is part of the drink module: a short jumper from the pump's side into the
   // servo's underside carries its power and data, clear of the jars and the cup lever.
   const servoIn = servoX - 8 * unit;

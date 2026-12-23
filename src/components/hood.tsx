@@ -295,7 +295,10 @@ export function Hood() {
     size(floor, hinge, tall);
     hero.style.setProperty("--hood-lap", `${lap}px`);
     size(view, 0, innerHeight);
-    view.style.setProperty("--shut", `${Math.max(34, innerHeight - b.bottom - CAMERA + 48)}px`);
+    // Where there's no room for the button below the bay, it goes in the gap between the
+    // panel and the drinks, so it never covers them. That's phones and most laptops.
+    const inside = innerWidth < 768 || innerHeight - b.bottom - CAMERA < 80;
+    view.classList.toggle("shut-inside", inside);
     const [x0, y0, x1, y1, r] = [b.left, b.top - hinge, b.right, b.bottom - hinge, 20];
     const hole = `M${x0 + r} ${y0}H${x1 - r}a${r} ${r} 0 0 1 ${r} ${r}V${y1 - r}a${r} ${r} 0 0 1 ${-r} ${r}H${x0 + r}a${r} ${r} 0 0 1 ${-r} ${-r}V${y0 + r}a${r} ${r} 0 0 1 ${r} ${-r}Z`;
     top.style.clipPath = `path(evenodd, "M0 0H${wide}V${tall}H0Z${hole}")`;
@@ -334,9 +337,11 @@ export function Hood() {
       const t = performance.now() / 1000;
       bay.current?.render(pose, t);
       const spots = bay.current?.where() ?? {};
-      // On a phone the button goes in the gap between the panel and the drinks, so it
-      // never covers them, however tall the browser's bars leave the window
-      if (spots.shut) view.style.setProperty("--shut-top", `${Math.min(spots.shut.y, innerHeight - 40)}px`);
+      // However tall the browser's bars leave the window, it stays on screen
+      if (inside && spots.shut) {
+        view.style.setProperty("--shut-top", `${Math.min(spots.shut.y, innerHeight - 40)}px`);
+        view.style.setProperty("--shut-left", `${spots.shut.x}px`);
+      }
       view.querySelectorAll<HTMLElement>("[data-at]").forEach((el) => {
         const spot = spots[el.dataset.at!];
         if (!spot) return;
