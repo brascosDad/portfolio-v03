@@ -648,8 +648,9 @@ export function Desk({ ref, figure }: DeskProps) {
         <img ref={penDown} src="/hero/desk/pen-pencil.webp" alt="" aria-hidden="true" className="desk-pen-down" style={share(...PEN_DOWN.pencil)} />
         {/* Each piece on its own layer, so its plywood edge and shadow fall straight down
             however it turns. Each forearm lies over its upper arm, rounded around the
-            elbow pin. My left upper arm is part of me; it doesn't move. */}
-        {(["rUp", "rFo", "lFo"] as const).map((name) => {
+            elbow pin. My left upper arm is part of me; it doesn’t move. The left forearm is at
+            the bottom, so the cup passes in front of it on the way up. */}
+        {(["lFo", "rUp", "rFo"] as const).map((name) => {
           const { src, box, pivot } = PIECES[name];
           return (
             <div key={name} aria-hidden="true" className="ply">
