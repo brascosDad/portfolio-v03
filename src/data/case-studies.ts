@@ -3,7 +3,7 @@ import type { CaseStudy } from "@/lib/types";
 export const caseStudies: CaseStudy[] = [
   {
     slug: "work/homedepot",
-    opener: { color: "homedepot", tilted: true, shots: [{ src: "/images/openers/homedepot-jobs.webp", width: 640, height: 1220 }, { src: "/images/openers/homedepot-trades.webp", width: 640, height: 1220 }, { src: "/images/openers/homedepot-profile.webp", width: 640, height: 1217 }] },
+    opener: { color: "homedepot", photo: { src: "/images/openers/homedepot-scene.webp", width: 2400, height: 1350 } },
     outcomes: [
       { trend: "down", from: 0, to: 65, unit: "percent", label: "less time on task" },
       { trend: "up", from: 1, to: 4, outOf: 5, label: "customer confidence", note: "Up from 1" },
@@ -71,7 +71,7 @@ export const caseStudies: CaseStudy[] = [
   },
   {
     slug: "work/yonas-media",
-    opener: { color: "yonas", tilted: true, shots: [{ src: "/images/openers/yonas.webp", width: 1800, height: 1152 }] },
+    opener: { color: "yonas", photo: { src: "/images/openers/yonas-scene.webp", width: 1344, height: 756 }, shot: { src: "/images/openers/yonas.webp", width: 1800, height: 1152 } },
     outcomes: [
       { trend: "down", from: 780, to: 70, unit: "clock", label: "to book", note: "Down from 13 minutes" },
       { trend: "down", from: 75, to: 5, unit: "clock", label: "to enter a contract", note: "Down from 1:15" },
@@ -197,7 +197,7 @@ export const caseStudies: CaseStudy[] = [
   },
   {
     slug: "work/akqaqt",
-    opener: { color: "akqa", tilted: true, shots: [{ src: "/images/openers/akqa.webp", width: 1800, height: 1177 }] },
+    opener: { color: "akqa", photo: { src: "/images/openers/akqa-scene.webp", width: 1344, height: 756 }, shot: { src: "/images/openers/akqa.webp", width: 1800, height: 1177 } },
     outcomes: [
       { trend: "fewer", from: 5, to: 1, label: "step to find miles", note: "Down from 5" },
     ],
@@ -258,7 +258,7 @@ export const caseStudies: CaseStudy[] = [
   },
   {
     slug: "work/cdlxqt",
-    opener: { color: "cardlytics", tilted: true, shots: [{ src: "/images/openers/cardlytics.webp", width: 1800, height: 1341 }] },
+    opener: { color: "cardlytics", photo: { src: "/images/openers/cardlytics-scene.webp", width: 2400, height: 1350 } },
     outcomes: [
       { trend: "up", from: 0, to: 75, unit: "percent", label: "higher task efficiency" },
       { trend: "down", from: 0, to: 45, unit: "percent", label: "backlog reduction" },
@@ -327,7 +327,7 @@ export const caseStudies: CaseStudy[] = [
   },
   {
     slug: "work/atqt",
-    opener: { color: "autotrader", shots: [{ src: "/images/openers/autotrader.webp", width: 1800, height: 1248 }] },
+    opener: { color: "autotrader", shot: { src: "/images/openers/autotrader.webp", width: 1800, height: 1248 } },
     outcomes: [
       { trend: "up", from: 0, to: 10, unit: "percent", label: "more conversions" },
       { trend: "up", from: 0, to: 8, unit: "percent", label: "higher filter engagement" },
