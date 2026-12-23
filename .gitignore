@@ -31,3 +31,6 @@ next-env.d.ts
 # Playwright
 test-results/
 playwright-report/
+
+# originals the site's pictures are made from (about 2.5 GB, on Ernest's Mac)
+/source-images/

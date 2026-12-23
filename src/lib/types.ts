@@ -85,11 +85,12 @@ export interface Outcome {
   note?: string;
 }
 
-/** The picture a case study opens with. One screen, or two or more phones. */
+/** The picture a case study opens with: a photo of where the product gets used, with the
+    product in it. Either the screen is already in the photo, or `shot` goes in front. */
 export interface CaseStudyOpener {
   color: "homedepot" | "yonas" | "akqa" | "cardlytics" | "autotrader";
-  tilted?: boolean;
-  shots: { src: string; width: number; height: number }[];
+  photo?: { src: string; width: number; height: number };
+  shot?: { src: string; width: number; height: number };
 }
 
 export interface CaseStudy {
@@ -148,9 +149,6 @@ export interface Walkthrough {
   duration: string;
   /** Loom share id (the part after loom.com/share/). Empty until recorded. */
   loomId?: string;
-  /** Our own copy of the video, under /public or a full address. Plays at once with sound
-      in every browser; Safari won't start Loom's player without a second tap. */
-  file?: string;
   /** Poster image under /public. Falls back to a plain surface. */
   poster?: string;
 }

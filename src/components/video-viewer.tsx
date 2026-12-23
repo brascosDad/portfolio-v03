@@ -3,7 +3,6 @@
 import { useEffect, useRef } from "react";
 
 interface VideoViewerProps {
-  file?: string;
   loomId: string;
   title: string;
   onClose: () => void;
@@ -11,7 +10,7 @@ interface VideoViewerProps {
 
 // Full-screen Loom player. Nothing on it but the video and a way out. Closing
 // puts people back where they were, with focus on the video they opened.
-export function VideoViewer({ loomId, file, title, onClose }: VideoViewerProps) {
+export function VideoViewer({ loomId, title, onClose }: VideoViewerProps) {
   const ref = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
@@ -50,17 +49,13 @@ export function VideoViewer({ loomId, file, title, onClose }: VideoViewerProps) 
           </svg>
         </button>
       </div>
-      {file ? (
-        <video src={file} autoPlay controls playsInline className="min-h-0 w-full flex-1" />
-      ) : (
-        <iframe
-          src={`https://www.loom.com/embed/${loomId}?autoplay=1&hide_owner=true&hide_share=true&hide_title=true&hideEmbedTopBar=true`}
-          title={title}
-          allow="autoplay; fullscreen"
-          allowFullScreen
-          className="min-h-0 w-full flex-1"
-        />
-      )}
+      <iframe
+        src={`https://www.loom.com/embed/${loomId}?autoplay=1&hide_owner=true&hide_share=true&hide_title=true&hideEmbedTopBar=true`}
+        title={title}
+        allow="autoplay; fullscreen"
+        allowFullScreen
+        className="min-h-0 w-full flex-1"
+      />
     </dialog>
   );
 }

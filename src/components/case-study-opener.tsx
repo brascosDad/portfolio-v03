@@ -1,23 +1,24 @@
-import { clsx } from "clsx";
 import type { CaseStudyOpener as Opener } from "@/lib/types";
 
 interface CaseStudyOpenerProps {
   opener: Opener;
 }
 
-// The work, before any words: screens from the project on its own color, tilted or run off
-// the edge. It's there to balance the text, not to be read, so it's hidden from screen
-// readers. Sizes are in globals.css (.case-opener).
-export function CaseStudyOpener({ opener }: CaseStudyOpenerProps) {
+// The work, before any words: the product in the place it gets used. It's there to balance
+// the text, not to be read, so it's hidden from screen readers. Each project has its own
+// framing and angle, set in globals.css (.case-opener[data-color]).
+export function CaseStudyOpener({ opener: { color, photo, shot } }: CaseStudyOpenerProps) {
   return (
     <div className="case-opener-frame">
-      <div aria-hidden="true" data-color={opener.color} className="case-opener">
-        <div className={clsx("case-opener-shots", opener.shots.length > 1 ? "case-opener-phones" : "case-opener-screen", opener.tilted && "case-opener-tilted")}>
-          {opener.shots.map((shot) => (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img key={shot.src} src={shot.src} width={shot.width} height={shot.height} alt="" fetchPriority="high" />
-          ))}
-        </div>
+      <div aria-hidden="true" data-color={color} className="case-opener">
+        {photo && (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={photo.src} width={photo.width} height={photo.height} alt="" fetchPriority="high" className="case-opener-photo" />
+        )}
+        {shot && (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={shot.src} width={shot.width} height={shot.height} alt="" fetchPriority="high" className="case-opener-shot" />
+        )}
       </div>
     </div>
   );
