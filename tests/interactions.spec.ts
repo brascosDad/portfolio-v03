@@ -37,11 +37,17 @@ test.describe("home page", () => {
       const cards = [...document.querySelectorAll("#work > div > *")];
       return {
         breaks: [title("walkthroughs") - hero, title("work") - last(document.querySelector("#walkthroughs")!), title("hardware") - last(document.querySelector("#work")!)].map(Math.round),
+        underHandle: Math.round(title("walkthroughs") - box(document.querySelector(".hood-pull")!).bottom),
         cards: cards.slice(1).map((c, i) => Math.round(box(c).top - box(cards[i]).bottom)),
       };
     });
-    for (const b of g.breaks) expect(Math.abs(b - g.breaks[0])).toBeLessThanOrEqual(2);
-    for (const c of g.cards) expect(c).toBeLessThan(g.breaks[0]);
+    const [first, second, third] = g.breaks;
+    expect(Math.abs(second - third)).toBeLessThanOrEqual(2);
+    // Under the hero it's the same too, except on a tall screen, where the hood's handle hangs
+    // lower: then it's only as big as it takes to clear the handle
+    expect(first).toBeGreaterThanOrEqual(second - 2);
+    if (first > second + 2) expect(g.underHandle).toBeLessThan(60);
+    for (const c of g.cards) expect(c).toBeLessThan(second);
   });
 
   test("on a phone the Home Depot prototypes are screens; from tablet up they play", async ({ page }, info) => {
