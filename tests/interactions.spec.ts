@@ -47,7 +47,8 @@ test.describe("home page", () => {
     // lower: then it's only as big as it takes to clear the handle
     expect(first).toBeGreaterThanOrEqual(second - 2);
     if (first > second + 2) expect(g.underHandle).toBeLessThan(60);
-    for (const c of g.cards) expect(c).toBeLessThan(second);
+    expect(Math.abs(second - (page.viewportSize()!.width < 768 ? 160 : 200))).toBeLessThanOrEqual(2);
+    for (const c of g.cards) expect(c * 2).toBeLessThanOrEqual(second + 4);
   });
 
   test("on a phone the Home Depot prototypes are screens; from tablet up they play", async ({ page }, info) => {
@@ -166,6 +167,24 @@ test("a broken link gets a page with a way back", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "Nothing under this hood." })).toBeVisible();
   await page.getByRole("link", { name: "See my work" }).click();
   await expect(page).toHaveURL(/\/$/);
+});
+
+test("the hand that holds the espresso shows the whole cup", async ({ page }, info) => {
+  test.skip(info.project.name !== "desktop", "once is enough");
+  await page.goto("/");
+  // If the picture is cut off, the cup runs hard into its right edge
+  const edge = await page.evaluate(async () => {
+    const img = new Image();
+    img.src = "/hero/desk/r-fore-cup.webp";
+    await img.decode();
+    const c = document.createElement("canvas");
+    [c.width, c.height] = [img.width, img.height];
+    const x = c.getContext("2d")!;
+    x.drawImage(img, 0, 0);
+    const d = x.getImageData(img.width - 1, 0, 1, img.height).data;
+    return d.filter((v, i) => i % 4 === 3 && v > 128).length;
+  });
+  expect(edge).toBe(0);
 });
 
 test("the Yonas booking tool works in a narrower window with a mouse, and says how to get it back below that", async ({ page }, info) => {
