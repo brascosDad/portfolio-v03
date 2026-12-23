@@ -228,6 +228,12 @@ Company and years sit on the right, across from the title (768px and up). Where 
 
 On phones they stack above the title either way.
 
+## Case study opening (`case-study-opener.tsx`, `opener` in each case study)
+
+The work comes first: one or more screens in their devices, on the project's color, cut off by the edge so it reads as a picture and not something to study. Full width under the navigation on a phone, about a third of the screen; inside the margins with `--radius-lg` from tablet up. Phones and most screens tilt; Autotrader's sits straight. It's decorative, so it's hidden from screen readers.
+
+Under it, on a phone: company and year, title, role, results. The labeled Company / Role / Type / Year row appears from tablet up. Images live in `public/images/openers` with transparent corners, so the color behind them is always the token.
+
 ## Project colors
 
 One cutout per case study card can open onto the project's own color: set `color` on its media item. The tokens are `--color-project-*`; Home Depot uses the accent.
