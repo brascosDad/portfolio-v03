@@ -342,26 +342,26 @@ body {
    mosaic is eight tiles by five (Home Depot twelve) and repeats: --tile is one tile's size, about as wide as the
    strip beside the screen, so you see whole ones. --shot-* place the screen: left edge, top
    edge, width and turn. A turn stays small enough to read without tilting your head. Each
-   project is framed differently: Yonas runs off the right, AKQA off the left, Cardlytics
-   leans and runs off top and bottom, Home Depot is two upright phones, Autotrader two
+   project is framed differently: Yonas runs off the right, AKQA stands right of
+   center, Cardlytics leans, Home Depot is two upright phones, Autotrader two
    leaning ones. */
 .case-opener-frame { padding-top: 44px; }
-.case-opener { --tile: 56px; position: relative; overflow: hidden; height: clamp(230px, 35svh, 320px); background: var(--opener-color); }
-.case-opener-mosaic { position: absolute; inset: 0; background-size: calc(var(--tile) * var(--mosaic-columns, 8)) auto; background-position: var(--mosaic-x, 0) calc(var(--tile) * -1); }
+.case-opener { --tile: 56px; position: relative; overflow: hidden; --opener-height: clamp(230px, 35svh, 320px); height: var(--opener-height); background: var(--opener-color); }
+.case-opener-mosaic { position: absolute; inset: 0; background-size: calc(var(--tile) * var(--mosaic-columns, 8)) auto; background-position: var(--mosaic-x, 0) calc(var(--tile) * -1); filter: grayscale(1); } /* black and white, so the only color is on the screen */
 .case-opener-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: var(--photo-at, 50% 50%); }
 .case-opener-shot { position: absolute; left: var(--shot-x); top: var(--shot-y); width: var(--shot-w); max-width: none; height: auto; rotate: var(--shot-turn, 0deg); transform-origin: 0 0; filter: drop-shadow(-6px 18px 22px rgb(0 0 0 / 0.45)); }
-.case-opener[data-color="homedepot"] { --opener-color: var(--color-accent); --mosaic-columns: 12; --shot-x: 1%; --shot-y: -14%; --shot-w: 99%; }
-.case-opener[data-color="yonas"] { --opener-color: var(--color-project-yonas); --shot-x: 14%; --shot-y: 12%; --shot-w: 150%; }
-.case-opener[data-color="akqa"] { --opener-color: var(--color-project-akqa); --mosaic-x: 100%; --shot-x: -4%; --shot-y: 15%; --shot-w: 91%; }
-.case-opener[data-color="cardlytics"] { --opener-color: var(--color-project-cardlytics); --mosaic-x: 50%; --shot-x: 6%; --shot-y: 3%; --shot-w: 94%; --shot-turn: 4deg; }
+.case-opener[data-color="homedepot"] { --opener-color: var(--color-accent); --mosaic-columns: 12; --shot-x: 1%; --shot-y: -17vw; --shot-w: 99%; }
+.case-opener[data-color="yonas"] { --opener-color: var(--color-project-yonas); --shot-x: 10%; --shot-y: 7%; --shot-w: 146%; }
+.case-opener[data-color="akqa"] { --opener-color: var(--color-project-akqa); --shot-w: min(88%, var(--opener-height) * 1.2); --shot-x: calc(97% - var(--shot-w)); --shot-y: 10%; }
+.case-opener[data-color="cardlytics"] { --opener-color: var(--color-project-cardlytics); --mosaic-x: 50%; --shot-x: 6%; --shot-y: 7%; --shot-w: 94%; --shot-turn: 4deg; }
 .case-opener[data-color="autotrader"] { --opener-color: var(--color-project-autotrader); --photo-at: 30% 60%; --shot-x: 5%; --shot-y: 8%; --shot-w: 104%; }
 @media (min-width: 768px) {
   .case-opener-frame { width: 100%; max-width: 1440px; margin-inline: auto; padding: 100px 30px 0; }
-  .case-opener { --tile: clamp(66px, 8.2vw, 116px); height: clamp(300px, 33vw, 470px); border-radius: var(--radius-lg); }
-  .case-opener[data-color="homedepot"] { --shot-x: 14%; --shot-y: -16%; --shot-w: 71%; }
-  .case-opener[data-color="yonas"] { --shot-x: 9%; --shot-y: 11%; --shot-w: 100%; }
-  .case-opener[data-color="akqa"] { --shot-x: -3.5%; --shot-y: 11%; --shot-w: 95%; }
-  .case-opener[data-color="cardlytics"] { --shot-x: 18%; --shot-y: -11%; --shot-w: 68%; --shot-turn: 4deg; }
+  .case-opener { --tile: clamp(66px, 8.2vw, 116px); --opener-height: clamp(250px, 33vw, 470px); border-radius: var(--radius-lg); }
+  .case-opener[data-color="homedepot"] { --shot-x: 14%; --shot-y: -25%; --shot-w: 71%; }
+  .case-opener[data-color="yonas"] { --shot-x: 6.4%; --shot-y: 4%; --shot-w: 100%; }
+  .case-opener[data-color="akqa"] { --shot-w: 76%; --shot-x: 19%; --shot-y: 8%; }
+  .case-opener[data-color="cardlytics"] { --shot-x: 18%; --shot-y: 4%; --shot-w: 68%; --shot-turn: 4deg; }
   .case-opener[data-color="autotrader"] { --photo-at: 50% 62%; --shot-x: 20%; --shot-y: 6%; --shot-w: 64%; }
 }
 @media (min-width: 1024px) { .case-opener-frame { padding-inline: 60px; } }
