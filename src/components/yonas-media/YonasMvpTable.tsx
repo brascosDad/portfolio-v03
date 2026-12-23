@@ -1,5 +1,7 @@
 "use client";
 
+import { useRef } from "react";
+import { useNarrow } from "../use-clock";
 import { COLORS, FONTS } from "./reel/tokens";
 
 interface Row {
@@ -52,9 +54,13 @@ const READINESS_LABEL_COLOR: Record<Row["readinessColor"], string> = {
   gray: "#69634e",
 };
 
+// Nine columns need about 860px. Narrower than that, each booking is a short stack instead.
 export function YonasMvpTable() {
+  const ref = useRef<HTMLDivElement>(null);
+  const narrow = useNarrow(ref, 860);
   return (
     <div
+      ref={ref}
       className="w-full overflow-hidden rounded-md"
       style={{
         fontFamily: FONTS.display,
@@ -62,9 +68,9 @@ export function YonasMvpTable() {
         border: `0.5px solid ${COLORS.outlineVariant}`,
       }}
     >
-      <TopNav />
-      <div style={{ padding: "20px 24px" }}>
-        <FilterBar />
+      <TopNav narrow={narrow} />
+      <div style={{ padding: narrow ? "14px 12px" : "20px 24px" }}>
+        <FilterBar narrow={narrow} />
         <div
           className="mt-[14px] overflow-hidden"
           style={{
@@ -73,14 +79,14 @@ export function YonasMvpTable() {
             border: `1.5px solid rgba(208,198,171,0.2)`,
           }}
         >
-          <Table />
+          {narrow ? <Stack /> : <Table />}
         </div>
       </div>
     </div>
   );
 }
 
-function TopNav() {
+function TopNav({ narrow }: { narrow: boolean }) {
   return (
     <nav
       className="flex items-center"
@@ -103,7 +109,7 @@ function TopNav() {
         Yonas Media
       </span>
       <div className="flex" style={{ gap: 20, flex: 1 }}>
-        {["Booking Doc", "Contract", "Ticket Counts", "Upcoming Shows", "Admin"].map((l, i) => (
+        {["Booking Doc", "Contract", "Ticket Counts", "Upcoming Shows", "Admin"].slice(0, narrow ? 1 : 5).map((l, i) => (
           <span
             key={l}
             style={{
@@ -121,9 +127,11 @@ function TopNav() {
         ))}
       </div>
       <div className="flex items-center" style={{ gap: 8, marginLeft: "auto" }}>
-        <span style={{ color: "rgba(255,255,255,0.5)", fontSize: 11, fontWeight: 500 }}>
-          ernestleeson
-        </span>
+        {!narrow && (
+          <span style={{ color: "rgba(255,255,255,0.5)", fontSize: 11, fontWeight: 500 }}>
+            ernestleeson
+          </span>
+        )}
         <div
           className="flex items-center justify-center"
           style={{
@@ -143,37 +151,39 @@ function TopNav() {
   );
 }
 
-function FilterBar() {
+function FilterBar({ narrow }: { narrow: boolean }) {
   return (
     <div
-      className="flex items-center"
+      className="flex flex-wrap items-center"
       style={{
         background: "#fff",
         border: `1.5px solid rgba(208,198,171,0.25)`,
         borderRadius: 6,
-        padding: "12px 16px",
-        gap: 12,
+        padding: narrow ? 12 : "12px 16px",
+        gap: narrow ? 10 : 12,
       }}
     >
       <FilterGroup label="Artist" value="Los Rakas" />
       <FilterGroup label="Status" value="All Statuses" />
-      <button
-        style={{
-          fontFamily: FONTS.display,
-          fontSize: 11,
-          fontWeight: 600,
-          letterSpacing: "0.05em",
-          background: "transparent",
-          border: `1.5px solid rgba(208,198,171,0.4)`,
-          borderRadius: 4,
-          padding: "5px 12px",
-          color: COLORS.onSurfaceVariant,
-          marginLeft: "auto",
-          cursor: "default",
-        }}
-      >
-        ⌗ Jump to Date
-      </button>
+      {!narrow && (
+        <button
+          style={{
+            fontFamily: FONTS.display,
+            fontSize: 11,
+            fontWeight: 600,
+            letterSpacing: "0.05em",
+            background: "transparent",
+            border: `1.5px solid rgba(208,198,171,0.4)`,
+            borderRadius: 4,
+            padding: "5px 12px",
+            color: COLORS.onSurfaceVariant,
+            marginLeft: "auto",
+            cursor: "default",
+          }}
+        >
+          ⌗ Jump to Date
+        </button>
+      )}
       <button
         style={{
           fontFamily: FONTS.display,
@@ -226,6 +236,53 @@ function FilterGroup({ label, value }: { label: string; value: string }) {
   );
 }
 
+function Status({ status }: { status: Row["status"] }) {
+  const { bg, fg, label } = STATUS_STYLES[status];
+  return (
+    <span style={{ display: "inline-block", fontSize: 10, fontWeight: 600, letterSpacing: "0.07em", textTransform: "uppercase", padding: "3px 8px", borderRadius: 3, background: bg, color: fg }}>
+      {label}
+    </span>
+  );
+}
+
+function Readiness({ row }: { row: Row }) {
+  return (
+    <div className="flex items-center" style={{ gap: 8 }}>
+      <div style={{ flex: 1, height: 4, background: "#e8e8e8", borderRadius: 2, overflow: "hidden" }}>
+        <div style={{ height: "100%", width: `${row.readinessPct}%`, background: BAR_COLOR[row.readinessColor], borderRadius: 2 }} />
+      </div>
+      <span style={{ fontSize: 10, fontWeight: 600, color: READINESS_LABEL_COLOR[row.readinessColor], minWidth: 28, textAlign: "right" }}>
+        {row.readinessLabel}
+      </span>
+    </div>
+  );
+}
+
+// The same bookings on a phone: when and whether first, then where, what, and what's left
+function Stack() {
+  return (
+    <ul className="grid" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 300px), 1fr))" }}>
+      {ROWS.map((row, i) => (
+        <li key={row.date} style={{ padding: "12px 14px", background: i % 2 === 1 ? "rgba(249,249,249,0.7)" : "transparent", borderBottom: "0.5px solid rgba(208,198,171,0.3)" }}>
+          <div className="flex items-center justify-between" style={{ gap: 12 }}>
+            <span style={{ fontSize: 12, fontWeight: row.dateHighlight ? 600 : 500, color: row.dateHighlight ? "#137a59" : COLORS.onSurface }}>{row.date}</span>
+            <Status status={row.status} />
+          </div>
+          <div style={{ marginTop: 6, fontSize: 14, fontWeight: 600, letterSpacing: "0.02em", textTransform: "uppercase", color: row.city ? COLORS.onSurface : "#77746c" }}>{row.venue}</div>
+          {row.city && (
+            <div style={{ marginTop: 2, fontSize: 12, lineHeight: 1.5, color: "#6e6a62" }}>
+              {row.city}, {row.state}, {row.country}
+              <br />
+              {row.gigType}, {row.artistConfig?.toLowerCase()}
+            </div>
+          )}
+          <div style={{ marginTop: 8 }}><Readiness row={row} /></div>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 function Table() {
   const headerStyle: React.CSSProperties = {
     fontSize: 10,
@@ -275,7 +332,6 @@ function Table() {
       </thead>
       <tbody>
         {ROWS.map((row, i) => {
-          const status = STATUS_STYLES[row.status];
           const bg = i % 2 === 1 ? "rgba(249,249,249,0.7)" : "transparent";
           const missing = row.city === null;
           const subtleFg = "#6e6a62"; // passes contrast at 11px on white
@@ -293,21 +349,7 @@ function Table() {
                 {row.date}
               </td>
               <td style={{ ...cellStyle, background: bg }}>
-                <span
-                  style={{
-                    display: "inline-block",
-                    fontSize: 10,
-                    fontWeight: 600,
-                    letterSpacing: "0.07em",
-                    textTransform: "uppercase",
-                    padding: "3px 8px",
-                    borderRadius: 3,
-                    background: status.bg,
-                    color: status.fg,
-                  }}
-                >
-                  {status.label}
-                </span>
+                <Status status={row.status} />
               </td>
               <td style={{ ...cellStyle, background: bg, fontSize: 11, color: missing ? mutedFg : subtleFg }}>
                 {row.city ?? "\u2014"}
@@ -338,37 +380,7 @@ function Table() {
                 {row.artistConfig ?? "\u2014"}
               </td>
               <td style={{ ...cellStyle, background: bg }}>
-                <div className="flex items-center" style={{ gap: 8 }}>
-                  <div
-                    style={{
-                      flex: 1,
-                      height: 4,
-                      background: "#e8e8e8",
-                      borderRadius: 2,
-                      overflow: "hidden",
-                    }}
-                  >
-                    <div
-                      style={{
-                        height: "100%",
-                        width: `${row.readinessPct}%`,
-                        background: BAR_COLOR[row.readinessColor],
-                        borderRadius: 2,
-                      }}
-                    />
-                  </div>
-                  <span
-                    style={{
-                      fontSize: 10,
-                      fontWeight: 600,
-                      color: READINESS_LABEL_COLOR[row.readinessColor],
-                      minWidth: 28,
-                      textAlign: "right",
-                    }}
-                  >
-                    {row.readinessLabel}
-                  </span>
-                </div>
+                <Readiness row={row} />
               </td>
             </tr>
           );

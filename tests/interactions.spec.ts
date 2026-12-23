@@ -123,6 +123,12 @@ test.describe("home page", () => {
   });
 });
 
+test("the Yonas tour dates stack on phones and tablets, where nine columns don't fit", async ({ page }, info) => {
+  await page.goto("/work/yonas-media", { waitUntil: "networkidle" });
+  await page.getByText("Silverline Arena").last().scrollIntoViewIfNeeded();
+  await expect(page.locator("table", { hasText: "Silverline Arena" })).toHaveCount(info.project.name.startsWith("desktop") ? 1 : 0);
+});
+
 test.describe("Home Depot case study", () => {
   test("picking a concept opens the story, and Escape closes it", async ({ page }) => {
     await page.goto("/work/homedepot", { waitUntil: "networkidle" });

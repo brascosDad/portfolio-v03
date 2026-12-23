@@ -67,8 +67,8 @@ function MediaBlock({ media, label }: { media: BentoMediaItem; label?: string })
           {showInteractive ? <YonasPrototype /> : <YonasStatic />}
         </div>
         {label && (
-          <Caption label="Live prototype." className="mt-15">
-            {label}
+          <Caption label={showInteractive ? "Live prototype." : "Final prototype."} className="mt-15">
+            {showInteractive ? label : "Open this on a computer to click around."}
           </Caption>
         )}
       </div>

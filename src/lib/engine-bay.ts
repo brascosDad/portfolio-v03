@@ -991,6 +991,11 @@ export function createBay(canvas: HTMLCanvasElement, l: BayLayout, onPick: (p: B
   add(lid, new THREE.BoxGeometry(arm2Hole.r * 2.1, 10, 8), steel, arm2Hole.x, arm2Hole.y, -12);
   const latch = add(lid, new THREE.TorusGeometry(26, 6, 12, 30), steel, 0, -bh + 60, -60);
   latch.rotation.y = Math.PI / 2;
+  // The bottom of its front edge: labels it has passed over are covered (see hood.tsx)
+  const edge = new THREE.Object3D();
+  edge.position.set(0, -bh, -42);
+  lid.add(edge);
+  anchors["lid-edge"] = edge;
   clickable(lid.children[0], { kind: "lid", id: "" });
   clickable(lid.children[1], { kind: "lid", id: "" });
 

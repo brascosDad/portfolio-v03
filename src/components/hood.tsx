@@ -320,7 +320,10 @@ export function Hood() {
       const spots = bay.current?.where() ?? {};
       view.querySelectorAll<HTMLElement>("[data-at]").forEach((el) => {
         const spot = spots[el.dataset.at!];
-        if (spot) el.style.transform = `translate(${spot.x}px, ${spot.y}px)`;
+        if (!spot) return;
+        el.style.transform = `translate(${spot.x}px, ${spot.y}px)`;
+        // The words are a layer above the 3D, so each one goes as the hood's edge crosses it
+        el.style.visibility = g < 90 && spot.y < (spots["lid-edge"]?.y ?? 0) + 6 ? "hidden" : "";
       });
     };
     lift(0, 0, 0);

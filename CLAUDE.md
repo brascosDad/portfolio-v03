@@ -62,7 +62,7 @@ src/
 │       ├── akqaqt/page.tsx
 │       ├── atqt/page.tsx
 │       ├── cdlxqt/page.tsx
-│       ├── homedepot/page.tsx       # Password-gated full version at /work/homedepot/full
+│       ├── homedepot/page.tsx
 │       └── yonas-media/page.tsx
 ├── components/
 │   ├── nav.tsx                      # Sticky navigation
