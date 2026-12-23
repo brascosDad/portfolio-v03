@@ -138,7 +138,7 @@ function Screen({ t }: { t: number }) {
                       <div style={{ marginTop: 12, background: "#fff", borderRadius: 6, padding: "12px 10px", fontSize: 15 }}>
                         <div style={{ fontWeight: 500 }}>Reassign UMNR</div>
                         <div style={{ color: C.faint, marginTop: 6 }}>Please choose a chaperone for Sophie Smith or cancel them from this flight.</div>
-                        {["Stephanie Smith", "Cancel from flight"].map((n, k) => (
+                        {["Stefanie Smith", "Cancel from flight"].map((n, k) => (
                           <div key={n} style={{ marginTop: 12, display: "flex", alignItems: "center", gap: 10 }}>
                             <span style={{ width: 18, height: 18, borderRadius: 9, border: `2px solid ${C.soft}`, display: "grid", placeItems: "center" }}>{k === 0 && chosen && <i style={{ width: 9, height: 9, borderRadius: 5, background: C.soft }} />}</span>{n}
                           </div>
