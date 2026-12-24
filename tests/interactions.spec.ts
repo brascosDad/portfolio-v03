@@ -250,13 +250,12 @@ test("the photo sits in the middle of its cutout, however tall the window", asyn
   for (const [width, height] of [[1280, 720], [1440, 900], [1520, 1245], [1920, 1080]]) {
     await page.setViewportSize({ width, height });
     await page.goto("/", { waitUntil: "load" });
-    await page.waitForTimeout(1500);
-    const off = await page.evaluate(() => {
+    // It climbs into place first, slowly on a slow machine, so ask until it has settled
+    await expect.poll(() => page.evaluate(() => {
       const box = document.querySelector(".hero-design")!.getBoundingClientRect();
       const me = document.querySelector(".hero-cafe")!.getBoundingClientRect();
       return Math.abs(me.top - box.top - (box.bottom - me.bottom));
-    });
-    expect(off, `${width}×${height}`).toBeLessThanOrEqual(4);
+    }), { message: `${width}×${height}`, timeout: 20_000 }).toBeLessThanOrEqual(4);
   }
 });
 
