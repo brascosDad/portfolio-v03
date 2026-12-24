@@ -1087,7 +1087,7 @@ export function createBay(canvas: HTMLCanvasElement, l: BayLayout, onPick: (p: B
   // Pointer
   const ray = new THREE.Raycaster();
   const mouse = new THREE.Vector2();
-  const under = (e: PointerEvent) => {
+  const under = (e: MouseEvent) => {
     const r = canvas.getBoundingClientRect();
     mouse.set(((e.clientX - r.left) / r.width) * 2 - 1, 1 - ((e.clientY - r.top) / r.height) * 2);
     ray.setFromCamera(mouse, camera);
@@ -1145,6 +1145,8 @@ export function createBay(canvas: HTMLCanvasElement, l: BayLayout, onPick: (p: B
     sip() {
       kick.asked = true;
     },
+    // Is there something here to press?
+    over: (e: MouseEvent) => !!under(e),
     where() {
       const r: Record<string, { x: number; y: number }> = {};
       Object.entries(anchors).forEach(([id, o]) => {
