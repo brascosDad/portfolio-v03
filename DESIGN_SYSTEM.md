@@ -134,7 +134,7 @@ On preview deploys and local dev, the Tweak button changes these tokens live. Co
 
 ## Enforcement
 
-`npm run check:design` fails on hex colors, off-scale type, extra weights and hand-written cutouts. It runs before every build, so a violation blocks the deploy. `src/components/homedepot/` and `src/components/yonas-media/` are exempt because they recreate other products.
+`npm run check:design` fails on hex colors, off-scale type, extra weights and hand-written cutouts. It runs before every build, so a violation blocks the deploy. It reads the components, the plain `.ts` files and `globals.css`: a hex color may only appear where a token is named, and a size that's on the scale has to use its token (`w-20`, not `w-[20px]`). Raw numbers are fine for things that aren't spacing or type: how big one drawing is, the hood's machinery, the engraved words on it. `src/components/homedepot/` and `src/components/yonas-media/` are exempt because they recreate other products.
 
 Decisions and the before/after baseline are in `docs/design-system/`.
 

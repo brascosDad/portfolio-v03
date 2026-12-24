@@ -28,7 +28,7 @@ export function Nav() {
       <div className="flex items-center justify-between page py-10 md:py-20">
         <Link href="/" className="flex shrink-0 items-center gap-10">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/logo.svg" alt="Ernest Son" className="w-[20px] h-[20px] md:w-[24px] md:h-[24px] lg:w-[32px] lg:h-[32px]" />
+          <img src="/logo.svg" alt="Ernest Son" className="w-20 h-20 md:w-[24px] md:h-[24px] lg:w-[32px] lg:h-[32px]" />
         </Link>
         <div className="flex items-center gap-15 min-[400px]:gap-20 md:gap-30 lg:gap-30 whitespace-nowrap text-small min-[360px]:text-body text-text-muted [text-box-trim:both] [text-box-edge:cap_alphabetic] lg:[text-box-trim:none]">
           <Link href="/about">About</Link>

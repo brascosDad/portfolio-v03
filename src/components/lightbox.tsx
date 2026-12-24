@@ -32,7 +32,7 @@ export function Lightbox({ src, alt, onClose }: LightboxProps) {
     >
       <button
         onClick={onClose}
-        className="absolute top-[20px] right-[20px] text-white hover:text-white/70 transition-colors"
+        className="absolute top-20 right-20 text-white hover:text-white/70 transition-colors"
         aria-label="Close"
       >
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">

@@ -30,7 +30,7 @@ This project uses Tailwind v4's CSS-first approach. All design tokens live in `s
 | `*-accent-bold`       | responsive | Bold body text in or on orange (buttons, links): passes AA at every width |
 | `text-accent-ink`     | `#CE2D04` | Small orange text              |
 | `bg-bg-primary`       | `#FFFFFF` | Page background, card surfaces |
-| `bg-bg-secondary`     | `#F7F7F7` | Alternate section backgrounds  |
+| `bg-bg-secondary`     | `#EFEFEF` | Alternate section backgrounds  |
 | `border-border`       | `#E5E5E5` | Dividers, card borders         |
 
 ### Typography
@@ -78,7 +78,6 @@ src/
 │   ├── case-study-cta.tsx           # Bottom CTA on case studies
 │   ├── hardware-section.tsx         # Hardware/tools grid
 │   ├── hardware-card.tsx            # Individual hardware card
-│   ├── marquee.tsx                  # Scrolling text marquee
 │   ├── footer.tsx                   # Footer with contact CTA
 │   ├── caption.tsx                  # Shared left-bordered caption block (bold label + body)
 │   ├── auto-carousel.tsx            # Auto-advancing carousel with per-slide caption + selection badge

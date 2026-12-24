@@ -31,7 +31,7 @@ export default function SystemPage() {
     <div className="page pt-60 pb-80 md:pt-80">
       <WaveField reach={1}>
         <Window waves className="min-h-[300px] p-20 md:min-h-[380px] md:p-30 lg:p-40">
-          <span data-wave-origin="0.5,0.5" aria-hidden="true" className="absolute right-[6%] bottom-[10%] size-[120px]" />
+          <span data-wave-origin="0.5,0.5" aria-hidden="true" className="absolute right-[6%] bottom-[10%] size-120" />
           <div className="relative max-w-[38em]">
             <p className="text-eyebrow uppercase text-text-muted">How this site is built</p>
             <h1 className="mt-10 text-h1 text-text-primary">This portfolio is a case study, too.</h1>
