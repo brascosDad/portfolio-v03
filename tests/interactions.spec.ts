@@ -192,7 +192,7 @@ test("every case study's title is short, and readable over its picture", async (
     const [r, g, b] = c.map((v) => (v / 255 <= 0.04045 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4));
     return 0.2126 * r + 0.7152 * g + 0.0722 * b;
   };
-  for (const width of info.project.name === "phone" ? [320, 393] : [768, 1024, 1440, 1920]) {
+  for (const width of info.project.name.startsWith("phone") ? [320, 393] : [768, 1024, 1440, 1920]) {
     await page.setViewportSize({ width, height: 900 });
     for (const slug of ["homedepot", "yonas-media", "akqaqt", "cdlxqt", "atqt"]) {
       await page.goto(`/work/${slug}`, { waitUntil: "load" });
