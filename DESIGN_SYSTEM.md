@@ -228,9 +228,13 @@ Company and years sit on the right, across from the title (768px and up). Where 
 
 On phones they stack above the title either way.
 
+## The hero photo
+
+Ernest sits in the vertical middle of the cutout: the same space over his head as under the chair, at any window height. The machinery under the hood is placed from the photo, so it follows. (He was once pinned to the bottom edge, which left a big gap over his head on tall windows.)
+
 ## The way out of the hood
 
-"Shut the hood and watch" is always in the middle and 24px from the bottom of the window. The bay makes room for it: on a laptop the drinks, pump and cup servo move up (`lift` in `engine-bay.ts`). Never move the button to fit the machinery. A phone is the one exception: its bay is full, so the button sits in the gap above the drinks, still in the middle.
+"Shut the hood and watch" is always in the middle, 24px up from the bay's near edge (or the window's, if that comes first). The bay makes room for it: on a laptop the drinks, pump and cup servo move up (`lift` in `engine-bay.ts`). Never move the button to fit the machinery. A phone is the one exception: its bay is full, so the button sits in the gap above the drinks, still in the middle.
 
 ## Case study title (`case-study-title.tsx`, `picture` in each case study)
 

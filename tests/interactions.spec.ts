@@ -42,7 +42,10 @@ test.describe("home page", () => {
       return { off: Math.abs(r.x + r.width / 2 - document.documentElement.clientWidth / 2), below: innerHeight - r.bottom };
     });
     expect(out.off).toBeLessThanOrEqual(1);
-    if ((page.viewportSize()?.width ?? 0) >= 768) expect(Math.abs(out.below - 24)).toBeLessThanOrEqual(1);
+    if ((page.viewportSize()?.width ?? 0) >= 768) {
+      expect(out.below).toBeGreaterThanOrEqual(23);
+      expect(out.below).toBeLessThan(140);
+    }
     await page.locator(".hood-shut").click();
     await expect(page.getByRole("button", { name: "Open the hood", exact: true })).toBeVisible();
   });
@@ -239,6 +242,21 @@ test("the hood's handle stays clear of the next section, and the coffee clear of
     });
     expect(gap.below, `handle at ${width}×${height}`).toBeGreaterThan(20);
     expect(gap.beside, `coffee at ${width}×${height}`).toBeGreaterThan(0);
+  }
+});
+
+test("the photo sits in the middle of its cutout, however tall the window", async ({ page }, info) => {
+  test.skip(!info.project.name.startsWith("desktop"), "the photo is under the words on a phone");
+  for (const [width, height] of [[1280, 720], [1440, 900], [1520, 1245], [1920, 1080]]) {
+    await page.setViewportSize({ width, height });
+    await page.goto("/", { waitUntil: "load" });
+    await page.waitForTimeout(1500);
+    const off = await page.evaluate(() => {
+      const box = document.querySelector(".hero-design")!.getBoundingClientRect();
+      const me = document.querySelector(".hero-cafe")!.getBoundingClientRect();
+      return Math.abs(me.top - box.top - (box.bottom - me.bottom));
+    });
+    expect(off, `${width}×${height}`).toBeLessThanOrEqual(4);
   }
 });
 

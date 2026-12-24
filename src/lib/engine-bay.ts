@@ -367,7 +367,8 @@ export function createBay(canvas: HTMLCanvasElement, l: BayLayout, onPick: (p: B
   const lift = (() => {
     if (bw < 640) return 0; // a phone's button has its own place: see "shut" below
     const near = l.lens / (l.lens + DEPTH - 134); // things down there look a little smaller
-    const buttonTop = l.height - 24 - 46 - 14;
+    const floor = Math.min(l.height, box.top + box.height + l.camera); // the bay's near edge, or the window's
+    const buttonTop = floor - 24 - 46 - 14;
     const allowed = (buttonTop - l.height / 2) / near + l.height / 2 - box.top - l.camera;
     const spare = spoutY - (74 + 165 + 78 + 257 + 24) * unit; // from the panel to the drinks
     return Math.max(0, Math.min(spare, spoutY + 93 * unit - allowed));

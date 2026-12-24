@@ -300,6 +300,8 @@ export function Hood() {
     // between the panel and the drinks, still in the middle.
     const inside = innerWidth < 768;
     view.classList.toggle("shut-inside", inside);
+    // 24px up from the bay's near edge, or from the window's if that comes first
+    view.style.setProperty("--shut-bottom", `${Math.max(24, innerHeight - (b.bottom + lap + CAMERA) + 24)}px`);
     const [x0, y0, x1, y1, r] = [b.left, b.top - hinge, b.right, b.bottom - hinge, 20];
     const hole = `M${x0 + r} ${y0}H${x1 - r}a${r} ${r} 0 0 1 ${r} ${r}V${y1 - r}a${r} ${r} 0 0 1 ${-r} ${r}H${x0 + r}a${r} ${r} 0 0 1 ${-r} ${-r}V${y0 + r}a${r} ${r} 0 0 1 ${r} ${-r}Z`;
     top.style.clipPath = `path(evenodd, "M0 0H${wide}V${tall}H0Z${hole}")`;

@@ -178,7 +178,7 @@
   --hero-music: none; /* the guitar window */
   --photo-size: 0.96; /* 1 = as tall as its window */
   --photo-x: 28; /* where my face is, left to right, in percent */
-  --photo-y: 0; /* up or down, in percent */
+  --photo-y: 0; /* up from the middle, in percent */
   --greeting-column: 8; /* which of the 12 grid columns the greeting starts on */
   --wheelhouse-column: 3; /* which of the 12 grid columns Wheelhouse starts on */
   --outcome-1: 1; /* which of the 12 grid columns each outcome starts on */
@@ -556,7 +556,7 @@ body:has(.case-title) nav.fixed { background: color-mix(in srgb, var(--color-bg-
 .hood-manual span { position: absolute; translate: -50% -50%; display: block; width: var(--hood-manual-w, 130px); height: var(--hood-manual-h, 180px); overflow: hidden; color: transparent; border-radius: 6px; }
 .hood-manual:focus-visible { opacity: 1; }
 .hood-manual:focus-visible span { outline: 2px solid var(--color-accent); outline-offset: 2px; }
-.hood-shut { position: absolute; left: 50%; bottom: 24px; translate: -50% 0; white-space: nowrap; /* centered at the bottom, where your eye ends up */ padding: 12px 24px; border-radius: var(--radius-sm); background: var(--color-accent); color: var(--color-bg-primary); cursor: pointer; }
+.hood-shut { position: absolute; left: 50%; bottom: var(--shut-bottom, 24px); translate: -50% 0; white-space: nowrap; /* centered at the bottom, where your eye ends up */ padding: 12px 24px; border-radius: var(--radius-sm); background: var(--color-accent); color: var(--color-bg-primary); cursor: pointer; }
 .shut-inside .hood-shut { bottom: auto; top: var(--shut-top, auto); translate: -50% -50%; } /* between the panel and the drinks */
 
 .part-cup { position: relative; display: block; width: 62px; height: 52px; margin: 70px 30px 0; }
@@ -614,7 +614,7 @@ body:has(.case-title) nav.fixed { background: color-mix(in srgb, var(--color-bg-
   .hero-loves ul { columns: 2; column-gap: 30px; }
   .hero-design { padding-bottom: 0; min-height: max(var(--hero-least, 520px), calc(100svh - 144px - var(--clear) * 2)); } /* --hero-least: its words plus room, measured in hero.tsx */
   .hero-music { min-height: 380px; padding-bottom: 30px; }
-  .hero-cafe { left: calc(var(--photo-x) * 1%); right: auto; bottom: calc(var(--photo-y) * 1%); margin: 0; height: calc(var(--photo-size) * 100%); translate: -40% 0; }
+  .hero-cafe { left: calc(var(--photo-x) * 1%); right: auto; bottom: calc(50% + var(--photo-y) * 1%); margin: 0; height: calc(var(--photo-size) * 100%); translate: -40% 50%; } /* the same space over my head as under the chair, however tall the window */
   .hero-greeting { position: absolute; left: calc((100% + 30px) * (var(--greeting-column) - 1) / 12); right: 30px; top: 0; bottom: 0; padding: 0; display: flex; flex-direction: column; justify-content: center; }
   .hero-list { position: absolute; left: max(30px, calc((100% + 30px) * (var(--wheelhouse-column) - 2) / 12)); top: 0; bottom: 0; padding: 0; display: flex; flex-direction: column; justify-content: center; }
   /* My eyes sit on the top right third. translate = where the eyes are. */
