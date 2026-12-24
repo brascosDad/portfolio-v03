@@ -44,7 +44,7 @@ test.describe("home page", () => {
     expect(out.off).toBeLessThanOrEqual(1);
     if ((page.viewportSize()?.width ?? 0) >= 768) {
       expect(out.below).toBeGreaterThanOrEqual(23);
-      expect(out.below).toBeLessThan(140);
+      expect(out.below).toBeLessThan((page.viewportSize()?.height ?? 0) / 4); // a tall iPad's bay ends higher up
     }
     await page.locator(".hood-shut").click();
     await expect(page.getByRole("button", { name: "Open the hood", exact: true })).toBeVisible();
@@ -258,6 +258,25 @@ test("the photo sits in the middle of its cutout, however tall the window", asyn
     });
     expect(off, `${width}×${height}`).toBeLessThanOrEqual(4);
   }
+});
+
+test("with the hood open, the navigation works and the keyboard finds its way back", async ({ page }, info) => {
+  test.skip(!info.project.name.startsWith("desktop"), "one size is enough for this");
+  test.setTimeout(120_000);
+  const handle = page.getByRole("button", { name: "Open the hood", exact: true });
+  await page.goto("/?intro=off", { waitUntil: "networkidle" });
+  await handle.click();
+  const open = page.locator(".hood-stage.open");
+  await expect(open).toBeAttached({ timeout: 40_000 });
+  await expect(page.locator(".hood-shut")).toHaveCSS("opacity", "1");
+  await page.keyboard.press("Escape");
+  await expect(handle).toBeFocused({ timeout: 20_000 });
+  await handle.click();
+  await expect(open).toBeAttached({ timeout: 40_000 });
+  await expect(page.locator(".hood-shut")).toHaveCSS("opacity", "1");
+  const about = (await page.locator('nav a[href="/about"]').boundingBox())!;
+  await page.mouse.click(about.x + about.width / 2, about.y + about.height / 2);
+  await expect(page).toHaveURL(/about$/);
 });
 
 test("a broken link gets a page with a way back", async ({ page }) => {
