@@ -36,6 +36,13 @@ test.describe("home page", () => {
     expect(sheets.lap).toBeGreaterThanOrEqual(4);
     expect(sheets.hinge).toBe(-sheets.lap);
     expect(sheets.apart).toBeGreaterThanOrEqual(12);
+    // The way out is always in the middle, and at the bottom of the window except on a phone
+    const out = await page.locator(".hood-shut").evaluate((el) => {
+      const r = el.getBoundingClientRect();
+      return { off: Math.abs(r.x + r.width / 2 - document.documentElement.clientWidth / 2), below: innerHeight - r.bottom };
+    });
+    expect(out.off).toBeLessThanOrEqual(1);
+    if ((page.viewportSize()?.width ?? 0) >= 768) expect(Math.abs(out.below - 24)).toBeLessThanOrEqual(1);
     await page.locator(".hood-shut").click();
     await expect(page.getByRole("button", { name: "Open the hood", exact: true })).toBeVisible();
   });
@@ -268,6 +275,20 @@ test("the Yonas booking tool works in a narrower window with a mouse, and says h
     const say = live ? "Live prototype." : mouse ? "Widen the window to click around." : "Open this on a computer to click around.";
     await expect(page.getByText(say), `${width}px`).toBeVisible();
   }
+});
+
+test("the Yonas roster clears and comes back in one click", async ({ page }, info) => {
+  test.skip(!info.project.name.startsWith("desktop"), "the prototype is a still picture on phones");
+  await page.goto("/work/yonas-media");
+  const gigs = page.getByRole("group", { name: "Bookings", exact: true });
+  await expect(gigs).toBeVisible();
+  await page.getByRole("button", { name: "Deselect all" }).click();
+  await expect(page.getByText("No artists selected")).toBeVisible();
+  await page.getByRole("button", { name: "Lila", exact: false }).first().click();
+  await expect(gigs).toBeVisible();
+  await page.getByRole("button", { name: "Deselect all" }).click();
+  await page.getByRole("button", { name: "Select all", exact: true }).click();
+  await expect(gigs).toBeVisible();
 });
 
 test("the Yonas tour dates stack on phones and tablets, where nine columns don't fit", async ({ page }, info) => {

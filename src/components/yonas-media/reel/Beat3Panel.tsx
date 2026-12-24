@@ -130,6 +130,10 @@ export function Beat3Panel({
     setPendingCommit((p) => (p ? false : p));
   }, []);
 
+  const handleAllArtists = useCallback((on: boolean) => {
+    setSelectedArtists(new Set<ArtistId>(on ? ARTISTS.map((a) => a.id) : []));
+  }, []);
+
   const handleArtistToggle = useCallback((id: ArtistId) => {
     setSelectedArtists((prev) => {
       const next = new Set(prev);
@@ -334,6 +338,7 @@ export function Beat3Panel({
         onDayClick={handleDayClick}
         onCommitSelection={handleCommitSelection}
         onArtistToggle={handleArtistToggle}
+        onAllArtists={handleAllArtists}
         onAnyInteraction={handleAnyInteraction}
         dayCellRefCallback={(day, el) => {
           if (el) dayCellsRef.current.set(day, el);

@@ -102,6 +102,7 @@ export interface CaseStudyPicture {
   src: string;
   width: number;
   height: number;
+  wide?: string; // a different picture from 768px up
   phone: TitleShade;
   desktop: TitleShade;
 }

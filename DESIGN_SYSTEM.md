@@ -228,19 +228,23 @@ Company and years sit on the right, across from the title (768px and up). Where 
 
 On phones they stack above the title either way.
 
+## The way out of the hood
+
+"Shut the hood and watch" is always in the middle and 24px from the bottom of the window. The bay makes room for it: on a laptop the drinks, pump and cup servo move up (`lift` in `engine-bay.ts`). Never move the button to fit the machinery. A phone is the one exception: its bay is full, so the button sits in the gap above the drinks, still in the middle.
+
 ## Case study title (`case-study-title.tsx`, `picture` in each case study)
 
-The title block sits on a picture of the world the work is used in: a job site, a club, an airport, payments, a showroom. The product screens are already on the home page, so they don't repeat here.
+The title block sits on a picture of the world the work is used in: a job site, a band on stage, an airplane at the gate, credit cards, a race car. Three are Ernest's own photos; use his over stock whenever there is one. The product screens are already on the home page, so they don't repeat here.
 
 1. **Readable first.** Every line passes AA against the brightest spot behind it, from 320 to 1920 wide. A test measures it (`tests/interactions.spec.ts`); axe can't see text over a picture.
 2. **Sharp and in color.** No blur. The picture darkens only where there are words.
 3. **The dark is organic.** Seven soft circles, placed by hand and different for each picture, overlap behind the words. Never a straight gradient.
 4. **Short.** The words set the height: about 240px on a phone, 370px on a desktop, and they fill about three quarters of it.
-5. **Calm behind the words.** Put a picture's busiest or brightest part away from the text (the Cardlytics mosaic keeps its tiles without words on the left).
+5. **Calm behind the words.** Put a picture's busiest or brightest part away from the text (on Cardlytics the dark cards are on the left).
 
 Each picture has two settings, `phone` (below 768px) and `desktop`: `at` (what part shows), `zoom`, `bright`, `color`, and `circles` as `[x, y, size, darkness, softness]`. x and size are percents of the page's width (1440 at most), y a percent of the height. Inside `.case-title` the text tokens turn light (white, and 90% white for small text), so components need no dark version.
 
-Order: company (and year on a phone), title, role (with type and year from tablet up), results. Images are `public/images/openers/*-title.webp`; originals are in `source-images/case-study-openings` on Ernest's Mac. Cardlytics is drawn by `scripts/openers/mosaic.mjs payments-title`.
+Order: company (and year on a phone), title, role (with type and year from tablet up), results. Images are `public/images/openers/*-title.webp`; originals are in `source-images/case-study-openings` on Ernest's Mac. `wide` gives a different picture from 768px up (Autotrader). Yonas is cropped below the band's faces, in the file itself.
 
 ## Project colors
 

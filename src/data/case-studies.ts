@@ -5,8 +5,8 @@ export const caseStudies: CaseStudy[] = [
     slug: "work/homedepot",
     picture: {
       src: "/images/openers/homedepot-title.webp", width: 1344, height: 756,
-      phone: { at: "78% 88%", zoom: 125, bright: 85, color: 115, circles: [[18, 62, 49.2, 83.4, 85], [62, 64, 56.6, 83.8, 90], [22, 82, 62.1, 72, 85], [64, 84, 12.6, 24.8, 90], [8, 100, 64.2, 37, 83], [50, 102, 12.9, 24.5, 90], [34, 38, 58.1, 82.6, 95]] },
-      desktop: { at: "50% 74%", bright: 80, color: 105, circles: [[10, 50, 26, 82, 80], [33, 38, 12, 24, 85], [57, 33, 46, 82, 90], [17, 86, 12, 24, 85], [43, 72, 12.2, 25, 90], [4, 104, 12, 25, 85], [31, 108, 12, 24, 95]] },
+      phone: { at: "78% 88%", zoom: 125, bright: 85, color: 115, circles: [[33.7, 95.2, 21.5, 100, 85], [56.2, 72.7, 17.6, 100, 90], [21.1, 37, 27.9, 87.8, 85], [68.4, 89.4, 15.9, 30.3, 90], [8, 100, 24.4, 45.1, 83], [39.7, 91.2, 23.7, 29.9, 90], [24.6, 68, 91.4, 100, 95]] },
+      desktop: { at: "50% 74%", zoom: 100, bright: 80, color: 105, circles: [[10, 50, 28.2, 74.6, 80], [29.1, 58.6, 7.8, 21.8, 85], [57, 33, 35.7, 92.6, 90], [17, 86, 11.8, 21.8, 85], [43.2, 60.9, 12, 22.8, 90], [4, 104, 11.8, 22.8, 85], [21.6, 80.8, 11.8, 21.8, 95]] },
     },
     outcomes: [
       { trend: "down", from: 0, to: 65, unit: "percent", label: "less time on task" },
@@ -76,9 +76,9 @@ export const caseStudies: CaseStudy[] = [
   {
     slug: "work/yonas-media",
     picture: {
-      src: "/images/openers/yonas-title.webp", width: 1344, height: 756,
-      phone: { at: "50% 40%", zoom: 110, bright: 115, color: 105, circles: [[14, 40, 55, 82, 88], [55, 52, 56, 82, 92], [84, 60, 12, 24, 90], [20, 84, 12, 24, 85], [66, 96, 12, 24, 90], [4, 104, 12, 24, 88], [40, 20, 34, 28, 95]] },
-      desktop: { at: "50% 34%", zoom: 100, bright: 115, color: 105, circles: [[7, 44, 20, 49, 85], [26, 52, 22, 30, 88], [45, 36, 32, 82, 92], [68, 33, 12, 24, 92], [14, 92, 12, 24, 85], [36, 86, 12, 24, 90], [2, 110, 12, 24, 88]] },
+      src: "/images/openers/yonas-title.webp", width: 2358, height: 618,
+      phone: { at: "88% 40%", zoom: 100, bright: 74, color: 95, circles: [[14, 40, 50, 72, 86], [55, 50, 46, 66, 90], [80, 34, 32, 40, 93], [20, 84, 56, 70, 85], [64, 92, 44, 60, 90], [4, 104, 50, 50, 88], [40, 18, 34, 46, 95]] },
+      desktop: { at: "50% 40%", zoom: 100, bright: 78, color: 95, circles: [[8, 44, 24, 78, 85], [27, 56, 22, 70, 88], [45, 36, 20, 74, 91], [63, 34, 26, 66, 93], [14, 94, 26, 66, 85], [38, 88, 20, 58, 90], [2, 110, 24, 50, 88]] },
     },
     outcomes: [
       { trend: "down", from: 780, to: 70, unit: "clock", label: "to book", note: "Down from 13 minutes" },
@@ -206,9 +206,9 @@ export const caseStudies: CaseStudy[] = [
   {
     slug: "work/akqaqt",
     picture: {
-      src: "/images/openers/akqa-title.webp", width: 1344, height: 756,
-      phone: { at: "30% 45%", zoom: 110, bright: 95, color: 105, circles: [[12, 52, 48, 30, 86], [50, 44, 42, 30, 90], [78, 58, 36, 26, 92], [24, 88, 58, 36, 85], [60, 84, 40, 26, 90], [2, 106, 44, 20, 86], [36, 24, 34, 20, 95]] },
-      desktop: { at: "50% 40%", zoom: 100, bright: 95, color: 105, circles: [[8, 50, 21, 30, 82], [24, 62, 19, 30, 88], [42, 44, 20, 50, 91], [12, 96, 26, 36, 85], [34, 90, 22, 30, 90], [52, 70, 15, 32, 94], [0, 106, 14, 20, 86]] },
+      src: "/images/openers/akqa-title.webp", width: 2600, height: 1497,
+      phone: { at: "88% 60%", zoom: 100, bright: 66, color: 85, circles: [[12, 48, 50, 78, 86], [52, 46, 37, 74, 90], [42.6, 70.1, 17, 44, 93], [18.7, 92.9, 50, 72, 85], [28.9, 71.4, 42, 62, 90], [2, 106, 52, 50, 86], [36, 20, 36, 52, 95]] },
+      desktop: { at: "60% 54%", zoom: 110, bright: 66, color: 85, circles: [[8, 48, 22, 80, 84], [25, 60, 22, 74, 88], [51.7, 45.4, 20, 72, 91], [12, 94, 26, 70, 85], [34, 88, 22, 66, 90], [54, 66, 30, 50, 94], [0, 108, 22, 50, 86]] },
     },
     outcomes: [
       { trend: "fewer", from: 5, to: 1, label: "step to find miles", note: "Down from 5" },
@@ -271,9 +271,9 @@ export const caseStudies: CaseStudy[] = [
   {
     slug: "work/cdlxqt",
     picture: {
-      src: "/images/openers/cardlytics-title.webp", width: 1800, height: 1125,
-      phone: { at: "0% 40%", zoom: 135, bright: 75, color: 100, circles: [[16, 46, 50, 76, 85], [56, 44, 52, 32, 90], [86, 40, 40, 42, 92], [18, 86, 58, 28, 85], [62, 92, 46, 42, 90], [4, 104, 37, 24, 86], [38, 26, 38, 32, 95]] },
-      desktop: { at: "50% 32%", bright: 78, color: 100, circles: [[9, 42, 20, 80, 82], [26, 30, 20, 30, 87], [43, 40, 12, 24, 91], [13, 88, 24, 36, 85], [34, 82, 20, 32, 90], [52, 60, 47, 80, 94], [3, 108, 24, 40, 86]] },
+      src: "/images/openers/cardlytics-title.webp", width: 1344, height: 756,
+      phone: { at: "30% 50%", zoom: 100, bright: 82, color: 0, circles: [[16, 46, 50, 60, 85], [56, 46, 48, 62, 90], [84, 36, 30, 50, 93], [18, 86, 56, 56, 85], [60, 90, 44, 58, 90], [4, 104, 50, 40, 86], [38, 24, 36, 36, 95]] },
+      desktop: { at: "50% 42%", zoom: 100, bright: 85, color: 0, circles: [[9, 46, 20, 58, 84], [28, 38, 19, 54, 88], [46, 50, 18, 58, 91], [59, 32, 24.5, 92, 94], [14, 92, 24, 54, 85], [36, 86, 18, 48, 91], [3, 108, 22, 40, 86]] },
     },
     outcomes: [
       { trend: "up", from: 0, to: 75, unit: "percent", label: "higher task efficiency" },
@@ -344,9 +344,9 @@ export const caseStudies: CaseStudy[] = [
   {
     slug: "work/atqt",
     picture: {
-      src: "/images/openers/autotrader-title.webp", width: 1344, height: 756,
-      phone: { at: "30% 55%", zoom: 110, bright: 95, color: 105, circles: [[14, 48, 48, 62, 86], [54, 40, 50, 54, 90], [88, 50, 36, 46, 92], [20, 88, 53, 24, 85], [66, 90, 46, 30, 90], [92, 92, 38, 34, 88], [42, 28, 36, 64, 95]] },
-      desktop: { at: "50% 56%", bright: 88, color: 110, circles: [[8, 50, 34, 80, 82], [27, 34, 20, 38, 88], [45, 48, 20, 40, 91], [62, 36, 37, 80, 92], [14, 94, 12, 24, 85], [37, 86, 20, 32, 90], [56, 70, 12, 24, 92]] },
+      src: "/images/openers/autotrader-title.webp", width: 1600, height: 1600, wide: "/images/openers/autotrader-title-wide.webp",
+      phone: { at: "60% 29%", zoom: 226, bright: 72, color: 150, circles: [[14, 44, 40, 80, 86], [54, 48, 38, 76, 90], [82, 58, 14, 62, 93], [20, 88, 68, 76, 85], [62, 86, 50.5, 78, 90], [94, 96, 34, 50, 90], [40, 20, 36, 58, 95]] },
+      desktop: { at: "20% 6%", zoom: 100, bright: 80, color: 95, circles: [[8, 46, 23, 78, 84], [26, 54, 21, 74, 88], [43, 36, 19, 72, 92], [57, 50, 32.5, 92, 95], [14, 92, 24, 70, 85], [37, 86, 13, 66, 90], [1, 108, 32, 50, 86]] },
     },
     outcomes: [
       { trend: "up", from: 0, to: 10, unit: "percent", label: "more conversions" },

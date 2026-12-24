@@ -34,8 +34,11 @@ const framing = ({ phone, desktop }: CaseStudyPicture) =>
 export function CaseStudyTitle({ picture, children }: CaseStudyTitleProps) {
   return (
     <div className="case-title">
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={picture.src} width={picture.width} height={picture.height} alt="" fetchPriority="high" className="case-title-picture" style={framing(picture)} />
+      <picture>
+        {picture.wide && <source media="(min-width: 768px)" srcSet={picture.wide} />}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={picture.src} width={picture.width} height={picture.height} alt="" fetchPriority="high" className="case-title-picture" style={framing(picture)} />
+      </picture>
       <div aria-hidden="true" className="case-title-shade" style={shades(picture)} />
       <div className="page case-title-words">{children}</div>
     </div>

@@ -32,6 +32,7 @@ export interface Beat3ToolProps {
   onDayClick: (day: number) => void;
   onCommitSelection: () => void;
   onArtistToggle: (id: ArtistId) => void;
+  onAllArtists?: (on: boolean) => void;
   onAnyInteraction: () => void;
   dayCellRefCallback?: (day: number, el: HTMLElement | null) => void;
   prevMonthArrowRef?: (el: HTMLElement | null) => void;
@@ -95,6 +96,7 @@ export function Beat3Tool(props: Beat3ToolProps) {
         <SidebarRoster
           selectedArtists={props.selectedArtists}
           onToggle={props.onArtistToggle}
+          onAll={props.onAllArtists}
           interactiveMode={props.interactiveMode}
           onAnyInteraction={props.onAnyInteraction}
           artistRowRefCallback={props.artistRowRefCallback}
@@ -487,33 +489,56 @@ function RangeFooter({
 function SidebarRoster({
   selectedArtists,
   onToggle,
+  onAll,
   interactiveMode,
   onAnyInteraction,
   artistRowRefCallback,
 }: {
   selectedArtists: Set<ArtistId>;
   onToggle: (id: ArtistId) => void;
+  onAll?: (on: boolean) => void;
   interactiveMode: boolean;
   onAnyInteraction: () => void;
   artistRowRefCallback?: (id: ArtistId, el: HTMLElement | null) => void;
 }) {
   return (
     <div>
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 10, paddingInline: 16 }}>
       <span
         style={{
-          display: "block",
           fontFamily: FONTS.display,
           fontSize: 11,
           fontWeight: 600,
           letterSpacing: "0.1em",
           textTransform: "uppercase",
           color: COLORS.onSurfaceVariant,
-          marginBottom: 10,
-          paddingLeft: 16,
         }}
       >
         Roster
       </span>
+      {/* Clear everyone to look at one artist, then put them all back */}
+      <button
+        type="button"
+        onClick={() => {
+          onAnyInteraction();
+          if (interactiveMode) onAll?.(selectedArtists.size === 0);
+        }}
+        style={{
+          margin: "-8px -8px -8px 0",
+          padding: 8,
+          border: "none",
+          background: "transparent",
+          color: COLORS.onSurface,
+          fontFamily: FONTS.body,
+          fontSize: 12,
+          textDecoration: "underline",
+          textUnderlineOffset: 3,
+          cursor: interactiveMode ? "pointer" : "default",
+        }}
+      >
+        {selectedArtists.size === 0 ? "Select all" : "Deselect all"}
+      </button>
+      </div>
       <div
         style={{
           background: COLORS.surfaceLowest,
