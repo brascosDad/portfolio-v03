@@ -178,7 +178,7 @@
   --hero-music: none; /* the guitar window */
   --photo-size: 0.96; /* 1 = as tall as its window */
   --photo-x: 28; /* where my face is, left to right, in percent */
-  --photo-y: 0; /* up or down, in percent */
+  --photo-y: 0; /* up from the middle, in percent */
   --greeting-column: 8; /* which of the 12 grid columns the greeting starts on */
   --wheelhouse-column: 3; /* which of the 12 grid columns Wheelhouse starts on */
   --outcome-1: 1; /* which of the 12 grid columns each outcome starts on */
@@ -336,29 +336,31 @@ body {
   .footer-end { margin-top: 0; }
 }
 
-/* A case study opens on the work. Full width under the navigation on a phone; from tablet
-   up it sits inside the page's margins like everything else. */
-.case-opener-frame { padding-top: 44px; }
-.case-opener { position: relative; overflow: hidden; height: clamp(230px, 35svh, 320px); background: var(--opener-color); }
-.case-opener[data-color="homedepot"] { --opener-color: var(--color-accent); }
-.case-opener[data-color="yonas"] { --opener-color: var(--color-project-yonas); }
-.case-opener[data-color="akqa"] { --opener-color: var(--color-project-akqa); }
-.case-opener[data-color="cardlytics"] { --opener-color: var(--color-project-cardlytics); }
-.case-opener[data-color="autotrader"] { --opener-color: var(--color-project-autotrader); }
-.case-opener-shots { position: absolute; display: flex; transform-origin: 0 0; }
-.case-opener-shots img { display: block; flex: none; width: 100%; max-width: none; height: auto; filter: drop-shadow(-6px 18px 18px rgb(0 0 0 / 0.35)); }
-.case-opener-screen { left: 8%; top: 13%; width: 122%; }
-.case-opener-screen.case-opener-tilted { left: 5%; top: 26%; transform: rotate(-7deg); }
-.case-opener-phones { left: -5%; top: 26%; gap: 6%; width: 50%; transform: rotate(-10deg); }
-.case-opener-phones img:nth-child(even) { margin-top: -14%; }
-@media (min-width: 768px) {
-  .case-opener-frame { width: 100%; max-width: 1440px; margin-inline: auto; padding: 100px 30px 0; }
-  .case-opener { height: clamp(280px, 32vw, 440px); border-radius: var(--radius-lg); }
-  .case-opener-screen { left: 16%; width: 78%; }
-  .case-opener-screen.case-opener-tilted { left: 14%; top: 30%; width: 80%; }
-  .case-opener-phones { left: 13%; top: 30%; width: 22%; gap: 14%; }
+/* A case study's title sits on a picture of the world the work is used in. The picture is
+   sharp and in color; seven soft circles darken it where there are words, each placed by
+   hand, so the dark has no straight edge. The words set the height, with a little picture
+   above them, so it stays short. --u is one percent of the page's width and --left is where
+   the page starts, so the circles stay with the words on a wide screen; below 1100px they
+   stop shrinking, because the words do. Inside it the text colors turn light. */
+.case-title {
+  --title-shade: #0A0A0C;
+  --color-text-primary: var(--color-bg-primary);
+  --color-text-secondary: color-mix(in srgb, var(--color-bg-primary) 90%, transparent);
+  --color-text-muted: color-mix(in srgb, var(--color-bg-primary) 90%, transparent);
+  position: relative; overflow: hidden; container-type: inline-size; margin-top: var(--nav-height, 44px);
+  background: var(--title-shade); /* still readable if the picture doesn't load */
 }
-@media (min-width: 1024px) { .case-opener-frame { padding-inline: 60px; } }
+.case-title-picture { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: var(--phone-at); transform-origin: var(--phone-at); scale: var(--phone-zoom); filter: var(--phone-filter); }
+.case-title-shade { --u: 1cqw; --left: 0px; position: absolute; inset: 0; background: var(--phone-shade); }
+.case-title-words { position: relative; padding-block: 40px 20px; }
+@media (min-width: 768px) {
+  .case-title { --nav-height: 73px; }
+  .case-title-picture { object-position: var(--desktop-at); transform-origin: var(--desktop-at); scale: var(--desktop-zoom); filter: var(--desktop-filter); }
+  .case-title-shade { --u: clamp(11px, 1cqw, 14.4px); --left: max(0px, (100cqw - 1440px) / 2); background: var(--desktop-shade); }
+  .case-title-words { padding-block: 60px 40px; }
+}
+/* The navigation is clear glass; over a dark picture its gray words need more white behind them */
+body:has(.case-title) nav.fixed { background: color-mix(in srgb, var(--color-bg-primary) 92%, transparent); }
 
 .outcomes { display: grid; gap: 20px; }
 @media (min-width: 768px) {
@@ -554,8 +556,8 @@ body {
 .hood-manual span { position: absolute; translate: -50% -50%; display: block; width: var(--hood-manual-w, 130px); height: var(--hood-manual-h, 180px); overflow: hidden; color: transparent; border-radius: 6px; }
 .hood-manual:focus-visible { opacity: 1; }
 .hood-manual:focus-visible span { outline: 2px solid var(--color-accent); outline-offset: 2px; }
-.hood-shut { position: absolute; left: 50%; bottom: 24px; translate: -50% 0; white-space: nowrap; /* centered at the bottom, where your eye ends up */ padding: 12px 24px; border-radius: var(--radius-sm); background: var(--color-accent); color: var(--color-bg-primary); cursor: pointer; }
-@media (max-width: 767px) { .hood-shut { bottom: auto; top: var(--shut-top, auto); translate: -50% -50%; } } /* between the panel and the drinks */
+.hood-shut { position: absolute; left: 50%; bottom: var(--shut-bottom, 24px); translate: -50% 0; white-space: nowrap; /* centered at the bottom, where your eye ends up */ padding: 12px 24px; border-radius: var(--radius-sm); background: var(--color-accent); color: var(--color-bg-primary); cursor: pointer; }
+.shut-inside .hood-shut { bottom: auto; top: var(--shut-top, auto); translate: -50% -50%; } /* between the panel and the drinks */
 
 .part-cup { position: relative; display: block; width: 62px; height: 52px; margin: 70px 30px 0; }
 
@@ -612,7 +614,7 @@ body {
   .hero-loves ul { columns: 2; column-gap: 30px; }
   .hero-design { padding-bottom: 0; min-height: max(var(--hero-least, 520px), calc(100svh - 144px - var(--clear) * 2)); } /* --hero-least: its words plus room, measured in hero.tsx */
   .hero-music { min-height: 380px; padding-bottom: 30px; }
-  .hero-cafe { left: calc(var(--photo-x) * 1%); right: auto; bottom: calc(var(--photo-y) * 1%); margin: 0; height: calc(var(--photo-size) * 100%); translate: -40% 0; }
+  .hero-cafe { left: calc(var(--photo-x) * 1%); right: auto; bottom: calc(50% + var(--photo-y) * 1%); margin: 0; height: calc(var(--photo-size) * 100%); translate: -40% 50%; } /* the same space over my head as under the chair, however tall the window */
   .hero-greeting { position: absolute; left: calc((100% + 30px) * (var(--greeting-column) - 1) / 12); right: 30px; top: 0; bottom: 0; padding: 0; display: flex; flex-direction: column; justify-content: center; }
   .hero-list { position: absolute; left: max(30px, calc((100% + 30px) * (var(--wheelhouse-column) - 2) / 12)); top: 0; bottom: 0; padding: 0; display: flex; flex-direction: column; justify-content: center; }
   /* My eyes sit on the top right third. translate = where the eyes are. */

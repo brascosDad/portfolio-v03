@@ -85,15 +85,30 @@ export interface Outcome {
   note?: string;
 }
 
-/** The picture a case study opens with. One screen, or two or more phones. */
-export interface CaseStudyOpener {
-  color: "homedepot" | "yonas" | "akqa" | "cardlytics" | "autotrader";
-  tilted?: boolean;
-  shots: { src: string; width: number; height: number }[];
+/** The picture a case study opens with: the product's screen (`shot`) over a soft mosaic of
+    close-ups from its world, or a blurred photo. */
+// How the picture behind a case study's title is darkened, for one screen size
+export interface TitleShade {
+  // [x, y, size, darkness, softness]. x and size are percents of the page's width (1440 at
+  // most), y a percent of the picture's height; darkness and softness run 0 to 100.
+  circles: [number, number, number, number, number][];
+  at: string; // object-position
+  zoom?: number;
+  bright: number;
+  color?: number;
+}
+
+export interface CaseStudyPicture {
+  src: string;
+  width: number;
+  height: number;
+  wide?: string; // a different picture from 768px up
+  phone: TitleShade;
+  desktop: TitleShade;
 }
 
 export interface CaseStudy {
-  opener?: CaseStudyOpener;
+  picture?: CaseStudyPicture;
   outcomes?: Outcome[];
   slug: string;
   title: string;
@@ -148,9 +163,6 @@ export interface Walkthrough {
   duration: string;
   /** Loom share id (the part after loom.com/share/). Empty until recorded. */
   loomId?: string;
-  /** Our own copy of the video, under /public or a full address. Plays at once with sound
-      in every browser; Safari won't start Loom's player without a second tap. */
-  file?: string;
   /** Poster image under /public. Falls back to a plain surface. */
   poster?: string;
 }

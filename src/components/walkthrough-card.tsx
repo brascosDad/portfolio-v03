@@ -68,7 +68,7 @@ export function WalkthroughCard({ item }: { item: Walkthrough }) {
         <p className="text-body text-text-muted">{item.subtitle}</p>
       </div>
       {playing && item.loomId && (
-        <VideoViewer loomId={item.loomId} file={item.file} title={item.title} onClose={() => setPlaying(false)} />
+        <VideoViewer loomId={item.loomId} title={item.title} onClose={() => setPlaying(false)} />
       )}
     </article>
   );

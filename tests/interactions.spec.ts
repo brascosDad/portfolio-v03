@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import sharp from "sharp";
 import { CHOICES } from "../src/data/tweak-choices";
 import { setToken, watchErrors } from "./helpers";
 
@@ -35,6 +36,16 @@ test.describe("home page", () => {
     expect(sheets.lap).toBeGreaterThanOrEqual(4);
     expect(sheets.hinge).toBe(-sheets.lap);
     expect(sheets.apart).toBeGreaterThanOrEqual(12);
+    // The way out is always in the middle, and at the bottom of the window except on a phone
+    const out = await page.locator(".hood-shut").evaluate((el) => {
+      const r = el.getBoundingClientRect();
+      return { off: Math.abs(r.x + r.width / 2 - document.documentElement.clientWidth / 2), below: innerHeight - r.bottom };
+    });
+    expect(out.off).toBeLessThanOrEqual(1);
+    if ((page.viewportSize()?.width ?? 0) >= 768) {
+      expect(out.below).toBeGreaterThanOrEqual(23);
+      expect(out.below).toBeLessThan(140);
+    }
     await page.locator(".hood-shut").click();
     await expect(page.getByRole("button", { name: "Open the hood", exact: true })).toBeVisible();
   });
@@ -175,21 +186,46 @@ test("the hero never gets shorter than its words, however short the window", asy
   }
 });
 
-test("every case study opens on the work, with its results on a phone's first screen", async ({ page }, info) => {
-  for (const slug of ["homedepot", "yonas-media", "akqaqt", "cdlxqt", "atqt"]) {
-    await page.goto(`/work/${slug}`, { waitUntil: "load" });
-    const at = await page.evaluate(async () => {
-      const shots = [...document.querySelectorAll<HTMLImageElement>(".case-opener img")];
-      await Promise.all(shots.map((i) => i.decode()));
-      const box = document.querySelector(".case-opener")!.getBoundingClientRect();
-      const results = document.querySelector("h1 ~ ul")!.getBoundingClientRect();
-      return { shots: shots.length, top: box.top, share: box.height / innerHeight, results: results.bottom / innerHeight, sideways: document.documentElement.scrollWidth - innerWidth };
-    });
-    expect(at.shots, slug).toBeGreaterThan(0);
-    expect(at.top, slug).toBeGreaterThanOrEqual(40); // clear of the navigation
-    expect(at.share, slug).toBeLessThan(0.56);
-    expect(at.sideways, slug).toBeLessThanOrEqual(0);
-    if (info.project.name === "phone") expect(at.results, slug).toBeLessThanOrEqual(1);
+test("every case study's title is short, and readable over its picture", async ({ page }, info) => {
+  test.setTimeout(90_000);
+  const luminance = (c: number[]) => {
+    const [r, g, b] = c.map((v) => (v / 255 <= 0.04045 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4));
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  for (const width of info.project.name === "phone" ? [320, 393] : [768, 1024, 1440, 1920]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const slug of ["homedepot", "yonas-media", "akqaqt", "cdlxqt", "atqt"]) {
+      await page.goto(`/work/${slug}`, { waitUntil: "load" });
+      const at = await page.evaluate(async () => {
+        await document.querySelector<HTMLImageElement>(".case-title-picture")!.decode();
+        const words = document.querySelector<HTMLElement>(".case-title-words")!;
+        const lines: { text: string; big: boolean; x: number; y: number; w: number; h: number }[] = [];
+        const walk = document.createTreeWalker(words, NodeFilter.SHOW_TEXT);
+        for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+          const el = n.parentElement!;
+          if (!n.textContent!.trim() || !el.offsetParent || el.closest(".sr-only")) continue;
+          const range = document.createRange();
+          range.selectNodeContents(n);
+          for (const r of range.getClientRects()) if (r.width > 3) lines.push({ text: n.textContent!, big: parseFloat(getComputedStyle(el).fontSize) >= 24, x: r.x, y: r.y, w: r.width, h: r.height });
+        }
+        words.style.visibility = "hidden"; // what's left is what the words sit on
+        const box = document.querySelector(".case-title")!.getBoundingClientRect();
+        return { lines, top: box.top - document.querySelector("nav")!.getBoundingClientRect().bottom, height: box.height, sideways: document.documentElement.scrollWidth - innerWidth };
+      });
+      expect(Math.abs(at.top), `${slug} meets the navigation at ${width}`).toBeLessThanOrEqual(8);
+      expect(at.height, `${slug} is short at ${width}`).toBeLessThan(width < 768 ? 300 : 460);
+      expect(at.sideways, slug).toBeLessThanOrEqual(0);
+      const { data, info: shot } = await sharp(await page.screenshot({ scale: "css" })).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+      for (const l of at.lines) {
+        const behind: number[] = [];
+        for (let y = Math.floor(l.y); y < l.y + l.h; y++)
+          for (let x = Math.floor(l.x); x < Math.min(shot.width, l.x + l.w); x++) behind.push(luminance([...data.subarray((y * shot.width + x) * 3, (y * shot.width + x) * 3 + 3)]));
+        behind.sort((a, b) => a - b);
+        // The brightest spot behind the line, ignoring the odd speck. Small text is 90% white.
+        const contrast = ((l.big ? 1 : 0.8) + 0.05) / (behind[Math.floor(behind.length * 0.99)] + 0.05);
+        expect(contrast, `"${l.text}" on ${slug} at ${width}`).toBeGreaterThanOrEqual(l.big ? 3 : 4.5);
+      }
+    }
   }
 });
 
@@ -206,6 +242,21 @@ test("the hood's handle stays clear of the next section, and the coffee clear of
     });
     expect(gap.below, `handle at ${width}×${height}`).toBeGreaterThan(20);
     expect(gap.beside, `coffee at ${width}×${height}`).toBeGreaterThan(0);
+  }
+});
+
+test("the photo sits in the middle of its cutout, however tall the window", async ({ page }, info) => {
+  test.skip(!info.project.name.startsWith("desktop"), "the photo is under the words on a phone");
+  for (const [width, height] of [[1280, 720], [1440, 900], [1520, 1245], [1920, 1080]]) {
+    await page.setViewportSize({ width, height });
+    await page.goto("/", { waitUntil: "load" });
+    await page.waitForTimeout(1500);
+    const off = await page.evaluate(() => {
+      const box = document.querySelector(".hero-design")!.getBoundingClientRect();
+      const me = document.querySelector(".hero-cafe")!.getBoundingClientRect();
+      return Math.abs(me.top - box.top - (box.bottom - me.bottom));
+    });
+    expect(off, `${width}×${height}`).toBeLessThanOrEqual(4);
   }
 });
 
@@ -242,6 +293,20 @@ test("the Yonas booking tool works in a narrower window with a mouse, and says h
     const say = live ? "Live prototype." : mouse ? "Widen the window to click around." : "Open this on a computer to click around.";
     await expect(page.getByText(say), `${width}px`).toBeVisible();
   }
+});
+
+test("the Yonas roster clears and comes back in one click", async ({ page }, info) => {
+  test.skip(!info.project.name.startsWith("desktop"), "the prototype is a still picture on phones");
+  await page.goto("/work/yonas-media");
+  const gigs = page.getByRole("group", { name: "Bookings", exact: true });
+  await expect(gigs).toBeVisible();
+  await page.getByRole("button", { name: "Deselect all" }).click();
+  await expect(page.getByText("No artists selected")).toBeVisible();
+  await page.getByRole("button", { name: "Lila", exact: false }).first().click();
+  await expect(gigs).toBeVisible();
+  await page.getByRole("button", { name: "Deselect all" }).click();
+  await page.getByRole("button", { name: "Select all", exact: true }).click();
+  await expect(gigs).toBeVisible();
 });
 
 test("the Yonas tour dates stack on phones and tablets, where nine columns don't fit", async ({ page }, info) => {
