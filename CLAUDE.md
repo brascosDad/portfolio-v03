@@ -79,6 +79,7 @@ src/
 │   ├── hardware-section.tsx         # Hardware/tools grid
 │   ├── hardware-card.tsx            # Individual hardware card
 │   ├── footer.tsx                   # Footer with contact CTA
+│   ├── button-link.tsx              # The button (primary, secondary)
 │   ├── caption.tsx                  # Shared left-bordered caption block (bold label + body)
 │   ├── auto-carousel.tsx            # Auto-advancing carousel with per-slide caption + selection badge
 │   ├── lightbox.tsx                 # Modal full-size image viewer

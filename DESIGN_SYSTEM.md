@@ -188,6 +188,10 @@ Pixel-based scale defined as `--spacing-{n}`.
 
 ## Components
 
+### Button (`button-link.tsx`)
+
+A link that looks like a button. `kind="primary"` (default) is orange, for the one thing to do; `kind="secondary"` is outlined and sits beside it. Position it with `className`; never write the button's own classes again (the design check stops it).
+
 ### Walkthrough card (`walkthroughs-section.tsx`)
 
 Home page video card: 16:9 thumbnail, title, subtitle. Data in `src/data/walkthroughs.ts`.

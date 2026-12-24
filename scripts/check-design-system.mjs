@@ -49,6 +49,12 @@ export const RULES = [
     find: /\brounded(?:-[trbl]{1,2})?-(?:\[|xl|[2-4]xl)|borderRadius:/g,
   },
   {
+    id: "button",
+    why: "Use <ButtonLink> instead of writing the button out again.",
+    find: /\bbg-accent-bold\b/g,
+    except: "src/components/button-link.tsx",
+  },
+  {
     id: "token-size",
     why: "This size is on the scale, so use its token: w-20, not w-[20px].",
     find: /(?<![\w-])(?:w|h|size|top|right|bottom|left|inset(?:-[xy])?|(?:min|max)-[wh]|basis)-\[(?:0|5|10|15|20|30|40|50|60|80|100|120|160|200)px\]/g,
@@ -75,6 +81,7 @@ for (const path of files(join(ROOT, "src"))) {
   readFileSync(path, "utf8").split("\n").forEach((line, i) => {
     if (/^\s*(\/\/|\*|\{\/\*)/.test(line)) return;
     for (const rule of RULES) {
+      if (rule.except === file) continue;
       for (const match of line.matchAll(rule.find)) {
         found.push({ rule: rule.id, file, line: i + 1, text: match[0].slice(0, 60) });
       }
