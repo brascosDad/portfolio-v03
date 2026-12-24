@@ -44,7 +44,7 @@ test.describe("home page", () => {
     expect(out.off).toBeLessThanOrEqual(1);
     if ((page.viewportSize()?.width ?? 0) >= 768) {
       expect(out.below).toBeGreaterThanOrEqual(23);
-      expect(out.below).toBeLessThan(140);
+      expect(out.below).toBeLessThan((page.viewportSize()?.height ?? 0) / 4); // a tall iPad's bay ends higher up
     }
     await page.locator(".hood-shut").click();
     await expect(page.getByRole("button", { name: "Open the hood", exact: true })).toBeVisible();
