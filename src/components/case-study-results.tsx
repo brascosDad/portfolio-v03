@@ -10,7 +10,7 @@ const clock = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2,
 // card, still and without the symbols.
 export function CaseStudyResults({ items }: CaseStudyResultsProps) {
   return (
-    <ul className="mt-20 flex gap-30 md:mt-30 md:gap-60">
+    <ul className="mt-15 flex gap-30 md:mt-30 md:gap-60">
       {items.map((item) => (
         <li key={item.label}>
           <p className="text-h1 tabular-nums text-text-primary">

@@ -5,7 +5,7 @@ import dynamic from "next/dynamic";
 import { clsx } from "clsx";
 import type { CaseStudy, BentoMediaItem } from "@/lib/types";
 import { CaseStudyMeta } from "./case-study-meta";
-import { CaseStudyOpener } from "./case-study-opener";
+import { CaseStudyTitle } from "./case-study-title";
 import { CaseStudyResults } from "./case-study-results";
 import { CaseStudyBlock } from "./case-study-block";
 import { CaseStudyCta } from "./case-study-cta";
@@ -165,7 +165,23 @@ export function CaseStudyPage({ study }: CaseStudyPageProps) {
   }, [study.slug]);
 
   // Split title on " — " or " \u2014 " (em dash)
-  const displayTitle = study.title.split(/\s[—\u2014]\s/)[1] || study.title;
+  const displayTitle = (study.title.split(/\s[—\u2014]\s/)[1] || study.title).replace(/-/g, "-\u2060"); // never break "13-Minute" at its hyphen
+
+  // On a phone, one line each instead of labeled rows, so who it was for, my part and what
+  // came of it stay together
+  const title = (
+    <>
+      <p className="text-small text-text-secondary">
+        {study.meta.company}<span className="md:hidden"> · {study.meta.year}</span>
+      </p>
+      <h1 className="mt-5 text-h1 text-text-primary text-balance md:mt-10">{displayTitle}</h1>
+      <p className="mt-5 text-body text-text-muted md:hidden">{study.meta.role}</p>
+      <div className="mt-30 hidden md:block">
+        <CaseStudyMeta meta={study.meta} />
+      </div>
+      {study.outcomes && <CaseStudyResults items={study.outcomes} />}
+    </>
+  );
 
   return (
     <div className="case-study relative">
@@ -185,30 +201,13 @@ export function CaseStudyPage({ study }: CaseStudyPageProps) {
         ref={sentinel90Ref}
       />
       {/* Header */}
-      {study.opener && <CaseStudyOpener opener={study.opener} />}
-      <section className={clsx("page", study.opener ? "pt-20 md:pt-40" : "pt-100 md:pt-120 lg:pt-160")}>
-        {/* On a phone, one line each instead of four labeled rows, so the work, who it was
-            for, my part and what came of it all fit on the first screen */}
-        <p className="text-small text-text-secondary md:hidden">
-          {study.meta.company} · {study.meta.year}
-        </p>
-        <p className="hidden text-eyebrow uppercase text-text-secondary md:block">
-          {study.eyebrow || "Case Study"}
-        </p>
-        <h1 className="mt-10 text-h1 text-text-primary">
-          {displayTitle}
-        </h1>
-        <p className="mt-10 text-body text-text-muted md:hidden">{study.meta.role}</p>
-
-        {study.outcomes && <CaseStudyResults items={study.outcomes} />}
-
-        <div className="mt-40 hidden md:block">
-          <CaseStudyMeta meta={study.meta} />
-        </div>
+      {study.picture && <CaseStudyTitle picture={study.picture}>{title}</CaseStudyTitle>}
+      <section className={clsx("page", study.picture ? "pt-30 md:pt-60" : "pt-100 md:pt-120 lg:pt-160")}>
+        {!study.picture && title}
 
         {/* The Brief */}
         {study.brief && (
-          <div className="mt-30 md:mt-60">
+          <div className={clsx(!study.picture && "mt-30 md:mt-60")}>
             <h2 className="text-h2 text-text-primary">
               The Brief
             </h2>

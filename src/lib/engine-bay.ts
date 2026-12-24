@@ -18,6 +18,7 @@ export interface BayLayout {
   iris: number;
   photo: { left: number; top: number; scale: number }; // the café photo, inside the box
   lens: number;
+  camera: number; // how far the page moves down when you step back to look in
   color: (token: string) => string;
 }
 
@@ -359,8 +360,22 @@ export function createBay(canvas: HTMLCanvasElement, l: BayLayout, onPick: (p: B
   const [elx, ely] = P(630, 475);
   // On a phone the spout's spot is past the bay's right wall (there's no spout there), so
   // the pump moves in just far enough to sit inside it
-  const [irx, iry] = ((x, y) => [Math.min(x, bw - 64 * unit * 1.3 - 16), y])(...P(1095, 930));
-  const [cupX, cupY] = P(945, 900);
+  // The button that shuts the hood is always at the bottom, in the middle of the window
+  // (.hood-shut). On a laptop that's over the pump, so the drinks, the pump and the cup's
+  // servo all move up together, into the space under the panel, until the button is clear.
+  const [spoutX, spoutY] = P(1095, 930);
+  const lift = (() => {
+    if (bw < 640) return 0; // a phone's button has its own place: see "shut" below
+    const near = l.lens / (l.lens + DEPTH - 134); // things down there look a little smaller
+    const floor = Math.min(l.height, box.top + box.height + l.camera); // the bay's near edge, or the window's
+    const buttonTop = floor - 24 - 46 - 14;
+    const allowed = (buttonTop - l.height / 2) / near + l.height / 2 - box.top - l.camera;
+    const spare = spoutY - (74 + 165 + 78 + 257 + 24) * unit; // from the panel to the drinks
+    return Math.max(0, Math.min(spare, spoutY + 93 * unit - allowed));
+  })();
+  const irx = Math.min(spoutX, bw - 64 * unit * 1.3 - 16);
+  const iry = spoutY - lift;
+  const [cupX, cupY] = ((x, y) => [x, y - lift])(...P(945, 900));
 
   // Motor and gearhead, right under my shoulder. The lid carries a toothed socket over the
   // shoulder; when the hood shuts the motor's gear slides up into it and swings my arm.
@@ -796,10 +811,11 @@ export function createBay(canvas: HTMLCanvasElement, l: BayLayout, onPick: (p: B
   // High enough for each hose to bend easily. On a phone the row sits left of the pump,
   // so the hoses run further across and need more height to do it.
   const tankY = iry - U * 1.15 - (narrow ? 285 : 165) * unit;
-  const rowX = Math.min(irx, bw - 110 * unit - JAR - 72 * unit); // room on the right for the pump's cables
+  // Raised, the row sits beside the paper arm's motor, so it steps right to stay clear of it
+  const rowX = Math.min(irx + (lift > 0 ? 18 * unit : 0), bw - 110 * unit - JAR - 72 * unit); // room on the right for the pump's cables
   const tankX = (i: number) => rowX + (i - 1) * JAR;
-  // The gap between the panel and the drinks, for the button that shuts the hood
-  anchor("shut", at(narrow ? bw / 2 : rowX, 0)[0], at(0, (panelEdge + tankY - JAR / 2) / 2)[1], panelTop);
+  // On a phone, the gap between the panel and the drinks is for the button that shuts the hood
+  if (narrow) anchor("shut", 0, at(0, (panelEdge + tankY - JAR / 2) / 2)[1], panelTop);
   // The cup servo is part of the drink module: a short jumper from the pump's side into the
   // servo's underside carries its power and data, clear of the jars and the cup lever.
   const servoIn = servoX - 8 * unit;

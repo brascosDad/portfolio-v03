@@ -1,6 +1,6 @@
 // The backgrounds of the drawn case study openings: sixteen close-ups each, in HTML.
-//   node scripts/openers/mosaic.mjs payments|music|airline out.png
-// Blur and size them afterwards (see DESIGN_SYSTEM.md, "Case study opening").
+//   node scripts/openers/mosaic.mjs payments|payments-title|music|airline out.png
+// Blur and size them afterwards (see DESIGN_SYSTEM.md, "Case study title").
 import { chromium } from '@playwright/test';
 
 let seed=7;const R=()=>(seed=(seed*16807)%2147483647)/2147483647;
@@ -69,6 +69,8 @@ const airline=[
 // Eight across, five down. The screen covers the middle, so the ones around its edge are
 // all different.
 const SETS={
+  // Behind the Cardlytics title: tiles without words on the left, where the text is
+  'payments-title':[payments,[5,13,4,3,8,7,14,1, 8,4,3,5,13,10,0,9, 13,5,8,4,3,1,6,2, 3,4,5,13,8,12,7,0, 4,8,13,5,3,14,15,11]],
   payments:[payments,[3,0,8,13,6,11,2,9, 10,7,15,4,1,14,5,12, 2,5,11,0,9,3,7,8, 0,1,6,12,10,15,13,3, 9,8,4,2,7,0,11,1]],
   music:[music,[9,4,8,5,12,14,0,6, 3,0,2,13,6,10,7,15, 1,4,9,5,12,8,2,11, 11,14,12,15,0,1,10,4, 7,8,5,3,2,13,9,6]],
   airline:[airline,[8,13,11,3,15,5,10,12, 1,4,0,6,14,2,7,9, 9,2,5,8,13,3,11,15, 14,7,12,10,1,4,0,6, 3,11,15,5,9,13,8,2]],

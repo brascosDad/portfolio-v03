@@ -138,7 +138,7 @@ export function Hood() {
     const p = photo.getBoundingClientRect();
     const lap = lapFor(b.left);
     const layout = {
-      width: document.documentElement.clientWidth, height: innerHeight, nav: navEnd(), lap, foot: b.bottom + land(), lens: LENS,
+      width: document.documentElement.clientWidth, height: innerHeight, nav: navEnd(), lap, foot: b.bottom + land(), lens: LENS, camera: CAMERA,
       box: { left: b.left - lap, top: b.top - lap, width: b.width + lap * 2, height: b.height + lap * 2, radius: 20 + lap },
       elbow: p.left - b.left + lap + (ELBOW / PHOTO) * p.width,
       iris: p.left - b.left + lap + (IRIS.x / PHOTO) * p.width,
@@ -295,10 +295,13 @@ export function Hood() {
     size(floor, hinge, tall);
     hero.style.setProperty("--hood-lap", `${lap}px`);
     size(view, 0, innerHeight);
-    // Where there's no room for the button below the bay, it goes in the gap between the
-    // panel and the drinks, so it never covers them. That's phones and most laptops.
-    const inside = innerWidth < 768 || innerHeight - b.bottom - CAMERA < 80;
+    // The button is at the bottom, in the middle; the bay keeps that spot clear (see "lift"
+    // in engine-bay.ts). A phone's bay is too full for that, so there it goes in the gap
+    // between the panel and the drinks, still in the middle.
+    const inside = innerWidth < 768;
     view.classList.toggle("shut-inside", inside);
+    // 24px up from the bay's near edge, or from the window's if that comes first
+    view.style.setProperty("--shut-bottom", `${Math.max(24, innerHeight - (b.bottom + lap + CAMERA) + 24)}px`);
     const [x0, y0, x1, y1, r] = [b.left, b.top - hinge, b.right, b.bottom - hinge, 20];
     const hole = `M${x0 + r} ${y0}H${x1 - r}a${r} ${r} 0 0 1 ${r} ${r}V${y1 - r}a${r} ${r} 0 0 1 ${-r} ${r}H${x0 + r}a${r} ${r} 0 0 1 ${-r} ${-r}V${y0 + r}a${r} ${r} 0 0 1 ${r} ${-r}Z`;
     top.style.clipPath = `path(evenodd, "M0 0H${wide}V${tall}H0Z${hole}")`;
@@ -340,7 +343,6 @@ export function Hood() {
       // However tall the browser's bars leave the window, it stays on screen
       if (inside && spots.shut) {
         view.style.setProperty("--shut-top", `${Math.min(spots.shut.y, innerHeight - 40)}px`);
-        view.style.setProperty("--shut-left", `${spots.shut.x}px`);
       }
       view.querySelectorAll<HTMLElement>("[data-at]").forEach((el) => {
         const spot = spots[el.dataset.at!];
