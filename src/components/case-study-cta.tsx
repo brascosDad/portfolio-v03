@@ -1,8 +1,8 @@
 "use client";
 
-import Link from "next/link";
 import { siteData } from "@/data/site";
 import { caseStudySlugToAnalyticsId, trackCtaClick } from "@/lib/analytics";
+import { ButtonLink } from "./button-link";
 
 interface CaseStudyCtaProps {
   caseStudySlug: string;
@@ -34,27 +34,26 @@ export function CaseStudyCta({ caseStudySlug, nextSlug, nextTitle, ctaText, ctaB
         </>
       )}
       <div className="mt-20 flex gap-10">
-        <a
+        <ButtonLink
           href={ctaButtonHref || `mailto:${siteData.email}`}
           onClick={handleCtaClick}
-          className="inline-flex items-center rounded-sm bg-accent-bold px-20 py-10 text-body font-bold text-white transition-colors hover:bg-accent-bold-hover"
         >
           {ctaButtonLabel || "Email me"}
-        </a>
+        </ButtonLink>
         {nextSlug ? (
-          <Link
+          <ButtonLink
             href={`/${nextSlug}`}
-            className="inline-flex items-center rounded-sm border border-border px-20 py-10 text-body font-bold text-text-primary transition-colors hover:bg-bg-secondary"
+            kind="secondary"
           >
             Next case study &rarr;
-          </Link>
+          </ButtonLink>
         ) : (
-          <Link
+          <ButtonLink
             href="/"
-            className="inline-flex items-center rounded-sm border border-border px-20 py-10 text-body font-bold text-text-primary transition-colors hover:bg-bg-secondary"
+            kind="secondary"
           >
             Back to home
-          </Link>
+          </ButtonLink>
         )}
       </div>
     </div>

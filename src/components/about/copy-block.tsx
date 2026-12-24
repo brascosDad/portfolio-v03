@@ -1,5 +1,6 @@
 import { about } from "@/data/about";
 import { siteData } from "@/data/site";
+import { ButtonLink } from "@/components/button-link";
 
 interface CopyBlockProps {
   id: keyof typeof about.blocks;
@@ -13,12 +14,12 @@ export function CopyBlock({ id }: CopyBlockProps) {
       <h2 className="text-body font-bold">{heading}</h2>
       <p className="mt-5 text-small">{text}</p>
       {id === "connect" && (
-        <a
+        <ButtonLink
           href={`mailto:${siteData.email}`}
-          className="mt-15 inline-flex whitespace-nowrap rounded-sm bg-accent-bold px-20 py-10 text-body font-bold text-bg-primary hover:bg-accent-bold-hover"
+          className="mt-15 whitespace-nowrap"
         >
           Send me an email
-        </a>
+        </ButtonLink>
       )}
     </div>
   );
