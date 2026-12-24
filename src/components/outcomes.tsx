@@ -19,7 +19,7 @@ function show(n: number, unit: Outcome["unit"]): string {
 const DOTS = [[8, 8], [40, 8], [8, 40], [40, 40], [24, 24]];
 
 function Symbol({ trend }: { trend: Outcome["trend"] }) {
-  const size = "block h-[40px] w-[40px] shrink-0 md:h-[48px] md:w-[48px]";
+  const size = "block h-40 w-40 shrink-0 md:h-[48px] md:w-[48px]";
   if (trend === "fewer") {
     return (
       <svg viewBox="0 0 48 48" aria-hidden="true" className={clsx(size, "overflow-visible text-accent")}>

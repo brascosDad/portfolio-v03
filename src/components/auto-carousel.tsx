@@ -82,7 +82,7 @@ export function AutoCarousel({
           </div>
         </div>
 
-        <div className="absolute bottom-[10px] left-1/2 -translate-x-1/2 flex gap-5 pointer-events-none">
+        <div className="absolute bottom-10 left-1/2 -translate-x-1/2 flex gap-5 pointer-events-none">
           {images.map((_, i) => (
             <span
               key={i}

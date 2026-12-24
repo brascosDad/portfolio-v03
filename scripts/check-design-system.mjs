@@ -49,6 +49,11 @@ export const RULES = [
     find: /\brounded(?:-[trbl]{1,2})?-(?:\[|xl|[2-4]xl)|borderRadius:/g,
   },
   {
+    id: "token-size",
+    why: "This size is on the scale, so use its token: w-20, not w-[20px].",
+    find: /(?<![\w-])(?:w|h|size|top|right|bottom|left|inset(?:-[xy])?|(?:min|max)-[wh]|basis)-\[(?:0|5|10|15|20|30|40|50|60|80|100|120|160|200)px\]/g,
+  },
+  {
     id: "cutout",
     why: "Gray surfaces are paper cutouts. Use <Window> or the cutout class so the shadow comes from the token.",
     find: /\bshadow-\[|\bshadow-(?:sm|md|lg|xl|2xl)\b|boxShadow:|rounded-md[^"`]*bg-bg-secondary|bg-bg-secondary[^"`]*rounded-md/g,
@@ -76,6 +81,36 @@ for (const path of files(join(ROOT, "src"))) {
     }
   });
 }
+
+const add = (rule, file, line, text) => found.push({ rule, file, line, text: text.trim().slice(0, 60) });
+
+// Plain .ts files can carry colors too. The 3D engine bay names its materials' colors in
+// its own code, and a product's own token file is that product's.
+const COLOR = RULES.find((r) => r.id === "color").find;
+const plain = (dir) => readdirSync(dir).flatMap((name) => {
+  const path = join(dir, name);
+  return statSync(path).isDirectory() ? plain(path) : /\.ts$/.test(name) ? [path] : [];
+});
+for (const path of plain(join(ROOT, "src"))) {
+  const file = relative(ROOT, path).replaceAll("\\", "/");
+  if (file === "src/lib/engine-bay.ts" || EXEMPT.some((dir) => file.startsWith(dir))) continue;
+  readFileSync(path, "utf8").split("\n").forEach((line, i) => {
+    if (/^\s*(\/\/|\*)/.test(line)) return;
+    for (const m of line.matchAll(COLOR)) add("color", file, i + 1, m[0]);
+  });
+}
+
+// The stylesheet. A hex color may only appear where a token is named (--ink-pencil: #5C5C5C).
+// Type below the smallest style is only for words stamped on the hood's machinery.
+RULES.push(
+  { id: "css-color", why: "Name the color as a token first (--color-…: #…), then use var()." },
+  { id: "css-type", why: "Use var(--text-…). Only .hood-label and .hood-title are smaller." },
+);
+const css = readFileSync(join(ROOT, "src/app/globals.css"), "utf8").replace(/\/\*[\s\S]*?\*\//g, (c) => c.replace(/[^\n]/g, " "));
+css.split("\n").forEach((line, i) => {
+  for (const m of line.matchAll(/([\w-]+)\s*:\s*([^;{}]*#[0-9a-fA-F]{3,8}\b[^;{}]*)/g)) if (!m[1].startsWith("--")) add("css-color", "src/app/globals.css", i + 1, m[0]);
+  if (!/\.hood-(?:label|title)/.test(line)) for (const m of line.matchAll(/font-size:\s*[\d.]+(?:px|rem)/g)) add("css-type", "src/app/globals.css", i + 1, m[0]);
+});
 
 const counts = Object.fromEntries(RULES.map((r) => [r.id, found.filter((f) => f.rule === r.id).length]));
 counts.total = found.length;

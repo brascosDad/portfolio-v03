@@ -12,7 +12,7 @@ const circle = ([x, y, size, dark, soft]: TitleShade["circles"][number]) => {
   const stops = Array.from({ length: STEPS + 1 }, (_, i) => {
     const t = i / STEPS;
     const strength = dark * (1 - t * t * (3 - 2 * t));
-    return `color-mix(in srgb, var(--title-shade) ${strength.toFixed(1)}%, transparent) ${(100 - soft + soft * t).toFixed(1)}%`;
+    return `color-mix(in srgb, var(--color-title-shade) ${strength.toFixed(1)}%, transparent) ${(100 - soft + soft * t).toFixed(1)}%`;
   });
   return `radial-gradient(circle calc(${size} * var(--u)) at calc(var(--left) + ${x} * var(--u)) ${y}%, ${stops.join(", ")})`;
 };
