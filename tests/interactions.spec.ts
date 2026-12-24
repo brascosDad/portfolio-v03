@@ -192,7 +192,7 @@ test("every case study's title is short, and readable over its picture", async (
     const [r, g, b] = c.map((v) => (v / 255 <= 0.04045 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4));
     return 0.2126 * r + 0.7152 * g + 0.0722 * b;
   };
-  for (const width of info.project.name === "phone" ? [320, 393] : [768, 1024, 1440, 1920]) {
+  for (const width of info.project.name.startsWith("phone") ? [320, 393] : [768, 1024, 1440, 1920]) {
     await page.setViewportSize({ width, height: 900 });
     for (const slug of ["homedepot", "yonas-media", "akqaqt", "cdlxqt", "atqt"]) {
       await page.goto(`/work/${slug}`, { waitUntil: "load" });
@@ -258,6 +258,25 @@ test("the photo sits in the middle of its cutout, however tall the window", asyn
     });
     expect(off, `${width}×${height}`).toBeLessThanOrEqual(4);
   }
+});
+
+test("with the hood open, the navigation works and the keyboard finds its way back", async ({ page }, info) => {
+  test.skip(!info.project.name.startsWith("desktop"), "one size is enough for this");
+  test.setTimeout(120_000);
+  const handle = page.getByRole("button", { name: "Open the hood", exact: true });
+  await page.goto("/?intro=off", { waitUntil: "networkidle" });
+  await handle.click();
+  const open = page.locator(".hood-stage.open");
+  await expect(open).toBeAttached({ timeout: 40_000 });
+  await expect(page.locator(".hood-shut")).toHaveCSS("opacity", "1");
+  await page.keyboard.press("Escape");
+  await expect(handle).toBeFocused({ timeout: 20_000 });
+  await handle.click();
+  await expect(open).toBeAttached({ timeout: 40_000 });
+  await expect(page.locator(".hood-shut")).toHaveCSS("opacity", "1");
+  const about = (await page.locator('nav a[href="/about"]').boundingBox())!;
+  await page.mouse.click(about.x + about.width / 2, about.y + about.height / 2);
+  await expect(page).toHaveURL(/about$/);
 });
 
 test("a broken link gets a page with a way back", async ({ page }) => {

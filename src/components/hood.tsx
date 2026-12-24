@@ -101,6 +101,7 @@ export function Hood() {
   const building = useRef<Promise<unknown> | null>(null);
   const picked = useRef<(p: BayPick) => void>(() => {});
   const quick = useRef(false);
+  const byKeys = useRef(false); // shut from the keyboard, so focus goes back to the handle
   const intro = useRef(false); // this opening is the first-visit show
   const flutter = useRef(() => {});
 
@@ -274,6 +275,20 @@ export function Hood() {
     track.classList.add("hood");
     engine.open = true;
 
+    // The 3D is a clear layer over the whole window, so the navigation shows through it but
+    // can't be clicked. A click on a link, with no machinery in front, goes to the link.
+    const linkAt = (e: MouseEvent) => {
+      if (bay.current?.over(e)) return;
+      return [...nav.querySelectorAll("a")].find((a) => {
+        const r = a.getBoundingClientRect();
+        return e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+      });
+    };
+    const follow = (e: MouseEvent) => linkAt(e)?.click();
+    const point = (e: MouseEvent) => { if (linkAt(e)) art.style.cursor = "pointer"; };
+    art.addEventListener("click", follow);
+    art.addEventListener("pointermove", point);
+
     // Everything is measured shut, then placed in the hero's own space.
     const base = box.style.transform;
     const h = hero.getBoundingClientRect();
@@ -375,10 +390,13 @@ export function Hood() {
       if (Math.abs((e.touches[0]?.clientY ?? 0) - touchedAt) > 40) leave();
     };
     const keys = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpen(false);
+      if (e.key === "Escape") {
+        byKeys.current = true;
+        setOpen(false);
+      }
       else if (["ArrowDown", "ArrowUp", "PageDown", "PageUp", " ", "End", "Home"].includes(e.key)) leave();
     };
-    quick.current = false;
+    quick.current = byKeys.current = false;
     addEventListener("keydown", keys);
     addEventListener("wheel", wheel, { passive: true });
     addEventListener("touchstart", touchStart, { passive: true });
@@ -431,6 +449,8 @@ export function Hood() {
       removeEventListener("touchstart", touchStart);
       removeEventListener("touchmove", touchMove);
       removeEventListener("resize", resized);
+      art.removeEventListener("click", follow);
+      art.removeEventListener("pointermove", point);
       engine.arm = 0;
       // Gray down, then white. Each one shakes the page a little when it hits.
       const from = pose;
@@ -455,6 +475,8 @@ export function Hood() {
         track.style.translate = nav.style.translate = view.style.translate = "";
         track.classList.remove("hood");
         rest.forEach((c) => { c.inert = false; });
+        // Only from the keyboard: after a click, a space bar meant to scroll would open it again
+        if (byKeys.current) hero.querySelector<HTMLElement>(".hood-pull")?.focus({ preventScroll: true });
         if (intro.current) {
           intro.current = false;
           flutter.current();
@@ -526,7 +548,7 @@ export function Hood() {
         {group("pen", "What should I draw with?", PENS)}
         {group("pick", "What should I draw?", PICKS)}
         <Link href="/system" data-at="manual" className="hood-manual"><span>Owner’s manual: how this page is made</span></Link>
-        <button type="button" className="hood-shut text-small" onClick={() => setOpen(false)}>Shut the hood and watch</button>
+        <button type="button" className="hood-shut text-small" onClick={(e) => { byKeys.current = e.detail === 0; setOpen(false); }}>Shut the hood and watch</button>
       </div>
       <div ref={white} aria-hidden="true" className="hood-white" />
 
