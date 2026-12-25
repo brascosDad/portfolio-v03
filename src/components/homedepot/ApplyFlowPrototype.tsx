@@ -598,7 +598,7 @@ export function ApplyFlowPrototype() {
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src="https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?w=180&h=180&fit=crop&crop=center"
+              src="/images/homedepot/apply-flow-office.webp"
               alt="Business exterior"
               className="w-full h-full object-cover"
             />
@@ -618,7 +618,7 @@ export function ApplyFlowPrototype() {
               <div className="w-[36px] h-[36px] rounded-full overflow-hidden shrink-0 bg-[#f0f0f0]">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src="https://images.unsplash.com/photo-1560250097-0b93528c311a?w=72&h=72&fit=crop&crop=face"
+                  src="/images/homedepot/apply-flow-manager.webp"
                   alt="William Torres"
                   className="w-full h-full object-cover"
                 />
