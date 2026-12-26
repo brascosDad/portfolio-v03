@@ -1,4 +1,4 @@
-# Portfolio v03 — Session Status
+# Portfolio — Session Status
 
 Last updated: 2026-05-07
 Branch: `main`

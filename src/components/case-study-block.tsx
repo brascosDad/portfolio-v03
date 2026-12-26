@@ -129,7 +129,7 @@ export function CaseStudyBlock({ section, index }: CaseStudyBlockProps) {
         })()}
         {section.gateBlock && (
           <div className="mt-40 cutout p-20 md:p-30 flex items-start gap-15">
-            <svg className="w-[20px] h-[20px] text-text-muted flex-shrink-0 mt-0" viewBox="0 0 16 16" fill="none">
+            <svg className="w-20 h-20 text-text-muted flex-shrink-0 mt-0" viewBox="0 0 16 16" fill="none">
               <rect x="2" y="7" width="12" height="8" rx="1.5" stroke="currentColor" strokeWidth="1.2" />
               <path d="M5 7V5a3 3 0 016 0v2" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
             </svg>
@@ -195,7 +195,7 @@ export function CaseStudyBlock({ section, index }: CaseStudyBlockProps) {
     // Quote block with portrait
     if (section.quotes && section.quotes.length > 0) {
       return (
-        <div className="cutout flex items-center gap-20 px-30 pt-30 pb-0 min-h-[200px] md:min-h-[260px]">
+        <div className="cutout flex items-center gap-20 px-30 pt-30 pb-0 min-h-200 md:min-h-[260px]">
           <div className="flex-1 flex flex-col gap-15 pb-30 z-10">
             {section.quotes.map((quote, i) => (
               <p
@@ -207,7 +207,7 @@ export function CaseStudyBlock({ section, index }: CaseStudyBlockProps) {
             ))}
           </div>
           {section.portraitSrc && (
-            <div className="w-[100px] md:w-[120px] flex-shrink-0 self-end">
+            <div className="w-100 md:w-120 flex-shrink-0 self-end">
               <img
                 src={section.portraitSrc}
                 alt=""

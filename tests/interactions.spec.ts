@@ -278,6 +278,25 @@ test("with the hood open, the navigation works and the keyboard finds its way ba
   await expect(page).toHaveURL(/about$/);
 });
 
+test("a picture opened full size keeps the keyboard inside and gives it back", async ({ page }) => {
+  await page.goto("/work/cdlxqt");
+  const picture = page.getByRole("button", { name: /Impact \/ effort/ });
+  await picture.focus();
+  await page.keyboard.press("Enter");
+  const viewer = page.getByRole("dialog");
+  await expect(viewer).toBeVisible();
+  await expect(viewer.getByRole("button", { name: "Close" })).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(viewer).toHaveCount(0);
+  await expect(picture).toBeFocused();
+  // Clicking the dark around it closes it too, and the page scrolls again
+  await picture.click();
+  await expect(viewer).toBeVisible();
+  await page.mouse.click(5, 300);
+  await expect(viewer).toHaveCount(0);
+  expect(await page.evaluate(() => document.body.style.overflow)).toBe("");
+});
+
 test("a broken link gets a page with a way back", async ({ page }) => {
   await page.goto("/no-such-page");
   await expect(page.getByRole("heading", { name: "Nothing under this hood." })).toBeVisible();

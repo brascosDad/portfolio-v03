@@ -2,6 +2,7 @@
 
 import { siteData } from "@/data/site";
 import { trackCtaClick } from "@/lib/analytics";
+import { ButtonLink } from "./button-link";
 
 function ArrowUpRight() {
   return (
@@ -34,14 +35,14 @@ export function Footer() {
         <p className="mt-10 max-w-lg text-body text-text-muted">
           Do you have a problem you need to solve or a creative idea you need to bring to fruition? Let&apos;s talk!
         </p>
-        <a
+        <ButtonLink
           href={`mailto:${siteData.email}`}
           onClick={() => trackCtaClick("home")}
-          className="mt-30 inline-flex items-center rounded-sm bg-accent-bold px-20 py-10 text-body font-bold text-white transition-colors hover:bg-accent-bold-hover"
+          className="mt-30"
         >
           Send me an email
           <ArrowUpRight />
-        </a>
+        </ButtonLink>
       </div>
       <div className="footer-end mt-160 text-small text-text-muted">
         <p>&copy; {new Date().getFullYear()} {siteData.name}</p>
