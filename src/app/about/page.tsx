@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
 import { CopyBlock } from "@/components/about/copy-block";
 import { Cover } from "@/components/about/cover";
+import { share } from "@/lib/share";
 import { about } from "@/data/about";
 
 export const metadata: Metadata = {
   title: "About — Ernest Son",
   description:
     "Ernest Son — Lead Product Designer in Atlanta, GA. From mechanical engineering to product design.",
+  openGraph: share("About — Ernest Son", "/about"),
 };
 
 export default function AboutPage() {
