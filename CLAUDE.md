@@ -1,4 +1,4 @@
-# Portfolio v03 — Project Guide
+# Portfolio — Project Guide
 
 ## Stack
 
