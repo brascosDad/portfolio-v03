@@ -206,7 +206,7 @@ export const caseStudies: CaseStudy[] = [
   {
     slug: "work/akqaqt",
     picture: {
-      src: "/images/openers/akqa-title.webp", width: 2600, height: 1497,
+      src: "/images/openers/akqa-title.webp", width: 1600, height: 921, wide: "/images/openers/akqa-title-wide.webp",
       phone: { at: "88% 60%", zoom: 100, bright: 66, color: 85, circles: [[12, 48, 50, 78, 86], [52, 46, 51.5, 74, 90], [42.6, 70.1, 17, 44, 93], [18.7, 92.9, 50, 72, 85], [28.9, 71.4, 42, 62, 90], [2, 106, 52, 50, 86], [36, 20, 36, 52, 95]] },
       desktop: { at: "60% 54%", zoom: 110, bright: 66, color: 85, circles: [[8, 48, 22, 80, 84], [25, 60, 22, 74, 88], [51.7, 45.4, 20, 72, 91], [12, 94, 26, 70, 85], [34, 88, 22, 66, 90], [54, 66, 30, 50, 94], [0, 108, 22, 50, 86]] },
     },

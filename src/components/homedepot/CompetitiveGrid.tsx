@@ -129,7 +129,7 @@ export function CompetitiveGrid() {
                 {r.dots.map((d, i) => (
                   <span role="cell" key={i} className={clsx("min-w-0 px-10 py-10 transition-colors duration-500", i === on && "bg-bg-primary", i === on && k === ROWS.length - 1 && "rounded-b-sm")}>
                     <Dots filled={d} />
-                    <span aria-hidden={i !== on} className={clsx("block overflow-hidden text-text-muted transition-[max-height,opacity] duration-500", i === on ? "mt-5 max-h-60 opacity-100" : "max-h-0 opacity-0")}>
+                    <span aria-hidden={i !== on} className={clsx("block overflow-hidden text-text-muted transition-[max-height,opacity] duration-500", i === on ? "mt-5 max-h-[6lh] opacity-100" : "max-h-0 opacity-0")}>
                       {note(r, i)}
                     </span>
                   </span>
