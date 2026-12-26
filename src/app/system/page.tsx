@@ -3,11 +3,13 @@ import { WaveField } from "@/components/wave-field";
 import { Window } from "@/components/window";
 import { Parts } from "@/components/system/parts";
 import { CutoutPlayground } from "@/components/system/cutout-playground";
+import { share } from "@/lib/share";
 import { baseline, decisions, rules, today, typeStyles } from "@/data/system";
 
 export const metadata: Metadata = {
   title: "How this site is built — Ernest Son",
   description: "The design system behind this portfolio: a few rules, and tests that enforce them.",
+  openGraph: share("How this site is built — Ernest Son", "/system"),
 };
 
 function Section({ heading, intro, children }: { heading: string; intro: string; children: React.ReactNode }) {

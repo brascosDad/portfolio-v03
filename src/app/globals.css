@@ -902,7 +902,7 @@ body:has(.case-title) nav.fixed { background: color-mix(in srgb, var(--color-bg-
 /* Each cover takes two rows, picture then words. Side by side they share both, so all four
    headings start on one line. */
 .about-covers { display: grid; gap: 10px; }
-.about-cover { display: grid; grid-template-rows: 1fr auto; background: black; }
+.about-cover { display: grid; grid-template-rows: 1fr auto; background: black; forced-color-adjust: none; } /* already white on black; Windows high contrast would box the title and hide its tucked letters */
 .about-picture { position: absolute; inset: 0 0 auto; aspect-ratio: 0.85; container-type: inline-size; }
 .about-picture::after { content: ""; position: absolute; inset: 0 0 -1px; background: linear-gradient(transparent var(--about-fade-start), rgb(0 0 0 / var(--about-fade-dark)) 80%, black); }
 .about-layer { position: absolute; inset: 0; }

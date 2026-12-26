@@ -29,7 +29,7 @@ export function CaseStudyCta({ caseStudySlug, nextSlug, nextTitle, ctaText, ctaB
             Want to hear more?
           </h3>
           <p className="mt-5 text-body text-text-muted">
-            Let&apos;s talk.
+            Let’s talk.
           </p>
         </>
       )}

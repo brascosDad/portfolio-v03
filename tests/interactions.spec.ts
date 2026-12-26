@@ -390,3 +390,22 @@ test("every Tweak option renders without errors", async ({ page }, info) => {
     expect(errors, path).toEqual([]);
   }
 });
+
+test("a shared case study link shows the case study, not the home page", async ({ page }) => {
+  await page.goto("/work/akqaqt");
+  await expect(page.locator('meta[property="og:url"]')).toHaveAttribute("content", /\/work\/akqaqt$/);
+  await expect(page.locator('meta[property="og:title"]')).toHaveAttribute("content", /^AKQA/);
+  const picture = await page.locator('meta[property="og:image"]').getAttribute("content");
+  expect((await page.request.get(new URL(picture!).pathname)).ok()).toBe(true);
+});
+
+test("the menu still fits when a visitor enlarges their text", async ({ page }) => {
+  await page.goto("/about");
+  await page.evaluate(() => { document.documentElement.style.fontSize = "150%"; });
+  const width = page.viewportSize()!.width;
+  for (const link of await page.locator("nav a").all()) {
+    const box = (await link.boundingBox())!;
+    expect(box.x).toBeGreaterThanOrEqual(0);
+    expect(box.x + box.width).toBeLessThanOrEqual(width);
+  }
+});
